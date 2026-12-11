@@ -1,0 +1,98 @@
+/*
+ * Colour tokens of the design: light by default, dark when the person chose it or, without a
+ * choice, when the system is dark. `data-theme` on <html> is set by shell/useTheme.
+ */
+:root {
+  --bg: #edf1f7;
+  --bg-grad:
+    radial-gradient(900px 360px at 0% -5%, rgba(34, 211, 238, 0.14), transparent 70%),
+    radial-gradient(700px 300px at 100% 0%, rgba(99, 102, 241, 0.08), transparent 70%), #edf1f7;
+  --panel: #ffffff;
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #55657a;
+  --line: #d9e1ea;
+  --accent: #0e7490;
+  --flow-alt: #7c3aed;
+  --accent-soft: #e0f5f9;
+  --on-accent: #ffffff;
+  --warn: #b45309;
+  --warn-text: #92400e;
+  --warn-soft: #fdf0dc;
+  --neutral-line: #94a3b8;
+  --neutral-soft: #e8edf3;
+  --ink: #0f172a;
+  --danger: #b91c1c;
+  --danger-soft: #fde8e8;
+  --on-danger: #ffffff;
+  --ok: #15803d;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 28px -14px rgba(15, 23, 42, 0.22);
+  --glow: 0 6px 18px -8px rgba(14, 116, 144, 0.6);
+  --show-light: inline;
+  --show-dark: none;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #070d18;
+  --bg-grad:
+    radial-gradient(900px 360px at 0% -5%, rgba(34, 211, 238, 0.16), transparent 70%),
+    radial-gradient(700px 300px at 100% 0%, rgba(99, 102, 241, 0.14), transparent 70%), #070d18;
+  --panel: #0f1726;
+  --text: #e2e8f0;
+  --text-2: #b6c2d3;
+  --muted: #8b9bb3;
+  --line: #1e2b40;
+  --accent: #22d3ee;
+  --flow-alt: #a78bfa;
+  --accent-soft: rgba(34, 211, 238, 0.12);
+  --on-accent: #03141a;
+  --warn: #f59e0b;
+  --warn-text: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.14);
+  --neutral-line: #475569;
+  --neutral-soft: #131d2f;
+  --ink: #1b2740;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --on-danger: #1a0505;
+  --ok: #4ade80;
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 30px -16px rgba(0, 0, 0, 0.8);
+  --glow: 0 0 20px -4px rgba(34, 211, 238, 0.65);
+  --show-light: none;
+  --show-dark: inline;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #070d18;
+    --bg-grad:
+      radial-gradient(900px 360px at 0% -5%, rgba(34, 211, 238, 0.16), transparent 70%),
+      radial-gradient(700px 300px at 100% 0%, rgba(99, 102, 241, 0.14), transparent 70%), #070d18;
+    --panel: #0f1726;
+    --text: #e2e8f0;
+    --text-2: #b6c2d3;
+    --muted: #8b9bb3;
+    --line: #1e2b40;
+    --accent: #22d3ee;
+    --flow-alt: #a78bfa;
+    --accent-soft: rgba(34, 211, 238, 0.12);
+    --on-accent: #03141a;
+    --warn: #f59e0b;
+    --warn-text: #fbbf24;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --neutral-line: #475569;
+    --neutral-soft: #131d2f;
+    --ink: #1b2740;
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.14);
+    --on-danger: #1a0505;
+    --ok: #4ade80;
+    --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 30px -16px rgba(0, 0, 0, 0.8);
+    --glow: 0 0 20px -4px rgba(34, 211, 238, 0.65);
+    --show-light: none;
+    --show-dark: inline;
+    color-scheme: dark;
+  }
+}
