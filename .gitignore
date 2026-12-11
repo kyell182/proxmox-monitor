@@ -1,0 +1,12 @@
+# secrets
+.env
+server/.env
+
+# python
+server/.venv/
+__pycache__/
+.pytest_cache/
+
+# web
+web/node_modules/
+web/dist/

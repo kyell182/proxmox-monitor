@@ -1,0 +1,50 @@
+from proxmox.translator import translate
+from tests.sample_resources import GIB, RESOURCES
+
+RATES = {"qemu/100": (8000.0, 16000.0)}
+
+
+def build_site():
+    return translate(RESOURCES, RATES, "homelab", "Homelab", "always-on")
+
+
+def test_nodes_carry_status_and_uptime():
+    nodes = {node.name: node for node in build_site().nodes}
+    assert nodes["pve1"].is_online and nodes["pve1"].memory == 0.5
+    assert nodes["pve1"].uptime_seconds == 3_542_400
+    assert not nodes["pve2"].is_online
+
+
+def test_templates_are_not_guests():
+    names = [guest.name for guest in build_site().guests]
+    assert "template-debian" not in names
+    assert names == ["jellyfin", "proxy", "gezinsbord"]
+
+
+def test_guest_figures_and_kind():
+    guests = {guest.name: guest for guest in build_site().guests}
+    assert guests["jellyfin"].kind == "vm" and guests["jellyfin"].memory == 0.5
+    assert guests["jellyfin"].download_bits_per_second == 8000.0
+    assert guests["gezinsbord"].kind == "container" and guests["gezinsbord"].disk == 0.25
+
+
+def test_stopped_guest_has_no_figures():
+    proxy = next(guest for guest in build_site().guests if guest.name == "proxy")
+    assert proxy.status == "stopped" and proxy.cpu == 0 and proxy.memory == 0
+
+
+def test_tag_marks_always_on():
+    guests = {guest.name: guest for guest in build_site().guests}
+    assert guests["jellyfin"].always_on and guests["proxy"].always_on
+    assert not guests["gezinsbord"].always_on
+
+
+def test_shared_storage_is_listed_once():
+    storages = build_site().storage
+    assert [storage.name for storage in storages] == ["local-lvm", "ceph"]
+    assert storages[0].used_bytes == 710 * GIB
+
+
+def test_json_uses_camel_case():
+    payload = build_site().model_dump(by_alias=True)
+    assert "agentOnline" in payload and "uptimeSeconds" in payload["nodes"][0]
