@@ -32,3 +32,35 @@ def test_restarted_guest_shows_no_speed():
     tracker.update(sample(5000, 5000))
     clock.now += 10
     assert tracker.update(sample(10, 10)) == {"qemu/1": (0.0, 0.0)}
+
+
+def test_unchanged_counters_keep_the_last_speed():
+    clock = Clock()
+    tracker = RateTracker(clock)
+    tracker.update(sample(1000, 1000))
+    clock.now += 10
+    tracker.update(sample(2000, 3000))
+    clock.now += 5
+    assert tracker.update(sample(2000, 3000)) == {"qemu/1": (800.0, 1600.0)}
+
+
+def test_speed_after_a_pause_uses_the_time_since_the_last_change():
+    clock = Clock()
+    tracker = RateTracker(clock)
+    tracker.update(sample(0, 0))
+    clock.now += 10
+    tracker.update(sample(1000, 1000))
+    clock.now += 5
+    tracker.update(sample(1000, 1000))
+    clock.now += 5
+    assert tracker.update(sample(2000, 2000)) == {"qemu/1": (800.0, 800.0)}
+
+
+def test_counters_that_stay_the_same_for_long_mean_no_traffic():
+    clock = Clock()
+    tracker = RateTracker(clock)
+    tracker.update(sample(0, 0))
+    clock.now += 10
+    tracker.update(sample(1000, 1000))
+    clock.now += 40
+    assert tracker.update(sample(1000, 1000)) == {"qemu/1": (0.0, 0.0)}
