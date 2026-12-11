@@ -4,11 +4,11 @@ import './attention/attention.css'
 import './guests/guests.css'
 import { ConnectionNotice } from './shell/ConnectionNotice'
 import { ThemeToggle } from './shell/ThemeToggle'
-import { fetchSites } from './sites/fetchSites'
 import type { Site } from './sites/site'
 import { SiteDetail } from './sites/SiteDetail'
 import { SiteOverview } from './sites/SiteOverview'
-import { useSites, type SitesLoader } from './sites/useSites'
+import { openSiteStream, type SiteStreamOpener } from './sites/siteStream'
+import { useSites } from './sites/useSites'
 import './sites/sites.css'
 
 function Sites({ sites }: { sites: Site[] }) {
@@ -21,8 +21,8 @@ function Sites({ sites }: { sites: Site[] }) {
   return <SiteOverview sites={sites} attention={attention} onOpenSite={setOpenSiteId} />
 }
 
-export function App({ loadSites = fetchSites }: { loadSites?: SitesLoader }) {
-  const { sites, error } = useSites(loadSites)
+export function App({ openStream = openSiteStream }: { openStream?: SiteStreamOpener }) {
+  const { sites, error } = useSites(openStream)
   return (
     <>
       <header className="app-header">

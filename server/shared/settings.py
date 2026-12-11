@@ -4,7 +4,7 @@ from typing import Mapping
 
 SOURCE_DEMO = "demo"
 SOURCE_PROXMOX = "proxmox"
-DEFAULT_REFRESH_SECONDS = 10.0
+DEFAULT_REFRESH_SECONDS = 5.0
 DEFAULT_ALWAYS_ON_TAG = "always-on"
 
 

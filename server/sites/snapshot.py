@@ -1,6 +1,8 @@
+import asyncio
 import logging
 import time
-from typing import Callable
+from contextlib import contextmanager
+from typing import Callable, Iterator
 
 from sites.model import Site
 from sites.source import SiteSource
@@ -16,6 +18,7 @@ class SiteSnapshot:
         self._clock = clock
         self._sites: list[Site] = []
         self._silent_since: float | None = None
+        self._listeners: set[asyncio.Queue[list[Site]]] = set()
 
     async def refresh(self) -> None:
         try:
@@ -24,6 +27,23 @@ class SiteSnapshot:
         except Exception:
             logger.exception("Refreshing the sites failed; keeping the old figures")
             self._mark_silent()
+        self._announce()
+
+    @contextmanager
+    def subscribe(self) -> Iterator[asyncio.Queue[list[Site]]]:
+        """A queue that receives the sites after every refresh. It keeps only the newest."""
+        queue: asyncio.Queue[list[Site]] = asyncio.Queue(maxsize=1)
+        self._listeners.add(queue)
+        try:
+            yield queue
+        finally:
+            self._listeners.discard(queue)
+
+    def _announce(self) -> None:
+        for queue in self._listeners:
+            if queue.full():
+                queue.get_nowait()
+            queue.put_nowait(self.sites())
 
     def sites(self) -> list[Site]:
         if self._silent_since is None:

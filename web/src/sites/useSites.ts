@@ -1,39 +1,22 @@
 import { useEffect, useState } from 'react'
 import type { Site } from './site'
-
-const REFRESH_MILLISECONDS = 5_000
-
-export type SitesLoader = () => Promise<Site[]>
+import type { SiteStreamOpener } from './siteStream'
 
 export interface SitesState {
-  /** Null until the first answer. After that the last known sites stay, also when a refresh fails. */
+  /** Null until the first answer. After that the last known sites stay, also when the connection drops. */
   sites: Site[] | null
   error: string | null
 }
 
-export function useSites(load: SitesLoader): SitesState {
+export function useSites(openStream: SiteStreamOpener): SitesState {
   const [state, setState] = useState<SitesState>({ sites: null, error: null })
 
   useEffect(() => {
-    let isCancelled = false
-
-    async function refresh() {
-      try {
-        const sites = await load()
-        if (!isCancelled) setState({ sites, error: null })
-      } catch (error) {
-        const message = error instanceof Error ? error.message : 'Onbekende fout'
-        if (!isCancelled) setState((previous) => ({ sites: previous.sites, error: message }))
-      }
-    }
-
-    refresh()
-    const timer = setInterval(refresh, REFRESH_MILLISECONDS)
-    return () => {
-      isCancelled = true
-      clearInterval(timer)
-    }
-  }, [load])
+    return openStream({
+      onSites: (sites) => setState({ sites, error: null }),
+      onError: (error) => setState((previous) => ({ sites: previous.sites, error })),
+    })
+  }, [openStream])
 
   return state
 }
