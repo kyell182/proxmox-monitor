@@ -1,0 +1,9 @@
+.connection-notice {
+  max-width: 1180px;
+  margin: 16px auto 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--danger);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}

@@ -15,7 +15,7 @@ function GuestRow({ guest }: { guest: Guest }) {
       </td>
       <td><Meter label={`Processor van ${guest.name}`} fraction={guest.cpu} isAvailable={isRunning} /></td>
       <td><Meter label={`Geheugen van ${guest.name}`} fraction={guest.memory} isAvailable={isRunning} /></td>
-      <td><Meter label={`Schijf van ${guest.name}`} fraction={guest.disk} /></td>
+      <td><Meter label={`Schijf van ${guest.name}`} fraction={guest.disk} isAvailable={guest.disk > 0} /></td>
       <td className="mono">{isRunning ? `↓ ${formatRate(guest.downloadBitsPerSecond)} ↑ ${formatRate(guest.uploadBitsPerSecond)}` : '–'}</td>
       <td>{guest.alwaysOn ? 'Altijd aan' : ''}</td>
     </tr>
