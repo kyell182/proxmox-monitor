@@ -10,3 +10,6 @@ __pycache__/
 # web
 web/node_modules/
 web/dist/
+
+# local certificates
+server/certs/

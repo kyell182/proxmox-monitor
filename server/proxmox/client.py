@@ -1,8 +1,18 @@
+import ssl
+
 import httpx
 
 from shared.settings import ProxmoxSettings
 
 REQUEST_TIMEOUT_SECONDS = 10.0
+
+
+def build_ssl_context(ca_file: str) -> ssl.SSLContext:
+    """Trusts the given CA. Proxmox's own root CA has no key-usage extension, which Python's
+    strict mode (default since 3.13) refuses; the chain and host name are still checked."""
+    context = ssl.create_default_context(cafile=ca_file)
+    context.verify_flags &= ~ssl.VERIFY_X509_STRICT
+    return context
 
 
 class ProxmoxClient:
@@ -12,7 +22,7 @@ class ProxmoxClient:
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",
             headers={"Authorization": f"PVEAPIToken={settings.token_id}={settings.token_secret}"},
-            verify=settings.ca_file or True,
+            verify=build_ssl_context(settings.ca_file) if settings.ca_file else True,
             timeout=REQUEST_TIMEOUT_SECONDS,
         )
 
