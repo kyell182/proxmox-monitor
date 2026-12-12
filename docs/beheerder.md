@@ -1,0 +1,81 @@
+# Proxmox Monitor op een bestaande Traefik en Authentik
+
+Voor de beheerder van de Docker-host waar Traefik en Authentik draaien.
+
+Proxmox Monitor is een webpagina die laat zien hoe het met Proxmox-servers gaat: servers, opslag, VM's en
+containers, met live cijfers en meldingen. Het draait als één container en logt in via Authentik (OpenID Connect).
+De container heeft geen eigen Traefik en publiceert geen poorten; Traefik bereikt hem op poort 8000.
+
+## 1. Wat je instelt in Authentik
+
+Maak een **OAuth2/OpenID-provider** en een **applicatie**:
+
+| Instelling | Waarde |
+|---|---|
+| Applicatie, slug | `proxmox-monitor` |
+| Provider type | OAuth2/OpenID Provider |
+| Authorization flow | `default-provider-authorization-implicit-consent` |
+| Client type | Confidential |
+| Redirect URI (strict) | `https://<adres-van-de-monitor>/auth/callback` |
+| Signing key | een certificaat (RS256), bijvoorbeeld het zelfondertekende van Authentik |
+| Scopes | `openid`, `email`, `profile` |
+
+Maak twee groepen en koppel ze aan de applicatie (tabblad *Policy / Group / User Bindings*):
+
+| Groep | Rechten in de monitor |
+|---|---|
+| `monitor-admin` | alles |
+| `monitor-viewer` | alleen kijken |
+
+Wie in geen van beide groepen zit, wordt na het inloggen geweigerd. Zonder bindings kan elke gebruiker van
+Authentik de applicatie openen, dus koppel de groepen echt aan de applicatie.
+
+De groepen komen mee via de standaardscope `profile`; er is geen extra mapping nodig.
+
+## 2. Wat je instelt in Traefik
+
+De container sluit aan op een bestaand Docker-netwerk van Traefik en krijgt daar zijn labels. Je hoeft geen
+bestand van Traefik aan te passen. Ik heb van je nodig:
+
+| Gegeven | Voorbeeld |
+|---|---|
+| Naam van het Docker-netwerk dat Traefik bekijkt | `proxy` |
+| Naam van het https-entrypoint | `websecure` |
+| Naam van de certificaat-resolver | `letsencrypt` |
+| Hostnaam voor de monitor, met DNS naar de host | `monitor.voorbeeld.nl` |
+
+Het is een gewone router met `Host(...)`, https en een certificaat van die resolver.
+
+## 3. Netwerktoegang van de container
+
+De container moet uitgaand kunnen bereiken:
+
+- **Authentik**, op hetzelfde adres als de browser gebruikt (hij haalt zelf zijn tokens op en controleert de
+  handtekening). Staat Authentik achter dezelfde Traefik, zorg dan dat dat adres vanuit de container werkt.
+- **De Proxmox-API** op poort 8006 van de server(s) die bewaakt worden.
+
+Er komt niets binnen behalve via Traefik.
+
+## 4. Wat je mij teruggeeft
+
+| Gegeven | Hoe |
+|---|---|
+| Client ID | mag in een bericht |
+| Client Secret | **niet** in een bericht of chat; via een wachtwoordmanager of persoonlijk |
+| Issuer-adres | `https://<authentik>/application/o/proxmox-monitor/` |
+| De vier Traefik-gegevens uit punt 2 | |
+
+Het secret komt in `server/.env` op de host en staat nergens in de code of in het image.
+
+## 5. Wat de monitor zelf nodig heeft van Proxmox
+
+Een API-token met de rol `PVEAuditor` (alleen lezen) op pad `/`. Dat maakt de eigenaar van die Proxmox aan.
+Voor VM's en containers die altijd moeten draaien zet je in Proxmox de tag `always-on`; ontbreekt die dan
+verschijnt er geen melding als ze uit staan.
+
+## 6. Veiligheid in het kort
+
+- Alle gegevens (`/api/*`) vragen een login; alleen `/healthz` is open.
+- De sessie zit in een ondertekende cookie (HttpOnly, SameSite=Lax, Secure bij https, 8 uur).
+- Het Proxmox-token kan niets wijzigen; de monitor leest alleen.
+- Geheimen staan in `server/.env` op de host. Dat bestand hoort nooit in git.
