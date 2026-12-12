@@ -5,6 +5,7 @@ import { ProposalList } from '../proposals/ProposalList'
 import { useProposals } from '../proposals/useProposals'
 import './aiPanel.css'
 import { PanelTabs, type Tab } from './PanelTabs'
+import { usePanelSize } from './usePanelSize'
 
 /**
  * The one button in the header for everything with AI: asking questions and deciding about proposals.
@@ -15,6 +16,7 @@ export function AiPanel() {
   const { proposals, error, decide } = useProposals()
   const [isOpen, setIsOpen] = useState(false)
   const [chosen, setChosen] = useState<Tab>('chat')
+  const { isLarge, toggleSize } = usePanelSize()
   if (!assistant && !proposals) return null
 
   const waiting = proposals?.filter((proposal) => proposal.state === 'waiting').length ?? 0
@@ -31,10 +33,13 @@ export function AiPanel() {
         {assistant ? 'Assistent' : 'Voorstellen'}{counted}
       </button>
       {isOpen && (
-        <aside className="ai-panel card" aria-label="Assistent">
+        <aside className={`ai-panel card ${isLarge ? 'ai-panel--large' : ''}`} aria-label="Assistent">
           <header className="ai-panel__header">
             <PanelTabs tabs={tabs} active={active} onChoose={setChosen} />
-            <button className="small quiet" onClick={() => setIsOpen(false)}>Sluiten</button>
+            <span className="actions">
+              <button className="small quiet" aria-pressed={isLarge} onClick={toggleSize}>{isLarge ? 'Kleiner' : 'Groter'}</button>
+              <button className="small quiet" onClick={() => setIsOpen(false)}>Sluiten</button>
+            </span>
           </header>
           {active === 'chat' && assistant && <AssistantChat {...assistant} />}
           {active === 'proposals' && proposals && <ProposalList proposals={proposals} error={error} decide={decide} />}

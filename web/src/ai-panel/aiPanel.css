@@ -3,12 +3,40 @@
   right: 16px;
   bottom: 16px;
   z-index: 50;
-  width: min(480px, calc(100vw - 32px));
-  height: min(680px, calc(100vh - 96px));
+  width: min(640px, calc(100vw - 32px));
+  height: min(860px, calc(100vh - 88px));
+  font-size: 16px;
+  line-height: 1.6;
   border-color: var(--accent);
   border-top-width: 4px;
   font-weight: 400;
   text-align: left;
+}
+
+.ai-panel.card.ai-panel--large {
+  width: min(1100px, calc(100vw - 32px));
+  height: calc(100vh - 88px);
+}
+
+/* The panel is read, not glanced at: everything in it is a step larger than on the page. */
+.ai-panel .muted,
+.ai-panel button.small,
+.ai-panel .assistant__model,
+.ai-panel .assistant__check {
+  font-size: 15px;
+}
+
+.ai-panel input,
+.ai-panel select {
+  font-size: 16px;
+}
+
+.ai-panel .answer__label {
+  font-size: 13px;
+}
+
+.ai-panel .proposal__script pre {
+  font-size: 14px;
 }
 
 .ai-panel__header {
