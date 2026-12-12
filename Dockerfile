@@ -6,7 +6,7 @@ COPY web/ ./
 RUN npm run build
 
 FROM python:3.14-slim
-RUN useradd --create-home --uid 10001 monitor
+RUN useradd --create-home --uid 10001 monitor && mkdir /data && chown monitor /data
 WORKDIR /app
 COPY server/requirements.txt server/requirements.txt
 RUN pip install --no-cache-dir -r server/requirements.txt

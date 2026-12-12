@@ -9,6 +9,8 @@ DEFAULT_ALWAYS_ON_TAG = "always-on"
 DEFAULT_ADMIN_GROUP = "monitor-admin"
 DEFAULT_VIEWER_GROUP = "monitor-viewer"
 MIN_SESSION_SECRET_LENGTH = 32
+DEFAULT_HISTORY_DATABASE = "data/history.db"
+DEFAULT_HISTORY_DAYS = 30
 
 
 @dataclass(frozen=True)
@@ -34,11 +36,18 @@ class OidcSettings:
 
 
 @dataclass(frozen=True)
+class HistorySettings:
+    database_path: str
+    keep_days: int
+
+
+@dataclass(frozen=True)
 class Settings:
     source: str
     refresh_seconds: float
     proxmox: ProxmoxSettings | None
     oidc: OidcSettings | None
+    history: HistorySettings
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -100,10 +109,17 @@ def _load_oidc(env: Mapping[str, str]) -> OidcSettings | None:
     )
 
 
+def _load_history(env: Mapping[str, str]) -> HistorySettings:
+    return HistorySettings(
+        database_path=env.get("HISTORY_DB", DEFAULT_HISTORY_DATABASE).strip() or DEFAULT_HISTORY_DATABASE,
+        keep_days=int(env.get("HISTORY_DAYS", DEFAULT_HISTORY_DAYS)),
+    )
+
+
 def load_settings(env: Mapping[str, str]) -> Settings:
     source = env.get("SOURCE", SOURCE_DEMO).strip().lower()
     if source not in (SOURCE_DEMO, SOURCE_PROXMOX):
         raise ValueError(f"SOURCE must be '{SOURCE_DEMO}' or '{SOURCE_PROXMOX}', not '{source}'")
     refresh = float(env.get("REFRESH_SECONDS", DEFAULT_REFRESH_SECONDS))
     proxmox = _load_proxmox(env) if source == SOURCE_PROXMOX else None
-    return Settings(source=source, refresh_seconds=refresh, proxmox=proxmox, oidc=_load_oidc(env))
+    return Settings(source=source, refresh_seconds=refresh, proxmox=proxmox, oidc=_load_oidc(env), history=_load_history(env))

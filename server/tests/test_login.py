@@ -3,11 +3,12 @@ from fastapi.testclient import TestClient
 
 from auth.user import SessionUser
 from main import create_app
-from shared.settings import OidcSettings, Settings
+from shared.settings import HistorySettings, OidcSettings, Settings
 from sites.demo_source import DemoSource
 
 OIDC = OidcSettings("http://idp/", "id", "secret", "monitor-admin", "monitor-viewer", "http://localhost:8000", "x" * 32)
-SETTINGS = Settings(source="demo", refresh_seconds=60, proxmox=None, oidc=OIDC)
+HISTORY = HistorySettings(database_path=":memory:", keep_days=30)
+SETTINGS = Settings(source="demo", refresh_seconds=60, proxmox=None, oidc=OIDC, history=HISTORY)
 
 
 class FakeLogin:
@@ -61,7 +62,7 @@ def test_logout_ends_the_session():
 
 
 def test_without_login_configured_the_api_stays_open():
-    app = create_app(Settings(source="demo", refresh_seconds=60, proxmox=None, oidc=None), DemoSource())
+    app = create_app(Settings(source="demo", refresh_seconds=60, proxmox=None, oidc=None, history=HISTORY), DemoSource())
     with TestClient(app) as client:
         assert client.get("/api/sites").status_code == 200
         assert client.get("/auth/me").json()["role"] == "admin"
