@@ -66,3 +66,8 @@ def test_without_login_configured_the_api_stays_open():
         assert client.get("/api/sites").status_code == 200
         assert client.get("/auth/me").json()["role"] == "admin"
         assert client.get("/auth/login").status_code == 404
+
+
+def test_health_check_needs_no_login():
+    with client_for() as client:
+        assert client.get("/healthz").json() == {"status": "ok"}

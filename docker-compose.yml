@@ -1,0 +1,21 @@
+# The monitor itself. Add one of the other files to say which Traefik it sits behind:
+#   test on this pc:       docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+#   on an existing stack:  docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d --build
+services:
+  monitor:
+    build: .
+    restart: unless-stopped
+    env_file: server/.env
+    environment:
+      # These differ inside Docker, so they override server/.env.
+      PUBLIC_URL: ${PUBLIC_URL}
+      OIDC_ISSUER: ${OIDC_ISSUER}
+      PROXMOX_CA_FILE: /certs/${PROXMOX_CA_NAME:-pve-root-ca.pem}
+      # The port is only reachable from the Traefik network, so any proxy there may set these headers.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - ./server/certs:/certs:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.monitor.rule=Host(`${MONITOR_HOST}`)
+      - traefik.http.services.monitor.loadbalancer.server.port=8000

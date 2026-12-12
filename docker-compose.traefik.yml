@@ -1,0 +1,14 @@
+# Behind a Traefik that already runs elsewhere on this docker host. Ask its owner for the three TRAEFIK_ values.
+services:
+  monitor:
+    networks: [traefik]
+    labels:
+      - traefik.docker.network=${TRAEFIK_NETWORK}
+      - traefik.http.routers.monitor.entrypoints=${TRAEFIK_ENTRYPOINT}
+      - traefik.http.routers.monitor.tls=true
+      - traefik.http.routers.monitor.tls.certresolver=${TRAEFIK_CERTRESOLVER}
+
+networks:
+  traefik:
+    name: ${TRAEFIK_NETWORK}
+    external: true

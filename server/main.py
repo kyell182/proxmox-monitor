@@ -67,6 +67,7 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app = FastAPI(title="Proxmox Monitor", lifespan=lifespan)
     app.state.snapshot = snapshot
     _add_login(app, settings, login or (OidcLogin(settings.oidc) if settings.oidc else None))
+    app.add_api_route("/healthz", lambda: {"status": "ok"}, include_in_schema=False)
     app.include_router(auth_router)
     app.include_router(sites_router)
     if WEB_BUILD.is_dir():
