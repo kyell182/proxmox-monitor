@@ -4,6 +4,21 @@ Voor netwerken waar de monitor zelf niet bij kan, zoals een school of een klant.
 netwerk**, vraagt de Proxmox daar lokaal om gegevens en stuurt ze **uitgaand over https** naar de monitor.
 Er hoeft niets open te staan en het Proxmox-token verlaat het netwerk nooit.
 
+```mermaid
+sequenceDiagram
+    participant P as Proxmox van de locatie
+    participant A as Agent
+    participant M as Monitor
+    loop elke 5 seconden
+        A->>P: stand opvragen (alleen lezen)
+        P-->>A: servers, opslag, VM's
+        A->>M: melden over https, met het token van de locatie
+    end
+    Note over M: 60 seconden niets ontvangen: de locatie is "stil"
+```
+
+De monitor maakt zelf nooit verbinding met de locatie.
+
 ## 1. Op de monitor: een token voor de locatie
 Log in als beheerder, open **Instellingen**, vul bij **Agents** een locatie-id in (bijvoorbeeld `school`) en
 klik op **Token maken**.

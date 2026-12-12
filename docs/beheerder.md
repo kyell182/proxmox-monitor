@@ -57,6 +57,8 @@ De container moet uitgaand kunnen bereiken:
 - **Authentik**, op hetzelfde adres als de browser gebruikt (hij haalt zelf zijn tokens op en controleert de
   handtekening). Staat Authentik achter dezelfde Traefik, zorg dan dat dat adres vanuit de container werkt.
 - **De Proxmox-API** op poort 8006 van de server(s) die bewaakt worden.
+- **De mailserver** voor de meldingen (meestal poort 587 of 465), als je e-mail wil gebruiken. Je vult hem in op de
+  pagina Instellingen.
 
 Er komt niets binnen behalve via Traefik.
 
@@ -80,7 +82,8 @@ De Proxmox-verbindingen en agent-tokens voeg je daarna in de browser toe (**Inst
 Een API-token met de rol `PVEAuditor` (alleen lezen) op pad `/`. Dat maakt de eigenaar van die Proxmox aan.
 Je vult het in op de pagina Instellingen, samen met het CA-certificaat van die Proxmox.
 Voor VM's en containers die altijd moeten draaien zet je in Proxmox de tag `always-on`; ontbreekt die dan
-verschijnt er geen melding als ze uit staan.
+verschijnt er geen melding als ze uit staan, tenzij een meldregel elke VM volgt die uitgaat. Met de tags
+`no-alerts` en `no-backup` haal je een VM uit de meldingen of uit de back-upcontrole.
 
 ## 6. Veiligheid in het kort
 
