@@ -120,6 +120,10 @@
   white-space: nowrap;
 }
 
+.map-tag--vlan {
+  border: 1px solid var(--accent);
+}
+
 .map-tag--locked {
   background: var(--neutral-soft);
 }

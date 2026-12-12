@@ -1,7 +1,8 @@
 import type { Bridge, Guest, Site } from '../../sites/site'
-import { vlanColor } from '../lines/vlanColor'
+import { TRUNK_COLOR, vlanColor } from '../lines/vlanColor'
 import { bridgeId, findBridge } from './mapIds'
 import type { GroupBy } from './mapView'
+import { trunkList } from './vlans'
 
 export interface GuestGroup {
   id: string
@@ -9,20 +10,22 @@ export interface GuestGroup {
   title: string
   color: string
   vlan: number | null
+  isTrunk: boolean
   guests: Guest[]
 }
 
-type Kind = Pick<GuestGroup, 'title' | 'color' | 'vlan'>
+type Kind = Pick<GuestGroup, 'title' | 'color' | 'vlan' | 'isTrunk'>
 
 function vlanKind(guest: Guest): Kind {
+  if (trunkList(guest.nics)) return { title: 'Trunk', color: TRUNK_COLOR, vlan: null, isTrunk: true }
   const vlan = guest.nics[0]?.vlan ?? null
-  return { title: vlan === null ? 'Zonder VLAN' : `VLAN ${vlan}`, color: vlanColor(vlan), vlan }
+  return { title: vlan === null ? 'Zonder VLAN' : `VLAN ${vlan}`, color: vlanColor(vlan), vlan, isTrunk: false }
 }
 
 /** A guest with more tags is shown once, under the first in the alphabet. */
 function tagKind(guest: Guest): Kind {
   const tag = [...guest.tags].sort()[0]
-  return { title: tag ?? 'Zonder tag', color: tag ? 'var(--accent)' : 'var(--neutral-line)', vlan: null }
+  return { title: tag ?? 'Zonder tag', color: tag ? 'var(--accent)' : 'var(--neutral-line)', vlan: null, isTrunk: false }
 }
 
 /** Guests that belong together and hang on the same bridge. The first network card decides. */

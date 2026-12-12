@@ -46,6 +46,11 @@ def test_vm_card_reads_the_vlan_tag():
     assert (nic.bridge, nic.vlan) == ("vmbr1", 20)
 
 
+def test_a_trunk_card_reads_the_vlans_it_lets_through():
+    assert parse_nic("virtio=AA:BB,bridge=vmbr0,trunks=10;20;30").trunks == "10;20;30"
+    assert parse_nic("virtio=AA:BB,bridge=vmbr0,tag=20").trunks is None
+
+
 def test_a_card_without_bridge_is_skipped():
     assert parse_nics({"net0": "virtio=AA:BB", "memory": "512", "net1": "e1000=1,bridge=vmbr0"}) == [parse_nic("x=1,bridge=vmbr0")]
 

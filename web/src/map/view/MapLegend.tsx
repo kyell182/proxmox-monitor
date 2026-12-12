@@ -8,6 +8,7 @@ const OPEN = 'open'
 const LINES: [sample: string, text: string][] = [
   ['line', 'Grijze lijn: verkeer zonder VLAN'],
   ['vlan', 'Gekleurde lijn: een VLAN'],
+  ['trunk', 'Trunk: één kaart met meerdere VLAN’s'],
   ['flow', 'Paarse boog: wie met wie praat (alleen met de teller op de server)'],
 ]
 

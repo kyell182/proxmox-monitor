@@ -10,6 +10,8 @@ export interface Nic {
   vlan: number | null
   /** Only known for containers. */
   ip: string | null
+  /** The VLANs a trunk card lets through, such as `10;20`. Older agents leave it out. */
+  trunks?: string | null
 }
 
 /** A virtual switch of a server, which the guests are plugged into. */

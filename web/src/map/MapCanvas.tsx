@@ -31,13 +31,14 @@ interface Props {
   onViewChange: (wanted: Partial<MapView>) => void
 }
 
-/** The map itself. The box under the mouse, or else what was searched for, stays bright. */
+/** The map itself. What was searched for, or else the box under the mouse, stays bright. */
 export function MapCanvas({ site, view, onViewChange }: Props) {
   const layout = useMapLayout(site, view)
   const card = useBoxCard()
   const [query, setQuery] = useState('')
   const matches = findMatches(layout.nodes, query)
-  const wanted = card.openId ? [card.openId] : matches
+  // A search wins: zooming to a find can slide another box under a resting mouse.
+  const wanted = matches.length > 0 ? matches : card.openId ? [card.openId] : []
   const shown = applyFocus(layout, wanted.length > 0 ? findPath(layout, wanted) : null)
 
   return (

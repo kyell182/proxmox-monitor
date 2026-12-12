@@ -3,6 +3,7 @@ import type { Problems } from '../boxes/boxProblems'
 import type { GuestData, MapNode } from '../mapTypes'
 import { COLUMN_X, guestId, totalTraffic } from './mapIds'
 import { ROW_GAP } from './spread'
+import { vlanBadge } from './vlans'
 
 function guestData(guest: Guest, problems: Problems): GuestData {
   return {
@@ -15,6 +16,7 @@ function guestData(guest: Guest, problems: Problems): GuestData {
     ip: guest.nics.find((nic) => nic.ip)?.ip ?? null,
     tags: guest.tags,
     traffic: null,
+    vlans: vlanBadge(guest.nics),
     problem: problems.guest(guest.id),
   }
 }

@@ -36,6 +36,8 @@ export interface GuestData extends Record<string, unknown> {
   tags: string[]
   /** Only for a guest in a group, which has no line of its own to show it on. */
   traffic: number | null
+  /** All its VLANs, for a guest on more than one. */
+  vlans: string | null
   problem: BoxProblem | null
 }
 
@@ -51,6 +53,8 @@ export interface TrafficData extends Record<string, unknown> {
   bitsPerSecond: number | null
   vlan: number | null
   isActive: boolean
+  /** A card that carries several VLANs. */
+  isTrunk?: boolean
   /** Outside what the person is looking at. */
   isFaded?: boolean
 }

@@ -137,6 +137,16 @@ describe('grouping and hiding', () => {
     })
   })
 
+  it('puts a guest with a trunk card in a group of its own', () => {
+    const [first, ...rest] = school.guests
+    const router = { ...first, nics: [{ bridge: 'vmbr0', vlan: null, ip: null, trunks: '10;20' }] }
+    const graph = buildMap({ ...school, guests: [router, ...rest] }, { groupBy: 'vlan', hideStopped: false })
+    const box = graph.nodes.find((node) => node.id === `guest:${router.id}`)
+    expect(box?.parentId).toContain(':Trunk')
+    expect(box?.data.vlans).toBe('Trunk 10 · 20')
+    expect(graph.edges.find((edge) => edge.target === box?.parentId)?.data?.isTrunk).toBe(true)
+  })
+
   it('groups by tag as well', () => {
     const titles = buildMap(school, { groupBy: 'tag', hideStopped: false }).nodes.filter((node) => node.type === 'guestGroup').map((node) => node.data.title)
     expect(titles).toContain('Zonder tag')

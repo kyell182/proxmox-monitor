@@ -54,7 +54,8 @@ dat netwerk nooit. Zie [docs/agent.md](docs/agent.md).
 
 Wijs een blok aan voor de details; wat er niet bij hoort, vervaagt. Een lijn toont het VLAN en het verkeer:
 hoe drukker, hoe dikker de lijn en hoe sneller de stippen. Je kan zoeken op naam, tag of adres, gasten
-groeperen per VLAN of tag en uitgeschakelde verbergen. De paarse bogen tonen welke gasten met
+groeperen per VLAN of tag en uitgeschakelde verbergen. Een gast op meerdere VLAN's toont ze allemaal; een kaart met
+`trunks=` in Proxmox heet **Trunk**. De paarse bogen tonen welke gasten met
 elkaar praten; daarvoor is de optionele [teller](docs/agent.md) op de Proxmox-host nodig.
 
 ### Hardware
@@ -70,6 +71,28 @@ Elk scherm krijgt een eigen link en toont alleen wat je ervoor koos, zonder inlo
 nieuwe link maakt de oude ongeldig.
 
 ![Een tv-scherm met de locaties en hun servers](docs/screenshots/tv-screen.png)
+
+## Voorbeeld: een bedrijf
+
+Een verzonnen bedrijf met drie servers, 33 VM's en containers en zes VLAN's.
+
+![Overzicht met zes problemen, het ernstigste bovenaan](docs/screenshots/bedrijf-overzicht.png)
+
+| Kaart per VLAN | Kaart per tag |
+|---|---|
+| <img src="docs/screenshots/bedrijf-kaart-vlan.png" alt="Drie servers met hun gasten in een vak per VLAN" width="420"> | <img src="docs/screenshots/bedrijf-kaart-tag.png" alt="Dezelfde servers met hun gasten in een vak per tag, uitgeschakelde verborgen" width="240"> |
+
+**Zoeken:** `erp-db` komt in beeld, samen met de machines waarmee het praat.
+
+![De kaart ingezoomd op erp-db, de rest is vervaagd](docs/screenshots/bedrijf-zoeken.png)
+
+**Een server aanwijzen:** alleen wat bij die server hoort blijft helder.
+
+<img src="docs/screenshots/bedrijf-server.png" alt="Server pve-02 met zijn kaartje en zijn gasten, de andere servers vervaagd" width="640">
+
+**Hardware:** een schijf met vervangen blokken, een bijna volle back-uppool en twee VM's zonder back-up.
+
+<img src="docs/screenshots/bedrijf-hardware.png" alt="Schijven, pools en back-ups van het bedrijf" width="640">
 
 ## E-mailmeldingen
 

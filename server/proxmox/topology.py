@@ -37,7 +37,7 @@ def parse_nic(value: str, addresses: dict[str, str] | None = None) -> Nic | None
         return None
     tag = options.get("tag")
     ip = static_ip(options.get("ip")) or (addresses or {}).get(options.get("name", ""))
-    return Nic(bridge=bridge, vlan=int(tag) if tag and tag.isdigit() else None, ip=ip)
+    return Nic(bridge=bridge, vlan=int(tag) if tag and tag.isdigit() else None, ip=ip, trunks=options.get("trunks") or None)
 
 
 def parse_nics(config: dict, addresses: dict[str, str] | None = None) -> list[Nic]:

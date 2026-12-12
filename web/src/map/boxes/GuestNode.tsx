@@ -5,9 +5,10 @@ import { NodeIcon } from './NodeIcon'
 import { ProblemBadge } from './ProblemBadge'
 
 function GuestTags({ guest }: { guest: GuestData }) {
-  if (!guest.alwaysOn && guest.tags.length === 0) return null
+  if (!guest.alwaysOn && !guest.vlans && guest.tags.length === 0) return null
   return (
     <span className="map-node__tags">
+      {guest.vlans && <span className="map-tag map-tag--vlan">{guest.vlans}</span>}
       {guest.alwaysOn && <span className="map-tag map-tag--locked">🔒 altijd aan</span>}
       {guest.tags.map((tag) => <span key={tag} className="map-tag">{tag}</span>)}
     </span>

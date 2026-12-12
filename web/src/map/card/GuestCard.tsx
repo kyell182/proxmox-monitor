@@ -1,6 +1,7 @@
 import { formatPercent, formatRate, formatUptime } from '../../shared/formatFigures'
 import type { Guest, Site } from '../../sites/site'
 import { findProblems } from '../boxes/boxProblems'
+import { trunkList, vlanList } from '../build/vlans'
 import { FactList } from './FactList'
 import { CardHead } from './CardHead'
 import { CardProblems } from './CardProblems'
@@ -25,7 +26,8 @@ function GuestPeers({ site, guest }: { site: Site; guest: Guest }) {
 function guestRows(guest: Guest): [string, string | null][] {
   const isRunning = guest.status === 'running'
   const addresses = guest.nics.flatMap((nic) => (nic.ip ? [nic.ip] : []))
-  const vlans = guest.nics.flatMap((nic) => (nic.vlan === null ? [] : [nic.vlan]))
+  const trunk = trunkList(guest.nics)
+  const isTagged = guest.nics.some((nic) => nic.vlan !== null)
   return [
     ['Server', guest.node],
     ['Staat aan', isRunning ? formatUptime(guest.uptimeSeconds) : null],
@@ -34,7 +36,7 @@ function guestRows(guest: Guest): [string, string | null][] {
     // Proxmox reports 0 for a VM without guest agent, which would read as an empty disk.
     ['Schijf', guest.disk > 0 ? `${formatPercent(guest.disk)} vol` : 'onbekend'],
     ['IP-adres', addresses.join(', ') || null],
-    ['VLAN', vlans.join(', ') || null],
+    ['VLAN', trunk ? `trunk ${trunk}` : isTagged ? vlanList(guest.nics) : null],
   ]
 }
 

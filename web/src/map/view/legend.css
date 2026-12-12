@@ -34,6 +34,10 @@
   border-color: #d97706;
 }
 
+.map-legend__sample--trunk {
+  border-color: var(--accent);
+}
+
 .map-legend__sample--flow {
   border-color: var(--flow-alt);
 }

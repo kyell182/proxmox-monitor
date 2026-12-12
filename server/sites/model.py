@@ -9,6 +9,8 @@ class Nic(ApiModel):
     bridge: str
     vlan: int | None = None
     ip: str | None = None
+    # The VLANs a trunk card lets through, as Proxmox writes them: `10;20;30`.
+    trunks: str | None = None
 
 
 class Bridge(ApiModel):
