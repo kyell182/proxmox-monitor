@@ -1,0 +1,58 @@
+import { PANELS, type ScreenSettings } from '../../screens/screen'
+import { CheckList } from './CheckList'
+
+const ROTATIONS = [
+  { seconds: 0, label: 'Alles tegelijk' },
+  { seconds: 10, label: 'Om de 10 seconden' },
+  { seconds: 20, label: 'Om de 20 seconden' },
+  { seconds: 60, label: 'Om de minuut' },
+]
+const ZOOMS = [100, 125, 150, 200]
+
+interface ScreenFieldsProps {
+  fields: ScreenSettings
+  locations: { id: string; name: string }[]
+  onChange: (changes: Partial<ScreenSettings>) => void
+}
+
+function Display({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
+  return (
+    <div className="form-grid">
+      <label>
+        Wisselen
+        <select value={fields.rotateSeconds} onChange={(event) => onChange({ rotateSeconds: Number(event.target.value) })}>
+          {ROTATIONS.map(({ seconds, label }) => <option key={seconds} value={seconds}>{label}</option>)}
+        </select>
+      </label>
+      <label>
+        Grootte
+        <select value={fields.zoomPercent} onChange={(event) => onChange({ zoomPercent: Number(event.target.value) })}>
+          {ZOOMS.map((zoom) => <option key={zoom} value={zoom}>{zoom}%</option>)}
+        </select>
+      </label>
+      <label>
+        Kleuren
+        <select value={fields.theme} onChange={(event) => onChange({ theme: event.target.value as ScreenSettings['theme'] })}>
+          <option value="dark">Donker</option>
+          <option value="light">Licht</option>
+        </select>
+      </label>
+    </div>
+  )
+}
+
+export function ScreenFields({ fields, locations, onChange }: ScreenFieldsProps) {
+  return (
+    <>
+      <label>Naam<input required maxLength={60} value={fields.name} placeholder="Tv in de gang" onChange={(event) => onChange({ name: event.target.value })} /></label>
+      <CheckList legend="Wat staat erop" options={PANELS} chosen={fields.panels} onChange={(panels) => onChange({ panels })} />
+      <CheckList
+        legend="Welke locaties (niets aangevinkt = allemaal)"
+        options={locations.map((location) => ({ key: location.id, label: location.name }))}
+        chosen={fields.siteIds}
+        onChange={(siteIds) => onChange({ siteIds })}
+      />
+      <Display fields={fields} onChange={onChange} />
+    </>
+  )
+}

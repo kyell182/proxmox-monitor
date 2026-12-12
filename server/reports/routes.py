@@ -2,11 +2,10 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
 from history.point import HistoryPoint
 from history.routes import Timeframe
+from shared.tokens import bearer_token
 from sites.model import ApiModel, Flow, Site
 
 router = APIRouter(prefix="/api/agent")
-
-BEARER = "bearer "
 
 
 class FlowReport(ApiModel):
@@ -16,7 +15,7 @@ class FlowReport(ApiModel):
 
 def reporting_site(request: Request, authorization: str | None = Header(default=None)) -> str:
     """The site this token may report for. Agents cannot log in through a browser, so the token is their login."""
-    token = authorization[len(BEARER):].strip() if authorization and authorization.lower().startswith(BEARER) else ""
+    token = bearer_token(authorization)
     site_id = request.app.state.token_store.site_for(token) if token else None
     if site_id is None:
         raise HTTPException(status_code=401, detail="Ongeldig token", headers={"WWW-Authenticate": "Bearer"})

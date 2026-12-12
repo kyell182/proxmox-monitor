@@ -1,4 +1,4 @@
-"""Puts together everything that is configured in the browser: Proxmox connections and agent tokens."""
+"""Puts together everything that is configured in the browser: Proxmox connections, agent tokens and screens."""
 
 from pathlib import Path
 
@@ -13,6 +13,9 @@ from reports.agent_source import AgentSource
 from reports.routes import router as agent_router
 from reports.token_routes import router as token_router
 from reports.token_store import TokenStore
+from screens.settings_routes import router as screen_settings_router
+from screens.store import ScreenStore
+from screens.view_routes import router as screen_view_router
 from shared.database import Database
 from shared.secret_cipher import SecretCipher, load_or_create_key
 from shared.settings import ProxmoxSettings, Settings
@@ -42,7 +45,8 @@ def add_management(app: FastAPI, settings: Settings) -> tuple[ConnectionsSource,
     app.state.connection_service = service
     app.state.environment_connections = environment
     app.state.token_store = tokens
+    app.state.screen_store = ScreenStore(database)
     app.state.agent_source = agents
-    for router in (connections_router, token_router, agent_router):
+    for router in (connections_router, token_router, agent_router, screen_settings_router, screen_view_router):
         app.include_router(router)
     return ConnectionsSource(repository, service), agents

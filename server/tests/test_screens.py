@@ -1,0 +1,68 @@
+import asyncio
+
+import pytest
+from fastapi.testclient import TestClient
+
+from auth.dependencies import current_user
+from auth.user import SessionUser
+from main import create_app
+from shared.settings import load_settings
+from sites.demo_source import DemoSource
+
+WANTED = {"name": "Gang", "panels": ["attention", "map"], "siteIds": [], "rotateSeconds": 20}
+
+
+@pytest.fixture
+def app(tmp_path):
+    env = {"SOURCE": "demo", "DATA_DIR": str(tmp_path), "ENCRYPTION_KEY_FILE": str(tmp_path / "secret.key")}
+    return create_app(load_settings(env))
+
+
+def linked_screen(client, **changes):
+    screen = client.post("/api/settings/screens", json={**WANTED, **changes}).json()
+    token = client.post(f"/api/settings/screens/{screen['id']}/link").json()["token"]
+    return screen["id"], {"Authorization": f"Bearer {token}"}
+
+
+def test_a_screen_reads_its_data_with_its_link_and_no_login(app):
+    client = TestClient(app)
+    _, headers = linked_screen(client)
+    asyncio.run(app.state.snapshot.refresh())
+    app.dependency_overrides[current_user] = lambda: (_ for _ in ()).throw(AssertionError("no login for a screen"))
+    body = client.get("/api/screen", headers=headers).json()
+    assert body["screen"]["name"] == "Gang" and [site["id"] for site in body["sites"]] == ["demo"]
+
+
+def test_a_screen_only_sees_its_own_locations(app):
+    client = TestClient(app)
+    _, headers = linked_screen(client, siteIds=["elsewhere"])
+    asyncio.run(app.state.snapshot.refresh())
+    assert client.get("/api/screen", headers=headers).json()["sites"] == []
+    assert client.get("/api/screen/history/demo", headers=headers).status_code == 404
+
+
+def test_without_a_valid_link_there_is_nothing(app):
+    client = TestClient(app)
+    assert client.get("/api/screen").status_code == 401
+    assert client.get("/api/screen", headers={"Authorization": "Bearer wrong"}).status_code == 401
+
+
+def test_a_new_link_or_removing_the_screen_stops_the_old_link(app):
+    client = TestClient(app)
+    screen_id, old = linked_screen(client)
+    client.post(f"/api/settings/screens/{screen_id}/link")
+    assert client.get("/api/screen", headers=old).status_code == 401
+    assert client.delete(f"/api/settings/screens/{screen_id}").status_code == 204
+    assert client.get("/api/settings/screens").json() == []
+
+
+def test_changing_a_screen_keeps_its_link(app):
+    client = TestClient(app)
+    screen_id, headers = linked_screen(client)
+    assert client.put(f"/api/settings/screens/{screen_id}", json={**WANTED, "name": "Lokaal"}).status_code == 200
+    assert client.get("/api/screen", headers=headers).json()["screen"]["name"] == "Lokaal"
+
+
+def test_a_viewer_cannot_make_screen_links(app):
+    app.dependency_overrides[current_user] = lambda: SessionUser(username="v", name="V", role="viewer")
+    assert TestClient(app).post("/api/settings/screens", json=WANTED).status_code == 403

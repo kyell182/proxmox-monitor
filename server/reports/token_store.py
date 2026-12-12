@@ -1,20 +1,14 @@
-import hashlib
-import secrets
 import time
 from typing import Callable
 
 from shared.database import Database
+from shared.tokens import hash_token, new_token
 
 SITE_ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,39}$"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS agent_tokens (site_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, created_at INTEGER NOT NULL)
 """
-
-
-def hash_token(token: str) -> str:
-    """Only this hash is stored, so a leaked database cannot be used to report."""
-    return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
 class TokenStore:
@@ -34,7 +28,7 @@ class TokenStore:
 
     def create(self, site_id: str) -> str:
         """The new token. It is returned only here and cannot be read back later."""
-        token = secrets.token_urlsafe(32)
+        token = new_token()
         with self._database.connect() as connection:
             connection.execute("INSERT INTO agent_tokens VALUES (?, ?, ?)", (site_id, hash_token(token), int(self._clock())))
         return token

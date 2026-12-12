@@ -1,5 +1,6 @@
 import { AgentsSection } from './agents/AgentsSection'
 import { ConnectionsSection } from './connections/ConnectionsSection'
+import { ScreensSection } from './screens/ScreensSection'
 import './settings.css'
 
 export function SettingsPage({ onBack }: { onBack: () => void }) {
@@ -9,6 +10,7 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
       <h1>Instellingen</h1>
       <ConnectionsSection />
       <AgentsSection />
+      <ScreensSection />
     </div>
   )
 }

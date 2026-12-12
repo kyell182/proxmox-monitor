@@ -6,11 +6,16 @@ import '@fontsource/ibm-plex-mono/400.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { followAddress } from './screens/followAddress'
+import { screenTokenFrom } from './screens/screen'
+import { ScreenView } from './screens/ScreenView'
 import './styles/theme.css'
 import './styles/base.css'
 
+// A link with a screen key opens the screen itself, without login or menu.
+const screenToken = screenTokenFrom(window.location.hash)
+followAddress(screenToken, () => window.location.reload())
+
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+  <StrictMode>{screenToken ? <ScreenView token={screenToken} /> : <App />}</StrictMode>,
 )

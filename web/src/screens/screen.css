@@ -1,0 +1,41 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.screen__page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.screen__title {
+  font-size: 20px;
+}
+
+.screen__turn {
+  position: fixed;
+  top: 8px;
+  right: 16px;
+}
+
+/* Nobody operates a screen on the wall, so what can be clicked is left out or does nothing. */
+.screen__page {
+  pointer-events: none;
+}
+
+.screen .actions,
+.screen .react-flow__panel,
+.screen .react-flow__controls {
+  display: none;
+}
+
+.screen__unzoomed .card__head {
+  display: none;
+}
+
+.screen__unzoomed .traffic-map__canvas {
+  height: 75vh;
+}
