@@ -1,5 +1,6 @@
 from proxmox.rates import Rates
-from sites.model import ClusterNode, Guest, Site, Storage
+from proxmox.topology import Topology
+from sites.model import ClusterNode, Guest, Nic, Site, Storage
 
 GUEST_TYPES = {"qemu": "vm", "lxc": "container"}
 
@@ -22,7 +23,7 @@ def _node(resource: dict) -> ClusterNode:
     )
 
 
-def _guest(resource: dict, rates: Rates, always_on_tag: str) -> Guest:
+def _guest(resource: dict, rates: Rates, always_on_tag: str, nics: list[Nic]) -> Guest:
     is_running = resource.get("status") == "running"
     down, up = rates.get(resource["id"], (0.0, 0.0))
     return Guest(
@@ -37,6 +38,7 @@ def _guest(resource: dict, rates: Rates, always_on_tag: str) -> Guest:
         download_bits_per_second=down if is_running else 0.0,
         upload_bits_per_second=up if is_running else 0.0,
         always_on=always_on_tag in _tags(resource),
+        nics=nics,
     )
 
 
@@ -58,7 +60,10 @@ def _of_type(resources: list[dict], kind: str) -> list[dict]:
     return [resource for resource in resources if resource.get("type") == kind]
 
 
-def translate(resources: list[dict], rates: Rates, site_id: str, site_name: str, always_on_tag: str) -> Site:
+def translate(
+    resources: list[dict], rates: Rates, site_id: str, site_name: str, always_on_tag: str, topology: Topology | None = None
+) -> Site:
+    topology = topology or Topology()
     guests = [r for r in resources if r.get("type") in GUEST_TYPES and not r.get("template")]
     return Site(
         id=site_id,
@@ -67,5 +72,6 @@ def translate(resources: list[dict], rates: Rates, site_id: str, site_name: str,
         seconds_since_report=0,
         nodes=[_node(r) for r in _of_type(resources, "node")],
         storage=_storages(_of_type(resources, "storage")),
-        guests=[_guest(r, rates, always_on_tag) for r in guests],
+        guests=[_guest(r, rates, always_on_tag, topology.nics.get(r["id"], [])) for r in guests],
+        bridges=topology.bridges,
     )

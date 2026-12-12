@@ -37,5 +37,15 @@ class ProxmoxClient:
         response.raise_for_status()
         return response.json()["data"]
 
+    async def node_network(self, node: str) -> list[dict]:
+        response = await self._http.get(f"/nodes/{node}/network")
+        response.raise_for_status()
+        return response.json()["data"]
+
+    async def guest_config(self, node: str, kind: str, vmid: int) -> dict:
+        response = await self._http.get(f"/nodes/{node}/{kind}/{vmid}/config")
+        response.raise_for_status()
+        return response.json()["data"]
+
     async def close(self) -> None:
         await self._http.aclose()

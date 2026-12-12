@@ -48,3 +48,15 @@ def test_shared_storage_is_listed_once():
 def test_json_uses_camel_case():
     payload = build_site().model_dump(by_alias=True)
     assert "agentOnline" in payload and "uptimeSeconds" in payload["nodes"][0]
+
+
+def test_guest_gets_its_network_cards_and_site_its_bridges():
+    from proxmox.topology import Topology
+    from sites.model import Bridge, Nic
+
+    bridge = Bridge(id="pve1/vmbr0", name="vmbr0", node="pve1", ports=["nic0"])
+    guest_id = next(r["id"] for r in RESOURCES if r.get("type") == "lxc")
+    topology = Topology(bridges=[bridge], nics={guest_id: [Nic(bridge="vmbr0", vlan=10)]})
+    site = translate(RESOURCES, {}, "home", "Home", "always-on", topology)
+    assert site.bridges == [bridge]
+    assert next(g for g in site.guests if g.id == guest_id).nics[0].vlan == 10

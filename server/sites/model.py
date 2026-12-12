@@ -10,6 +10,19 @@ class ApiModel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
+class Nic(ApiModel):
+    bridge: str
+    vlan: int | None = None
+
+
+class Bridge(ApiModel):
+    id: str
+    name: str
+    node: str
+    ports: list[str]
+    address: str | None = None
+
+
 class Guest(ApiModel):
     id: str
     name: str
@@ -22,6 +35,7 @@ class Guest(ApiModel):
     download_bits_per_second: float
     upload_bits_per_second: float
     always_on: bool
+    nics: list[Nic] = []
 
 
 class ClusterNode(ApiModel):
@@ -47,3 +61,4 @@ class Site(ApiModel):
     nodes: list[ClusterNode]
     storage: list[Storage]
     guests: list[Guest]
+    bridges: list[Bridge] = []
