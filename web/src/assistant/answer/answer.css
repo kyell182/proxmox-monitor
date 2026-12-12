@@ -1,0 +1,65 @@
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.answer__title {
+  margin-top: 4px;
+  color: var(--accent);
+}
+
+.answer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.answer__list .answer__line {
+  padding: 8px 10px;
+  border-left: 3px solid var(--neutral-line);
+  border-radius: 8px;
+  background: var(--neutral-soft);
+}
+
+.answer .answer__line--error {
+  padding: 8px 10px;
+  border-left: 3px solid var(--danger);
+  border-radius: 8px;
+  background: var(--danger-soft);
+}
+
+.answer .answer__line--warning {
+  padding: 8px 10px;
+  border-left: 3px solid var(--warn);
+  border-radius: 8px;
+  background: var(--warn-soft);
+}
+
+.answer .answer__line--ok {
+  padding: 8px 10px;
+  border-left: 3px solid var(--ok);
+  border-radius: 8px;
+  background: var(--neutral-soft);
+}
+
+.answer__label {
+  margin-right: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.answer__label--error {
+  color: var(--danger);
+}
+
+.answer__label--warning {
+  color: var(--warn-text);
+}
+
+.answer__label--ok {
+  color: var(--ok);
+}

@@ -21,6 +21,7 @@ De monitor **leest alleen** uit Proxmox en verandert daar nooit iets.
 | Echt in gebruik nemen | [Echt gebruiken](#echt-gebruiken) · [docs/beheerder.md](docs/beheerder.md) (Traefik en Authentik) |
 | Een school of klant koppelen | [docs/agent.md](docs/agent.md) |
 | Vragen stellen via Claude | [docs/mcp.md](docs/mcp.md) |
+| Vragen stellen in de webpagina | [docs/assistent.md](docs/assistent.md) |
 | Veiligheid en beperkingen | [Beveiliging](#beveiliging) · [Niet beschikbaar](#niet-beschikbaar) |
 | Aan de code werken | [Waar staat wat](#waar-staat-wat) · [Ontwikkelen](#ontwikkelen) |
 
@@ -217,6 +218,7 @@ npm run dev          # http://localhost:5174
 | [docs/beheerder.md](docs/beheerder.md) | De beheerder van een bestaande Traefik en Authentik |
 | [docs/agent.md](docs/agent.md) | Een locatie in een ander netwerk koppelen, en de teller voor wie met wie praat |
 | [docs/mcp.md](docs/mcp.md) | Claude vragen laten beantwoorden over de locaties (MCP) |
+| [docs/assistent.md](docs/assistent.md) | De knop Assistent, met een eigen AI-model |
 | [docs/screenshots/](docs/screenshots/) | De afbeeldingen van deze README |
 
 ### Instellen en starten
@@ -246,6 +248,7 @@ npm run dev          # http://localhost:5174
 | [server/connections/](server/connections/) | Proxmox-verbindingen die je in de browser toevoegt |
 | [server/reports/](server/reports/) · [server/agent/](server/agent/) | Meldingen ontvangen · het programma dat ze stuurt |
 | [server/screens/](server/screens/) | Links voor tv en tweede scherm |
+| [server/assistant/](server/assistant/) · [web/src/assistant/](web/src/assistant/) | De assistent in de webpagina |
 | [server/mcp_endpoint/](server/mcp_endpoint/) | Vragen van Claude beantwoorden (`/mcp`) |
 | [server/auth/](server/auth/) | Inloggen en rollen |
 | [server/tests/](server/tests/) | Tests van de server |

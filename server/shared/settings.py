@@ -1,6 +1,8 @@
 from dataclasses import dataclass
+from ipaddress import ip_address
 from pathlib import Path
 from typing import Mapping
+from urllib.parse import urlparse
 
 SOURCE_DEMO = "demo"
 SOURCE_PROXMOX = "proxmox"
@@ -43,6 +45,14 @@ class OidcSettings:
 
 
 @dataclass(frozen=True)
+class AssistantSettings:
+    # An OpenAI-compatible API, for example `https://ai.school.example/v1`.
+    url: str
+    model: str
+    key: str = ""
+
+
+@dataclass(frozen=True)
 class Settings:
     source: str
     refresh_seconds: float
@@ -53,6 +63,8 @@ class Settings:
     key_file: str = DEFAULT_KEY_FILE
     # Lets a program without a browser read the sites. Without it only a login does.
     read_key: str | None = None
+    # The AI model behind the Assistant button. Without it there is no button.
+    assistant: AssistantSettings | None = None
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -123,6 +135,29 @@ def _load_read_key(env: Mapping[str, str]) -> str | None:
     return key or None
 
 
+def _is_private_host(host: str) -> bool:
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        return ip_address(host).is_private
+    except ValueError:
+        return False
+
+
+def _load_assistant(env: Mapping[str, str]) -> AssistantSettings | None:
+    # Documentation of a gateway often shows the full address of one call; only the start is needed.
+    url = env.get("AI_URL", "").strip().rstrip("/").removesuffix("/chat/completions")
+    if not url:
+        return None
+    model = env.get("AI_MODEL", "").strip()
+    if not model:
+        raise ValueError("AI_MODEL is required when AI_URL is set")
+    parsed = urlparse(url)
+    if parsed.scheme != "https" and not (parsed.scheme == "http" and _is_private_host(parsed.hostname or "")):
+        raise ValueError("AI_URL must start with https:// (http is only allowed inside the own network)")
+    return AssistantSettings(url, model, env.get("AI_KEY", "").strip())
+
+
 def load_settings(env: Mapping[str, str]) -> Settings:
     source = env.get("SOURCE", SOURCE_DEMO).strip().lower()
     if source not in SOURCES:
@@ -137,4 +172,5 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         data_dir=env.get("DATA_DIR", "").strip() or DEFAULT_DATA_DIR,
         key_file=env.get("ENCRYPTION_KEY_FILE", "").strip() or DEFAULT_KEY_FILE,
         read_key=_load_read_key(env),
+        assistant=_load_assistant(env),
     )

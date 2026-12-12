@@ -1,0 +1,47 @@
+# De assistent in de webpagina
+
+Met de knop **Assistent** bovenaan stel je vragen in gewone taal, zoals "is er iets mis?" of "welke VM's staan
+uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een AI-cluster van school.
+
+- Hij **leest alleen**. Er wordt niets uitgevoerd in de monitor of in Proxmox.
+- Alleen beheerders zien de knop, en op een tv-scherm staat hij niet.
+- Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is
+  de standaard.
+- Gesprekken worden niet bewaard: na het herladen van de pagina is het venster leeg.
+- Er zijn hoogstens 60 vragen per uur.
+
+## Instellen
+
+Nodig is een server met een **OpenAI-compatibele API** (LiteLLM, vLLM, Ollama, ...) en een model dat
+**tool calling** kan. Zonder dat kan het model de gegevens niet opzoeken.
+
+Zet in `server/.env` en start de monitor opnieuw:
+
+```
+AI_URL=https://adres-van-de-ai-server/v1
+AI_MODEL=naam-van-het-model
+AI_KEY=de-sleutel
+```
+
+Zonder `AI_URL` is er geen knop. `http://` mag alleen binnen het eigen netwerk. De sleutel blijft op de server
+en komt nooit in de browser.
+
+Gebruikt de AI-server virtuele sleutels (LiteLLM), maak dan een aparte sleutel voor de monitor met een budget, en
+sta alleen de modellen toe die gebruikt mogen worden. Een gateway kan ook modellen van externe aanbieders
+bevatten: die kosten geld en de gegevens verlaten dan de eigen server.
+
+## Welke gegevens gaan naar het model
+
+Alleen wat nodig is om te antwoorden: namen van locaties, servers, VM's en containers, hun status en belasting,
+opslag, meldingen, schijven en back-ups. IP-adressen en serienummers worden weggelaten. De AI-server kan vragen
+en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of klant gebruikt.
+
+## Werkt het niet?
+
+| Melding | Oplossing |
+|---|---|
+| Geen knop | `AI_URL` ontbreekt, de monitor is niet opnieuw gestart, of je bent geen beheerder |
+| Stuurt door naar een aanmeldpagina | `AI_URL` is de beheerpagina achter een login; gebruik het adres van de API |
+| Weigerde de vraag (HTTP 401) | De sleutel klopt niet of mag dit model niet gebruiken |
+| Weigerde de vraag (HTTP 404) | Controleer `AI_URL` (vaak eindigt die op `/v1`) en `AI_MODEL` |
+| Niet bereikbaar | De monitor kan de AI-server niet bereiken, bijvoorbeeld van buiten het schoolnetwerk |

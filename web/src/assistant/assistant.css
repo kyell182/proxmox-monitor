@@ -1,0 +1,82 @@
+.assistant {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  width: min(480px, calc(100vw - 32px));
+  height: min(680px, calc(100vh - 96px));
+  border-color: var(--accent);
+  border-top-width: 4px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.assistant__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.assistant__header h2 {
+  color: var(--accent);
+}
+
+.assistant__header select {
+  min-width: 0;
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.assistant__header button {
+  margin-left: auto;
+}
+
+.assistant__messages {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+.assistant__examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.assistant__message--user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 14px 14px 4px 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.assistant__status {
+  color: var(--accent);
+  animation: assistant-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes assistant-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assistant__status {
+    animation: none;
+  }
+}
+
+.assistant__form {
+  display: flex;
+  gap: 8px;
+}
