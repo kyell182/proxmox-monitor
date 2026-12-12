@@ -35,7 +35,7 @@ De groepen komen mee via de standaardscope `profile`; er is geen extra mapping n
 ## 2. Wat je instelt in Traefik
 
 De container sluit aan op een bestaand Docker-netwerk van Traefik en krijgt daar zijn labels. Je hoeft geen
-bestand van Traefik aan te passen. Ik heb van je nodig:
+bestand van Traefik aan te passen. Daarvoor zijn deze gegevens nodig:
 
 | Gegeven | Voorbeeld |
 |---|---|
@@ -62,7 +62,7 @@ De container moet uitgaand kunnen bereiken:
 
 Er komt niets binnen behalve via Traefik.
 
-## 4. Wat je mij teruggeeft
+## 4. Wat je doorgeeft aan wie de monitor installeert
 
 | Gegeven | Hoe |
 |---|---|

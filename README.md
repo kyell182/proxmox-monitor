@@ -11,17 +11,17 @@ De monitor **leest alleen** uit Proxmox en verandert daar nooit iets.
 
 ## Inhoud
 
-| Ik wil | Ga naar |
+| Onderwerp | Waar |
 |---|---|
-| weten wat de monitor doet | [Wat het doet](#wat-het-doet) · [Hoe het in elkaar zit](#hoe-het-in-elkaar-zit) |
-| zien hoe het eruitziet | [Kaart, hardware en schermen](#van-dichtbij) · [Voorbeeld van een bedrijf](#voorbeeld-een-bedrijf) |
-| meldingen per mail | [E-mailmeldingen](#e-mailmeldingen) · [Tags in Proxmox](#tags-in-proxmox) |
-| hem installeren vanaf een lege machine | [docs/installatie.md](docs/installatie.md) |
-| hem even uitproberen | [Uitproberen](#uitproberen) |
-| hem echt gaan gebruiken | [Echt gebruiken](#echt-gebruiken) · [docs/beheerder.md](docs/beheerder.md) (Traefik en Authentik) |
-| een school of klant koppelen | [docs/agent.md](docs/agent.md) |
-| weten wat veilig is en wat niet kan | [Beveiliging](#beveiliging) · [Niet beschikbaar](#niet-beschikbaar) |
-| aan de code werken | [Waar staat wat](#waar-staat-wat) · [Ontwikkelen](#ontwikkelen) |
+| Wat de monitor doet | [Wat het doet](#wat-het-doet) · [Hoe het in elkaar zit](#hoe-het-in-elkaar-zit) |
+| Hoe het eruitziet | [Kaart, hardware en schermen](#van-dichtbij) · [Voorbeeld van een bedrijf](#voorbeeld-een-bedrijf) |
+| Meldingen per mail | [E-mailmeldingen](#e-mailmeldingen) · [Tags in Proxmox](#tags-in-proxmox) |
+| Installeren vanaf een lege machine | [docs/installatie.md](docs/installatie.md) |
+| Even uitproberen | [Uitproberen](#uitproberen) |
+| Echt in gebruik nemen | [Echt gebruiken](#echt-gebruiken) · [docs/beheerder.md](docs/beheerder.md) (Traefik en Authentik) |
+| Een school of klant koppelen | [docs/agent.md](docs/agent.md) |
+| Veiligheid en beperkingen | [Beveiliging](#beveiliging) · [Niet beschikbaar](#niet-beschikbaar) |
+| Aan de code werken | [Waar staat wat](#waar-staat-wat) · [Ontwikkelen](#ontwikkelen) |
 
 ## Wat het doet
 
