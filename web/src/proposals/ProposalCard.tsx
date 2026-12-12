@@ -4,7 +4,7 @@ import type { Decision, Proposal } from './proposalsApi'
 const STATES: Record<Proposal['state'], string> = {
   waiting: 'Wacht op jou',
   running: 'Bezig…',
-  done: 'Aangemaakt',
+  done: 'Uitgevoerd',
   failed: 'Mislukt',
   rejected: 'Afgewezen',
   expired: 'Verlopen',
@@ -32,7 +32,7 @@ export function ProposalCard({ proposal, onDecide }: Props) {
       ))}
       {proposal.approvedBy && <p className="muted">Goedgekeurd door {proposal.approvedBy}</p>}
       {proposal.state === 'waiting' && (
-        <DecisionForm needsPassword={proposal.needsPassword} onDecide={(decision) => onDecide(proposal.id, decision)} />
+        <DecisionForm proposal={proposal} onDecide={(decision) => onDecide(proposal.id, decision)} />
       )}
     </article>
   )

@@ -14,7 +14,7 @@ READ_ONLY = ToolAnnotations(read_only_hint=True)
 PROPOSES = ToolAnnotations(read_only_hint=False, destructive_hint=False)
 
 
-async def _answer(call: Awaitable[Any]) -> Any:
+async def answer(call: Awaitable[Any]) -> Any:
     try:
         return await call
     except (Refusal, RuntimeError) as error:
@@ -27,24 +27,24 @@ def add_action_tools(server: MCPServer, service: ActionService) -> None:
     @server.tool(name="sjablonen", annotations=READ_ONLY)
     async def list_templates() -> dict:
         """Waarvan machines gemaakt kunnen worden: klaargemaakte sjablonen en besturingssystemen."""
-        return await _answer(actions.templates())
+        return await answer(actions.templates())
 
     @server.tool(name="stel_kopieen_voor", annotations=PROPOSES)
     async def propose_copies(sjabloon: str, aantal: int, naam: str, geheugen_mb: int | None = None,
                              processors: int | None = None, starten: bool = True) -> dict:
         """Stelt voor om een klaargemaakt sjabloon te kopiëren (namen: naam-01, naam-02, ...). Maakt niets
         aan: een beheerder keurt het voorstel eerst goed in de webpagina."""
-        return await _answer(actions.propose_copies(sjabloon, aantal, naam, geheugen_mb, processors, starten))
+        return await answer(actions.propose_copies(sjabloon, aantal, naam, geheugen_mb, processors, starten))
 
     @server.tool(name="stel_containers_voor", annotations=PROPOSES)
     async def propose_containers(besturingssysteem: str, aantal: int, naam: str, geheugen_mb: int = 1024,
                                  processors: int = 1, schijf_gb: int = 8, vlan: int | None = None, starten: bool = True) -> dict:
         """Stelt voor om nieuwe containers te maken met deze instellingen, vanaf een besturingssysteem zoals
         'debian-13'. Maakt niets aan: een beheerder keurt het voorstel eerst goed en kiest het wachtwoord."""
-        return await _answer(actions.propose_containers(besturingssysteem, aantal, naam, geheugen_mb,
+        return await answer(actions.propose_containers(besturingssysteem, aantal, naam, geheugen_mb,
                                                         processors, schijf_gb, vlan, starten))
 
     @server.tool(name="voorstel_status", annotations=READ_ONLY)
     async def proposal_state(voorstel_id: str) -> dict:
         """Of een voorstel nog wacht, goedgekeurd is en wat er gemaakt is."""
-        return await _answer(actions.state(voorstel_id))
+        return await answer(actions.state(voorstel_id))

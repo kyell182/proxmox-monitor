@@ -1,34 +1,8 @@
-.assistant {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 50;
-  width: min(480px, calc(100vw - 32px));
-  height: min(680px, calc(100vh - 96px));
-  border-color: var(--accent);
-  border-top-width: 4px;
-  font-weight: 400;
-  text-align: left;
-}
-
-.assistant__header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.assistant__header h2 {
-  color: var(--accent);
-}
-
-.assistant__header select {
-  min-width: 0;
+.assistant__model {
+  align-self: flex-start;
+  width: auto;
   min-height: 34px;
   font-size: 13px;
-}
-
-.assistant__header button {
-  margin-left: auto;
 }
 
 .assistant__messages {

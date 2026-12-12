@@ -65,6 +65,8 @@ class ActionSettings:
     template_storage: str
     bridge: str
     ca_file: str | None = None
+    # Turning off a machine with this tag asks to type its name.
+    always_on_tag: str = "always-on"
 
 
 @dataclass(frozen=True)
@@ -191,6 +193,7 @@ def _load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         template_storage=env.get("ACTIONS_TEMPLATE_STORAGE", "").strip() or "local",
         bridge=env.get("ACTIONS_BRIDGE", "").strip() or "vmbr0",
         ca_file=env.get("ACTIONS_CA_FILE", "").strip() or env.get("PROXMOX_CA_FILE", "").strip() or None,
+        always_on_tag=env.get("PROXMOX_ALWAYS_ON_TAG", "").strip() or "always-on",
     )
 
 

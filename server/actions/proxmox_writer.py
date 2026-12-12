@@ -5,12 +5,14 @@ import asyncio
 import httpx
 
 from proxmox.client import build_ssl_context
+from proxmox.topology import static_ip
 from shared.settings import ActionSettings
 
 TIMEOUT_SECONDS = 30.0
 TASK_POLL_SECONDS = 1.0
 TASK_MAX_POLLS = 600
 TASK_LOG_LINES = 200
+ADDRESS_POLLS = 60
 # Proxmox also offers templates for other processors; those do not start on an ordinary server.
 FOREIGN_ARCHITECTURE = "_arm64"
 
@@ -18,6 +20,7 @@ FOREIGN_ARCHITECTURE = "_arm64"
 class ProxmoxWriter:
     def __init__(self, settings: ActionSettings, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self.pool, self.storage, self.bridge = settings.pool, settings.storage, settings.bridge
+        self.always_on_tag = settings.always_on_tag
         self._template_storage = settings.template_storage
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",
@@ -40,6 +43,14 @@ class ProxmoxWriter:
                     found.setdefault(entry["volid"], node)
         return found
 
+    async def privileges(self, vmid: int) -> set[str]:
+        """What this token may do with one machine, however that right was given."""
+        granted = await self._call("GET", f"/access/permissions?path=/vms/{vmid}")
+        return {name for rights in granted.values() for name in rights}
+
+    async def config(self, node: str, kind: str, vmid: int) -> dict:
+        return await self._call("GET", f"/nodes/{node}/{kind}/{vmid}/config")
+
     async def next_id(self) -> int:
         return int(await self._call("GET", "/cluster/nextid"))
 
@@ -55,7 +66,19 @@ class ProxmoxWriter:
         await self._call("PUT", f"/nodes/{node}/{kind}/{vmid}/config", changes)
 
     async def start(self, node: str, kind: str, vmid: int) -> list[str]:
-        return await self._finish(node, await self._call("POST", f"/nodes/{node}/{kind}/{vmid}/status/start"))
+        return await self.power(node, kind, vmid, "start")
+
+    async def power(self, node: str, kind: str, vmid: int, command: str) -> list[str]:
+        return await self._finish(node, await self._call("POST", f"/nodes/{node}/{kind}/{vmid}/status/{command}"))
+
+    async def address(self, node: str, vmid: int) -> str:
+        """The address a running container got, which with DHCP takes a moment."""
+        for _ in range(ADDRESS_POLLS):
+            for card in await self._call("GET", f"/nodes/{node}/lxc/{vmid}/interfaces") or []:
+                if card["name"] != "lo" and (address := static_ip(card.get("inet"))):
+                    return address
+            await asyncio.sleep(TASK_POLL_SECONDS)
+        raise RuntimeError("De container kreeg geen netwerkadres.")
 
     async def close(self) -> None:
         await self._http.aclose()

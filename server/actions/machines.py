@@ -1,0 +1,66 @@
+"""Which existing machines the AI may manage: what the token was given rights on in Proxmox, per
+machine or through its pool, and never one with the protection tag."""
+
+from typing import Literal
+
+from actions.planning import Refusal
+from actions.proxmox_writer import ProxmoxWriter
+from shared.api_model import ApiModel
+
+PROTECTED_TAG = "ai-protected"
+GUEST_KINDS = ("qemu", "lxc")
+
+
+class Machine(ApiModel):
+    vmid: int
+    name: str
+    node: str
+    guest_kind: Literal["qemu", "lxc"]
+
+
+def tags_of(resource: dict) -> list[str]:
+    return resource.get("tags", "").split(";")
+
+
+def guests_in(resources: list[dict]) -> list[dict]:
+    return [item for item in resources if item.get("type") in GUEST_KINDS and not item.get("template")]
+
+
+def _machine(resource: dict) -> Machine:
+    return Machine(vmid=resource["vmid"], name=resource.get("name", str(resource["vmid"])),
+                   node=resource["node"], guest_kind=resource["type"])
+
+
+def _match(resources: list[dict], wanted: str) -> dict:
+    text = wanted.strip().lower()
+    found = [item for item in guests_in(resources) if text in (item.get("name", "").lower(), str(item["vmid"]))]
+    if len(found) == 1:
+        return found[0]
+    if found:
+        raise Refusal(f"Meerdere machines heten '{wanted}'. Gebruik het nummer.")
+    raise Refusal(f"Geen machine '{wanted}' die de AI mag beheren.")
+
+
+async def find_machine(writer: ProxmoxWriter, resources: list[dict], wanted: str,
+                       privileges: tuple[str, ...]) -> tuple[Machine, dict]:
+    resource = _match(resources, wanted)
+    if PROTECTED_TAG in tags_of(resource):
+        raise Refusal(f"'{wanted}' is beschermd met de tag {PROTECTED_TAG}.")
+    if not set(privileges) <= await writer.privileges(resource["vmid"]):
+        raise Refusal(f"De AI heeft in Proxmox geen recht om '{wanted}' te beheren.")
+    return _machine(resource), resource
+
+
+async def manageable(writer: ProxmoxWriter, resources: list[dict]) -> list[dict]:
+    return [
+        item for item in guests_in(resources)
+        if PROTECTED_TAG not in tags_of(item) and "VM.PowerMgmt" in await writer.privileges(item["vmid"])
+    ]
+
+
+async def find_again(writer: ProxmoxWriter, machine: Machine, privileges: tuple[str, ...]) -> dict:
+    """The same machine at the moment of carrying out. A number can be given to another machine."""
+    found, resource = await find_machine(writer, await writer.resources(), str(machine.vmid), privileges)
+    if found != machine:
+        raise Refusal("Er is intussen iets veranderd aan deze machine. Doe het voorstel opnieuw.")
+    return resource

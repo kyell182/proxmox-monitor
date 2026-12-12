@@ -5,6 +5,9 @@ export interface Proposal {
   changes: [string, string][]
   warnings: string[]
   needsPassword: boolean
+  allowsUsername: boolean
+  /** For something risky: the machine name the person has to type. */
+  confirmName: string | null
   askedBy: string
   createdAt: number
   state: 'waiting' | 'running' | 'done' | 'failed' | 'rejected' | 'expired'
@@ -12,7 +15,9 @@ export interface Proposal {
   results: { name: string; vmid: number | null; ok: boolean; message: string }[]
 }
 
-export type Decision = { kind: 'approve'; password: string } | { kind: 'reject' }
+export type Decision =
+  | { kind: 'approve'; username: string; password: string; rootPassword: string; confirmName: string }
+  | { kind: 'reject' }
 
 /** Null when AI actions are off, or this user may not decide about them. */
 export async function fetchProposals(): Promise<Proposal[] | null> {
@@ -27,7 +32,9 @@ export async function sendDecision(id: string, decision: Decision): Promise<void
     method: 'POST',
     // The header tells the server that the click came from this page.
     headers: { 'X-Requested-By': 'proxmox-monitor', 'Content-Type': 'application/json' },
-    body: decision.kind === 'approve' ? JSON.stringify({ password: decision.password }) : undefined,
+    body: decision.kind === 'approve'
+      ? JSON.stringify({ username: decision.username, password: decision.password, rootPassword: decision.rootPassword, confirmName: decision.confirmName })
+      : undefined,
   })
   if (response.ok) return
   const detail = (await response.json().catch(() => null))?.detail

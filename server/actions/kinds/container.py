@@ -5,6 +5,8 @@ from typing import Literal
 from pydantic import Field
 
 from actions import limits
+from actions.answers import Answers
+from actions.backend import Backend
 from actions.planning import Refusal, memory_warnings, numbered_names
 from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
@@ -38,19 +40,45 @@ class ContainerAction(ApiModel):
     def needs_password(self) -> bool:
         return True
 
-    async def make(self, writer: ProxmoxWriter, vmid: int, name: str, password: str) -> list[str]:
-        network = f"name=eth0,bridge={self.bridge},ip=dhcp" + (f",tag={self.vlan}" if self.vlan else "")
-        # Always unprivileged and without mounts or devices: that is the wall to the host.
-        warnings = await writer.create_container(self.node, {
-            "vmid": vmid, "hostname": name, "ostemplate": self.os_template, "pool": writer.pool, "unprivileged": 1,
-            "cores": self.cores, "memory": self.memory_mb, "rootfs": f"{self.storage}:{self.disk_gb}",
-            "net0": network, "password": password,
-            # Newer systems do not work without it; Proxmox itself turns it on for unprivileged containers.
-            "features": "nesting=1",
-        })
+    @property
+    def allows_username(self) -> bool:
+        return self.start
+
+    async def target(self, writer: ProxmoxWriter, name: str) -> int:
+        return await writer.next_id()
+
+    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> list[str]:
+        writer = backend.writer
+        # With a username the machine also gets a key of the monitor, and root only a password when one was typed.
+        key = backend.accounts.new_key() if answers.username else None
+        root_password = answers.root_password if key else answers.password
+        login = {"password": root_password} if root_password else {}
+        if key:
+            login["ssh-public-keys"] = key.export_public_key().decode().strip()
+        warnings = await writer.create_container(self.node, {**self._settings(vmid, name, writer.pool), **login})
         if self.start:
             warnings += await writer.start(self.node, "lxc", vmid)
+        if key:
+            warnings.append(await self._make_user(backend, vmid, key, answers))
         return warnings
+
+    def _settings(self, vmid: int, name: str, pool: str) -> dict:
+        network = f"name=eth0,bridge={self.bridge},ip=dhcp" + (f",tag={self.vlan}" if self.vlan else "")
+        # Always unprivileged and without mounts or devices: that is the wall to the host.
+        return {"vmid": vmid, "hostname": name, "ostemplate": self.os_template, "pool": pool, "unprivileged": 1,
+                "cores": self.cores, "memory": self.memory_mb, "rootfs": f"{self.storage}:{self.disk_gb}",
+                # Newer systems do not work without nesting; Proxmox itself turns it on for unprivileged containers.
+                "net0": network, "features": "nesting=1"}
+
+    async def _make_user(self, backend: Backend, vmid: int, key, answers: Answers) -> str:
+        try:
+            address = await backend.writer.address(self.node, vmid)
+            await backend.accounts.create(address, key, answers.username, answers.password)
+        except Exception as error:  # The container exists by now, which the person has to know.
+            raise RuntimeError(f"De container is aangemaakt, maar de gebruiker niet. Als root beheren: "
+                               f"'pct enter {vmid}' op de server. Reden: {error}") from error
+        root = "root heeft een eigen wachtwoord" if answers.root_password else f"als root beheren: 'pct enter {vmid}' op de server"
+        return f"Gebruiker {answers.username} aangemaakt; {root}."
 
 
 def _short(volume: str) -> str:

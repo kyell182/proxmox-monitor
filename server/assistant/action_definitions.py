@@ -25,4 +25,10 @@ ACTION_DEFINITIONS = [
           {"besturingssysteem": {**TEXT, "description": "Bijvoorbeeld debian-13"}, **SHARED, "schijf_gb": NUMBER, "vlan": NUMBER},
           ["besturingssysteem", "aantal", "naam"]),
     _tool("voorstel_status", "Of een voorstel nog wacht, goedgekeurd is en wat er gemaakt is.", {"voorstel_id": TEXT}, ["voorstel_id"]),
+    _tool("beheerbare_machines", "De bestaande machines die de AI mag voorstellen te beheren.", {}, []),
+    _tool("stel_aan_uit_voor", "Stelt voor om bestaande machines te starten, af te sluiten, te herstarten of hard uit te zetten. Doet niets.",
+          {"machines": {"type": "array", "items": TEXT, "description": "Namen of nummers"},
+           "actie": {**TEXT, "enum": ["starten", "afsluiten", "herstarten", "hard_uitzetten"]}}, ["machines", "actie"]),
+    _tool("stel_wijziging_voor", "Stelt voor om geheugen of processors van een bestaande machine te veranderen. Verandert niets.",
+          {"machine": TEXT, "geheugen_mb": NUMBER, "processors": NUMBER}, ["machine"]),
 ]

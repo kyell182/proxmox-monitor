@@ -2,12 +2,14 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from actions.kinds.change import ChangeAction
 from actions.kinds.clone import CloneAction
 from actions.kinds.container import ContainerAction
+from actions.kinds.power import PowerAction
 from shared.api_model import ApiModel
 
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired"]
-Action = Annotated[CloneAction | ContainerAction, Field(discriminator="kind")]
+Action = Annotated[CloneAction | ContainerAction | PowerAction | ChangeAction, Field(discriminator="kind")]
 
 
 class Result(ApiModel):
@@ -25,6 +27,9 @@ class Proposal(ApiModel):
     changes: list[tuple[str, str]]
     warnings: list[str] = []
     needs_password: bool = False
+    allows_username: bool = False
+    # For something risky: the machine name the person has to type.
+    confirm_name: str | None = None
     # Which AI asked, for the log.
     asked_by: str
     created_at: int

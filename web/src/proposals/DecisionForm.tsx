@@ -1,33 +1,34 @@
 import { useState, type FormEvent } from 'react'
-import type { Decision } from './proposalsApi'
-
-// The server enforces this too.
-const MIN_PASSWORD_LENGTH = 8
+import { LoginFields } from './LoginFields'
+import type { Decision, Proposal } from './proposalsApi'
 
 interface Props {
-  needsPassword: boolean
+  proposal: Proposal
   onDecide: (decision: Decision) => void
 }
 
-export function DecisionForm({ needsPassword, onDecide }: Props) {
-  const [password, setPassword] = useState('')
+export function DecisionForm({ proposal: { needsPassword, allowsUsername, confirmName }, onDecide }: Props) {
+  const [login, setLogin] = useState({ username: '', password: '', rootPassword: '' })
+  const [typedName, setTypedName] = useState('')
 
   function approve(event: FormEvent) {
     event.preventDefault()
-    onDecide({ kind: 'approve', password })
+    onDecide({ kind: 'approve', ...login, confirmName: typedName })
   }
 
   return (
     <form className="proposal__decision" onSubmit={approve}>
-      {needsPassword && (
+      {needsPassword && <LoginFields login={login} allowsUsername={allowsUsername} onChange={setLogin} />}
+      {confirmName && (
         <label>
-          Wachtwoord voor root in de nieuwe machines
-          <input type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH}
-            value={password} onChange={(event) => setPassword(event.target.value)} />
+          Typ {confirmName} om te bevestigen
+          <input required autoComplete="off" value={typedName} onChange={(event) => setTypedName(event.target.value)} />
         </label>
       )}
       <div className="actions">
-        <button type="submit" className="primary">Goedkeuren en aanmaken</button>
+        <button type="submit" className="primary" disabled={confirmName !== null && typedName.trim() !== confirmName}>
+          Goedkeuren en uitvoeren
+        </button>
         <button type="button" className="danger" onClick={() => onDecide({ kind: 'reject' })}>Afwijzen</button>
       </div>
     </form>

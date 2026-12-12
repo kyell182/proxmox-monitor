@@ -8,6 +8,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
 
 from actions.ai_tools import AiActions
+from actions.answers import Answers
 from actions.kinds.clone import templates_in
 from actions.planning import Refusal
 from actions.proxmox_writer import ProxmoxWriter
@@ -36,8 +37,9 @@ RESOURCES = [
 
 
 class FakeProxmox:
-    def __init__(self, exit_status: str = "OK") -> None:
+    def __init__(self, exit_status: str = "OK", resources: list[dict] | None = None) -> None:
         self.exit_status = exit_status
+        self.resources = RESOURCES if resources is None else resources
         self.changes: list[tuple[str, str, dict]] = []
 
     def __call__(self, request: httpx.Request) -> httpx.Response:
@@ -46,7 +48,7 @@ class FakeProxmox:
             data = dict(httpx.QueryParams(request.content.decode()))
             self.changes.append((request.method, path, data))
             return httpx.Response(200, json={"data": "UPID:1"})
-        answers = {"/cluster/resources": RESOURCES, "/cluster/nextid": str(200 + len(self.changes)),
+        answers = {"/cluster/resources": self.resources, "/cluster/nextid": str(200 + len(self.changes)),
                    "/nodes/pve1/storage/local/content": [{"volid": DEBIAN}, {"volid": NEWER_FOR_ARM}],
                    "/nodes/pve1/tasks/UPID:1/log": [{"n": 1, "t": "  WARN: enable nesting"}, {"n": 2, "t": "TASK WARNINGS: 1"}]}
         return httpx.Response(200, json={"data": answers.get(path, {"status": "stopped", "exitstatus": self.exit_status})})
@@ -90,10 +92,10 @@ def test_a_new_container_is_made_as_shown_and_unprivileged(tmp_path):
         service = service_with(proxmox, tmp_path)
         proposal_id = await proposed(service, geheugen_mb=2048, vlan=20)
         with pytest.raises(Refusal, match="wachtwoord"):
-            service.approve(proposal_id, "beheer", "kort")
-        service.approve(proposal_id, "beheer", "heel-geheim")
+            service.approve(proposal_id, "beheer", Answers(password="kort"))
+        service.approve(proposal_id, "beheer", Answers(password="heel-geheim"))
         with pytest.raises(Refusal):
-            service.approve(proposal_id, "beheer", "heel-geheim")
+            service.approve(proposal_id, "beheer", Answers(password="heel-geheim"))
         await service.finish()
         return service.get(proposal_id)
 
@@ -110,7 +112,7 @@ def test_a_task_with_warnings_did_succeed(tmp_path):
     async def run():
         service = service_with(proxmox, tmp_path)
         proposal_id = await proposed(service)
-        service.approve(proposal_id, "beheer", "heel-geheim")
+        service.approve(proposal_id, "beheer", Answers(password="heel-geheim"))
         await service.finish()
         return service.get(proposal_id)
 
@@ -144,7 +146,7 @@ def test_an_old_proposal_cannot_be_approved(tmp_path):
     clock[0] += VALID_SECONDS + 1
     assert service.get(proposal_id).state == "expired"
     with pytest.raises(Refusal):
-        service.approve(proposal_id, "beheer", "heel-geheim")
+        service.approve(proposal_id, "beheer", Answers(password="heel-geheim"))
 
 
 def test_the_assistant_can_propose_and_has_no_way_to_approve(tmp_path):
@@ -190,7 +192,8 @@ def test_mcp_can_propose_but_has_no_tool_to_approve():
     with app_client(proxmox) as client:
         names = [tool["name"] for tool in ask_mcp(client, "tools/list", {})["tools"]]
         propose_over_mcp(client)
-    assert names[4:] == ["sjablonen", "stel_kopieen_voor", "stel_containers_voor", "voorstel_status"]
+    assert names[4:] == ["sjablonen", "stel_kopieen_voor", "stel_containers_voor", "voorstel_status",
+                         "beheerbare_machines", "stel_aan_uit_voor", "stel_wijziging_voor"]
     assert proxmox.changes == []
 
 

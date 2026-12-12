@@ -4,15 +4,18 @@ that approves or carries out a proposal."""
 from pydantic import ValidationError
 
 from actions import limits
+from actions.kinds.change import ChangeWish, plan_change
 from actions.kinds.clone import CloneWish, plan_clone, templates_in
 from actions.kinds.container import ContainerWish, plan_container
-from actions.planning import Refusal
+from actions.kinds.power import PowerWish, plan_power
+from actions.machines import manageable
+from actions.planning import BYTES_PER_MB, Refusal
 from actions.service import ActionService
 
 WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten goedkeuren in de webpagina, onder Voorstellen."
 INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine letters, cijfers en streepjes, geheugen "
            f"{limits.MIN_MEMORY_MB}-{limits.MAX_MEMORY_MB} MB, processors 1-{limits.MAX_CORES}, "
-           f"schijf {limits.MIN_DISK_GB}-{limits.MAX_DISK_GB} GB.")
+           f"schijf {limits.MIN_DISK_GB}-{limits.MAX_DISK_GB} GB, actie starten, afsluiten, herstarten of hard_uitzetten.")
 
 
 class AiActions:
@@ -38,6 +41,20 @@ class AiActions:
         wish = {"os_template": besturingssysteem, "count": aantal, "name": naam, "memory_mb": geheugen_mb,
                 "cores": processors, "disk_gb": schijf_gb, "vlan": vlan, "start": starten}
         return await self._propose(ContainerWish, plan_container, wish)
+
+    async def machines(self) -> dict:
+        writer = self._service.writer
+        found = await manageable(writer, await writer.resources())
+        return {"beheerbaar": [{"naam": item.get("name"), "nummer": item["vmid"], "status": item.get("status"),
+                                "geheugenMb": item.get("maxmem", 0) // BYTES_PER_MB, "processors": item.get("maxcpu")}
+                               for item in found]}
+
+    async def propose_power(self, machines: list[str], actie: str) -> dict:
+        return await self._propose(PowerWish, plan_power, {"machines": machines, "command": actie})
+
+    async def propose_change(self, machine: str, geheugen_mb: int | None = None, processors: int | None = None) -> dict:
+        wish = {"machine": machine, "memory_mb": geheugen_mb, "cores": processors}
+        return await self._propose(ChangeWish, plan_change, wish)
 
     async def state(self, voorstel_id: str) -> dict:
         return self._service.get(voorstel_id).model_dump(by_alias=True)

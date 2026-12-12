@@ -1,6 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
-import { Assistant } from './assistant/Assistant'
-import { Proposals } from './proposals/Proposals'
+import { AiPanel } from './ai-panel/AiPanel'
 import { collectAttention } from './attention/collectAttention'
 import './attention/attention.css'
 import './guests/guests.css'
@@ -75,8 +74,7 @@ function Header({ user, onLogOut, onOpenSettings }: { user: CurrentUser | null; 
     <header className="app-header">
       <strong>Proxmox Monitor</strong>
       <span className="app-header__actions">
-        {user?.role === 'admin' && <Proposals />}
-        {user?.role === 'admin' && <Assistant />}
+        {user?.role === 'admin' && <AiPanel />}
         {user?.role === 'admin' && <button className="small" onClick={onOpenSettings}>Instellingen</button>}
         {user && <UserMenu user={user} onLogOut={onLogOut} />}
         <ThemeToggle />

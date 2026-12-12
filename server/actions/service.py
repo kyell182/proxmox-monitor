@@ -1,11 +1,15 @@
 """Proposing is open to an AI; approving is only called from the button of an administrator."""
 
 import asyncio
+import re
 import secrets
 import time
 from typing import Callable
 
-from actions.limits import MIN_PASSWORD_LENGTH
+from actions.answers import Answers
+from actions.backend import Backend
+from actions.guest.accounts import GuestAccounts
+from actions.limits import MIN_PASSWORD_LENGTH, USERNAME_PATTERN
 from actions.model import Proposal, Result
 from actions.planning import Refusal
 from actions.proxmox_writer import ProxmoxWriter
@@ -15,9 +19,19 @@ VALID_SECONDS = 600
 MAX_WAITING = 20
 
 
+def _check_password(password: str) -> None:
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise Refusal(f"Kies een wachtwoord van minstens {MIN_PASSWORD_LENGTH} tekens.")
+    # A line break would let the password set that of another user too.
+    if not password.isprintable():
+        raise Refusal("Een wachtwoord mag geen regeleinden of andere stuurtekens bevatten.")
+
+
 class ActionService:
-    def __init__(self, writer: ProxmoxWriter, store: ProposalStore, now: Callable[[], float] = time.time) -> None:
+    def __init__(self, writer: ProxmoxWriter, store: ProposalStore, now: Callable[[], float] = time.time,
+                 accounts: GuestAccounts | None = None) -> None:
         self.writer = writer
+        self.accounts = accounts or GuestAccounts()
         self._store = store
         self._now = now
         self._running: set[asyncio.Task] = set()
@@ -27,7 +41,8 @@ class ActionService:
         if sum(proposal.state == "waiting" for proposal in self.recent()) >= MAX_WAITING:
             raise Refusal("Er wachten al te veel voorstellen. Keur ze eerst goed of af.")
         proposal = Proposal(id=secrets.token_urlsafe(9), asked_by=asked_by, created_at=int(self._now()),
-                            needs_password=planned["action"].needs_password, **planned)
+                            needs_password=planned["action"].needs_password,
+                            allows_username=planned["action"].allows_username, **planned)
         self._store.add(proposal)
         return proposal
 
@@ -43,14 +58,12 @@ class ActionService:
     def reject(self, proposal_id: str) -> None:
         self._claim(proposal_id, "rejected")
 
-    def approve(self, proposal_id: str, username: str, password: str = "") -> Proposal:
-        """Starts making exactly what was proposed. Works once, and only while it is fresh.
-        The password comes from the person who approves: no AI sees it and it is not kept."""
-        if self.get(proposal_id).needs_password and len(password) < MIN_PASSWORD_LENGTH:
-            raise Refusal(f"Kies een wachtwoord van minstens {MIN_PASSWORD_LENGTH} tekens.")
-        proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": username})
+    def approve(self, proposal_id: str, approved_by: str, answers: Answers | None = None) -> Proposal:
+        """Starts making exactly what was proposed. Works once, and only while it is fresh."""
+        answers = self._checked(self.get(proposal_id), answers or Answers())
+        proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
         self._store.save(proposal)
-        task = asyncio.create_task(self._make(proposal, password))
+        task = asyncio.create_task(self._make(proposal, answers))
         self._running.add(task)
         task.add_done_callback(self._running.discard)
         return proposal
@@ -63,6 +76,24 @@ class ActionService:
             task.cancel()
         await self.writer.close()
 
+    @staticmethod
+    def _checked(proposal: Proposal, answers: Answers) -> Answers:
+        """What was typed, refused or tidied up. Root as username is the same as none."""
+        username = answers.username.strip()
+        username = "" if username == "root" else username
+        # Without a username the first password is already that of root.
+        root_password = answers.root_password if username else ""
+        if proposal.needs_password:
+            _check_password(answers.password)
+        if root_password:
+            _check_password(root_password)
+        if username and not (proposal.allows_username and re.fullmatch(USERNAME_PATTERN, username)):
+            raise Refusal("Een gebruikersnaam kan alleen bij een nieuwe container die start: kleine letters, "
+                          "cijfers, - en _, en niet beginnend met een cijfer.")
+        if proposal.confirm_name and answers.confirm_name.strip() != proposal.confirm_name:
+            raise Refusal(f"Typ '{proposal.confirm_name}' om dit te bevestigen.")
+        return answers.model_copy(update={"username": username, "root_password": root_password})
+
     def _claim(self, proposal_id: str, state: str) -> Proposal:
         proposal = self.get(proposal_id)
         if proposal.state != "waiting" or not self._store.claim(proposal_id, state):
@@ -74,21 +105,21 @@ class ActionService:
             return proposal
         return proposal.model_copy(update={"state": "expired"})
 
-    async def _make(self, proposal: Proposal, password: str) -> None:
+    async def _make(self, proposal: Proposal, answers: Answers) -> None:
         # One after the other: Proxmox hands out the next free number only when the last one exists.
         for name in proposal.names:
-            proposal.results.append(await self._make_one(proposal, name, password))
+            proposal.results.append(await self._make_one(proposal, name, answers))
             self._store.save(proposal)
             if not proposal.results[-1].ok:
                 break
         proposal.state = "done" if all(result.ok for result in proposal.results) else "failed"
         self._store.save(proposal)
 
-    async def _make_one(self, proposal: Proposal, name: str, password: str) -> Result:
+    async def _make_one(self, proposal: Proposal, name: str, answers: Answers) -> Result:
         vmid = None
         try:
-            vmid = await self.writer.next_id()
-            warnings = await proposal.action.make(self.writer, vmid, name, password)
+            vmid = await proposal.action.target(self.writer, name)
+            warnings = await proposal.action.run(Backend(self.writer, self.accounts), vmid, name, answers)
         except Exception as error:  # Whatever goes wrong must end up on the screen, not vanish with the task.
             return Result(name=name, vmid=vmid, ok=False, message=str(error))
         return Result(name=name, vmid=vmid, ok=True, message=" ".join(warnings))

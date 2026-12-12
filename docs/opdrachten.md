@@ -2,13 +2,15 @@
 
 Vraag een AI om iets klaar te zetten, in de assistent van de webpagina ([assistent.md](assistent.md)) of via
 MCP ([mcp.md](mcp.md)). De AI doet een **voorstel**. Er gebeurt pas iets als een beheerder in de webpagina op
-**Goedkeuren en aanmaken** klikt.
+**Goedkeuren en uitvoeren** klikt.
 
 Voorbeelden:
 
 - "Maak 3 containers met Debian 13, 2 GB geheugen en 16 GB schijf, namen web."
 - "Zet 12 keer het sjabloon linux-basis klaar voor de les van morgen."
 - "Een testserver op VLAN 30, nog niet starten."
+- "Zet test-01 aan."
+- "Geef web 2 GB geheugen."
 
 > Nog maar weinig getest op een echte Proxmox. Probeer het eerst met één kleine machine.
 
@@ -18,6 +20,8 @@ Voorbeelden:
 |---|---|
 | Nieuwe containers | besturingssysteem, aantal, naam, geheugen, processors, schijf, VLAN, starten |
 | Kopieën van een sjabloon (VM of container) | sjabloon, aantal, naam, geheugen, processors, starten |
+| Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
+| Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
 
 Grenzen: hoogstens 20 machines per keer, 128 tot 8192 MB geheugen, 4 processors en 64 GB schijf per machine.
 De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
@@ -30,13 +34,37 @@ De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
 - Uitgevoerd wordt precies wat in het voorstel staat, één keer, binnen 10 minuten.
 - Nieuwe containers zijn altijd **unprivileged**, zonder koppelingen met de server. `nesting` staat aan, zoals
   Proxmox zelf standaard doet; nieuwere systemen zoals Debian 13 hebben dat nodig.
-- Het wachtwoord voor `root` typt de beheerder bij het goedkeuren. De AI ziet het niet en de monitor bewaart
-  het niet.
-- Er wordt niets verwijderd en niets aan bestaande machines veranderd.
+- De gebruikersnaam en het wachtwoord typt de beheerder bij het goedkeuren. De AI ziet ze niet en de monitor
+  bewaart het wachtwoord niet.
+- Er wordt niets verwijderd en aan schijven niets veranderd.
+- Bij **hard uitzetten**, en bij het uitzetten van een machine met de tag `always-on`, typt de beheerder eerst
+  de naam van de machine.
+- Een machine met de tag `ai-protected` blijft altijd buiten bereik.
+- Is er tussen voorstel en goedkeuring iets veranderd aan de machine, dan wordt er niets uitgevoerd.
 - De voorstellen blijven bewaard, met wie ze goedkeurde.
 
 Een AI die zelf een token of wachtwoord van Proxmox heeft, of via SSH op een server werkt, gaat buiten de
 monitor om. Geef een AI dat niet.
+
+## Gebruiker en wachtwoord van een nieuwe container
+
+| Gebruikersnaam | Wat er gebeurt |
+|---|---|
+| Leeg (of `root`) | `root` krijgt het wachtwoord |
+| Bijvoorbeeld `jan` | `jan` wordt een gewone gebruiker met dat wachtwoord. `root` krijgt alleen een wachtwoord als je er apart een invult |
+
+Laat je dat veld leeg, dan gaat beheren als `root` in de shell van de Proxmox-server, met `pct enter <nummer>`.
+Een eigen wachtwoord voor `root` werkt in de console, niet via SSH (zo staat Debian standaard ingesteld).
+
+Proxmox kan zelf geen gebruiker aanmaken. De monitor logt daarom één keer via SSH in op de nieuwe container,
+met een sleutel die alleen voor die machine bestaat, maakt de gebruiker aan en verwijdert de sleutel. Daarvoor:
+
+- moet de container starten en moet de monitor hem over het netwerk kunnen bereiken (let op bij VLAN's);
+- moet het besturingssysteem een SSH-server hebben, zoals de Debian-templates;
+- kan de monitor bij die eerste keer niet controleren of het echt de nieuwe container is die antwoordt.
+  Gebruik dit niet op een netwerk waar onbekenden kunnen meeluisteren.
+
+Lukt het niet, dan staat er in het voorstel dat de container wel bestaat maar de gebruiker niet.
 
 ## 1. In Proxmox
 
@@ -57,12 +85,33 @@ pveum user token add ai-actions@pve monitor --privsep 0
 
 De laatste opdracht toont het geheim van het token **één keer**.
 
-Dit token kan alleen machines in de pool `ai` aanmaken en beheren. Het token waarmee de monitor uitleest
+Dit token kan alleen in de pool `ai` machines aanmaken. Het token waarmee de monitor uitleest
 blijft alleen-lezen. De laatste regel met `/nodes` is alleen lezen: daarmee staat bij een voorstel een
 waarschuwing als de server te weinig geheugen vrij heeft.
 
 Voor nieuwe containers is een besturingssysteem nodig op die opslag. In de webinterface van Proxmox:
 de opslag `local` → **CT Templates** → **Templates**.
+
+### Bestaande machines laten beheren (mag, hoeft niet)
+
+Wat in de pool `ai` staat, kan de AI al voorstellen te beheren. Voor een andere machine kies je dat per stuk.
+Maak eerst één keer de rol, zonder recht om te verwijderen:
+
+```sh
+pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory"
+```
+
+Daarna per machine, met het nummer ervan:
+
+```sh
+pveum acl modify /vms/103 --users ai-actions@pve --roles AiOperate
+```
+
+Weer intrekken:
+
+```sh
+pveum acl delete /vms/103 --users ai-actions@pve --roles AiOperate
+```
 
 ## 2. Een eigen sjabloon (mag, hoeft niet)
 
@@ -89,16 +138,17 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 
 ## Gebruiken
 
-1. Vraag de AI wat er beschikbaar is, en daarna om de machines.
-2. Open in de webpagina **Voorstellen** en controleer elke regel.
-3. Typ bij nieuwe containers een wachtwoord van minstens 8 tekens.
-4. Klik op **Goedkeuren en aanmaken** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
+1. Vraag de AI wat er beschikbaar is, en daarna wat er moet gebeuren.
+2. Open in de webpagina **Assistent** → **Voorstellen** en controleer elke regel. Zonder eigen AI-model heet de
+   knop **Voorstellen**.
+3. Kies bij nieuwe containers een wachtwoord van minstens 8 tekens, en als je wilt een gebruikersnaam.
+4. Klik op **Goedkeuren en uitvoeren** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
    waarschuwingen van Proxmox. Na een fout stopt de reeks.
 
 ## Nog niet mogelijk
 
 - Iets configureren binnenin de machine.
 - Nieuwe VM's vanaf nul (een kopie van een VM-sjabloon kan wel).
-- Bestaande machines starten, stoppen of aanpassen.
+- Schijven of netwerk van een bestaande machine aanpassen.
 - Opruimen: dat gebeurt met de hand in Proxmox.
 - Locaties die via een agent gekoppeld zijn. Voorstellen werken op één Proxmox die de monitor rechtstreeks bereikt.

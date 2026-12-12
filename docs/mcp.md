@@ -4,7 +4,7 @@ De monitor heeft een adres, `/mcp`, waarlangs Claude hem kan bevragen. Daarna ku
 "is er iets mis?" of "welke VM's staan uit op school?".
 
 Via MCP verandert er **niets uit zichzelf**. De AI leest, en als [AI-opdrachten](opdrachten.md) aan staan kan hij
-nieuwe machines **voorstellen**; uitvoeren kan alleen een beheerder in de webpagina.
+nieuwe machines of een wijziging **voorstellen**; uitvoeren kan alleen een beheerder in de webpagina.
 
 | Gereedschap | Antwoordt op |
 |---|---|

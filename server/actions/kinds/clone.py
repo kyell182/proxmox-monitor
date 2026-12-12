@@ -5,6 +5,8 @@ from typing import Literal
 from pydantic import Field
 
 from actions import limits
+from actions.answers import Answers
+from actions.backend import Backend
 from actions.planning import BYTES_PER_MB, Refusal, memory_warnings, numbered_names
 from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
@@ -40,7 +42,15 @@ class CloneAction(ApiModel):
     def needs_password(self) -> bool:
         return False
 
-    async def make(self, writer: ProxmoxWriter, vmid: int, name: str, password: str) -> list[str]:
+    @property
+    def allows_username(self) -> bool:
+        return False
+
+    async def target(self, writer: ProxmoxWriter, name: str) -> int:
+        return await writer.next_id()
+
+    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> list[str]:
+        writer = backend.writer
         template = self.template
         warnings = await writer.clone(template.node, template.guest_kind, template.vmid, vmid, name)
         changes = {key: value for key, value in (("memory", self.memory_mb), ("cores", self.cores)) if value}

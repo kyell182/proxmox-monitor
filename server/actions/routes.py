@@ -2,18 +2,13 @@
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
+from actions.answers import Answers
 from actions.model import Proposal
 from actions.planning import Refusal
 from auth.dependencies import require_admin
 from auth.user import SessionUser
-from shared.api_model import ApiModel
 
 router = APIRouter(prefix="/api/proposals", dependencies=[Depends(require_admin)])
-
-
-class Approval(ApiModel):
-    # The root password for new containers, typed by the person who approves.
-    password: str = ""
 
 
 def _from_our_page(x_requested_by: str = Header(default="")) -> None:
@@ -28,10 +23,10 @@ def list_proposals(request: Request) -> list[Proposal]:
 
 
 @router.post("/{proposal_id}/approve", response_model=Proposal, dependencies=[Depends(_from_our_page)])
-async def approve(proposal_id: str, approval: Approval, request: Request,
+async def approve(proposal_id: str, answers: Answers, request: Request,
                   user: SessionUser = Depends(require_admin)) -> Proposal:
     try:
-        return request.app.state.actions.approve(proposal_id, user.username, approval.password)
+        return request.app.state.actions.approve(proposal_id, user.username, answers)
     except Refusal as refusal:
         raise HTTPException(status_code=409, detail=str(refusal)) from refusal
 

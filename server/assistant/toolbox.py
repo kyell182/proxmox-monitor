@@ -51,6 +51,9 @@ class Toolbox:
             "stel_kopieen_voor": actions.propose_copies,
             "stel_containers_voor": actions.propose_containers,
             "voorstel_status": actions.state,
+            "beheerbare_machines": actions.machines,
+            "stel_aan_uit_voor": actions.propose_power,
+            "stel_wijziging_voor": actions.propose_change,
         } if actions else {}
 
     async def run(self, name: str, arguments: str) -> str:

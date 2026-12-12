@@ -1,11 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Proposals } from './Proposals'
+import { AiPanel } from '../ai-panel/AiPanel'
 import type { Proposal } from './proposalsApi'
 
 const PROPOSAL: Proposal = {
-  id: 'p1', names: ['web-01'], changes: [['Geheugen per machine', '2048 MB']], warnings: [], needsPassword: true,
+  id: 'p1', names: ['web-01'], changes: [['Geheugen per machine', '2048 MB']], warnings: [], needsPassword: true, allowsUsername: true, confirmName: null,
   askedBy: 'MCP', createdAt: 0, state: 'waiting', approvedBy: null, results: [],
 }
 
@@ -15,21 +15,33 @@ afterEach(() => {
 })
 
 describe('Proposals', () => {
-  it('shows what will change and approves only on the click, with a password', async () => {
+  it('shows what will change and approves only on the click, with an account', async () => {
     const posts: [string, unknown][] = []
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
       if (init?.method === 'POST') posts.push([url, init.body])
       return new Response(JSON.stringify([PROPOSAL]))
     })
-    render(<Proposals />)
+    render(<AiPanel />)
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Voorstellen (1)' }))
     expect(screen.getByText('2048 MB')).toBeTruthy()
-    const approve = screen.getByRole('button', { name: 'Goedkeuren en aanmaken' })
+    const approve = screen.getByRole('button', { name: 'Goedkeuren en uitvoeren' })
     await user.click(approve)
     expect(posts).toEqual([])
-    await user.type(screen.getByLabelText(/Wachtwoord/), 'heel-geheim')
+    await user.type(screen.getByLabelText(/Gebruikersnaam/), 'jan')
+    await user.type(screen.getByLabelText(/wachtwoord voor jan/), 'heel-geheim')
     await user.click(approve)
-    expect(posts).toEqual([['/api/proposals/p1/approve', '{"password":"heel-geheim"}']])
+    expect(posts).toEqual([['/api/proposals/p1/approve', '{"username":"jan","password":"heel-geheim","rootPassword":"","confirmName":""}']])
+  })
+
+  it('keeps the button off until the name of a risky machine is typed', async () => {
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify([{ ...PROPOSAL, needsPassword: false, allowsUsername: false, confirmName: 'proxy' }])))
+    render(<AiPanel />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Voorstellen (1)' }))
+    const approve = screen.getByRole<HTMLButtonElement>('button', { name: 'Goedkeuren en uitvoeren' })
+    expect(approve.disabled).toBe(true)
+    await user.type(screen.getByLabelText(/om te bevestigen/), 'proxy')
+    expect(approve.disabled).toBe(false)
   })
 })

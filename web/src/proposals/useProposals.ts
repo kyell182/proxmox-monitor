@@ -28,3 +28,6 @@ export function useProposals() {
 
   return { proposals, error, decide }
 }
+
+/** The state once it is known that AI actions are on. */
+export type ProposalsState = ReturnType<typeof useProposals> & { proposals: Proposal[] }

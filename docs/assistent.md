@@ -1,6 +1,6 @@
 # De assistent in de webpagina
 
-Met de knop **Assistent** bovenaan stel je vragen in gewone taal, zoals "is er iets mis?" of "welke VM's staan
+Met de knop **Assistent** bovenaan, tabblad **Vragen**, stel je vragen in gewone taal, zoals "is er iets mis?" of "welke VM's staan
 uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een AI-cluster van school.
 
 - Hij **leest alleen**. Er wordt niets uitgevoerd in de monitor of in Proxmox.
@@ -38,8 +38,10 @@ en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of kl
 
 ## Iets laten klaarzetten
 
-Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook nieuwe machines **voorstellen**. Er gebeurt
-pas iets als een beheerder het voorstel onder **Voorstellen** goedkeurt.
+Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook **voorstellen** om machines aan te
+maken, aan of uit te zetten of meer of minder geheugen te geven. Er gebeurt
+pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster onder het tabblad
+**Voorstellen**.
 
 ## Werkt het niet?
 
