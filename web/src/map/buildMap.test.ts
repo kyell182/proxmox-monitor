@@ -70,7 +70,7 @@ describe('what the boxes tell', () => {
 
   it('shows the address and tags of a container', () => {
     const board = box<GuestData>(homelab, 'guest:h3')
-    expect([board.ip, board.tags]).toEqual(['192.168.0.101', ['web']])
+    expect([board.ip, board.tags]).toEqual(['10.0.0.101', ['web']])
   })
 
   it('marks a guest that should run but is off as an error, and leaves the others alone', () => {
