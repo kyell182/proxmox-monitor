@@ -13,6 +13,15 @@ nieuwe machines of een wijziging **voorstellen**; uitvoeren kan alleen een behee
 | `gasten` | De VM's en containers, te filteren op locatie en op aan of uit |
 | `hardware` | Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken |
 
+Met [AI-opdrachten](opdrachten.md) aan komen er deze bij. Geen ervan voert iets uit.
+
+| Gereedschap | Doet |
+|---|---|
+| `sjablonen`, `beheerbare_machines` | Tonen wat er gekopieerd of beheerd kan worden |
+| `stel_containers_voor`, `stel_kopieen_voor` | Stellen nieuwe machines voor |
+| `stel_aan_uit_voor`, `stel_wijziging_voor`, `stel_verwijderen_voor` | Stellen een wijziging aan bestaande machines voor |
+| `voorstel_status` | Zegt wat er van een voorstel geworden is |
+
 ## 1. Aanzetten met een sleutel
 
 Zonder sleutel bestaat `/mcp` niet. Maak er een:

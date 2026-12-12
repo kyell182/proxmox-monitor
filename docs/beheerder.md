@@ -59,6 +59,7 @@ De container moet uitgaand kunnen bereiken:
 - **De Proxmox-API** op poort 8006 van de server(s) die bewaakt worden.
 - **De mailserver** voor de meldingen (meestal poort 587 of 465), als je e-mail wil gebruiken. Je vult hem in op de
   pagina Instellingen.
+- **De AI-server**, alleen als de [assistent](assistent.md) aan staat.
 
 Er komt niets binnen behalve via Traefik.
 
@@ -79,7 +80,8 @@ De Proxmox-verbindingen en agent-tokens voeg je daarna in de browser toe (**Inst
 
 ## 5. Wat de monitor zelf nodig heeft van Proxmox
 
-Een API-token met de rol `PVEAuditor` (alleen lezen) op pad `/`. Dat maakt de eigenaar van die Proxmox aan.
+Een API-token met de rol `PVEAuditor` (alleen lezen) op pad `/`. Alleen voor [AI-opdrachten](opdrachten.md) komt er
+een tweede token bij, met rechten op een eigen pool. Dat maakt de eigenaar van die Proxmox aan.
 Je vult het in op de pagina Instellingen, samen met het CA-certificaat van die Proxmox.
 Voor VM's en containers die altijd moeten draaien zet je in Proxmox de tag `always-on`; ontbreekt die dan
 verschijnt er geen melding als ze uit staan, tenzij een meldregel elke VM volgt die uitgaat. Met de tags
@@ -87,9 +89,14 @@ verschijnt er geen melding als ze uit staan, tenzij een meldregel elke VM volgt 
 
 ## 6. Veiligheid in het kort
 
-- Alle gegevens (`/api/*`) vragen een login; open zijn alleen `/healthz` en `/api/agent/*`. Dat laatste vraagt een
-  token per locatie, dat alleen voor die ene locatie kan melden en dat je intrekt door zijn regel te verwijderen.
+- Alle gegevens (`/api/*`) vragen een login. Zonder login bereikbaar zijn alleen `/healthz`, het inloggen zelf
+  (`/auth/*`), de webpagina zonder gegevens, en deze adressen met een eigen sleutel:
+  - `/api/agent/*`: een token per locatie, dat alleen voor die ene locatie kan melden. Je trekt het in door zijn
+    regel te verwijderen.
+  - `/api/screen`: het token in de link van een tv-scherm, alleen kijken.
+  - `/mcp` en `/api/sites`: de `READ_KEY`, alleen als die ingesteld is (zie [mcp.md](mcp.md)).
 - De sessie zit in een ondertekende cookie (HttpOnly, SameSite=Lax, Secure bij https, 8 uur).
-- Het Proxmox-token kan niets wijzigen; de monitor leest alleen.
+- Het token om uit te lezen kan niets wijzigen. Alleen met [AI-opdrachten](opdrachten.md) kan de monitor iets
+  veranderen, en pas na goedkeuring door een beheerder.
 - Geheimen staan in `server/.env` op de host (dat bestand hoort nooit in git) of versleuteld in de database. De
   pagina Instellingen toont een bewaard geheim nooit meer, en stuurt het niet naar een ander adres.

@@ -16,7 +16,7 @@ passen of (alleen eigen containers) te verwijderen. Die functie staat standaard 
 | Onderwerp | Waar |
 |---|---|
 | Wat de monitor doet | [Wat het doet](#wat-het-doet) · [Hoe het in elkaar zit](#hoe-het-in-elkaar-zit) |
-| Hoe het eruitziet | [Kaart, hardware en schermen](#van-dichtbij) · [Voorbeeld van een bedrijf](#voorbeeld-een-bedrijf) |
+| Hoe het eruitziet | [Kaart, grafieken, hardware en schermen](#van-dichtbij) · [Voorbeeld van een bedrijf](#voorbeeld-een-bedrijf) |
 | Meldingen per mail | [E-mailmeldingen](#e-mailmeldingen) · [Tags in Proxmox](#tags-in-proxmox) |
 | Installeren vanaf een lege machine | [docs/installatie.md](docs/installatie.md) |
 | Even uitproberen | [Uitproberen](#uitproberen) |
@@ -24,18 +24,21 @@ passen of (alleen eigen containers) te verwijderen. Die functie staat standaard 
 | Een school of klant koppelen | [docs/agent.md](docs/agent.md) |
 | Vragen stellen via Claude | [docs/mcp.md](docs/mcp.md) |
 | Vragen stellen in de webpagina | [docs/assistent.md](docs/assistent.md) |
+| Machines laten aanmaken of beheren door een AI | [docs/opdrachten.md](docs/opdrachten.md) |
 | Veiligheid en beperkingen | [Beveiliging](#beveiliging) · [Niet beschikbaar](#niet-beschikbaar) |
 | Aan de code werken | [Waar staat wat](#waar-staat-wat) · [Ontwikkelen](#ontwikkelen) |
 
 ## Wat het doet
 
-- **Overzicht** van elke locatie: servers, opslag, VM's en containers, met live cijfers en grafieken.
+- **Overzicht** van elke locatie: servers, opslag, VM's en containers, met live cijfers en hoeveel processor,
+  geheugen en schijf elk heeft.
+- **Grafieken** van processor, geheugen, opslag en verkeer: het totaal, of per server, machine of opslag.
 - **Aandachtspunten**: een server die weg is, een slechte schijf, een ZFS-pool die niet in orde is, volle
   opslag, een ontbrekende back-up, een certificaat dat verloopt.
 - **Kaart** van elke locatie: welke gast aan welke brug en welk VLAN hangt, hoeveel verkeer er is, en
   eventueel wie met wie praat.
 - **Hardware**: schijven met hun SMART-gegevens, ZFS-pools, back-upjobs en mislukte taken.
-- **E-mailmeldingen** met regels die je zelf maakt.
+- **E-mailmeldingen** met regels die je zelf maakt of uit een sjabloon kiest.
 - **Schermen** voor een tv of tweede monitor, elk met een eigen link en eigen onderdelen.
 - **Inloggen** via Authentik (of een andere OpenID Connect-provider), met een beheerder en een kijker.
 
@@ -76,6 +79,18 @@ groeperen per VLAN of tag en uitgeschakelde verbergen. Een gast op meerdere VLAN
 `trunks=` in Proxmox heet **Trunk**. De paarse bogen tonen welke gasten met
 elkaar praten; daarvoor is de optionele [teller](docs/agent.md) op de Proxmox-host nodig.
 
+### Grafieken
+
+![De grafiek Verloop met een aparte grafiek per machine en een tabel om te vergelijken](docs/screenshots/history.png)
+
+- **Samen** tekent de gekozen lijnen in één grafiek, als aandeel van het geheel. **Apart** geeft elke server,
+  machine of opslag een eigen grafiek onder het totaal, met een tabel die je op elke kolom kan sorteren.
+- Kies een uur, dag, week, maand, jaar of een **eigen periode**. Slepen in een grafiek zoomt in; dubbelklikken
+  of **Uitzoomen** toont een langere periode.
+- Onder Processor kan **Wachten op schijf** erbij, onder Geheugen **Swap**.
+- Bij veel machines staat de drukste vooraan en is er een zoekveld.
+- **Download als CSV** geeft de cijfers voor een rekenblad.
+
 ### Hardware
 
 Een schijf wordt strenger beoordeeld dan haar eigen SMART-oordeel: onleesbare blokken tellen, ook als ze nog
@@ -115,6 +130,20 @@ Een verzonnen bedrijf met drie servers, 33 VM's en containers en zes VLAN's.
 ## E-mailmeldingen
 
 Een regel bepaalt **wat** gemaild wordt, voor **welke locaties**, naar **wie** en **na hoe lang**.
+
+Bij een nieuwe regel kan je beginnen met een sjabloon; alles blijft aanpasbaar.
+
+| Sjabloon | Mailt bij | Wanneer |
+|---|---|---|
+| Ernstige problemen | server of meting weg, altijd-aan-VM uit, schijf of pool stuk | na 5 minuten |
+| Schijven en pools | alles over schijven en pools | meteen |
+| Back-ups | back-upjob uit, VM zonder back-up | na 1 dag |
+| Raakt vol | geheugen of opslag vol | na 1 uur |
+| VM gaat uit | elke VM die stopt (best met een tag erbij) | na 5 minuten |
+| Alles | alle problemen die de pagina toont | na een kwartier |
+
+De mail groepeert per locatie, zet bij elk probleem wat je kan doen en hoe lang het al duurt, en heeft met
+login een knop naar de monitor.
 
 <img src="docs/screenshots/alert-rules.png" alt="Twee meldregels, waarvan een beperkt tot een tag" width="640">
 
@@ -203,7 +232,9 @@ npm run dev          # http://localhost:5174
 
 ## Beveiliging
 
-- Proxmox wordt alleen gelezen. Het token kan niets wijzigen.
+- Proxmox wordt alleen gelezen. Het token om uit te lezen kan niets wijzigen.
+- [AI-opdrachten](docs/opdrachten.md) gebruiken een tweede token dat alleen in een eigen pool mag werken, plus
+  de machines die je er apart voor openzet. Zonder dat token kan de monitor niets veranderen.
 - Geheimen die je in de browser invult, worden versleuteld bewaard, met een sleutel in een apart volume, en
   nooit meer getoond. **Maak van beide volumes een back-up.**
 - Agents en schermen hebben eigen tokens, waarvan alleen een hash bewaard wordt. Een agent-token kan alleen
@@ -281,3 +312,5 @@ npm run build
 
 - Temperatuur van processor en ventilatoren, en openstaande updates: het alleen-lezen token ziet die niet.
 - Hoe vol de schijf **binnen** een VM is: Proxmox weet dat niet betrouwbaar. De opslag van de server zie je wel.
+- Verbruik per processorkern: Proxmox bewaart alleen het totaal per server.
+- Grafieken per server of machine van een locatie met een [agent](docs/agent.md): die stuurt alleen totalen.

@@ -5,6 +5,7 @@ uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een
 
 - Hij **leest alleen**. Er wordt niets uitgevoerd in de monitor of in Proxmox.
 - Alleen beheerders zien de knop, en op een tv-scherm staat hij niet.
+- Met **Groter** wordt het venster breder en hoger; de browser onthoudt dat.
 - Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is
   de standaard.
 - Gesprekken worden niet bewaard: na het herladen van de pagina is het venster leeg.
@@ -39,8 +40,7 @@ en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of kl
 ## Iets laten klaarzetten
 
 Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook **voorstellen** om machines aan te
-maken, aan of uit te zetten meer of minder geheugen te geven, of eigen
-containers weer te verwijderen. Er gebeurt
+maken, aan of uit te zetten, meer of minder geheugen te geven, of eigen containers weer te verwijderen. Er gebeurt
 pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster onder het tabblad
 **Voorstellen**.
 

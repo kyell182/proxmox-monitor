@@ -3,8 +3,10 @@
 Een docent beschrijft in gewone taal welke oefening de klas nodig heeft. De AI maakt daarvan een voorstel, en
 pas na toestemming van de docent wordt het uitgevoerd in Proxmox.
 
-**Stand:** stap 1 (containers aanmaken en sjablonen kopiëren, met instellingen) is gebouwd en nog maar weinig op een
-echt Proxmox getest, zie [opdrachten.md](opdrachten.md). Stap 2 is er nog niet.
+**Stand:** containers aanmaken, sjablonen kopiëren, machines beheren en eigen containers verwijderen is gebouwd,
+zie [opdrachten.md](opdrachten.md). In **nieuwe containers** kan ook een script draaien en een gebruiker gemaakt
+worden. Nog niet gebouwd: eerst één proefmachine met een tweede toestemming, scripts in VM's en een eigen
+wachtwoord per student. Alles is nog maar weinig op een echte Proxmox getest.
 
 ## De vaste regel
 
@@ -69,19 +71,21 @@ Ook na toestemming is de ruimte beperkt:
 2. **Binnenin configureren:** de AI schrijft het script, met de proefmachine ertussen.
 
 In de eerste versie kan dit alleen op een Proxmox die de monitor rechtstreeks bereikt, niet op een locatie die
-via een agent gekoppeld is. Opruimen na de les gebeurt met de hand in Proxmox.
+via een agent gekoppeld is. Na de les kan de AI voorstellen de containers die de monitor maakte te verwijderen;
+VM's ruim je met de hand op in Proxmox.
 
 ## Wat er nodig is in Proxmox
 
-- Een VM-sjabloon met de **QEMU guest agent** en **cloud-init**.
+- Voor oefeningen in containers: een besturingssysteem (CT-template) of een eigen container-sjabloon.
+- Voor oefeningen in VM's: een sjabloon met de **QEMU guest agent** en **cloud-init**.
 - Een eigen pool en een token met rechten op alleen die pool.
 - Voldoende geheugen en opslag: elke virtuele machine neemt een deel in.
 
 ## Vragen aan de docent
 
 1. Hoeveel studenten en hoeveel oefeningen tegelijk?
-2. Zijn virtuele machines nodig, of volstaan containers? Containers zijn lichter, maar de AI kan er niet
-   binnenin configureren.
+2. Zijn virtuele machines nodig, of volstaan containers? Containers zijn lichter, en alleen daarin kan nu al een
+   script draaien.
 3. Krijgt elke student een eigen wachtwoord, en hoe komt het bij de student?
 4. Op welke Proxmox komen de oefeningen, en is er een apart netwerk voor?
 5. Wie mag goedkeuren: alleen de docent, of ook anderen?

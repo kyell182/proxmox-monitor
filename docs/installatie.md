@@ -131,10 +131,12 @@ Klaar. De rest is optioneel.
 | Wat | Waar |
 |---|---|
 | VM's die altijd moeten draaien | Geef ze in Proxmox de tag `always-on`. Andere tags: zie de [README](../README.md#tags-in-proxmox). |
-| E-mailmeldingen | **Instellingen → E-mail** (mailserver, dan *testmail*) en **Meldregels** (ontvanger invullen). |
+| E-mailmeldingen | **Instellingen → E-mail** (mailserver, dan *testmail*) en **Meldregels** (ontvanger invullen, of een nieuwe regel uit een sjabloon). |
 | Een tv of tweede scherm | **Instellingen → Schermen**. |
 | Een locatie in een ander netwerk | [agent.md](agent.md). De monitor moet dan via https bereikbaar zijn, zie hieronder. |
 | Wie met wie praat, op de kaart | De teller in [agent.md](agent.md#verkeer-tussen-vms-en-containers-optioneel). |
+| Vragen stellen aan een AI | In de webpagina: [assistent.md](assistent.md). Via Claude: [mcp.md](mcp.md). |
+| Machines laten aanmaken of beheren | [opdrachten.md](opdrachten.md), alleen met login. |
 
 ## In gebruik nemen met login
 
