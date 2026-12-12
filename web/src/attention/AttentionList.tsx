@@ -1,5 +1,4 @@
 import type { AttentionItem } from './attention'
-import { describeAttention } from './describeAttention'
 
 interface AttentionListProps {
   items: AttentionItem[]
@@ -9,14 +8,13 @@ interface AttentionListProps {
 }
 
 function AttentionRow({ item, showSite, onOpenSite }: { item: AttentionItem } & Omit<AttentionListProps, 'items'>) {
-  const { title, advice } = describeAttention(item)
   const canOpen = showSite && onOpenSite
   return (
     <li className={`attention-row attention-row--${item.severity}`}>
       <div>
-        <strong>{title}</strong>
+        <strong>{item.title}</strong>
         {showSite && <span className="muted"> · {item.siteName}</span>}
-        <p className="muted">{advice}</p>
+        <p className="muted">{item.advice}</p>
       </div>
       {canOpen && <button className="small" onClick={() => onOpenSite(item.siteId)}>Bekijk</button>}
     </li>
@@ -30,7 +28,7 @@ export function AttentionList({ items, showSite = true, onOpenSite }: AttentionL
       <h2 id="attention-title">Aandacht nodig</h2>
       <ul className="attention-list">
         {items.map((item) => (
-          <AttentionRow key={`${item.siteId}-${item.subjectName}-${item.reason}`} item={item} showSite={showSite} onOpenSite={onOpenSite} />
+          <AttentionRow key={`${item.siteId}-${item.subjectId}-${item.reason}`} item={item} showSite={showSite} onOpenSite={onOpenSite} />
         ))}
       </ul>
     </section>

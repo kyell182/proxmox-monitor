@@ -1,6 +1,6 @@
 import { Suspense, lazy, type ReactNode } from 'react'
 import { AttentionList } from '../attention/AttentionList'
-import { findAttention } from '../attention/findAttention'
+import { collectAttention } from '../attention/collectAttention'
 import { GuestTable } from '../guests/GuestTable'
 import { BackupPanel } from '../hardware/BackupPanel'
 import { DiskList } from '../hardware/DiskList'
@@ -26,12 +26,12 @@ type OverviewPanel = 'attention' | 'locations'
 
 const OVERVIEW: Record<OverviewPanel, (sites: Site[]) => ReactNode> = {
   attention: (sites) => {
-    const items = findAttention(sites)
+    const items = collectAttention(sites)
     return items.length > 0 ? <AttentionList items={items} /> : <p className="card">Alles is in orde.</p>
   },
   locations: (sites) => (
     <div className="site-grid">
-      {sites.map((site) => <SiteCard key={site.id} site={site} attention={findAttention([site])} onOpen={() => undefined} />)}
+      {sites.map((site) => <SiteCard key={site.id} site={site} attention={site.attention} onOpen={() => undefined} />)}
     </div>
   ),
 }

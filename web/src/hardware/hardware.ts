@@ -1,5 +1,13 @@
 /** Disks, pools, backups and server facts of a site. It is read every few minutes, not every few seconds. */
 
+export type DiskLevel = 'bad' | 'watch' | 'good' | 'unknown'
+
+/** Judged by the server, stricter than the disk's own "PASSED". */
+export interface DiskVerdict {
+  level: DiskLevel
+  reasons: string[]
+}
+
 export interface Disk {
   node: string
   device: string
@@ -15,6 +23,7 @@ export interface Disk {
   reallocatedSectors: number | null
   pendingSectors: number | null
   unreadableSectors: number | null
+  verdict: DiskVerdict
 }
 
 export interface Pool {

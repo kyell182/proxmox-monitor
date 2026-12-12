@@ -1,5 +1,5 @@
 import { PANELS, type ScreenSettings } from '../../screens/screen'
-import { CheckList } from './CheckList'
+import { CheckList } from '../CheckList'
 
 const ROTATIONS = [
   { seconds: 0, label: 'Alles tegelijk' },

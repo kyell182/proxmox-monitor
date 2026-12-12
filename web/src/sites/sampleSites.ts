@@ -1,3 +1,4 @@
+import type { AttentionItem } from '../attention/attention'
 import type { Bridge, ClusterNode, Guest, GuestKind, Nic, Site, Storage } from './site'
 
 const GIB = 1024 ** 3
@@ -57,7 +58,14 @@ function stopped(id: string, name: string, node: string, disk: number, alwaysOn 
   return { ...running(id, name, node, { ...ASLEEP, disk }, alwaysOn), status: 'stopped', uptimeSeconds: 0 }
 }
 
-const homelab: Site = {
+type Problem = Pick<AttentionItem, 'reason' | 'severity' | 'subjectId' | 'title'>
+
+/** The server finds the problems; these are what it would say about the sample figures. */
+function withProblems(site: Omit<Site, 'attention'>, problems: Problem[]): Site {
+  return { ...site, attention: problems.map((problem) => ({ ...problem, siteId: site.id, siteName: site.name, advice: '' })) }
+}
+
+const homelab = withProblems({
   id: 'homelab',
   name: 'Homelab',
   agentOnline: true,
@@ -75,9 +83,9 @@ const homelab: Site = {
     stopped('h6', 'enterprise-networking-ch6-vm1', 'pve1', 0.4),
     stopped('h7', 'enterprise-networking-ch6-vm2', 'pve1', 0.4),
   ],
-}
+}, [{ reason: 'always_on_stopped', severity: 'error', subjectId: 'h5', title: 'proxy staat uit' }])
 
-const school: Site = {
+const school = withProblems({
   id: 'school',
   name: 'School: mechatronica',
   agentOnline: true,
@@ -99,9 +107,13 @@ const school: Site = {
     stopped('s10', 'student-lab-07', 'node-b', 0.35),
     stopped('s11', 'exam-environment', 'node-a', 0.6, true),
   ], ['student-lab-01', 'student-lab-02', 'student-lab-03', 'student-lab-04', 'student-lab-05', 'student-lab-06', 'student-lab-07'], 20),
-}
+}, [
+  { reason: 'always_on_stopped', severity: 'error', subjectId: 's11', title: 'exam-environment staat uit' },
+  { reason: 'storage_high', severity: 'warning', subjectId: 's-files', title: 'Opslag fileserver-data 91% vol' },
+  { reason: 'memory_high', severity: 'warning', subjectId: 's5', title: 'student-lab-05: geheugen 93% vol' },
+])
 
-const customer: Site = {
+const customer = withProblems({
   id: 'janssen',
   name: 'Klant: Janssen Bouw',
   agentOnline: false,
@@ -116,6 +128,6 @@ const customer: Site = {
     running('c3', 'fileserver', 'pve-janssen', { cpu: 0.05, memory: 0.31, disk: 0.82, down: 8_000_000, up: 9_000_000 }, true),
     stopped('c4', 'backup-target', 'pve-janssen', 0.77, true),
   ],
-}
+}, [{ reason: 'agent_offline', severity: 'error', subjectId: '', title: 'Geen meting meer ontvangen' }])
 
 export const SAMPLE_SITES: Site[] = [homelab, school, customer]

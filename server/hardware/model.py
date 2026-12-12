@@ -1,3 +1,6 @@
+from pydantic import computed_field
+
+from hardware.verdict import DiskVerdict, judge_disk
 from shared.api_model import ApiModel
 
 
@@ -17,6 +20,11 @@ class Disk(ApiModel):
     reallocated_sectors: int | None = None
     pending_sectors: int | None = None
     unreadable_sectors: int | None = None
+
+    @computed_field
+    @property
+    def verdict(self) -> DiskVerdict:
+        return judge_disk(self)
 
 
 class Pool(ApiModel):

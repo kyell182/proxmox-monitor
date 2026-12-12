@@ -8,8 +8,12 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
+from attention.rules import with_attention
+from attention.thresholds import Thresholds
 from auth.oidc_login import OidcLogin
 from auth.routes import router as auth_router
+from connections.reader import ConnectionReader
+from connections.single_source import SingleSource
 from history.routes import router as history_router
 from management import add_management
 from proxmox.client import ProxmoxClient
@@ -34,7 +38,9 @@ def build_source(settings: Settings, managed: list) -> tuple[SiteSource, Proxmox
     client = ProxmoxClient(settings.proxmox) if settings.source == SOURCE_PROXMOX and settings.proxmox else None
     parts: list = []
     if client:
-        parts.append(ProxmoxSource(settings.proxmox, client))
+        proxmox = settings.proxmox
+        reader = ConnectionReader(proxmox.site_id, proxmox.site_name, ProxmoxSource(proxmox, client))
+        parts.append(SingleSource(proxmox.site_id, reader))
     elif settings.source == SOURCE_DEMO:
         parts.append(DemoSource())
     parts.extend(managed)
@@ -45,6 +51,20 @@ async def _keep_refreshing(snapshot: SiteSnapshot, seconds: float) -> None:
     while True:
         await snapshot.refresh()
         await asyncio.sleep(seconds)
+
+
+def _annotator(app: FastAPI):
+    """Adds the points of attention, with the limits set in the browser if there is such a page."""
+    store = getattr(app.state, "threshold_store", None)
+    return lambda site: with_attention(site, store.get() if store else Thresholds())
+
+
+def _start_tasks(app: FastAPI, snapshot: SiteSnapshot, seconds: float) -> list[asyncio.Task]:
+    tasks = [asyncio.create_task(_keep_refreshing(snapshot, seconds))]
+    watcher = getattr(app.state, "alert_watcher", None)
+    if watcher:
+        tasks.append(asyncio.create_task(watcher.run(snapshot)))
+    return tasks
 
 
 def _add_login(app: FastAPI, settings: Settings, login: OidcLogin | None) -> None:
@@ -68,13 +88,15 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     managed = [part for part in (connections, agents) if part]
     built_source, client = (source, None) if source else build_source(settings, managed)
     flow_store = FlowStore()
-    snapshot = SiteSnapshot(FlowSource(built_source, flow_store) if agents else built_source)
+    source_shown = FlowSource(built_source, flow_store) if agents else built_source
+    snapshot = SiteSnapshot(source_shown, annotate=_annotator(app))
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        task = asyncio.create_task(_keep_refreshing(snapshot, settings.refresh_seconds))
+        tasks = _start_tasks(app, snapshot, settings.refresh_seconds)
         yield
-        task.cancel()
+        for task in tasks:
+            task.cancel()
         for opened in (client, connections):
             if opened:
                 await opened.close()

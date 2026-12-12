@@ -13,8 +13,13 @@ logger = logging.getLogger(__name__)
 class SiteSnapshot:
     """The latest known state. When a refresh fails the old figures stay, marked as silent."""
 
-    def __init__(self, source: SiteSource, clock: Callable[[], float] = time.monotonic) -> None:
+    def __init__(
+        self, source: SiteSource, clock: Callable[[], float] = time.monotonic,
+        annotate: Callable[[Site], Site] = lambda site: site,
+    ) -> None:
         self._source = source
+        # Adds what follows from the figures, such as the points of attention.
+        self._annotate = annotate
         self._clock = clock
         self._sites: list[Site] = []
         self._silent_since: float | None = None
@@ -46,6 +51,9 @@ class SiteSnapshot:
             queue.put_nowait(self.sites())
 
     def sites(self) -> list[Site]:
+        return [self._annotate(site) for site in self._measured()]
+
+    def _measured(self) -> list[Site]:
         if self._silent_since is None:
             return self._sites
         elapsed = int(self._clock() - self._silent_since)

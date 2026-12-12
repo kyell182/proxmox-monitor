@@ -1,4 +1,7 @@
 import { AgentsSection } from './agents/AgentsSection'
+import { MailSection } from './alerts/MailSection'
+import { RulesSection } from './alerts/RulesSection'
+import { ThresholdsSection } from './alerts/ThresholdsSection'
 import { ConnectionsSection } from './connections/ConnectionsSection'
 import { ScreensSection } from './screens/ScreensSection'
 import './settings.css'
@@ -11,6 +14,9 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
       <ConnectionsSection />
       <AgentsSection />
       <ScreensSection />
+      <MailSection />
+      <RulesSection />
+      <ThresholdsSection />
     </div>
   )
 }

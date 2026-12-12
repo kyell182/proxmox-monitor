@@ -37,7 +37,8 @@
   font-weight: 600;
 }
 
-.settings__checks input {
+.settings__checks input,
+.settings__form input[type='checkbox'] {
   width: auto;
   min-height: 0;
 }

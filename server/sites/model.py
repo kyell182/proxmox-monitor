@@ -1,5 +1,6 @@
 from typing import Literal
 
+from attention.model import AttentionItem
 from hardware.model import Hardware
 from shared.api_model import ApiModel
 
@@ -70,3 +71,5 @@ class Site(ApiModel):
     flows: list[Flow] = []
     # None until it has been read once, or when the token may not see it.
     hardware: Hardware | None = None
+    # Filled in by the server that shows the site, not by an agent.
+    attention: list[AttentionItem] = []

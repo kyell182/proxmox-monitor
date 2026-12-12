@@ -1,3 +1,4 @@
+import type { AttentionItem } from '../attention/attention'
 import type { Hardware } from '../hardware/hardware'
 
 export type GuestKind = 'vm' | 'container'
@@ -80,4 +81,5 @@ export interface Site {
   flows: Flow[]
   /** Missing until the server has read it once. */
   hardware?: Hardware | null
+  attention: AttentionItem[]
 }

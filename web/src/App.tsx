@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
-import { findAttention } from './attention/findAttention'
+import { collectAttention } from './attention/collectAttention'
 import './attention/attention.css'
 import './guests/guests.css'
 import { fetchHistory, type HistoryLoader } from './history/history'
@@ -29,7 +29,7 @@ interface AppProps {
 
 function Sites({ sites }: { sites: Site[] }) {
   const [openSiteId, setOpenSiteId] = useState<string | null>(null)
-  const attention = findAttention(sites)
+  const attention = collectAttention(sites)
   const openSite = sites.find((site) => site.id === openSiteId)
   if (openSite) {
     return <SiteDetail site={openSite} attention={attention.filter((item) => item.siteId === openSite.id)} onBack={() => setOpenSiteId(null)} />

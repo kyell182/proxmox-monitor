@@ -1,9 +1,17 @@
-"""Puts together everything that is configured in the browser: Proxmox connections, agent tokens and screens."""
+"""Puts together everything that is configured in the browser: connections, agent tokens, screens and alerts."""
 
 from pathlib import Path
 
 from fastapi import FastAPI
 
+from alerts.mail_store import MailStore
+from alerts.mailer import Mailer
+from alerts.routes import router as alerts_router
+from alerts.rule_store import RuleStore
+from alerts.tracked_store import TrackedStore
+from alerts.watcher import AlertWatcher
+from attention.routes import router as thresholds_router
+from attention.thresholds import ThresholdStore
 from connections.model import ConnectionView
 from connections.repository import ConnectionRepository
 from connections.routes import router as connections_router
@@ -31,6 +39,16 @@ def _environment_view(proxmox: ProxmoxSettings) -> ConnectionView:
     )
 
 
+def _add_alerts(app: FastAPI, database: Database, cipher: SecretCipher) -> None:
+    app.state.threshold_store = ThresholdStore(database)
+    app.state.rule_store = RuleStore(database)
+    app.state.mail_store = MailStore(database, cipher)
+    app.state.mailer = Mailer(app.state.mail_store)
+    app.state.alert_watcher = AlertWatcher(app.state.rule_store, TrackedStore(database), app.state.mailer)
+    app.include_router(alerts_router)
+    app.include_router(thresholds_router)
+
+
 def add_management(app: FastAPI, settings: Settings) -> tuple[ConnectionsSource, AgentSource]:
     """Adds the settings pages and returns the two sources they feed."""
     database = Database(Path(settings.data_dir) / DATABASE_FILE)
@@ -47,6 +65,7 @@ def add_management(app: FastAPI, settings: Settings) -> tuple[ConnectionsSource,
     app.state.token_store = tokens
     app.state.screen_store = ScreenStore(database)
     app.state.agent_source = agents
+    _add_alerts(app, database, cipher)
     for router in (connections_router, token_router, agent_router, screen_settings_router, screen_view_router):
         app.include_router(router)
     return ConnectionsSource(repository, service), agents

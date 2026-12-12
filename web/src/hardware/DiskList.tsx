@@ -1,6 +1,5 @@
 import { formatBytes, formatDuration } from '../shared/formatFigures'
-import { judgeDisk, type DiskLevel } from './diskVerdict'
-import type { Disk } from './hardware'
+import type { Disk, DiskLevel } from './hardware'
 
 const LEVELS: Record<DiskLevel, { label: string; chip: string }> = {
   bad: { label: 'vervangen', chip: 'chip chip--danger' },
@@ -19,7 +18,7 @@ function figures(disk: Disk): string {
 }
 
 function DiskRow({ disk }: { disk: Disk }) {
-  const { level, reasons } = judgeDisk(disk)
+  const { level, reasons } = disk.verdict
   return (
     <li className={`list-row hardware__disk hardware__disk--${level}`}>
       <strong className="mono">{disk.device.replace('/dev/', '')}</strong>

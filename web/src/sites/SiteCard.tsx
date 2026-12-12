@@ -1,4 +1,4 @@
-import { worstSeverity } from '../attention/findAttention'
+import { worstSeverity } from '../attention/collectAttention'
 import type { AttentionItem } from '../attention/attention'
 import { Meter } from '../guests/Meter'
 import { Sparkline } from '../history/Sparkline'
