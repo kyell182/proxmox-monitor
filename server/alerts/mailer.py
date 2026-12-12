@@ -15,7 +15,11 @@ UNREADABLE = "Het bewaarde wachtwoord is niet leesbaar met de huidige sleutel; v
 class Mailer:
     """Sends through the stored mail server and remembers why it did not work."""
 
-    def __init__(self, store: MailStore, send: Callable[[MailServer, EmailMessage], None] = send_mail) -> None:
+    def __init__(
+        self, store: MailStore, send: Callable[[MailServer, EmailMessage], None] = send_mail, link: str = ""
+    ) -> None:
+        # The address of the monitor, for the button in an e-mail.
+        self.link = link
         self._store = store
         self._send = send
         self.last_error: str | None = None
@@ -38,4 +42,4 @@ class Mailer:
         self.last_error = None
 
     async def send_test(self, recipient: str) -> None:
-        await self.send(test_mail(self.server().sender, recipient))
+        await self.send(test_mail(self.server().sender, recipient, self.link))

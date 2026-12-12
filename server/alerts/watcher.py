@@ -7,6 +7,7 @@ from typing import Callable
 from alerts.compose import alert_mail
 from alerts.mailer import Mailer
 from alerts.model import AlertRule
+from alerts.news import News
 from alerts.planner import Plan, plan_rule
 from alerts.rule_store import RuleStore
 from alerts.smtp import MailFailed
@@ -59,7 +60,8 @@ class AlertWatcher:
             return False
         try:
             sender = self._mailer.server().sender
-            await self._mailer.send(alert_mail(sender, rule.recipients, plan.new, plan.solved))
+            news = News(plan.new, plan.solved, self._clock(), self._mailer.link)
+            await self._mailer.send(alert_mail(sender, rule.recipients, news))
         except MailFailed as error:
             self._mailer.last_error = str(error)
             logger.warning("The e-mail for rule %s was not sent: %s", rule.id, error)

@@ -39,11 +39,11 @@ def _environment_view(proxmox: ProxmoxSettings) -> ConnectionView:
     )
 
 
-def _add_alerts(app: FastAPI, database: Database, cipher: SecretCipher) -> None:
+def _add_alerts(app: FastAPI, database: Database, cipher: SecretCipher, link: str) -> None:
     app.state.threshold_store = ThresholdStore(database)
     app.state.rule_store = RuleStore(database)
     app.state.mail_store = MailStore(database, cipher)
-    app.state.mailer = Mailer(app.state.mail_store)
+    app.state.mailer = Mailer(app.state.mail_store, link=link)
     app.state.alert_watcher = AlertWatcher(app.state.rule_store, TrackedStore(database), app.state.mailer)
     app.include_router(alerts_router)
     app.include_router(thresholds_router)
@@ -65,7 +65,7 @@ def add_management(app: FastAPI, settings: Settings) -> tuple[ConnectionsSource,
     app.state.token_store = tokens
     app.state.screen_store = ScreenStore(database)
     app.state.agent_source = agents
-    _add_alerts(app, database, cipher)
+    _add_alerts(app, database, cipher, settings.oidc.public_url if settings.oidc else "")
     for router in (connections_router, token_router, agent_router, screen_settings_router, screen_view_router):
         app.include_router(router)
     return ConnectionsSource(repository, service), agents
