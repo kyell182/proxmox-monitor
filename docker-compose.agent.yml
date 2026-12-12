@@ -1,0 +1,14 @@
+# The agent on a location (school, customer). It only connects outward, nothing is opened.
+#   cp agent.env.example agent.env   (fill it in), put the Proxmox CA in ./certs, then:
+#   docker compose -f docker-compose.agent.yml up -d --build
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.agent
+    restart: unless-stopped
+    env_file: agent.env
+    environment:
+      PROXMOX_CA_FILE: /certs/${PROXMOX_CA_NAME:-pve-root-ca.pem}
+    volumes:
+      - ./certs:/certs:ro

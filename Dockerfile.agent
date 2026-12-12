@@ -1,0 +1,10 @@
+# The agent for another network: reads the local Proxmox and reports to the monitor, outbound only.
+FROM python:3.14-slim
+RUN useradd --create-home --uid 10001 agent
+WORKDIR /app
+COPY server/requirements.txt server/requirements.txt
+RUN pip install --no-cache-dir -r server/requirements.txt
+COPY server/ server/
+USER agent
+WORKDIR /app/server
+CMD ["python", "-m", "agent"]

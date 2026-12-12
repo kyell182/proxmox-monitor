@@ -46,6 +46,10 @@ bestand van Traefik aan te passen. Ik heb van je nodig:
 
 Het is een gewone router met `Host(...)`, https en een certificaat van die resolver.
 
+**Zet geen forward-auth (Authentik-middleware) op deze router.** De monitor doet zelf het inloggen. Het pad
+`/api/agent` wordt gebruikt door agents op andere locaties, en die kunnen niet via een browser inloggen: zij
+lopen met een eigen token per locatie (zie `docs/agent.md`).
+
 ## 3. Netwerktoegang van de container
 
 De container moet uitgaand kunnen bereiken:
@@ -75,7 +79,8 @@ verschijnt er geen melding als ze uit staan.
 
 ## 6. Veiligheid in het kort
 
-- Alle gegevens (`/api/*`) vragen een login; alleen `/healthz` is open.
+- Alle gegevens (`/api/*`) vragen een login; open zijn alleen `/healthz` en `/api/agent/*`. Dat laatste vraagt een
+  token per locatie, dat alleen voor die ene locatie kan melden en dat je intrekt door zijn regel te verwijderen.
 - De sessie zit in een ondertekende cookie (HttpOnly, SameSite=Lax, Secure bij https, 8 uur).
 - Het Proxmox-token kan niets wijzigen; de monitor leest alleen.
 - Geheimen staan in `server/.env` op de host. Dat bestand hoort nooit in git.

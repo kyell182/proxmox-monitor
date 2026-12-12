@@ -4,6 +4,8 @@ from typing import Mapping
 
 SOURCE_DEMO = "demo"
 SOURCE_PROXMOX = "proxmox"
+SOURCE_AGENTS = "agents"
+SOURCES = (SOURCE_DEMO, SOURCE_PROXMOX, SOURCE_AGENTS)
 DEFAULT_REFRESH_SECONDS = 5.0
 DEFAULT_ALWAYS_ON_TAG = "always-on"
 DEFAULT_ADMIN_GROUP = "monitor-admin"
@@ -39,6 +41,8 @@ class Settings:
     refresh_seconds: float
     proxmox: ProxmoxSettings | None
     oidc: OidcSettings | None
+    # Agents of other networks report here; each site has its own token in this file.
+    agent_tokens_file: str | None = None
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -55,18 +59,18 @@ def read_env_file(path: Path) -> dict[str, str]:
     return values
 
 
-def _require(env: Mapping[str, str], key: str) -> str:
+def require(env: Mapping[str, str], key: str) -> str:
     value = env.get(key, "").strip()
     if not value:
-        raise ValueError(f"{key} is required when SOURCE=proxmox")
+        raise ValueError(f"{key} is required")
     return value
 
 
-def _load_proxmox(env: Mapping[str, str]) -> ProxmoxSettings:
+def load_proxmox(env: Mapping[str, str]) -> ProxmoxSettings:
     return ProxmoxSettings(
-        url=_require(env, "PROXMOX_URL").rstrip("/"),
-        token_id=_require(env, "PROXMOX_TOKEN_ID"),
-        token_secret=_require(env, "PROXMOX_TOKEN_SECRET"),
+        url=require(env, "PROXMOX_URL").rstrip("/"),
+        token_id=require(env, "PROXMOX_TOKEN_ID"),
+        token_secret=require(env, "PROXMOX_TOKEN_SECRET"),
         site_id=env.get("PROXMOX_SITE_ID", "proxmox").strip() or "proxmox",
         site_name=env.get("PROXMOX_SITE_NAME", "Proxmox").strip() or "Proxmox",
         ca_file=env.get("PROXMOX_CA_FILE", "").strip() or None,
@@ -102,8 +106,11 @@ def _load_oidc(env: Mapping[str, str]) -> OidcSettings | None:
 
 def load_settings(env: Mapping[str, str]) -> Settings:
     source = env.get("SOURCE", SOURCE_DEMO).strip().lower()
-    if source not in (SOURCE_DEMO, SOURCE_PROXMOX):
-        raise ValueError(f"SOURCE must be '{SOURCE_DEMO}' or '{SOURCE_PROXMOX}', not '{source}'")
+    if source not in SOURCES:
+        raise ValueError(f"SOURCE must be one of {', '.join(SOURCES)}, not '{source}'")
     refresh = float(env.get("REFRESH_SECONDS", DEFAULT_REFRESH_SECONDS))
-    proxmox = _load_proxmox(env) if source == SOURCE_PROXMOX else None
-    return Settings(source=source, refresh_seconds=refresh, proxmox=proxmox, oidc=_load_oidc(env))
+    proxmox = load_proxmox(env) if source == SOURCE_PROXMOX else None
+    tokens_file = env.get("AGENT_TOKENS_FILE", "").strip() or None
+    if source == SOURCE_AGENTS and not tokens_file:
+        raise ValueError("AGENT_TOKENS_FILE is required when SOURCE=agents")
+    return Settings(source=source, refresh_seconds=refresh, proxmox=proxmox, oidc=_load_oidc(env), agent_tokens_file=tokens_file)

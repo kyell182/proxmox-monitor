@@ -13,8 +13,10 @@ services:
       PROXMOX_CA_FILE: /certs/${PROXMOX_CA_NAME:-pve-root-ca.pem}
       # The port is only reachable from the Traefik network, so any proxy there may set these headers.
       FORWARDED_ALLOW_IPS: "*"
+      AGENT_TOKENS_FILE: /agent-tokens/tokens.txt
     volumes:
       - ./server/certs:/certs:ro
+      - ./server/agent-tokens:/agent-tokens:ro
     labels:
       - traefik.enable=true
       - traefik.http.routers.monitor.rule=Host(`${MONITOR_HOST}`)
