@@ -7,6 +7,8 @@ import type { SiteStreamOpener } from './siteStream'
 
 const loadUser = async () => ({ username: 'kyell', name: 'Kyell', role: 'admin' as const })
 
+const noHistory = async () => []
+
 const streamSampleSites: SiteStreamOpener = ({ onSites }) => {
   onSites(SAMPLE_SITES)
   return () => {}
@@ -14,14 +16,14 @@ const streamSampleSites: SiteStreamOpener = ({ onSites }) => {
 
 describe('the overview', () => {
   it('shows every site and what needs attention', async () => {
-    render(<App loadUser={loadUser} openStream={streamSampleSites} />)
+    render(<App loadHistory={noHistory} loadUser={loadUser} openStream={streamSampleSites} />)
     expect(await screen.findByRole('button', { name: 'Open Homelab' })).toBeTruthy()
     expect(screen.getByRole('heading', { name: 'Aandacht nodig' })).toBeTruthy()
     expect(screen.getByText('Geen meting meer ontvangen')).toBeTruthy()
   })
 
   it('opens a site with its guests and goes back', async () => {
-    render(<App loadUser={loadUser} openStream={streamSampleSites} />)
+    render(<App loadHistory={noHistory} loadUser={loadUser} openStream={streamSampleSites} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Open Homelab' }))
     expect(screen.getByRole('heading', { name: 'Homelab' })).toBeTruthy()
     expect(screen.getByText('jellyfin')).toBeTruthy()
@@ -30,7 +32,7 @@ describe('the overview', () => {
   })
 
   it('filters the guests of a site on running or stopped', async () => {
-    render(<App loadUser={loadUser} openStream={streamSampleSites} />)
+    render(<App loadHistory={noHistory} loadUser={loadUser} openStream={streamSampleSites} />)
     await userEvent.click(await screen.findByRole('button', { name: 'Open Homelab' }))
     await userEvent.click(screen.getByRole('button', { name: 'Uit' }))
     expect(screen.queryByText('jellyfin')).toBeNull()
@@ -42,13 +44,13 @@ describe('the overview', () => {
       onError('boem')
       return () => {}
     }
-    render(<App loadUser={loadUser} openStream={failingStream} />)
+    render(<App loadHistory={noHistory} loadUser={loadUser} openStream={failingStream} />)
     expect(await screen.findByRole('alert')).toBeTruthy()
     expect(screen.getByText(/Geen verbinding met de server/)).toBeTruthy()
   })
 
   it('shows who is logged in', async () => {
-    render(<App loadUser={loadUser} openStream={streamSampleSites} />)
+    render(<App loadHistory={noHistory} loadUser={loadUser} openStream={streamSampleSites} />)
     expect(await screen.findByText(/Kyell · beheerder/)).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Uitloggen' })).toBeTruthy()
   })

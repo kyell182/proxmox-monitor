@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { findAttention } from './attention/findAttention'
 import './attention/attention.css'
 import './guests/guests.css'
+import { fetchHistory, type HistoryLoader } from './history/history'
+import { HistoryProvider } from './history/HistoryContext'
 import { ConnectionNotice } from './shell/ConnectionNotice'
 import { fetchCurrentUser, goToLogin, logOut, type CurrentUser, type UserLoader } from './shell/currentUser'
 import { ThemeToggle } from './shell/ThemeToggle'
@@ -17,6 +19,7 @@ import './sites/sites.css'
 interface AppProps {
   loadUser?: UserLoader
   openStream?: SiteStreamOpener
+  loadHistory?: HistoryLoader
   onLoginRequired?: () => void
   onLogOut?: () => void
 }
@@ -60,12 +63,12 @@ function Header({ user, onLogOut }: { user: CurrentUser | null; onLogOut: () => 
   )
 }
 
-export function App({ loadUser = fetchCurrentUser, openStream = openSiteStream, onLoginRequired = goToLogin, onLogOut = logOut }: AppProps) {
+export function App({ loadUser = fetchCurrentUser, openStream = openSiteStream, loadHistory = fetchHistory, onLoginRequired = goToLogin, onLogOut = logOut }: AppProps) {
   const state = useCurrentUser(loadUser, onLoginRequired)
   return (
-    <>
+    <HistoryProvider loader={loadHistory}>
       <Header user={state.status === 'ready' ? state.user : null} onLogOut={onLogOut} />
       <Content state={state} openStream={openStream} />
-    </>
+    </HistoryProvider>
   )
 }

@@ -1,6 +1,7 @@
 import { worstSeverity } from '../attention/findAttention'
 import type { AttentionItem } from '../attention/attention'
 import { Meter } from '../guests/Meter'
+import { Sparkline } from '../history/Sparkline'
 import { formatAge, formatRate } from '../shared/formatFigures'
 import type { Site } from './site'
 import { summarizeSite } from './summarizeSite'
@@ -44,6 +45,7 @@ export function SiteCard({ site, attention, onOpen }: SiteCardProps) {
           <LabeledMeter caption="Processor" label={`Processor van ${site.name}`} fraction={summary.cpu} />
           <LabeledMeter caption="Geheugen" label={`Geheugen van ${site.name}`} fraction={summary.memory} />
           <LabeledMeter caption="Opslag" label={`Opslag van ${site.name}`} fraction={summary.storage} />
+          <Sparkline siteId={site.id} />
           <span className="muted mono">↓ {formatRate(summary.downloadBitsPerSecond)} ↑ {formatRate(summary.uploadBitsPerSecond)}</span>
         </span>
       ) : (

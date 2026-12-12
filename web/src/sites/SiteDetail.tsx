@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { AttentionItem } from '../attention/attention'
 import { AttentionList } from '../attention/AttentionList'
 import { GuestTable } from '../guests/GuestTable'
+import { HistoryChart } from '../history/HistoryChart'
 import { NodeList } from '../nodes/NodeList'
 import { StorageList } from '../storage/StorageList'
 import type { Site } from './site'
@@ -31,6 +32,7 @@ export function SiteDetail({ site, attention, onBack }: SiteDetailProps) {
       <h1>{site.name}</h1>
       <p className="muted">{site.nodes.length} {site.nodes.length === 1 ? 'server' : 'servers'} · {summary.running} aan · {summary.stopped} uit</p>
       <AttentionList items={attention} showSite={false} />
+      <HistoryChart siteId={site.id} />
       <NodeList nodes={site.nodes} />
       <StorageList storage={site.storage} />
       <section className="card">
