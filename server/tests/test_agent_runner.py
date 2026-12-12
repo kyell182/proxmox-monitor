@@ -61,6 +61,20 @@ def test_history_is_sent_again_only_when_it_is_due():
     assert len(monitor.histories) == 10
 
 
+def test_the_hour_and_day_graphs_are_refreshed_every_minute():
+    monitor, clock = RecordingMonitor(), Clock()
+    agent = runner(monitor, clock=clock)
+
+    async def rounds():
+        await agent.run_once()
+        monitor.histories.clear()
+        clock.now = 61
+        await agent.run_once()
+
+    asyncio.run(rounds())
+    assert monitor.histories == ["hour", "day"]
+
+
 def test_failed_history_is_tried_again_next_round():
     class Flaky(RecordingMonitor):
         failures = 1

@@ -9,6 +9,9 @@ from sites.model import Site
 logger = logging.getLogger(__name__)
 
 MAX_BACKOFF_SECONDS = 60.0
+# The graphs of the last hour and day would visibly lag behind with the slower pace of the long ones.
+RECENT_TIMEFRAMES = ("hour", "day")
+RECENT_HISTORY_SECONDS = 60.0
 
 
 class LocalSource(Protocol):
@@ -41,25 +44,28 @@ class AgentRunner:
         self._history_every = history_seconds
         self._clock = clock
         self._sleep = sleep
-        self._history_sent_at: float | None = None
+        self._history_sent_at: dict[tuple[str, str], float] = {}
 
     async def run_once(self) -> None:
         sites = await self._source.fetch()
         for site in sites:
             await self._monitor.send_site(site)
-        if self._history_is_due():
-            await self._send_history(sites)
-
-    def _history_is_due(self) -> bool:
-        return self._history_sent_at is None or self._clock() - self._history_sent_at >= self._history_every
-
-    async def _send_history(self, sites: list[Site]) -> None:
         for site in sites:
-            for timeframe in TIMEFRAMES:
-                points = await self._source.history(site.id, timeframe)
-                if points is not None:
-                    await self._monitor.send_history(timeframe, points)
-        self._history_sent_at = self._clock()
+            await self._send_due_history(site.id)
+
+    def _is_due(self, site_id: str, timeframe: str) -> bool:
+        sent_at = self._history_sent_at.get((site_id, timeframe))
+        every = min(RECENT_HISTORY_SECONDS, self._history_every) if timeframe in RECENT_TIMEFRAMES else self._history_every
+        return sent_at is None or self._clock() - sent_at >= every
+
+    async def _send_due_history(self, site_id: str) -> None:
+        for timeframe in TIMEFRAMES:
+            if not self._is_due(site_id, timeframe):
+                continue
+            points = await self._source.history(site_id, timeframe)
+            if points is not None:
+                await self._monitor.send_history(timeframe, points)
+            self._history_sent_at[(site_id, timeframe)] = self._clock()
 
     async def run_forever(self) -> None:
         delay = self._interval
