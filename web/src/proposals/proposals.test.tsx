@@ -5,7 +5,7 @@ import { AiPanel } from '../ai-panel/AiPanel'
 import type { Proposal } from './proposalsApi'
 
 const PROPOSAL: Proposal = {
-  id: 'p1', names: ['web-01'], changes: [['Geheugen per machine', '2048 MB']], warnings: [], needsPassword: true, allowsUsername: true, confirmName: null,
+  id: 'p1', names: ['web-01'], changes: [['Geheugen per machine', '2048 MB']], warnings: [], needsPassword: true, allowsUsername: true, confirmName: null, script: '',
   askedBy: 'MCP', createdAt: 0, state: 'waiting', approvedBy: null, results: [],
 }
 
@@ -32,6 +32,16 @@ describe('Proposals', () => {
     await user.type(screen.getByLabelText(/wachtwoord voor jan/), 'heel-geheim')
     await user.click(approve)
     expect(posts).toEqual([['/api/proposals/p1/approve', '{"username":"jan","password":"heel-geheim","rootPassword":"","confirmName":""}']])
+  })
+
+  it('shows the whole script and its output as plain text', async () => {
+    const script = 'apt-get update\n<img src=x onerror=alert(1)>\n'
+    const results = [{ name: 'web-01', vmid: 100, ok: true, message: '', output: 'klaar' }]
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify([{ ...PROPOSAL, script, results }])))
+    const { container } = render(<AiPanel />)
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Voorstellen (1)' }))
+    expect([...container.querySelectorAll('pre')].map((block) => block.textContent)).toEqual([script, 'klaar'])
+    expect(container.querySelector('img')).toBeNull()
   })
 
   it('keeps the button off until the name of a risky machine is typed', async () => {

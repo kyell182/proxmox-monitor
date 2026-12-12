@@ -8,6 +8,7 @@ from actions import limits
 from actions.machines import Machine, find_again, find_machine, tags_of
 from actions.answers import Answers
 from actions.backend import Backend
+from actions.outcome import Outcome
 from actions.planning import Refusal
 from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
@@ -41,13 +42,13 @@ class PowerAction(ApiModel):
     async def target(self, writer: ProxmoxWriter, name: str) -> int:
         return next(machine.vmid for machine in self.machines if machine.name == name)
 
-    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> list[str]:
+    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer = backend.writer
         machine = next(machine for machine in self.machines if machine.vmid == vmid)
         command, needed_state = COMMANDS[self.command]
         if (await find_again(writer, machine, NEEDED)).get("status") != needed_state:
             raise Refusal("De machine staat intussen anders (aan of uit). Doe het voorstel opnieuw.")
-        return await writer.power(machine.node, machine.guest_kind, vmid, command)
+        return Outcome(await writer.power(machine.node, machine.guest_kind, vmid, command))
 
 
 def _must_be_typed(command: Command, resource: dict, always_on_tag: str) -> bool:

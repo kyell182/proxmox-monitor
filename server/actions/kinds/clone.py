@@ -7,6 +7,7 @@ from pydantic import Field
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
+from actions.outcome import Outcome
 from actions.planning import BYTES_PER_MB, Refusal, memory_warnings, numbered_names
 from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
@@ -49,7 +50,7 @@ class CloneAction(ApiModel):
     async def target(self, writer: ProxmoxWriter, name: str) -> int:
         return await writer.next_id()
 
-    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> list[str]:
+    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer = backend.writer
         template = self.template
         warnings = await writer.clone(template.node, template.guest_kind, template.vmid, vmid, name)
@@ -58,7 +59,7 @@ class CloneAction(ApiModel):
             await writer.configure(template.node, template.guest_kind, vmid, changes)
         if self.start:
             warnings += await writer.start(template.node, template.guest_kind, vmid)
-        return warnings
+        return Outcome(warnings)
 
 
 def templates_in(resources: list[dict], pool: str) -> list[Template]:

@@ -9,6 +9,7 @@ Voorbeelden:
 - "Maak 3 containers met Debian 13, 2 GB geheugen en 16 GB schijf, namen web."
 - "Zet 12 keer het sjabloon linux-basis klaar voor de les van morgen."
 - "Een testserver op VLAN 30, nog niet starten."
+- "Maak 2 containers met Debian 13 en installeer nginx." (met scripts aan)
 - "Zet test-01 aan."
 - "Geef web 2 GB geheugen."
 
@@ -65,6 +66,22 @@ met een sleutel die alleen voor die machine bestaat, maakt de gebruiker aan en v
   Gebruik dit niet op een netwerk waar onbekenden kunnen meeluisteren.
 
 Lukt het niet, dan staat er in het voorstel dat de container wel bestaat maar de gebruiker niet.
+
+## Een machine meteen laten inrichten (scripts)
+
+Staan scripts aan, dan kan de AI bij **nieuwe containers** een script voorstellen dat na het aanmaken als
+`root` draait: software installeren, instellingen zetten, of een opgave met een fout erin klaarzetten.
+
+- Zet het aan met `ACTIONS_SCRIPTS=on` in `server/.env`. Standaard staat het uit.
+- Het **hele script** staat op de kaart. Wat daar staat, is exact wat draait. **Lees het**: de uitleg van de AI
+  kan afwijken van wat het script doet.
+- Je typt de naam van de eerste machine om te bevestigen.
+- Bij meer machines gaat het één voor één. Stopt het script met een fout, dan komen de volgende niet.
+- Wat het script toont, zie alleen jij. De AI krijgt het niet, want er kunnen wachtwoorden in staan.
+- Het script en de uitvoer (de laatste 4000 tekens) blijven bewaard bij het voorstel.
+
+Een script kan alles binnen die container, ook het netwerk op waar de container in zit. Zet proefmachines
+liefst op een eigen VLAN. Bestaande machines inrichten kan nog niet.
 
 ## 1. In Proxmox
 
@@ -147,7 +164,7 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 
 ## Nog niet mogelijk
 
-- Iets configureren binnenin de machine.
+- Iets inrichten in een bestaande machine of in een VM.
 - Nieuwe VM's vanaf nul (een kopie van een VM-sjabloon kan wel).
 - Schijven of netwerk van een bestaande machine aanpassen.
 - Opruimen: dat gebeurt met de hand in Proxmox.

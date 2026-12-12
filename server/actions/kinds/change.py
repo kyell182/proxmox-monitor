@@ -8,6 +8,7 @@ from actions import limits
 from actions.machines import Machine, find_again, find_machine
 from actions.answers import Answers
 from actions.backend import Backend
+from actions.outcome import Outcome
 from actions.planning import BYTES_PER_MB, Refusal, memory_warnings
 from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
@@ -55,7 +56,7 @@ class ChangeAction(ApiModel):
     async def target(self, writer: ProxmoxWriter, name: str) -> int:
         return self.machine.vmid
 
-    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> list[str]:
+    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer = backend.writer
         machine = self.machine
         await find_again(writer, machine, tuple(PRIVILEGES[key] for key in self.new))
@@ -63,7 +64,7 @@ class ChangeAction(ApiModel):
         if current_settings(config, self.old) != self.old:
             raise Refusal("De instellingen zijn intussen anders. Doe het voorstel opnieuw.")
         await writer.configure(machine.node, machine.guest_kind, vmid, self.new)
-        return []
+        return Outcome()
 
 
 def _changes(action: ChangeAction) -> list[tuple[str, str]]:

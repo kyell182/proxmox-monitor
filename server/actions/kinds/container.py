@@ -7,8 +7,12 @@ from pydantic import Field
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
+from actions.guest.access import GuestError
+from actions.guest.work import GuestWork
+from actions.outcome import Outcome
 from actions.planning import Refusal, memory_warnings, numbered_names
 from actions.proxmox_writer import ProxmoxWriter
+from actions.script import clean_explanation, clean_script
 from shared.api_model import ApiModel
 
 
@@ -21,6 +25,8 @@ class ContainerWish(ApiModel):
     disk_gb: int = Field(default=8, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
+    script: str = ""
+    explanation: str = ""
 
 
 class ContainerAction(ApiModel):
@@ -35,6 +41,7 @@ class ContainerAction(ApiModel):
     disk_gb: int
     vlan: int | None = None
     start: bool
+    script: str = ""
 
     @property
     def needs_password(self) -> bool:
@@ -47,20 +54,28 @@ class ContainerAction(ApiModel):
     async def target(self, writer: ProxmoxWriter, name: str) -> int:
         return await writer.next_id()
 
-    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> list[str]:
+    async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer = backend.writer
-        # With a username the machine also gets a key of the monitor, and root only a password when one was typed.
-        key = backend.accounts.new_key() if answers.username else None
-        root_password = answers.root_password if key else answers.password
-        login = {"password": root_password} if root_password else {}
-        if key:
-            login["ssh-public-keys"] = key.export_public_key().decode().strip()
+        if self.script and not writer.allows_scripts:
+            raise Refusal("Scripts staan intussen uit.")
+        # For a user or a script the machine also gets a key of the monitor.
+        key = backend.access.new_key() if answers.username or self.script else None
+        login = self._login(answers, key)
         warnings = await writer.create_container(self.node, {**self._settings(vmid, name, writer.pool), **login})
         if self.start:
             warnings += await writer.start(self.node, "lxc", vmid)
+        if not key:
+            return Outcome(warnings)
+        output = await self._set_up(backend, vmid, key, answers)
+        return Outcome([*warnings, *self._report(vmid, answers)], output)
+
+    def _login(self, answers: Answers, key) -> dict:
+        # With a username root only gets a password when one was typed.
+        root_password = answers.root_password if answers.username else answers.password
+        login = {"password": root_password} if root_password else {}
         if key:
-            warnings.append(await self._make_user(backend, vmid, key, answers))
-        return warnings
+            login["ssh-public-keys"] = key.export_public_key().decode().strip()
+        return login
 
     def _settings(self, vmid: int, name: str, pool: str) -> dict:
         network = f"name=eth0,bridge={self.bridge},ip=dhcp" + (f",tag={self.vlan}" if self.vlan else "")
@@ -70,15 +85,22 @@ class ContainerAction(ApiModel):
                 # Newer systems do not work without nesting; Proxmox itself turns it on for unprivileged containers.
                 "net0": network, "features": "nesting=1"}
 
-    async def _make_user(self, backend: Backend, vmid: int, key, answers: Answers) -> str:
+    async def _set_up(self, backend: Backend, vmid: int, key, answers: Answers) -> str:
+        work = GuestWork(username=answers.username, password=answers.password, script=self.script)
         try:
             address = await backend.writer.address(self.node, vmid)
-            await backend.accounts.create(address, key, answers.username, answers.password)
+            return await backend.access.set_up(address, key, work)
         except Exception as error:  # The container exists by now, which the person has to know.
-            raise RuntimeError(f"De container is aangemaakt, maar de gebruiker niet. Als root beheren: "
-                               f"'pct enter {vmid}' op de server. Reden: {error}") from error
-        root = "root heeft een eigen wachtwoord" if answers.root_password else f"als root beheren: 'pct enter {vmid}' op de server"
-        return f"Gebruiker {answers.username} aangemaakt; {root}."
+            message = (f"De container is aangemaakt, maar het inrichten lukte niet. Als root beheren: "
+                       f"'pct enter {vmid}' op de server. Reden: {error}")
+            raise GuestError(message, getattr(error, "output", "")) from error
+
+    def _report(self, vmid: int, answers: Answers) -> list[str]:
+        lines = ["Script uitgevoerd."] if self.script else []
+        if answers.username:
+            root = "root heeft een eigen wachtwoord" if answers.root_password else f"als root beheren: 'pct enter {vmid}' op de server"
+            lines.append(f"Gebruiker {answers.username} aangemaakt; {root}.")
+        return lines
 
 
 def _short(volume: str) -> str:
@@ -107,11 +129,30 @@ def _changes(action: ContainerAction, names: list[str]) -> list[tuple[str, str]]
     ]
 
 
+def _checked_script(wish: ContainerWish, writer: ProxmoxWriter) -> str:
+    script = clean_script(wish.script)
+    if script and not writer.allows_scripts:
+        raise Refusal("Scripts staan uit. Een beheerder zet ze aan met ACTIONS_SCRIPTS=on.")
+    if script and not wish.start:
+        raise Refusal("Een script kan alleen draaien in een container die start.")
+    return script
+
+
+def _script_rows(script: str, explanation: str) -> list[tuple[str, str]]:
+    if not script:
+        return []
+    rows = [("Script", f"{len(script.splitlines())} regels, draait als root en stopt bij de eerste fout")]
+    return rows + ([("Volgens de AI", explanation)] if explanation else [])
+
+
 async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
+    script = _checked_script(wish, writer)
     resources = await writer.resources()
     volume, node = _find(await writer.os_templates(resources), wish.os_template)
-    action = ContainerAction(node=node, os_template=volume, storage=writer.storage, bridge=writer.bridge,
-                             memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, start=wish.start)
+    action = ContainerAction(node=node, os_template=volume, storage=writer.storage, bridge=writer.bridge, memory_mb=wish.memory_mb,
+                             cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, start=wish.start, script=script)
     names = numbered_names(wish.name, wish.count, resources)
-    return {"action": action, "names": names, "changes": _changes(action, names),
+    changes = _changes(action, names) + _script_rows(script, clean_explanation(wish.explanation))
+    # Something that runs inside a machine is confirmed by typing its name.
+    return {"action": action, "names": names, "changes": changes, "script": script, "confirm_name": names[0] if script else None,
             "warnings": memory_warnings(resources, node, wish.count * wish.memory_mb)}

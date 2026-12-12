@@ -37,9 +37,11 @@ class AiActions:
         return await self._propose(CloneWish, plan_clone, wish)
 
     async def propose_containers(self, besturingssysteem: str, aantal: int, naam: str, geheugen_mb: int = 1024,
-                                 processors: int = 1, schijf_gb: int = 8, vlan: int | None = None, starten: bool = True) -> dict:
+                                 processors: int = 1, schijf_gb: int = 8, vlan: int | None = None, starten: bool = True,
+                                 script: str = "", uitleg: str = "") -> dict:
         wish = {"os_template": besturingssysteem, "count": aantal, "name": naam, "memory_mb": geheugen_mb,
-                "cores": processors, "disk_gb": schijf_gb, "vlan": vlan, "start": starten}
+                "cores": processors, "disk_gb": schijf_gb, "vlan": vlan, "start": starten,
+                "script": script, "explanation": uitleg}
         return await self._propose(ContainerWish, plan_container, wish)
 
     async def machines(self) -> dict:
@@ -57,7 +59,9 @@ class AiActions:
         return await self._propose(ChangeWish, plan_change, wish)
 
     async def state(self, voorstel_id: str) -> dict:
-        return self._service.get(voorstel_id).model_dump(by_alias=True)
+        # Without what scripts printed: that is for the person who approved.
+        hidden = {"results": {"__all__": {"output"}}}
+        return self._service.get(voorstel_id).model_dump(by_alias=True, exclude=hidden)
 
     async def _propose(self, wish_type, plan, values: dict) -> dict:
         try:

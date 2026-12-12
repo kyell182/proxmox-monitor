@@ -65,3 +65,17 @@
   flex-direction: column;
   gap: 4px;
 }
+
+.proposal__script {
+  margin: 0;
+}
+
+.proposal__script pre {
+  margin: 4px 0 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

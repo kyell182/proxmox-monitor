@@ -1,5 +1,6 @@
 import { DecisionForm } from './DecisionForm'
 import type { Decision, Proposal } from './proposalsApi'
+import { ScriptText } from './ScriptText'
 
 const STATES: Record<Proposal['state'], string> = {
   waiting: 'Wacht op jou',
@@ -26,9 +27,13 @@ export function ProposalCard({ proposal, onDecide }: Props) {
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
         ))}
       </dl>
+      {proposal.script && <ScriptText title="Script: lees dit voor je goedkeurt" text={proposal.script} />}
       {proposal.warnings.map((warning) => <p key={warning} className="proposal__warning">{warning}</p>)}
       {proposal.results.map((result) => (
-        <p key={result.name}>{result.ok ? '✓' : '✗'} {result.name} {result.vmid} {result.message}</p>
+        <div key={result.name}>
+          <p>{result.ok ? '✓' : '✗'} {result.name} {result.vmid} {result.message}</p>
+          {result.output && <ScriptText title={`Uitvoer van ${result.name}`} text={result.output} />}
+        </div>
       ))}
       {proposal.approvedBy && <p className="muted">Goedgekeurd door {proposal.approvedBy}</p>}
       {proposal.state === 'waiting' && (

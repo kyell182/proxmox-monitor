@@ -22,7 +22,10 @@ ACTION_DEFINITIONS = [
     _tool("stel_kopieen_voor", "Stelt voor om een klaargemaakt sjabloon te kopiëren. Maakt niets aan.",
           {"sjabloon": TEXT, **SHARED}, ["sjabloon", "aantal", "naam"]),
     _tool("stel_containers_voor", "Stelt voor om nieuwe containers te maken. Maakt niets aan.",
-          {"besturingssysteem": {**TEXT, "description": "Bijvoorbeeld debian-13"}, **SHARED, "schijf_gb": NUMBER, "vlan": NUMBER},
+          {"besturingssysteem": {**TEXT, "description": "Bijvoorbeeld debian-13"}, **SHARED, "schijf_gb": NUMBER, "vlan": NUMBER,
+           "script": {**TEXT, "description": "Alleen als er iets in de machine ingericht moet worden: bash-script dat na het "
+                      "aanmaken als root draait. Niet interactief; op Debian eerst apt-get update."},
+           "uitleg": {**TEXT, "description": "In gewone taal wat het script doet."}},
           ["besturingssysteem", "aantal", "naam"]),
     _tool("voorstel_status", "Of een voorstel nog wacht, goedgekeurd is en wat er gemaakt is.", {"voorstel_id": TEXT}, ["voorstel_id"]),
     _tool("beheerbare_machines", "De bestaande machines die de AI mag voorstellen te beheren.", {}, []),

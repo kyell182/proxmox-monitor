@@ -1,0 +1,69 @@
+"""Works inside a container that was just created: a user, a script. Proxmox cannot do this itself, so the
+monitor logs in once over SSH with a key that only exists for this one machine and removes it afterwards."""
+
+import asyncio
+import shlex
+
+import asyncssh
+
+from actions.guest.work import GuestWork
+
+ATTEMPTS = 45
+PAUSE_SECONDS = 2
+CONNECT_TIMEOUT_SECONDS = 5
+SCRIPT_TIMEOUT_SECONDS = 900
+OUTPUT_KEPT = 4000
+# The script goes into a file first: a command in it that reads input cannot swallow the lines after it.
+RUN_SCRIPT = 'f=$(mktemp) && cat > "$f" && DEBIAN_FRONTEND=noninteractive bash -e "$f" </dev/null 2>&1; s=$?; rm -f "$f"; exit $s'
+
+
+class GuestError(Exception):
+    """What went wrong inside the machine, with what it printed. That output is for people, not for an AI."""
+
+    def __init__(self, message: str, output: str = "") -> None:
+        super().__init__(message)
+        self.output = output
+
+
+class GuestAccess:
+    def new_key(self) -> asyncssh.SSHKey:
+        return asyncssh.generate_private_key("ssh-ed25519")
+
+    async def set_up(self, address: str, key: asyncssh.SSHKey, work: GuestWork) -> str:
+        """Returns what the script printed."""
+        async with await self._connect(address, key) as connection:
+            try:
+                if work.username:
+                    await self._add_user(connection, work)
+                return await self._run_script(connection, work.script) if work.script else ""
+            finally:
+                # Only the line of the monitor: a script may have put a key there on purpose.
+                own = key.export_public_key().decode().split()[1]
+                await connection.run(f"sed -i '\\|{own}|d' /root/.ssh/authorized_keys", check=True)
+
+    async def _add_user(self, connection: asyncssh.SSHClientConnection, work: GuestWork) -> None:
+        await connection.run(f"useradd --create-home --shell /bin/bash {shlex.quote(work.username)}", check=True)
+        # Over the input and not in the command, where other processes could read it.
+        await connection.run("chpasswd", input=f"{work.username}:{work.password}\n", check=True)
+
+    async def _run_script(self, connection: asyncssh.SSHClientConnection, script: str) -> str:
+        try:
+            result = await connection.run(RUN_SCRIPT, input=script, timeout=SCRIPT_TIMEOUT_SECONDS, errors="replace")
+        except asyncssh.TimeoutError as error:
+            raise GuestError("Het script duurde te lang.", str(error.stdout or "")[-OUTPUT_KEPT:]) from error
+        output = str(result.stdout or "")[-OUTPUT_KEPT:]
+        if result.exit_status != 0:
+            raise GuestError(f"Het script stopte met een fout (code {result.exit_status}).", output)
+        return output
+
+    async def _connect(self, address: str, key: asyncssh.SSHKey) -> asyncssh.SSHClientConnection:
+        """A new machine needs a moment before it listens."""
+        for attempt in range(ATTEMPTS):
+            try:
+                # Its host key cannot be known yet: Proxmox does not tell it.
+                return await asyncssh.connect(address, username="root", client_keys=[key], known_hosts=None,
+                                              config=None, agent_path=None, connect_timeout=CONNECT_TIMEOUT_SECONDS)
+            except (OSError, asyncssh.Error, TimeoutError):
+                if attempt == ATTEMPTS - 1:
+                    raise
+                await asyncio.sleep(PAUSE_SECONDS)

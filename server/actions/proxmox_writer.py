@@ -21,6 +21,7 @@ class ProxmoxWriter:
     def __init__(self, settings: ActionSettings, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self.pool, self.storage, self.bridge = settings.pool, settings.storage, settings.bridge
         self.always_on_tag = settings.always_on_tag
+        self.allows_scripts = settings.scripts
         self._template_storage = settings.template_storage
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",

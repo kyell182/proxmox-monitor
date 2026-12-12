@@ -6,13 +6,15 @@ export interface Proposal {
   warnings: string[]
   needsPassword: boolean
   allowsUsername: boolean
+  /** Runs as root in the new machines; empty without one. */
+  script: string
   /** For something risky: the machine name the person has to type. */
   confirmName: string | null
   askedBy: string
   createdAt: number
   state: 'waiting' | 'running' | 'done' | 'failed' | 'rejected' | 'expired'
   approvedBy: string | null
-  results: { name: string; vmid: number | null; ok: boolean; message: string }[]
+  results: { name: string; vmid: number | null; ok: boolean; message: string; output: string }[]
 }
 
 export type Decision =

@@ -17,6 +17,8 @@ class Result(ApiModel):
     vmid: int | None = None
     ok: bool
     message: str = ""
+    # What a script printed. It can hold secrets, so no AI gets to see it.
+    output: str = ""
 
 
 class Proposal(ApiModel):
@@ -28,6 +30,8 @@ class Proposal(ApiModel):
     warnings: list[str] = []
     needs_password: bool = False
     allows_username: bool = False
+    # Shown in full before approving.
+    script: str = ""
     # For something risky: the machine name the person has to type.
     confirm_name: str | None = None
     # Which AI asked, for the log.

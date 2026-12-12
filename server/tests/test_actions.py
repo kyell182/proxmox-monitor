@@ -54,8 +54,8 @@ class FakeProxmox:
         return httpx.Response(200, json={"data": answers.get(path, {"status": "stopped", "exitstatus": self.exit_status})})
 
 
-def service_with(proxmox: FakeProxmox, tmp_path, clock=time.time) -> ActionService:
-    writer = ProxmoxWriter(PROXMOX, httpx.MockTransport(proxmox))
+def service_with(proxmox: FakeProxmox, tmp_path, clock=time.time, settings: ActionSettings = PROXMOX) -> ActionService:
+    writer = ProxmoxWriter(settings, httpx.MockTransport(proxmox))
     return ActionService(writer, ProposalStore(Database(tmp_path / "test.db")), clock)
 
 
