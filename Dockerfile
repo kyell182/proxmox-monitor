@@ -12,6 +12,9 @@ COPY server/requirements.txt server/requirements.txt
 RUN pip install --no-cache-dir -r server/requirements.txt
 COPY server/ server/
 COPY --from=web /web/dist web/dist
+# Made here, so a new volume on these folders belongs to the app user.
+RUN mkdir /data /keys && chown monitor /data /keys
+ENV DATA_DIR=/data ENCRYPTION_KEY_FILE=/keys/secret.key
 USER monitor
 WORKDIR /app/server
 EXPOSE 8000

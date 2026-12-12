@@ -17,7 +17,7 @@ class FlowReport(ApiModel):
 def reporting_site(request: Request, authorization: str | None = Header(default=None)) -> str:
     """The site this token may report for. Agents cannot log in through a browser, so the token is their login."""
     token = authorization[len(BEARER):].strip() if authorization and authorization.lower().startswith(BEARER) else ""
-    site_id = request.app.state.token_registry.site_for(token) if token else None
+    site_id = request.app.state.token_store.site_for(token) if token else None
     if site_id is None:
         raise HTTPException(status_code=401, detail="Ongeldig token", headers={"WWW-Authenticate": "Bearer"})
     return site_id

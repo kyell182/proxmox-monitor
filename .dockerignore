@@ -5,5 +5,8 @@
 **/__pycache__
 **/.pytest_cache
 server/certs
+server/data
+server/keys
+server/agent-tokens
 .git
 CLAUDE.md

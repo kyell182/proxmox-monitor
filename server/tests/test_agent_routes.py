@@ -4,18 +4,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import create_app
-from reports.tokens import format_line, new_token
-from shared.settings import load_settings
+from shared.settings import Settings, load_settings
 from sites.demo_source import DemoSource
 
-TOKEN = new_token()
+tokens: dict[str, str] = {}
 
 
 @pytest.fixture
 def client(tmp_path):
-    tokens = tmp_path / "tokens.txt"
-    tokens.write_text(format_line("school", TOKEN) + "\n")
-    app = create_app(load_settings({"SOURCE": "agents", "AGENT_TOKENS_FILE": str(tokens)}))
+    env = {"SOURCE": "none", "DATA_DIR": str(tmp_path), "ENCRYPTION_KEY_FILE": str(tmp_path / "secret.key")}
+    app = create_app(load_settings(env))
+    tokens["school"] = app.state.token_store.create("school")
     with TestClient(app) as test_client:
         yield test_client
 
@@ -25,8 +24,8 @@ def a_site(site_id="school"):
     return site.model_copy(update={"id": site_id, "name": "School"}).model_dump(by_alias=True)
 
 
-def bearer(token=TOKEN):
-    return {"Authorization": f"Bearer {token}"}
+def bearer(token=None):
+    return {"Authorization": f"Bearer {token or tokens['school']}"}
 
 
 def test_a_report_without_token_is_refused(client):
@@ -66,7 +65,7 @@ def test_an_unknown_timeframe_is_refused(client):
     assert client.put("/api/agent/history/decade", json=[], headers=bearer()).status_code == 422
 
 
-def test_without_a_tokens_file_there_is_no_agent_route():
-    app = create_app(load_settings({}), DemoSource())
+def test_without_a_database_there_is_no_agent_route():
+    app = create_app(Settings(source="demo", refresh_seconds=60, proxmox=None, oidc=None), DemoSource())
     with TestClient(app) as client:
         assert client.post("/api/agent/report", json=a_site()).status_code in (404, 405)

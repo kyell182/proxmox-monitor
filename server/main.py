@@ -11,13 +11,11 @@ from starlette.middleware.sessions import SessionMiddleware
 from auth.oidc_login import OidcLogin
 from auth.routes import router as auth_router
 from history.routes import router as history_router
+from management import add_management
 from proxmox.client import ProxmoxClient
 from proxmox.proxmox_source import ProxmoxSource
-from reports.agent_source import AgentSource
 from reports.flow_source import FlowSource
 from reports.flow_store import FlowStore
-from reports.routes import router as agent_router
-from reports.tokens import TokenRegistry
 from shared.settings import SOURCE_DEMO, SOURCE_PROXMOX, Settings, load_settings, read_env_file
 from sites.combined_source import CombinedSource
 from sites.demo_source import DemoSource
@@ -31,25 +29,16 @@ SECONDS_PER_HOUR = 3600
 WEB_BUILD = Path(__file__).resolve().parent.parent / "web" / "dist"
 
 
-def build_source(settings: Settings, agents: AgentSource | None) -> tuple[SiteSource, ProxmoxClient | None]:
-    """The own source (a Proxmox read directly, or demo data) plus the agents, if they may report."""
+def build_source(settings: Settings, managed: list) -> tuple[SiteSource, ProxmoxClient | None]:
+    """The source from the environment (a Proxmox or demo data) next to what was added in the browser."""
     client = ProxmoxClient(settings.proxmox) if settings.source == SOURCE_PROXMOX and settings.proxmox else None
     parts: list = []
     if client:
         parts.append(ProxmoxSource(settings.proxmox, client))
     elif settings.source == SOURCE_DEMO:
         parts.append(DemoSource())
-    if agents:
-        parts.append(agents)
+    parts.extend(managed)
     return (parts[0] if len(parts) == 1 else CombinedSource(parts)), client
-
-
-def _add_agents(app: FastAPI, settings: Settings, agents: AgentSource | None) -> None:
-    if agents is None or settings.agent_tokens_file is None:
-        return
-    app.state.agent_source = agents
-    app.state.token_registry = TokenRegistry(Path(settings.agent_tokens_file))
-    app.include_router(agent_router)
 
 
 async def _keep_refreshing(snapshot: SiteSnapshot, seconds: float) -> None:
@@ -74,21 +63,23 @@ def _add_login(app: FastAPI, settings: Settings, login: OidcLogin | None) -> Non
 
 
 def create_app(settings: Settings, source: SiteSource | None = None, login: OidcLogin | None = None) -> FastAPI:
-    agents = AgentSource() if settings.agent_tokens_file else None
-    built_source, client = (source, None) if source else build_source(settings, agents)
+    app = FastAPI(title="Proxmox Monitor")
+    connections, agents = add_management(app, settings) if settings.data_dir else (None, None)
+    managed = [part for part in (connections, agents) if part]
+    built_source, client = (source, None) if source else build_source(settings, managed)
     flow_store = FlowStore()
-    measured = FlowSource(built_source, flow_store) if agents else built_source
-    snapshot = SiteSnapshot(measured)
+    snapshot = SiteSnapshot(FlowSource(built_source, flow_store) if agents else built_source)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         task = asyncio.create_task(_keep_refreshing(snapshot, settings.refresh_seconds))
         yield
         task.cancel()
-        if client:
-            await client.close()
+        for opened in (client, connections):
+            if opened:
+                await opened.close()
 
-    app = FastAPI(title="Proxmox Monitor", lifespan=lifespan)
+    app.router.lifespan_context = lifespan
     app.state.snapshot = snapshot
     app.state.history_source = built_source
     app.state.flow_store = flow_store
@@ -97,7 +88,6 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app.include_router(auth_router)
     app.include_router(sites_router)
     app.include_router(history_router)
-    _add_agents(app, settings, agents)
     if WEB_BUILD.is_dir():
         app.mount("/", StaticFiles(directory=WEB_BUILD, html=True), name="web")
     return app

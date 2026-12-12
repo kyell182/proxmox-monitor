@@ -4,7 +4,6 @@ from fastapi.testclient import TestClient
 
 from main import create_app
 from reports.flow_store import FRESH_SECONDS, FlowStore
-from reports.tokens import format_line, new_token
 from shared.settings import load_settings
 from sites.combined_source import CombinedSource
 from sites.demo_source import DemoSource
@@ -45,10 +44,8 @@ def test_a_site_read_twice_is_listed_once():
 
 
 def test_reported_flows_show_up_on_the_own_site(tmp_path):
-    token = new_token()
-    tokens = tmp_path / "tokens.txt"
-    tokens.write_text(format_line("demo", token) + "\n")
-    app = create_app(load_settings({"AGENT_TOKENS_FILE": str(tokens)}))
+    app = create_app(load_settings({"DATA_DIR": str(tmp_path), "ENCRYPTION_KEY_FILE": str(tmp_path / "secret.key")}))
+    token = app.state.token_store.create("demo")
     body = {"node": "pve1", "flows": [{"source": "lxc/1", "target": "lxc/2", "bitsPerSecond": 16}]}
     with TestClient(app) as client:
         assert client.post("/api/agent/flows", json=body).status_code == 401

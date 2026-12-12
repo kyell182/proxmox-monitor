@@ -5,17 +5,13 @@ netwerk**, vraagt de Proxmox daar lokaal om gegevens en stuurt ze **uitgaand ove
 Er hoeft niets open te staan en het Proxmox-token verlaat het netwerk nooit.
 
 ## 1. Op de monitor: een token voor de locatie
-In `server/` (of in de container):
+Log in als beheerder, open **Instellingen**, vul bij **Agents** een locatie-id in (bijvoorbeeld `school`) en
+klik op **Token maken**.
 
-```
-python -m reports.make_token school
-```
-
-- Het **token** geef je aan de agent (één keer getoond, daarna weg). Bewaar het in een wachtwoordmanager.
-- De **regel** `school:<hash>` zet je in `server/agent-tokens/tokens.txt`. Alleen de hash staat op de server,
-  dus een gelekt bestand kan niet gebruikt worden om te melden.
-- De locatie-id (`school`) mag alleen kleine letters, cijfers, `-` en `_` hebben.
-- Een token **intrekken** doe je door zijn regel te verwijderen. Een herstart is niet nodig.
+- Het **token** wordt één keer getoond, samen met de regels voor `agent.env`. Kopieer ze meteen.
+- De server bewaart alleen een hash, dus een gelekte database kan niet gebruikt worden om te melden.
+- De locatie-id mag alleen kleine letters, cijfers, `-` en `_` hebben.
+- Een token **intrekken** doe je op dezelfde pagina. Een herstart is niet nodig.
 
 ## 2. In Proxmox van de locatie: een token met alleen leesrechten
 Datacenter → Permissions → een gebruiker met rol **PVEAuditor** op `/`, en een API-token (Privilege Separation
@@ -54,7 +50,8 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
 ## Verkeer tussen VM's en containers (optioneel)
 `host/flow_collector.py` draait **op de Proxmox-host zelf**, als root. Hij telt met nftables hoeveel elke gast
 naar elke andere stuurt: alleen afzender en ontvanger, nooit de inhoud, en hij wijzigt of blokkeert niets.
-Alleen paren van twee gasten gaan naar de monitor, met hetzelfde token als de locatie.
+Alleen paren van twee gasten gaan naar de monitor, met het token van de locatie (**Instellingen > Agents**). Leest de
+monitor die Proxmox zelf, maak dan een token met de locatie-id van de verbinding.
 
 ```
 scp host/flow_collector.py root@<proxmox>:/root/

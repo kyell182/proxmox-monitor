@@ -4,9 +4,11 @@ from typing import Mapping
 
 SOURCE_DEMO = "demo"
 SOURCE_PROXMOX = "proxmox"
-SOURCE_AGENTS = "agents"
-SOURCES = (SOURCE_DEMO, SOURCE_PROXMOX, SOURCE_AGENTS)
+SOURCE_NONE = "none"
+SOURCES = (SOURCE_DEMO, SOURCE_PROXMOX, SOURCE_NONE)
 DEFAULT_REFRESH_SECONDS = 5.0
+DEFAULT_DATA_DIR = "data"
+DEFAULT_KEY_FILE = "keys/secret.key"
 DEFAULT_ALWAYS_ON_TAG = "always-on"
 DEFAULT_ADMIN_GROUP = "monitor-admin"
 DEFAULT_VIEWER_GROUP = "monitor-viewer"
@@ -22,6 +24,10 @@ class ProxmoxSettings:
     site_name: str
     ca_file: str | None
     always_on_tag: str
+    # Other nodes of the same cluster, tried when the first address does not answer.
+    fallback_urls: tuple[str, ...] = ()
+    # The CA certificate itself, for a connection made in the browser.
+    ca_pem: str | None = None
 
 
 @dataclass(frozen=True)
@@ -41,8 +47,9 @@ class Settings:
     refresh_seconds: float
     proxmox: ProxmoxSettings | None
     oidc: OidcSettings | None
-    # Agents of other networks report here; each site has its own token in this file.
-    agent_tokens_file: str | None = None
+    # Where the settings made in the browser are kept. Without it there is no settings page and no agents.
+    data_dir: str | None = None
+    key_file: str = DEFAULT_KEY_FILE
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -67,8 +74,10 @@ def require(env: Mapping[str, str], key: str) -> str:
 
 
 def load_proxmox(env: Mapping[str, str]) -> ProxmoxSettings:
+    urls = [url.strip().rstrip("/") for url in require(env, "PROXMOX_URL").split(",") if url.strip()]
     return ProxmoxSettings(
-        url=require(env, "PROXMOX_URL").rstrip("/"),
+        url=urls[0],
+        fallback_urls=tuple(urls[1:]),
         token_id=require(env, "PROXMOX_TOKEN_ID"),
         token_secret=require(env, "PROXMOX_TOKEN_SECRET"),
         site_id=env.get("PROXMOX_SITE_ID", "proxmox").strip() or "proxmox",
@@ -110,7 +119,11 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         raise ValueError(f"SOURCE must be one of {', '.join(SOURCES)}, not '{source}'")
     refresh = float(env.get("REFRESH_SECONDS", DEFAULT_REFRESH_SECONDS))
     proxmox = load_proxmox(env) if source == SOURCE_PROXMOX else None
-    tokens_file = env.get("AGENT_TOKENS_FILE", "").strip() or None
-    if source == SOURCE_AGENTS and not tokens_file:
-        raise ValueError("AGENT_TOKENS_FILE is required when SOURCE=agents")
-    return Settings(source=source, refresh_seconds=refresh, proxmox=proxmox, oidc=_load_oidc(env), agent_tokens_file=tokens_file)
+    return Settings(
+        source=source,
+        refresh_seconds=refresh,
+        proxmox=proxmox,
+        oidc=_load_oidc(env),
+        data_dir=env.get("DATA_DIR", "").strip() or DEFAULT_DATA_DIR,
+        key_file=env.get("ENCRYPTION_KEY_FILE", "").strip() or DEFAULT_KEY_FILE,
+    )

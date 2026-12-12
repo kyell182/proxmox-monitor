@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { findAttention } from './attention/findAttention'
 import './attention/attention.css'
 import './guests/guests.css'
@@ -15,6 +15,9 @@ import { SiteOverview } from './sites/SiteOverview'
 import { openSiteStream, type SiteStreamOpener } from './sites/siteStream'
 import { useSites } from './sites/useSites'
 import './sites/sites.css'
+
+// Only administrators ever open the settings, so they are downloaded when asked for.
+const SettingsPage = lazy(() => import('./settings/SettingsPage').then((module) => ({ default: module.SettingsPage })))
 
 interface AppProps {
   loadUser?: UserLoader
@@ -44,18 +47,33 @@ function Dashboard({ openStream }: { openStream: SiteStreamOpener }) {
   )
 }
 
-function Content({ state, openStream }: { state: ReturnType<typeof useCurrentUser>; openStream: SiteStreamOpener }) {
+interface ContentProps {
+  state: ReturnType<typeof useCurrentUser>
+  openStream: SiteStreamOpener
+  isInSettings: boolean
+  onCloseSettings: () => void
+}
+
+function Content({ state, openStream, isInSettings, onCloseSettings }: ContentProps) {
+  if (state.status === 'ready' && isInSettings) {
+    return (
+      <Suspense fallback={<p className="page muted">Laden…</p>}>
+        <SettingsPage onBack={onCloseSettings} />
+      </Suspense>
+    )
+  }
   if (state.status === 'ready') return <Dashboard openStream={openStream} />
   if (state.status === 'error') return <ConnectionNotice message={state.message} hasOldFigures={false} />
   const message = state.status === 'login-required' ? 'Doorsturen naar inloggen…' : 'Laden…'
   return <p className="page muted">{message}</p>
 }
 
-function Header({ user, onLogOut }: { user: CurrentUser | null; onLogOut: () => void }) {
+function Header({ user, onLogOut, onOpenSettings }: { user: CurrentUser | null; onLogOut: () => void; onOpenSettings: () => void }) {
   return (
     <header className="app-header">
       <strong>Proxmox Monitor</strong>
       <span className="app-header__actions">
+        {user?.role === 'admin' && <button className="small" onClick={onOpenSettings}>Instellingen</button>}
         {user && <UserMenu user={user} onLogOut={onLogOut} />}
         <ThemeToggle />
       </span>
@@ -65,10 +83,11 @@ function Header({ user, onLogOut }: { user: CurrentUser | null; onLogOut: () => 
 
 export function App({ loadUser = fetchCurrentUser, openStream = openSiteStream, loadHistory = fetchHistory, onLoginRequired = goToLogin, onLogOut = logOut }: AppProps) {
   const state = useCurrentUser(loadUser, onLoginRequired)
+  const [isInSettings, setIsInSettings] = useState(false)
   return (
     <HistoryProvider loader={loadHistory}>
-      <Header user={state.status === 'ready' ? state.user : null} onLogOut={onLogOut} />
-      <Content state={state} openStream={openStream} />
+      <Header user={state.status === 'ready' ? state.user : null} onLogOut={onLogOut} onOpenSettings={() => setIsInSettings(true)} />
+      <Content state={state} openStream={openStream} isInSettings={isInSettings} onCloseSettings={() => setIsInSettings(false)} />
     </HistoryProvider>
   )
 }

@@ -7,50 +7,59 @@ from shared.settings import ProxmoxSettings
 REQUEST_TIMEOUT_SECONDS = 10.0
 
 
-def build_ssl_context(ca_file: str) -> ssl.SSLContext:
+def build_ssl_context(ca_file: str | None = None, ca_pem: str | None = None) -> ssl.SSLContext:
     """Trusts the given CA. Proxmox's own root CA has no key-usage extension, which Python's
     strict mode (default since 3.13) refuses; the chain and host name are still checked."""
-    context = ssl.create_default_context(cafile=ca_file)
+    context = ssl.create_default_context(cafile=ca_file, cadata=ca_pem)
     context.verify_flags &= ~ssl.VERIFY_X509_STRICT
     return context
 
 
 class ProxmoxClient:
-    """Read-only access to the Proxmox API with an API token."""
+    """Read-only access to the Proxmox API with an API token.
 
-    def __init__(self, settings: ProxmoxSettings) -> None:
+    A cluster answers on every node, so when an address does not respond the next one is used."""
+
+    def __init__(self, settings: ProxmoxSettings, transport: httpx.AsyncBaseTransport | None = None) -> None:
+        self._urls = [settings.url, *settings.fallback_urls]
+        has_own_ca = bool(settings.ca_file or settings.ca_pem)
         self._http = httpx.AsyncClient(
-            base_url=f"{settings.url}/api2/json",
             headers={"Authorization": f"PVEAPIToken={settings.token_id}={settings.token_secret}"},
-            verify=build_ssl_context(settings.ca_file) if settings.ca_file else True,
+            verify=build_ssl_context(settings.ca_file, settings.ca_pem) if has_own_ca else True,
             timeout=REQUEST_TIMEOUT_SECONDS,
+            transport=transport,
         )
 
     async def cluster_resources(self) -> list[dict]:
-        response = await self._http.get("/cluster/resources")
-        response.raise_for_status()
-        return response.json()["data"]
+        return await self._get("/cluster/resources")
 
     async def rrd_data(self, path: str, timeframe: str) -> list[dict]:
         """Proxmox's own history (what its web interface draws) for a node, storage or guest."""
-        response = await self._http.get(f"{path}/rrddata", params={"timeframe": timeframe})
-        response.raise_for_status()
-        return response.json()["data"]
+        return await self._get(f"{path}/rrddata", {"timeframe": timeframe})
 
     async def node_network(self, node: str) -> list[dict]:
-        response = await self._http.get(f"/nodes/{node}/network")
-        response.raise_for_status()
-        return response.json()["data"]
+        return await self._get(f"/nodes/{node}/network")
 
     async def guest_config(self, node: str, kind: str, vmid: int) -> dict:
-        response = await self._http.get(f"/nodes/{node}/{kind}/{vmid}/config")
-        response.raise_for_status()
-        return response.json()["data"]
+        return await self._get(f"/nodes/{node}/{kind}/{vmid}/config")
 
     async def container_interfaces(self, node: str, vmid: int) -> list[dict]:
-        response = await self._http.get(f"/nodes/{node}/lxc/{vmid}/interfaces")
-        response.raise_for_status()
-        return response.json()["data"] or []
+        return await self._get(f"/nodes/{node}/lxc/{vmid}/interfaces") or []
 
     async def close(self) -> None:
         await self._http.aclose()
+
+    async def _get(self, path: str, params: dict | None = None):
+        failure: httpx.TransportError | None = None
+        for url in list(self._urls):
+            try:
+                response = await self._http.get(f"{url}/api2/json{path}", params=params)
+            except httpx.TransportError as error:
+                failure = error
+                # To the back of the line, so the next request starts with an address that works.
+                self._urls.remove(url)
+                self._urls.append(url)
+                continue
+            response.raise_for_status()
+            return response.json()["data"]
+        raise failure

@@ -1,0 +1,48 @@
+"""Puts together everything that is configured in the browser: Proxmox connections and agent tokens."""
+
+from pathlib import Path
+
+from fastapi import FastAPI
+
+from connections.model import ConnectionView
+from connections.repository import ConnectionRepository
+from connections.routes import router as connections_router
+from connections.service import ConnectionService
+from connections.source import ConnectionsSource
+from reports.agent_source import AgentSource
+from reports.routes import router as agent_router
+from reports.token_routes import router as token_router
+from reports.token_store import TokenStore
+from shared.database import Database
+from shared.secret_cipher import SecretCipher, load_or_create_key
+from shared.settings import ProxmoxSettings, Settings
+
+DATABASE_FILE = "monitor.db"
+
+
+def _environment_view(proxmox: ProxmoxSettings) -> ConnectionView:
+    """The connection from server/.env, shown on the settings page but changed only in that file."""
+    return ConnectionView(
+        id=proxmox.site_id, name=proxmox.site_name, urls=[proxmox.url, *proxmox.fallback_urls],
+        token_id=proxmox.token_id, ca_pem="", always_on_tag=proxmox.always_on_tag, from_environment=True,
+    )
+
+
+def add_management(app: FastAPI, settings: Settings) -> tuple[ConnectionsSource, AgentSource]:
+    """Adds the settings pages and returns the two sources they feed."""
+    database = Database(Path(settings.data_dir) / DATABASE_FILE)
+    cipher = SecretCipher(load_or_create_key(Path(settings.key_file)))
+    repository, tokens, agents = ConnectionRepository(database), TokenStore(database), AgentSource()
+    environment = [_environment_view(settings.proxmox)] if settings.proxmox else []
+
+    def taken_ids() -> set[str]:
+        return {view.id for view in environment} | {stored.id for stored in repository.all()} | set(tokens.sites())
+
+    service = ConnectionService(repository, cipher, taken_ids)
+    app.state.connection_service = service
+    app.state.environment_connections = environment
+    app.state.token_store = tokens
+    app.state.agent_source = agents
+    for router in (connections_router, token_router, agent_router):
+        app.include_router(router)
+    return ConnectionsSource(repository, service), agents

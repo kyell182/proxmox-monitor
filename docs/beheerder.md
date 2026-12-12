@@ -71,9 +71,14 @@ Er komt niets binnen behalve via Traefik.
 
 Het secret komt in `server/.env` op de host en staat nergens in de code of in het image.
 
+De Proxmox-verbindingen en agent-tokens voeg je daarna in de browser toe (**Instellingen**, alleen voor
+`monitor-admin`). Ze staan in het volume `monitor-data`, de geheimen versleuteld met de sleutel in het volume
+`monitor-keys`. **Maak van beide een back-up**; zonder de sleutel moeten de geheimen opnieuw ingevuld worden.
+
 ## 5. Wat de monitor zelf nodig heeft van Proxmox
 
 Een API-token met de rol `PVEAuditor` (alleen lezen) op pad `/`. Dat maakt de eigenaar van die Proxmox aan.
+Je vult het in op de pagina Instellingen, samen met het CA-certificaat van die Proxmox.
 Voor VM's en containers die altijd moeten draaien zet je in Proxmox de tag `always-on`; ontbreekt die dan
 verschijnt er geen melding als ze uit staan.
 
@@ -83,4 +88,5 @@ verschijnt er geen melding als ze uit staan.
   token per locatie, dat alleen voor die ene locatie kan melden en dat je intrekt door zijn regel te verwijderen.
 - De sessie zit in een ondertekende cookie (HttpOnly, SameSite=Lax, Secure bij https, 8 uur).
 - Het Proxmox-token kan niets wijzigen; de monitor leest alleen.
-- Geheimen staan in `server/.env` op de host. Dat bestand hoort nooit in git.
+- Geheimen staan in `server/.env` op de host (dat bestand hoort nooit in git) of versleuteld in de database. De
+  pagina Instellingen toont een bewaard geheim nooit meer, en stuurt het niet naar een ander adres.

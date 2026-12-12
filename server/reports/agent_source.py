@@ -22,6 +22,16 @@ class AgentSource:
     def receive_history(self, site_id: str, timeframe: str, points: list[HistoryPoint]) -> None:
         self._history[(site_id, timeframe)] = points
 
+    def forget(self, site_id: str) -> None:
+        """Drops a site whose token was revoked, so it does not stay on the page as silent."""
+        self._reports.pop(site_id, None)
+        for key in [key for key in self._history if key[0] == site_id]:
+            del self._history[key]
+
+    def seconds_since(self, site_id: str) -> int | None:
+        report = self._reports.get(site_id)
+        return int(self._clock() - report[0]) if report else None
+
     async def fetch(self) -> list[Site]:
         now = self._clock()
         return [self._aged(site, int(now - received_at)) for received_at, site in self._reports.values()]

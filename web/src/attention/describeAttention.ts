@@ -4,7 +4,7 @@ import { formatPercent } from '../shared/formatFigures'
 export function describeAttention(item: AttentionItem): { title: string; advice: string } {
   switch (item.reason) {
     case 'agent_offline':
-      return { title: 'Geen meting meer ontvangen', advice: 'Controleer of de agent in dit netwerk nog draait en internet heeft.' }
+      return { title: 'Geen meting meer ontvangen', advice: 'Controleer of de Proxmox-server bereikbaar is, of dat de agent in dat netwerk nog draait.' }
     case 'node_offline':
       return { title: `Server ${item.subjectName} is niet bereikbaar`, advice: 'Controleer stroom en netwerk van de server. Gasten op deze server draaien niet.' }
     case 'always_on_stopped':

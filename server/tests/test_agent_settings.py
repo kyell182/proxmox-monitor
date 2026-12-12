@@ -37,6 +37,12 @@ def test_plain_http_is_fine_on_this_machine(url):
     assert load_agent_settings({**BASE, "MONITOR_URL": url}).monitor_url == url
 
 
-def test_the_server_needs_a_tokens_file_to_only_listen_to_agents():
-    with pytest.raises(ValueError, match="AGENT_TOKENS_FILE"):
-        load_settings({"SOURCE": "agents"})
+def test_the_server_can_run_without_a_source_of_its_own():
+    settings = load_settings({"SOURCE": "none"})
+    assert settings.proxmox is None and settings.data_dir == "data"
+
+
+def test_more_addresses_of_a_cluster_become_fallbacks():
+    env = {**BASE, "PROXMOX_URL": "https://a:8006/, https://b:8006"}
+    proxmox = load_agent_settings(env).proxmox
+    assert (proxmox.url, proxmox.fallback_urls) == ("https://a:8006", ("https://b:8006",))

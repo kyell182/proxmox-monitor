@@ -13,11 +13,16 @@ services:
       PROXMOX_CA_FILE: /certs/${PROXMOX_CA_NAME:-pve-root-ca.pem}
       # The port is only reachable from the Traefik network, so any proxy there may set these headers.
       FORWARDED_ALLOW_IPS: "*"
-      AGENT_TOKENS_FILE: /agent-tokens/tokens.txt
     volumes:
       - ./server/certs:/certs:ro
-      - ./server/agent-tokens:/agent-tokens:ro
+      # What is set in the browser, and the key that encrypts its secrets. Back up both.
+      - monitor-data:/data
+      - monitor-keys:/keys
     labels:
       - traefik.enable=true
       - traefik.http.routers.monitor.rule=Host(`${MONITOR_HOST}`)
       - traefik.http.services.monitor.loadbalancer.server.port=8000
+
+volumes:
+  monitor-data:
+  monitor-keys:

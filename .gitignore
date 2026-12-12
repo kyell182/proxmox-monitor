@@ -14,6 +14,10 @@ web/dist/
 # local certificates
 server/certs/
 
-# agent: its settings hold a token, the monitor's token hashes stay on the server
+# agent: its settings hold a token
 agent.env
 server/agent-tokens/
+
+# settings made in the browser and the key that encrypts their secrets
+server/data/
+server/keys/

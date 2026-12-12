@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Request
+from fastapi import Depends, HTTPException, Request
 
 from auth.user import LOCAL_USER, SessionUser
 
@@ -13,3 +13,9 @@ def current_user(request: Request) -> SessionUser:
     if not stored:
         raise HTTPException(status_code=401, detail="Niet ingelogd")
     return SessionUser(**stored)
+
+
+def require_admin(user: SessionUser = Depends(current_user)) -> SessionUser:
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="Alleen voor beheerders")
+    return user
