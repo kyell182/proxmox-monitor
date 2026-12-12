@@ -1,0 +1,70 @@
+import { Background, Controls, MiniMap, ReactFlow } from '@xyflow/react'
+import { useState } from 'react'
+import type { Site } from '../sites/site'
+import { BridgeNode } from './boxes/BridgeNode'
+import { GroupNode } from './boxes/GroupNode'
+import { GuestNode } from './boxes/GuestNode'
+import { HostNode } from './boxes/HostNode'
+import { minimapColor } from './boxes/minimapColor'
+import type { MapView } from './build/mapView'
+import { InfoCard } from './card/InfoCard'
+import { useBoxCard } from './card/useBoxCard'
+import { applyFocus } from './focus/applyFocus'
+import { findMatches } from './focus/findMatches'
+import { findPath } from './focus/findPath'
+import { FlowEdge } from './lines/FlowEdge'
+import { TrafficEdge } from './lines/TrafficEdge'
+import { useMapLayout } from './useMapLayout'
+import { FIT_OPTIONS } from './view/fitOptions'
+import { FitOnResize } from './view/FitOnResize'
+import { MapLegend } from './view/MapLegend'
+import { MapToolbar } from './view/MapToolbar'
+
+const NODE_TYPES = { host: HostNode, bridge: BridgeNode, guest: GuestNode, guestGroup: GroupNode }
+const EDGE_TYPES = { traffic: TrafficEdge, flow: FlowEdge }
+// A small map is overseen at a glance, and the overview would only cover boxes.
+const MINIMAP_FROM_BOXES = 12
+
+interface Props {
+  site: Site
+  view: MapView
+  onViewChange: (wanted: Partial<MapView>) => void
+}
+
+/** The map itself. The box under the mouse, or else what was searched for, stays bright. */
+export function MapCanvas({ site, view, onViewChange }: Props) {
+  const layout = useMapLayout(site, view)
+  const card = useBoxCard()
+  const [query, setQuery] = useState('')
+  const matches = findMatches(layout.nodes, query)
+  const wanted = card.openId ? [card.openId] : matches
+  const shown = applyFocus(layout, wanted.length > 0 ? findPath(layout, wanted) : null)
+
+  return (
+    <ReactFlow
+      nodes={shown.nodes}
+      edges={shown.edges}
+      nodeTypes={NODE_TYPES}
+      edgeTypes={EDGE_TYPES}
+      onNodesChange={layout.onNodesChange}
+      onNodeDragStop={layout.remember}
+      onNodeMouseEnter={(_, node) => card.enter(node.id)}
+      onNodeMouseLeave={card.leave}
+      onNodeClick={(_, node) => card.pin(node.id)}
+      onPaneClick={card.close}
+      fitView
+      fitViewOptions={FIT_OPTIONS}
+      minZoom={0.2}
+      nodesConnectable={false}
+      deleteKeyCode={null}
+    >
+      <Background />
+      <Controls showInteractive={false} />
+      {layout.nodes.length > MINIMAP_FROM_BOXES && <MiniMap pannable zoomable nodeColor={minimapColor} style={{ width: 160, height: 100 }} />}
+      <MapLegend />
+      <MapToolbar view={view} onViewChange={onViewChange} query={query} matches={matches} onQueryChange={setQuery} />
+      <FitOnResize />
+      <InfoCard site={site} card={card} />
+    </ReactFlow>
+  )
+}

@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: 6px;
   width: 220px;
-  padding: 10px 12px 14px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--panel);
@@ -35,12 +35,13 @@
 
 .map-node--warning {
   border: 2px solid var(--warn);
-  background: var(--warn-soft);
+  /* Opaque underneath, so lines that pass behind the box do not show through it. */
+  background: linear-gradient(var(--warn-soft), var(--warn-soft)), var(--panel);
 }
 
 .map-node--error {
   border: 2px solid var(--danger);
-  background: var(--danger-soft);
+  background: linear-gradient(var(--danger-soft), var(--danger-soft)), var(--panel);
   animation: map-alarm 1.8s ease-in-out infinite;
 }
 
@@ -132,14 +133,10 @@
   font-size: 11px;
 }
 
-/* Badges that sit on the bottom edge of a box. */
+/* Badges at the bottom of a box. */
 .map-chips {
-  position: absolute;
-  bottom: -10px;
-  left: 8px;
-  right: 8px;
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
   gap: 4px;
 }
 

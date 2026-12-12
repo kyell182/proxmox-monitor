@@ -6,7 +6,7 @@ const STORAGE_KEY = 'proxmox-monitor.map-legend'
 const OPEN = 'open'
 
 const LINES: [sample: string, text: string][] = [
-  ['line', 'Grijze lijn: al het verkeer van die VM of container'],
+  ['line', 'Grijze lijn: verkeer zonder VLAN'],
   ['vlan', 'Gekleurde lijn: een VLAN'],
   ['flow', 'Paarse boog: wie met wie praat (alleen met de teller op de server)'],
 ]
@@ -44,7 +44,7 @@ export function MapLegend() {
         <section aria-label="Legenda">
           <Items items={LINES} />
           <Items items={BOXES} />
-          <p className="muted">Een bewegende lijn betekent dat er nu verkeer is. Wijs een server, VM of container aan voor meer.</p>
+          <p className="muted">Hoe dikker de lijn en hoe sneller de stippen, hoe meer verkeer. Wijs een blok aan: de rest vervaagt.</p>
         </section>
       )}
     </Panel>

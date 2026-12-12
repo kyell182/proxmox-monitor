@@ -11,7 +11,7 @@ describe('storedPositions', () => {
   })
 
   it('survives broken stored data', () => {
-    localStorage.setItem('proxmox-monitor:map:a', '{not json')
+    localStorage.setItem('proxmox-monitor:map2:a', '{not json')
     expect(loadPositions('a')).toEqual({})
   })
 

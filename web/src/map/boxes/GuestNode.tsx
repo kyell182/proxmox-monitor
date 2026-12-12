@@ -14,13 +14,14 @@ function GuestTags({ guest }: { guest: GuestData }) {
   )
 }
 
-export function GuestNode({ data }: NodeProps) {
+export function GuestNode({ data, parentId }: NodeProps) {
   const guest = data as GuestData
   const isRunning = guest.status === 'running'
   const state = `${isRunning ? '' : 'map-node--off'} ${guest.problem ? `map-node--${guest.problem.severity}` : ''}`
   return (
     <div className={`map-node map-node--guest ${state}`}>
-      <Handle type="target" position={Position.Left} />
+      {/* A guest in a group has no line of its own. */}
+      <Handle className={parentId ? 'map-node__flow' : ''} type="target" position={Position.Left} />
       <ProblemBadge problem={guest.problem} />
       <div className="map-node__head">
         <NodeIcon kind={guest.kind} />

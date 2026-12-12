@@ -1,6 +1,12 @@
 export type Positions = Record<string, { x: number; y: number }>
 
-const KEY_PREFIX = 'proxmox-monitor:map:'
+// Counted up when the columns of the map move, so old places do not mix with the new ones.
+const KEY_PREFIX = 'proxmox-monitor:map2:'
+
+/** Each way of grouping has its own layout. */
+export function layoutKey(siteId: string, groupBy: string): string {
+  return groupBy === 'none' ? siteId : `${siteId}:${groupBy}`
+}
 
 export function loadPositions(siteId: string): Positions {
   try {

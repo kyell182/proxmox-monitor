@@ -1,0 +1,51 @@
+import type { Problems } from '../boxes/boxProblems'
+import type { MapNode } from '../mapTypes'
+import { groupedGuest } from './guestNodes'
+import type { GuestGroup } from './groups'
+import { COLUMN_X, totalTraffic } from './mapIds'
+import { ROW_GAP } from './spread'
+
+const GUEST_WIDTH = 220
+const PADDING = 16
+const HEADER = 40
+const BETWEEN_GROUPS = 32
+const MOST_COLUMNS = 4
+
+function sizeOf(count: number) {
+  // As wide as allowed first: a screen is wider than high, and a low map stays readable.
+  const columns = Math.min(MOST_COLUMNS, count)
+  const width = columns * (GUEST_WIDTH + PADDING) + PADDING
+  return { columns, width, height: HEADER + Math.ceil(count / columns) * ROW_GAP }
+}
+
+function groupBox(group: GuestGroup, y: number, problems: Problems): MapNode[] {
+  const { columns, width, height } = sizeOf(group.guests.length)
+  const bitsPerSecond = group.guests.reduce((sum, guest) => sum + totalTraffic(guest), 0)
+  const box: MapNode = {
+    id: group.id,
+    type: 'guestGroup',
+    position: { x: COLUMN_X.guest, y },
+    style: { width, height },
+    data: { title: group.title, color: group.color, guestCount: group.guests.length, bitsPerSecond },
+  }
+  const members = group.guests.map((guest, index) => {
+    const position = { x: PADDING + (index % columns) * (GUEST_WIDTH + PADDING), y: HEADER + Math.floor(index / columns) * ROW_GAP }
+    return groupedGuest(guest, problems, group.id, position)
+  })
+  return [box, ...members]
+}
+
+/** The groups under each other, each with its guests in a small grid. */
+export function groupNodes(groups: GuestGroup[], problems: Problems): MapNode[] {
+  let y = 0
+  return groups.flatMap((group) => {
+    const nodes = groupBox(group, y, problems)
+    y += sizeOf(group.guests.length).height + BETWEEN_GROUPS
+    return nodes
+  })
+}
+
+/** The height at which a box beside this group lines up with its middle. */
+export function middleOfGroup(node: MapNode): number {
+  return node.position.y + (Number(node.style?.height ?? 0) - ROW_GAP) / 2
+}

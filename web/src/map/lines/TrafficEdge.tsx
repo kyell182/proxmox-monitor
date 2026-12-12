@@ -1,26 +1,37 @@
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react'
 import { formatRate } from '../../shared/formatFigures'
 import type { TrafficData } from '../mapTypes'
+import { lineWidth } from './lineStrength'
+import { MovingDots } from './MovingDots'
 import { vlanColor } from './vlanColor'
 
-const LABEL_DISTANCE = 90
+const LABEL_DISTANCE = 80
+
+function TrafficLabel({ traffic, x, y }: { traffic: TrafficData; x: number; y: number }) {
+  return (
+    <EdgeLabelRenderer>
+      <div className={`map-edge__label nodrag nopan ${traffic.isFaded ? 'map-faded' : ''}`} style={{ transform: `translate(-50%, -50%) translate(${x}px, ${y}px)` }}>
+        {traffic.vlan !== null && <span className="map-edge__vlan" style={{ background: vlanColor(traffic.vlan) }}>VLAN {traffic.vlan}</span>}
+        {traffic.bitsPerSecond !== null && <span>{formatRate(traffic.bitsPerSecond)}</span>}
+      </div>
+    </EdgeLabelRenderer>
+  )
+}
 
 export function TrafficEdge({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps) {
   const traffic = data as TrafficData
   const [path] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })
-  // Close to the box it points at, so the labels of the lines of one bridge do not pile up in its middle.
-  const labelX = targetX - LABEL_DISTANCE
-  const labelY = targetY
-  const style = { stroke: vlanColor(traffic.vlan), strokeWidth: traffic.isActive ? 2.5 : 1.5, opacity: traffic.isActive ? 1 : 0.45 }
+  const bits = traffic.bitsPerSecond ?? 0
+  const color = vlanColor(traffic.vlan)
+  // Close to the box it points at, so the labels of one bridge do not pile up; never past halfway.
+  const labelX = targetX - Math.min(LABEL_DISTANCE, Math.abs(targetX - sourceX) / 2)
   return (
     <>
-      <BaseEdge path={path} style={style} className={traffic.isActive ? 'map-edge--flowing' : ''} />
-      <EdgeLabelRenderer>
-        <div className="map-edge__label nodrag nopan" style={{ transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px)` }}>
-          {traffic.vlan !== null && <span className="map-edge__vlan" style={{ background: vlanColor(traffic.vlan) }}>VLAN {traffic.vlan}</span>}
-          {traffic.bitsPerSecond !== null && <span>{formatRate(traffic.bitsPerSecond)}</span>}
-        </div>
-      </EdgeLabelRenderer>
+      <g className={traffic.isFaded ? 'map-faded' : ''}>
+        <BaseEdge path={path} style={{ stroke: color, strokeWidth: lineWidth(bits), opacity: traffic.isActive ? 0.6 : 0.35 }} />
+        {traffic.isActive && <MovingDots path={path} color={color} bitsPerSecond={bits} />}
+      </g>
+      <TrafficLabel traffic={traffic} x={labelX} y={targetY} />
     </>
   )
 }

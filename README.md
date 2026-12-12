@@ -52,7 +52,9 @@ dat netwerk nooit. Zie [docs/agent.md](docs/agent.md).
 
 ![Kaart van een school met twee servers, VLAN's en verkeer tussen gasten](docs/screenshots/map.png)
 
-Wijs een blok aan voor de details. De lijnen tonen verkeer en VLAN. De paarse bogen tonen welke gasten met
+Wijs een blok aan voor de details; wat er niet bij hoort, vervaagt. Een lijn toont het VLAN en het verkeer:
+hoe drukker, hoe dikker de lijn en hoe sneller de stippen. Je kan zoeken op naam, tag of adres, gasten
+groeperen per VLAN of tag en uitgeschakelde verbergen. De paarse bogen tonen welke gasten met
 elkaar praten; daarvoor is de optionele [teller](docs/agent.md) op de Proxmox-host nodig.
 
 ### Hardware

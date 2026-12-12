@@ -1,5 +1,5 @@
 import { meterTone } from '../../guests/meterTone'
-import { formatPercent } from '../../shared/formatFigures'
+import { formatPercent, formatRate } from '../../shared/formatFigures'
 import type { GuestData } from '../mapTypes'
 
 function FigureChip({ label, fraction }: { label: string; fraction: number }) {
@@ -10,12 +10,15 @@ function FigureChip({ label, fraction }: { label: string; fraction: number }) {
   )
 }
 
-/** The small badges on the bottom edge of a guest. A guest that is off has no figures. */
+/** The small badges at the bottom of a guest. A guest that is off has no figures. */
 export function GuestChips({ guest }: { guest: GuestData }) {
+  const isRunning = guest.status === 'running'
+  if (!isRunning && !guest.ip) return null
   return (
     <span className="map-chips">
-      {guest.status === 'running' && <FigureChip label="CPU" fraction={guest.cpu} />}
-      {guest.status === 'running' && <FigureChip label="RAM" fraction={guest.memory} />}
+      {isRunning && <FigureChip label="CPU" fraction={guest.cpu} />}
+      {isRunning && <FigureChip label="RAM" fraction={guest.memory} />}
+      {guest.traffic !== null && <span className="map-chip">{formatRate(guest.traffic)}</span>}
       {guest.ip && <span className="map-chip">{guest.ip}</span>}
     </span>
   )

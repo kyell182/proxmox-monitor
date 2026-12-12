@@ -27,7 +27,7 @@
 .map-legend__sample {
   flex: none;
   width: 22px;
-  border-top: 2px dashed var(--neutral-line);
+  border-top: 3px solid var(--neutral-line);
 }
 
 .map-legend__sample--vlan {

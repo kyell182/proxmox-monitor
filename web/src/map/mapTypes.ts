@@ -34,7 +34,16 @@ export interface GuestData extends Record<string, unknown> {
   memory: number
   ip: string | null
   tags: string[]
+  /** Only for a guest in a group, which has no line of its own to show it on. */
+  traffic: number | null
   problem: BoxProblem | null
+}
+
+export interface GroupData extends Record<string, unknown> {
+  title: string
+  color: string
+  guestCount: number
+  bitsPerSecond: number
 }
 
 export interface TrafficData extends Record<string, unknown> {
@@ -42,9 +51,11 @@ export interface TrafficData extends Record<string, unknown> {
   bitsPerSecond: number | null
   vlan: number | null
   isActive: boolean
+  /** Outside what the person is looking at. */
+  isFaded?: boolean
 }
 
-export type MapNode = Node<HostData | BridgeData | GuestData>
+export type MapNode = Node<HostData | BridgeData | GuestData | GroupData>
 export type MapEdge = Edge<TrafficData>
 
 export interface MapGraph {

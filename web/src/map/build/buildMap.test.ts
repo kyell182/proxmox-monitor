@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { SAMPLE_SITES } from '../sites/sampleSites'
-import type { Guest, Site } from '../sites/site'
+import { SAMPLE_SITES } from '../../sites/sampleSites'
+import type { Guest, Site } from '../../sites/site'
 import { buildMap } from './buildMap'
-import type { GuestData, HostData } from './mapTypes'
+import type { GuestData, HostData } from '../mapTypes'
 import { ROW_GAP } from './spread'
-import { vlanColor } from './lines/vlanColor'
+import { vlanColor } from '../lines/vlanColor'
 
 const school = SAMPLE_SITES.find((site) => site.id === 'school') as Site
 const homelab = SAMPLE_SITES.find((site) => site.id === 'homelab') as Site
@@ -111,5 +111,41 @@ describe('vlanColor', () => {
     expect(vlanColor(20)).toBe(vlanColor(20))
     expect(vlanColor(20)).not.toBe(vlanColor(21))
     expect(vlanColor(null)).toContain('neutral')
+  })
+
+  it('tells networks numbered in tens apart', () => {
+    expect(new Set([10, 20, 30, 40, 50, 60].map(vlanColor)).size).toBe(6)
+  })
+})
+
+describe('grouping and hiding', () => {
+  const grouped = buildMap(school, { groupBy: 'vlan', hideStopped: false })
+  const groups = grouped.nodes.filter((node) => node.type === 'guestGroup')
+
+  it('puts every guest in a box with one line to its bridge', () => {
+    const guests = grouped.nodes.filter((node) => node.type === 'guest')
+    expect(guests).toHaveLength(school.guests.length)
+    expect(guests.every((guest) => groups.some((group) => group.id === guest.parentId))).toBe(true)
+    expect(grouped.edges.filter((edge) => edge.target.startsWith('group:'))).toHaveLength(groups.length)
+    expect(grouped.edges.some((edge) => edge.target.startsWith('guest:') && edge.type === 'traffic')).toBe(false)
+  })
+
+  it('keeps the groups of the column apart', () => {
+    const tops = groups.map((group) => group.position.y)
+    groups.slice(1).forEach((group, index) => {
+      expect(group.position.y).toBeGreaterThan(tops[index] + Number(groups[index].style?.height))
+    })
+  })
+
+  it('groups by tag as well', () => {
+    const titles = buildMap(school, { groupBy: 'tag', hideStopped: false }).nodes.filter((node) => node.type === 'guestGroup').map((node) => node.data.title)
+    expect(titles).toContain('Zonder tag')
+  })
+
+  it('hides guests that are off, but never one with a problem', () => {
+    const names = buildMap(homelab, { groupBy: 'none', hideStopped: true }).nodes.filter((node) => node.type === 'guest').map((node) => node.id)
+    const off = homelab.guests.filter((guest) => guest.status === 'stopped')
+    const troubled = new Set(homelab.attention.map((item) => item.subjectId))
+    expect(off.filter((guest) => names.includes(`guest:${guest.id}`))).toEqual(off.filter((guest) => troubled.has(guest.id)))
   })
 })
