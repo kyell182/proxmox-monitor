@@ -6,14 +6,17 @@
 .sparkline__line,
 .history-chart__line {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--series);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
   stroke-linejoin: round;
 }
 
-.sparkline__line--soft,
-.history-chart__line--1 {
+.sparkline__line {
+  stroke: var(--accent);
+}
+
+.sparkline__line--soft {
   stroke: var(--text-2);
   stroke-width: 1.5;
   opacity: 0.7;
@@ -33,11 +36,54 @@
 .history-chart__summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 24px;
+  gap: 8px 32px;
   margin: 14px 0 10px;
   padding: 0;
   list-style: none;
+}
+
+.history-stat {
+  display: flex;
+  flex-direction: column;
   font-size: 14px;
+}
+
+.history-stat__now {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-stat__now small {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.history-stat__more {
+  color: var(--text-2);
+}
+
+.tone--busy {
+  color: var(--warn-text);
+}
+
+.tone--full {
+  color: var(--danger);
+}
+
+.compare-table td {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-table th button {
+  padding: 0;
+  text-transform: inherit;
+}
+
+.compare-table__value {
+  display: block;
 }
 
 .history-chart__body {
@@ -50,7 +96,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 13px;
   text-align: right;
   line-height: 1;
   white-space: nowrap;
@@ -79,7 +125,7 @@
 }
 
 .history-chart__area {
-  fill: var(--accent);
+  fill: var(--series);
   fill-opacity: 0.12;
   stroke: none;
 }
@@ -95,7 +141,7 @@
   position: relative;
   height: 20px;
   margin: 6px 0 0 84px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .history-chart__xaxis span {
@@ -141,13 +187,143 @@
   height: 3px;
   margin-right: 6px;
   vertical-align: middle;
-  background: var(--accent);
+  background: var(--series);
 }
 
-.history-chart__key--1::before {
-  background: var(--text-2);
+.history-chart__key.series--dashed::before {
+  background: repeating-linear-gradient(90deg, var(--series) 0 5px, transparent 5px 8px);
+}
+
+.history-chart__line.series--dashed {
+  stroke-dasharray: 6 4;
 }
 
 .history-chart__tooltip strong::before {
   display: none;
+}
+
+.history-chart__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.line-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.line-toggles__label {
+  min-width: 130px;
+  font-size: 13px;
+}
+
+.line-toggle--on {
+  border-color: var(--series);
+}
+
+.line-toggle--on::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--series);
+}
+
+.series-0 {
+  --series: var(--series-1);
+}
+
+.series-1 {
+  --series: var(--series-2);
+}
+
+.series-2 {
+  --series: var(--series-3);
+}
+
+.series-3 {
+  --series: var(--series-4);
+}
+
+.series-4 {
+  --series: var(--series-5);
+}
+
+.series-5 {
+  --series: var(--series-6);
+}
+
+/* The charts follow the width of their own card, not of the window. */
+.history-chart {
+  container-type: inline-size;
+}
+
+@container (max-width: 1100px) {
+  .history-chart__head h2 {
+    flex-basis: 100%;
+  }
+}
+
+.history-chart__grid-of-small {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 16px 24px;
+}
+
+.history-chart__small {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 8px;
+}
+
+/* A small chart is lower and labels only the bottom, the middle and the top. */
+.history-chart__grid-of-small .history-chart__summary {
+  margin: 0 0 8px;
+}
+
+.history-chart__grid-of-small .history-chart__body {
+  grid-template-columns: 44px 1fr;
+  margin-top: auto;
+}
+
+.history-chart__grid-of-small .history-chart__plot svg {
+  height: 120px;
+}
+
+.history-chart__grid-of-small .history-chart__xaxis {
+  margin-left: 52px;
+}
+
+.history-chart__grid-of-small .history-chart__yaxis span:nth-child(even) {
+  visibility: hidden;
+}
+
+.history-chart__grid-of-small .history-chart__xaxis span:nth-child(even) {
+  display: none;
+}
+
+.history-chart .table-scroll {
+  margin-bottom: 20px;
+}
+
+.history-chart__download {
+  align-self: flex-start;
+}
+
+/* Search fields are only there for locations with many machines. */
+.history-search {
+  width: 220px;
+  min-height: 34px;
+}
+
+.history-crowd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
 }

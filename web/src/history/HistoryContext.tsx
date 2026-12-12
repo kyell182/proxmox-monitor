@@ -1,12 +1,27 @@
 import { createContext, useContext, type ReactNode } from 'react'
-import { fetchHistory, type HistoryLoader } from './history'
+import { fetchHistory, fetchLines, type HistoryLoader, type LinesLoader } from './history'
 
 const HistoryContext = createContext<HistoryLoader>(fetchHistory)
+const LinesContext = createContext<LinesLoader>(fetchLines)
 
-export function HistoryProvider({ loader, children }: { loader: HistoryLoader; children: ReactNode }) {
-  return <HistoryContext.Provider value={loader}>{children}</HistoryContext.Provider>
+interface HistoryProviderProps {
+  loader: HistoryLoader
+  linesLoader?: LinesLoader
+  children: ReactNode
+}
+
+export function HistoryProvider({ loader, linesLoader = fetchLines, children }: HistoryProviderProps) {
+  return (
+    <HistoryContext.Provider value={loader}>
+      <LinesContext.Provider value={linesLoader}>{children}</LinesContext.Provider>
+    </HistoryContext.Provider>
+  )
 }
 
 export function useHistoryLoader(): HistoryLoader {
   return useContext(HistoryContext)
+}
+
+export function useLinesLoader(): LinesLoader {
+  return useContext(LinesContext)
 }

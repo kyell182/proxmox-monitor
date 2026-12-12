@@ -1,0 +1,31 @@
+.period-bar,
+.period-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+
+.period-bar {
+  align-items: center;
+}
+
+.period-form label {
+  width: 220px;
+}
+
+/* A screen on the wall has nobody to drag or click. */
+.screen .period-bar__hint {
+  display: none;
+}
+
+.history-chart__plot--zoomable svg {
+  cursor: crosshair;
+}
+
+.history-chart__selection {
+  fill: var(--accent);
+  fill-opacity: 0.18;
+  stroke: var(--accent);
+  vector-effect: non-scaling-stroke;
+}

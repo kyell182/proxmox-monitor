@@ -7,6 +7,19 @@ export interface HistoryPoint {
   storage: number
   downloadBitsPerSecond: number
   uploadBitsPerSecond: number
+  /** Missing from an older agent. */
+  ioWait?: number | null
+  swap?: number | null
+}
+
+/** One moment of one server, guest or storage; a figure it does not have is null. */
+export interface LinePoint {
+  time: number
+  cpu: number | null
+  memory: number | null
+  storage: number | null
+  downloadBitsPerSecond: number | null
+  uploadBitsPerSecond: number | null
 }
 
 /** The periods Proxmox keeps: the last hour and day per minute, a week and a month per half hour, a year per six hours. */
@@ -22,8 +35,20 @@ export const TIMEFRAMES: { value: Timeframe; label: string; hours: number }[] = 
 
 export type HistoryLoader = (siteId: string, timeframe: Timeframe) => Promise<HistoryPoint[]>
 
-export const fetchHistory: HistoryLoader = async (siteId, timeframe) => {
-  const response = await fetch(`/api/sites/${encodeURIComponent(siteId)}/history?timeframe=${timeframe}`)
+export type LinesLoader = (siteId: string, timeframe: Timeframe, subjects: string[]) => Promise<Record<string, LinePoint[]>>
+
+async function getJson(url: string) {
+  const response = await fetch(url)
   if (!response.ok) throw new Error(`De server antwoordde met status ${response.status}`)
-  return (await response.json()).points
+  return response.json()
+}
+
+const historyUrl = (siteId: string) => `/api/sites/${encodeURIComponent(siteId)}/history`
+
+export const fetchHistory: HistoryLoader = async (siteId, timeframe) =>
+  (await getJson(`${historyUrl(siteId)}?timeframe=${timeframe}`)).points
+
+export const fetchLines: LinesLoader = async (siteId, timeframe, subjects) => {
+  const query = new URLSearchParams([['timeframe', timeframe], ...subjects.map((subject) => ['subject', subject])])
+  return (await getJson(`${historyUrl(siteId)}/lines?${query}`)).lines
 }

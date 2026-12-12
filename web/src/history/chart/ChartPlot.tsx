@@ -1,0 +1,100 @@
+import { useState, type PointerEvent } from 'react'
+import { zoomOut, zoomRange } from '../period/period'
+import { areaPath, GRID_FRACTIONS, linePath, type ChartRange } from './chartGeometry'
+import { lineClass, type ChartLine } from './chartLine'
+import { useChartSync } from './ChartSync'
+import { nearestSample } from './chartStats'
+import { formatMoment } from './chartTicks'
+import { fractionOf, useDrag, type Selection } from './useDrag'
+
+const AREA = { width: 640, height: 200 }
+
+interface ChartPlotProps {
+  lines: ChartLine[]
+  range: ChartRange
+  max: number
+  format: (value: number) => string
+  label: string
+}
+
+interface TooltipProps {
+  lines: ChartLine[]
+  time: number
+  fraction: number
+  format: (value: number) => string
+}
+
+function Tooltip({ lines, time, fraction, format }: TooltipProps) {
+  return (
+    <div className="history-chart__tooltip" style={{ left: `${fraction * 100}%` }} data-flip={fraction > 0.7}>
+      <strong>{formatMoment(time)}</strong>
+      {lines.filter((line) => line.samples.length > 0).map((line) => (
+        <span key={line.key} className={lineClass('history-chart__key', line)}>{line.name}: {format(nearestSample(line.samples, time).value)}</span>
+      ))}
+    </div>
+  )
+}
+
+function Grid() {
+  return (
+    <>
+      {GRID_FRACTIONS.map((fraction) => (
+        <line key={`h${fraction}`} className="history-chart__grid" x1="0" x2={AREA.width} y1={AREA.height * (1 - fraction)} y2={AREA.height * (1 - fraction)} />
+      ))}
+      {GRID_FRACTIONS.map((fraction) => (
+        <line key={`v${fraction}`} className="history-chart__grid history-chart__grid--vertical" x1={AREA.width * fraction} x2={AREA.width * fraction} y1="0" y2={AREA.height} />
+      ))}
+    </>
+  )
+}
+
+/** The dragged stretch and the line at the moment being pointed at, in this chart or another. */
+function Overlay({ selection, at }: { selection: Selection | null; at: number | null }) {
+  return (
+    <>
+      {selection && <rect className="history-chart__selection" x={Math.min(selection.from, selection.to) * AREA.width} width={Math.abs(selection.to - selection.from) * AREA.width} y="0" height={AREA.height} />}
+      {at !== null && <line className="history-chart__cursor" x1={at * AREA.width} x2={at * AREA.width} y1="0" y2={AREA.height} />}
+    </>
+  )
+}
+
+export function ChartPlot({ lines, range, max, format, label }: ChartPlotProps) {
+  const { hoverTime, setHoverTime, onZoom } = useChartSync()
+  const [isPointed, setIsPointed] = useState(false)
+  const span = range.end - range.start
+  const timeAt = (fraction: number) => range.start + fraction * span
+  const drag = useDrag(onZoom && ((from, to) => onZoom(zoomRange(timeAt(from), timeAt(to)))))
+  const at = hoverTime === null ? null : (hoverTime - range.start) / span
+
+  function follow(event: PointerEvent<HTMLDivElement>) {
+    setIsPointed(true)
+    setHoverTime(timeAt(fractionOf(event)))
+    drag.move(event)
+  }
+
+  function widen() {
+    const wider = zoomOut(range, Math.floor(Date.now() / 1000))
+    if (wider) onZoom?.(wider)
+  }
+
+  function leave() {
+    setIsPointed(false)
+    setHoverTime(null)
+  }
+
+  return (
+    <div className={`history-chart__plot ${onZoom ? 'history-chart__plot--zoomable' : ''}`} onPointerDown={drag.start} onPointerUp={drag.finish} onPointerMove={follow} onPointerLeave={leave} onDoubleClick={widen}>
+      <svg viewBox={`0 0 ${AREA.width} ${AREA.height}`} role="img" aria-label={label} preserveAspectRatio="none">
+        <Grid />
+        {lines.map((line) => (
+          <g key={line.key}>
+            {lines.length === 1 && <path className={lineClass('history-chart__area', line)} d={areaPath(line.samples, AREA, range, max)} />}
+            <path className={lineClass('history-chart__line', line)} d={linePath(line.samples, AREA, range, max)} />
+          </g>
+        ))}
+        <Overlay selection={drag.selection} at={at} />
+      </svg>
+      {isPointed && at !== null && !drag.selection && <Tooltip lines={lines} time={hoverTime!} fraction={at} format={format} />}
+    </div>
+  )
+}

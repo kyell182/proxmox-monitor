@@ -18,11 +18,16 @@ export const GRID_FRACTIONS = [0, 0.25, 0.5, 0.75, 1]
 
 const MINIMUM_GAP_SECONDS = 300
 const GAP_IN_BLOCKS = 3
+const GAP_IN_STEPS = 2.5
 const BLOCKS_PER_RANGE = 300
 
 /** A hole in the line is a stretch without measurements, such as a silent agent. */
-export function gapSeconds(range: ChartRange): number {
-  return Math.max(MINIMUM_GAP_SECONDS, ((range.end - range.start) / BLOCKS_PER_RANGE) * GAP_IN_BLOCKS)
+export function gapSeconds(range: ChartRange, samples: Sample[] = []): number {
+  const usual = Math.max(MINIMUM_GAP_SECONDS, ((range.end - range.start) / BLOCKS_PER_RANGE) * GAP_IN_BLOCKS)
+  // Zoomed into old history the points lie hours apart; that is their spacing, not a gap.
+  if (samples.length < 3) return usual
+  const spacing = Math.min(...samples.slice(1).map((sample, index) => sample.time - samples[index].time))
+  return Math.max(usual, spacing * GAP_IN_STEPS)
 }
 
 function coordinate(sample: Sample, area: ChartArea, range: ChartRange, max: number): string {
@@ -32,7 +37,7 @@ function coordinate(sample: Sample, area: ChartArea, range: ChartRange, max: num
 }
 
 function segments(samples: Sample[], range: ChartRange): Sample[][] {
-  const gap = gapSeconds(range)
+  const gap = gapSeconds(range, samples)
   return samples.reduce<Sample[][]>((groups, sample, index) => {
     if (index === 0 || sample.time - samples[index - 1].time > gap) groups.push([])
     groups[groups.length - 1].push(sample)
@@ -56,7 +61,7 @@ export function areaPath(samples: Sample[], area: ChartArea, range: ChartRange, 
 /** An SVG path for the samples, which must be in time order. Empty when there is nothing to draw. */
 export function linePath(samples: Sample[], area: ChartArea, range: ChartRange, max: number): string {
   if (samples.length === 0 || max <= 0) return ''
-  const gap = gapSeconds(range)
+  const gap = gapSeconds(range, samples)
   return samples
     .map((sample, index) => {
       const startsNewLine = index === 0 || sample.time - samples[index - 1].time > gap

@@ -3,7 +3,7 @@ import logging
 import time
 from typing import Callable
 
-from history.point import HistoryPoint
+from history.point import HistoryPoint, LinePoint
 from sites.combined_source import MeasuredSource
 from sites.model import Site
 
@@ -38,6 +38,9 @@ class ConnectionReader:
 
     async def history(self, timeframe: str) -> list[HistoryPoint] | None:
         return await self._source.history(self._site.id, timeframe) if self._source else []
+
+    async def lines(self, timeframe: str, subjects: list[str]) -> dict[str, list[LinePoint]] | None:
+        return await self._source.lines(self._site.id, timeframe, subjects) if self._source else {}
 
     async def _measure(self) -> None:
         try:

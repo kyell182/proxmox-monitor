@@ -1,7 +1,11 @@
 import { formatPercent, formatPercentPrecise, formatRate } from '../shared/formatFigures'
-import type { HistoryPoint } from './history'
 
 export type MetricKey = 'cpu' | 'memory' | 'storage' | 'traffic'
+
+/** A figure of one moment that can be drawn as a line. */
+export type Quantity = 'cpu' | 'ioWait' | 'memory' | 'swap' | 'storage' | 'downloadBitsPerSecond' | 'uploadBitsPerSecond'
+
+export type SubjectGroup = 'node' | 'guest' | 'storage'
 
 export interface Metric {
   key: MetricKey
@@ -10,23 +14,32 @@ export interface Metric {
   fixedMax: number | null
   minMax: number
   format: (value: number) => string
-  /** One or two lines; the first is drawn strongest. */
-  lines: { label: string; pick: (point: HistoryPoint) => number }[]
+  /** One line per chosen subject, or two for traffic: the second is drawn dashed. */
+  quantities: { key: Quantity; label: string }[]
+  /** A figure Proxmox only has for a whole server, offered next to the total. */
+  extra?: { label: string; quantity: Quantity }
+  groups: SubjectGroup[]
+  /** Set for figures that say how full or busy something is, where high is worth a colour. */
+  isLoad?: boolean
+  /** One sentence that says how to read the chart. */
+  note?: string
 }
 
 export const METRICS: Metric[] = [
-  { key: 'cpu', label: 'Processor', fixedMax: null, minMax: 0.04, format: formatPercentPrecise, lines: [{ label: 'Processor', pick: (point) => point.cpu }] },
-  { key: 'memory', label: 'Geheugen', fixedMax: 1, minMax: 1, format: formatPercent, lines: [{ label: 'Geheugen', pick: (point) => point.memory }] },
-  { key: 'storage', label: 'Opslag', fixedMax: 1, minMax: 1, format: formatPercent, lines: [{ label: 'Opslag', pick: (point) => point.storage }] },
+  { key: 'cpu', isLoad: true, label: 'Processor', fixedMax: null, minMax: 0.04, format: formatPercentPrecise, quantities: [{ key: 'cpu', label: 'Processor' }], extra: { label: 'Wachten op schijf', quantity: 'ioWait' }, groups: ['node', 'guest'] },
+  { key: 'memory', isLoad: true, label: 'Geheugen', fixedMax: 1, minMax: 1, format: formatPercent, quantities: [{ key: 'memory', label: 'Geheugen' }], extra: { label: 'Swap', quantity: 'swap' }, groups: ['node', 'guest'] },
+  { key: 'storage', isLoad: true, label: 'Opslag', fixedMax: 1, minMax: 1, format: formatPercent, quantities: [{ key: 'storage', label: 'Opslag' }], groups: ['storage'] },
   {
     key: 'traffic',
     label: 'Verkeer',
     fixedMax: null,
     minMax: 8_000,
     format: formatRate,
-    lines: [
-      { label: 'Download', pick: (point) => point.downloadBitsPerSecond },
-      { label: 'Upload', pick: (point) => point.uploadBitsPerSecond },
+    quantities: [
+      { key: 'downloadBitsPerSecond', label: 'download' },
+      { key: 'uploadBitsPerSecond', label: 'upload' },
     ],
+    groups: ['node', 'guest'],
+    note: 'Volle lijn: download. Streepjeslijn: upload.',
   },
 ]

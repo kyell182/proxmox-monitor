@@ -48,8 +48,23 @@ export function formatDuration(hours: number): string {
   return `${(days / DAYS_PER_YEAR).toFixed(1).replace('.', ',')} jaar`
 }
 
+const BYTES_PER_MEBIBYTE = 1024 ** 2
+const MEBIBYTES_PER_GIBIBYTE = 1024
+const GIBIBYTES_PER_TEBIBYTE = 1024
+const DECIMAL_BELOW_GIBIBYTES = 10
+
+const oneDecimal = (value: number) => value.toFixed(1).replace(/\.0$/, '').replace('.', ',')
+
 export function formatBytes(bytes: number): string {
-  const gibibytes = bytes / 1024 ** 3
-  if (gibibytes < 1024) return `${Math.round(gibibytes)} GB`
-  return `${(gibibytes / 1024).toFixed(1)} TB`
+  const mebibytes = bytes / BYTES_PER_MEBIBYTE
+  if (mebibytes < MEBIBYTES_PER_GIBIBYTE) return `${Math.round(mebibytes)} MB`
+  const gibibytes = mebibytes / MEBIBYTES_PER_GIBIBYTE
+  if (gibibytes < DECIMAL_BELOW_GIBIBYTES) return `${oneDecimal(gibibytes)} GB`
+  if (gibibytes < GIBIBYTES_PER_TEBIBYTE) return `${Math.round(gibibytes)} GB`
+  return `${oneDecimal(gibibytes / GIBIBYTES_PER_TEBIBYTE)} TB`
+}
+
+/** "1 core", "2 cores". */
+export function formatCount(count: number, unit: string): string {
+  return `${count} ${unit}${count === 1 ? '' : 's'}`
 }

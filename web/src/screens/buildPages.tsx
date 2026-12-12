@@ -40,7 +40,7 @@ const PER_SITE: Record<Exclude<PanelKey, OverviewPanel>, (site: Site) => ReactNo
   servers: (site) => <NodeList nodes={site.nodes} />,
   storage: (site) => <StorageList storage={site.storage} />,
   guests: (site) => <section className="card"><GuestTable guests={site.guests} /></section>,
-  history: (site) => <HistoryChart siteId={site.id} />,
+  history: (site) => <HistoryChart site={site} isFixed />,
   map: (site) => <Suspense fallback={<p className="muted">Kaart laden…</p>}><TrafficMap site={site} /></Suspense>,
   disks: (site) => site.hardware && <><DiskList disks={site.hardware.disks} /><PoolList pools={site.hardware.pools} /></>,
   backups: (site) => site.hardware && <BackupPanel hardware={site.hardware} />,

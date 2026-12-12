@@ -83,3 +83,55 @@
 .status--running::before {
   background: var(--ok);
 }
+
+.meter__note {
+  display: block;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* In a narrower window the tables close up instead of scrolling sideways. */
+.table-scroll {
+  container-type: inline-size;
+}
+
+@container (max-width: 960px) {
+  .guest-table th,
+  .guest-table td {
+    padding-inline: 6px;
+  }
+
+  .guest-table td:first-child .muted,
+  .guest-table .rate {
+    display: block;
+  }
+
+  .meter {
+    min-width: 80px;
+  }
+}
+
+/* Only used where the narrow table has no column of its own for it. */
+.guest-table__always-on {
+  display: none;
+}
+
+/* Narrower still, the table of machines leaves out its bars and moves "altijd aan" under the name. */
+@container (max-width: 760px) {
+  .guest-table--machines .meter {
+    min-width: 0;
+  }
+
+  .guest-table--machines .meter__track {
+    display: none;
+  }
+
+  .guest-table--machines th:last-child,
+  .guest-table--machines td:last-child {
+    display: none;
+  }
+
+  .guest-table--machines .guest-table__always-on {
+    display: block;
+  }
+}

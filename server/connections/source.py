@@ -7,7 +7,7 @@ from connections.model import StoredConnection
 from connections.reader import ConnectionReader
 from connections.repository import ConnectionRepository
 from connections.service import ConnectionService
-from history.point import HistoryPoint
+from history.point import HistoryPoint, LinePoint
 from proxmox.client import ProxmoxClient
 from proxmox.proxmox_source import ProxmoxSource
 from shared.secret_cipher import UnreadableSecretError
@@ -43,6 +43,10 @@ class ConnectionsSource:
     async def history(self, site_id: str, timeframe: str) -> list[HistoryPoint] | None:
         known = self._open.get(site_id)
         return await known.reader.history(timeframe) if known else None
+
+    async def lines(self, site_id: str, timeframe: str, subjects: list[str]) -> dict[str, list[LinePoint]] | None:
+        known = self._open.get(site_id)
+        return await known.reader.lines(timeframe, subjects) if known else None
 
     async def close(self) -> None:
         for connection_id in list(self._open):

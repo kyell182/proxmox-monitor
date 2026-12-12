@@ -22,6 +22,8 @@ def _node(resource: dict) -> ClusterNode:
         uptime_seconds=int(resource.get("uptime", 0)),
         cpu=resource.get("cpu", 0.0),
         memory=_fraction(resource.get("mem", 0), resource.get("maxmem", 0)),
+        threads=int(resource.get("maxcpu", 0)),
+        memory_bytes=resource.get("maxmem", 0),
     )
 
 
@@ -43,6 +45,9 @@ def _guest(resource: dict, rates: Rates, always_on_tag: str, nics: list[Nic]) ->
         nics=nics,
         uptime_seconds=int(resource.get("uptime", 0)) if is_running else 0,
         tags=sorted(_tags(resource) - {always_on_tag}),
+        cores=int(resource.get("maxcpu", 0)),
+        memory_bytes=resource.get("maxmem", 0),
+        disk_bytes=resource.get("maxdisk", 0),
     )
 
 

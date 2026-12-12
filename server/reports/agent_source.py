@@ -1,7 +1,7 @@
 import time
 from typing import Callable
 
-from history.point import HistoryPoint
+from history.point import HistoryPoint, LinePoint
 from sites.model import Site
 
 STALE_SECONDS = 60
@@ -40,6 +40,10 @@ class AgentSource:
         if site_id not in self._reports:
             return None
         return self._history.get((site_id, timeframe), [])
+
+    async def lines(self, site_id: str, timeframe: str, subjects: list[str]) -> dict[str, list[LinePoint]] | None:
+        """An agent only sends the totals of its site."""
+        return {} if site_id in self._reports else None
 
     @staticmethod
     def _aged(site: Site, seconds: int) -> Site:

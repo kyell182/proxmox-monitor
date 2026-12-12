@@ -49,6 +49,10 @@ export interface Guest {
   tags: string[]
   /** 0 while the guest is off. */
   uptimeSeconds: number
+  /** What it was given; missing or 0 from an older agent. */
+  cores?: number
+  memoryBytes?: number
+  diskBytes?: number
 }
 
 /** One Proxmox server (node) of a site. */
@@ -59,6 +63,8 @@ export interface ClusterNode {
   /** Fractions between 0 and 1. */
   cpu: number
   memory: number
+  threads?: number
+  memoryBytes?: number
 }
 
 /** A place where guests keep their disks, such as local-lvm or a shared Ceph pool. */

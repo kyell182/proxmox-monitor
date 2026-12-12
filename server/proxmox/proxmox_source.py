@@ -1,8 +1,9 @@
 from hardware.reader import HardwareReader
 from proxmox.client import ProxmoxClient
-from history.point import HistoryPoint
+from history.point import HistoryPoint, LinePoint
 from proxmox.rates import RateTracker
 from proxmox.rrd_history import ProxmoxHistory
+from proxmox.rrd_lines import ProxmoxLines
 from proxmox.topology import TopologyReader
 from proxmox.translator import translate
 from shared.settings import ProxmoxSettings
@@ -17,6 +18,7 @@ class ProxmoxSource:
         self._client = client
         self._rates = rates or RateTracker()
         self._history = ProxmoxHistory(client, settings.site_id)
+        self._lines = ProxmoxLines(client, settings.site_id)
         self._topology = TopologyReader(client)
         self._hardware = HardwareReader(client)
 
@@ -30,3 +32,6 @@ class ProxmoxSource:
 
     async def history(self, site_id: str, timeframe: str) -> list[HistoryPoint] | None:
         return await self._history.history(site_id, timeframe)
+
+    async def lines(self, site_id: str, timeframe: str, subjects: list[str]) -> dict[str, list[LinePoint]] | None:
+        return await self._lines.lines(site_id, timeframe, subjects)

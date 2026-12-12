@@ -1,5 +1,6 @@
 import { formatRate } from '../shared/formatFigures'
 import type { Guest } from '../sites/site'
+import { CoresNote, DiskNote, MemoryNote } from './GuestCapacity'
 import { Meter } from './Meter'
 
 function GuestRow({ guest }: { guest: Guest }) {
@@ -9,14 +10,30 @@ function GuestRow({ guest }: { guest: Guest }) {
       <td>
         <strong>{guest.name}</strong>
         <span className="muted"> {guest.kind === 'vm' ? 'VM' : 'container'} · {guest.node}</span>
+        {guest.alwaysOn && <span className="muted guest-table__always-on">altijd aan</span>}
       </td>
       <td>
         <span className={`status status--${guest.status}`}>{isRunning ? 'Aan' : 'Uit'}</span>
       </td>
-      <td><Meter label={`Processor van ${guest.name}`} fraction={guest.cpu} isAvailable={isRunning} /></td>
-      <td><Meter label={`Geheugen van ${guest.name}`} fraction={guest.memory} isAvailable={isRunning} /></td>
-      <td><Meter label={`Schijf van ${guest.name}`} fraction={guest.disk} isAvailable={guest.disk > 0} /></td>
-      <td className="mono">{isRunning ? `↓ ${formatRate(guest.downloadBitsPerSecond)} ↑ ${formatRate(guest.uploadBitsPerSecond)}` : '–'}</td>
+      <td>
+        <Meter label={`Processor van ${guest.name}`} fraction={guest.cpu} isAvailable={isRunning} />
+        <CoresNote guest={guest} />
+      </td>
+      <td>
+        <Meter label={`Geheugen van ${guest.name}`} fraction={guest.memory} isAvailable={isRunning} />
+        <MemoryNote guest={guest} />
+      </td>
+      <td>
+        <Meter label={`Schijf van ${guest.name}`} fraction={guest.disk} isAvailable={guest.disk > 0} />
+        <DiskNote guest={guest} />
+      </td>
+      <td className="mono">
+        {isRunning ? (
+          <>
+            <span className="rate">↓ {formatRate(guest.downloadBitsPerSecond)}</span> <span className="rate">↑ {formatRate(guest.uploadBitsPerSecond)}</span>
+          </>
+        ) : '–'}
+      </td>
       <td>{guest.alwaysOn ? 'Altijd aan' : ''}</td>
     </tr>
   )
@@ -25,7 +42,7 @@ function GuestRow({ guest }: { guest: Guest }) {
 export function GuestTable({ guests }: { guests: Guest[] }) {
   return (
     <div className="table-scroll">
-      <table className="guest-table">
+      <table className="guest-table guest-table--machines">
         <thead>
           <tr>
             <th>Naam</th>

@@ -1,4 +1,4 @@
-from history.point import HistoryPoint
+from history.point import HistoryPoint, LinePoint
 from reports.flow_store import FlowStore
 from sites.combined_source import MeasuredSource
 from sites.model import Site
@@ -17,3 +17,6 @@ class FlowSource:
 
     async def history(self, site_id: str, timeframe: str) -> list[HistoryPoint] | None:
         return await self._source.history(site_id, timeframe)
+
+    async def lines(self, site_id: str, timeframe: str, subjects: list[str]) -> dict[str, list[LinePoint]] | None:
+        return await self._source.lines(site_id, timeframe, subjects)

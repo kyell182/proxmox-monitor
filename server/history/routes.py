@@ -3,11 +3,13 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from auth.dependencies import current_user
-from history.point import HistoryPoint
+from history.point import HistoryPoint, LinePoint
 from history.source import HistorySource
 from sites.model import ApiModel
 
 Timeframe = Literal["hour", "day", "week", "month", "year"]
+
+MAX_LINES = 6
 
 router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 
@@ -16,6 +18,23 @@ class SiteHistory(ApiModel):
     site_id: str
     timeframe: Timeframe
     points: list[HistoryPoint]
+
+
+class SiteLines(ApiModel):
+    site_id: str
+    timeframe: Timeframe
+    lines: dict[str, list[LinePoint]]
+
+
+@router.get("/sites/{site_id}/history/lines", response_model=SiteLines)
+async def site_lines(
+    request: Request, site_id: str, timeframe: Timeframe = Query("day"), subject: list[str] = Query(..., max_length=MAX_LINES)
+) -> SiteLines:
+    source: HistorySource = request.app.state.history_source
+    lines = await source.lines(site_id, timeframe, subject)
+    if lines is None:
+        raise HTTPException(status_code=404, detail="Onbekende locatie")
+    return SiteLines(site_id=site_id, timeframe=timeframe, lines=lines)
 
 
 @router.get("/sites/{site_id}/history", response_model=SiteHistory)

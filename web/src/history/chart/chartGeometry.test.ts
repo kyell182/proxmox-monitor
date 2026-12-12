@@ -25,6 +25,13 @@ describe('linePath', () => {
   })
 })
 
+describe('gapSeconds', () => {
+  it('follows the spacing of coarse history when zoomed in', () => {
+    const sixHourly = [0, 21_600, 43_200].map((time) => ({ time, value: 1 }))
+    expect(linePath(sixHourly, AREA, { start: 0, end: 43_200 }, 1).match(/M/g)).toHaveLength(1)
+  })
+})
+
 describe('niceMax', () => {
   it('rounds up to a round number', () => {
     expect(niceMax([0, 3_400_000])).toBe(4_000_000)

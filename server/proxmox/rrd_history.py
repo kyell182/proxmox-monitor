@@ -30,6 +30,9 @@ def merge(node_rows: list[list[dict]], storage_rows: list[list[dict]]) -> list[H
     net_out = [_values(rows, "netout") for rows in node_rows]
     used = [_values(rows, "used") for rows in storage_rows]
     total = [_values(rows, "total") for rows in storage_rows]
+    io_wait = [_values(rows, "iowait") for rows in node_rows]
+    swap_used = [_values(rows, "swapused") for rows in node_rows]
+    swap_total = [_values(rows, "swaptotal") for rows in node_rows]
     moments = sorted(set().union(*cpu, *mem_total)) if node_rows else []
     return [
         HistoryPoint(
@@ -39,6 +42,8 @@ def merge(node_rows: list[list[dict]], storage_rows: list[list[dict]]) -> list[H
             storage=_sum_at(used, moment) / _sum_at(total, moment) if _sum_at(total, moment) else 0.0,
             download_bits_per_second=_sum_at(net_in, moment) * BITS_PER_BYTE,
             upload_bits_per_second=_sum_at(net_out, moment) * BITS_PER_BYTE,
+            io_wait=_mean([values[moment] for values in io_wait if moment in values]),
+            swap=_sum_at(swap_used, moment) / _sum_at(swap_total, moment) if _sum_at(swap_total, moment) else 0.0,
         )
         for moment in moments
     ]

@@ -1,4 +1,4 @@
-import { linePath } from './chartGeometry'
+import { linePath } from './chart/chartGeometry'
 import type { HistoryPoint } from './history'
 import { useHistory } from './useHistory'
 import './history.css'

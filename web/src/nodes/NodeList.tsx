@@ -1,5 +1,5 @@
 import { Meter } from '../guests/Meter'
-import { formatUptime } from '../shared/formatFigures'
+import { formatBytes, formatCount, formatUptime } from '../shared/formatFigures'
 import type { ClusterNode } from '../sites/site'
 
 function NodeRow({ node }: { node: ClusterNode }) {
@@ -7,8 +7,14 @@ function NodeRow({ node }: { node: ClusterNode }) {
     <tr className={node.isOnline ? undefined : 'guest-row--stopped'}>
       <td><strong>{node.name}</strong></td>
       <td><span className={`status status--${node.isOnline ? 'running' : 'stopped'}`}>{node.isOnline ? 'Aan' : 'Onbereikbaar'}</span></td>
-      <td><Meter label={`Processor van ${node.name}`} fraction={node.cpu} isAvailable={node.isOnline} /></td>
-      <td><Meter label={`Geheugen van ${node.name}`} fraction={node.memory} isAvailable={node.isOnline} /></td>
+      <td>
+        <Meter label={`Processor van ${node.name}`} fraction={node.cpu} isAvailable={node.isOnline} />
+        {node.threads ? <span className="muted meter__note">van {formatCount(node.threads, 'thread')}</span> : null}
+      </td>
+      <td>
+        <Meter label={`Geheugen van ${node.name}`} fraction={node.memory} isAvailable={node.isOnline} />
+        {node.memoryBytes ? <span className="muted meter__note">{formatBytes(node.memory * node.memoryBytes)} van {formatBytes(node.memoryBytes)}</span> : null}
+      </td>
       <td className="mono">{node.isOnline ? formatUptime(node.uptimeSeconds) : '–'}</td>
     </tr>
   )

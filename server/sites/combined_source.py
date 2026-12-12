@@ -3,7 +3,7 @@ import logging
 import time
 from typing import Callable, Protocol
 
-from history.point import HistoryPoint
+from history.point import HistoryPoint, LinePoint
 from sites.model import Site
 
 logger = logging.getLogger(__name__)
@@ -13,6 +13,8 @@ class MeasuredSource(Protocol):
     async def fetch(self) -> list[Site]: ...
 
     async def history(self, site_id: str, timeframe: str) -> list[HistoryPoint] | None: ...
+
+    async def lines(self, site_id: str, timeframe: str, subjects: list[str]) -> dict[str, list[LinePoint]] | None: ...
 
 
 class CombinedSource:
@@ -54,4 +56,11 @@ class CombinedSource:
             points = await source.history(site_id, timeframe)
             if points is not None:
                 return points
+        return None
+
+    async def lines(self, site_id: str, timeframe: str, subjects: list[str]) -> dict[str, list[LinePoint]] | None:
+        for source in self._sources:
+            lines = await source.lines(site_id, timeframe, subjects)
+            if lines is not None:
+                return lines
         return None

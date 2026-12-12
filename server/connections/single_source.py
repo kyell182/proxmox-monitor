@@ -1,5 +1,5 @@
 from connections.reader import ConnectionReader
-from history.point import HistoryPoint
+from history.point import HistoryPoint, LinePoint
 from sites.model import Site
 
 
@@ -16,3 +16,6 @@ class SingleSource:
 
     async def history(self, site_id: str, timeframe: str) -> list[HistoryPoint] | None:
         return await self._reader.history(timeframe) if site_id == self._site_id else None
+
+    async def lines(self, site_id: str, timeframe: str, subjects: list[str]) -> dict[str, list[LinePoint]] | None:
+        return await self._reader.lines(timeframe, subjects) if site_id == self._site_id else None

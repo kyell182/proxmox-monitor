@@ -44,6 +44,10 @@ class Guest(ApiModel):
     nics: list[Nic] = []
     tags: list[str] = []
     uptime_seconds: int = 0
+    # What it was given; 0 when an older agent did not send it.
+    cores: int = 0
+    memory_bytes: int = 0
+    disk_bytes: int = 0
 
 
 class ClusterNode(ApiModel):
@@ -52,6 +56,8 @@ class ClusterNode(ApiModel):
     uptime_seconds: int
     cpu: float
     memory: float
+    threads: int = 0
+    memory_bytes: int = 0
 
 
 class Storage(ApiModel):
