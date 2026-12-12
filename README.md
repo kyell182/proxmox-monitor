@@ -9,6 +9,20 @@ De monitor **leest alleen** uit Proxmox en verandert daar nooit iets.
 
 *Alle screenshots tonen verzonnen locaties en cijfers.*
 
+## Inhoud
+
+| Ik wil | Ga naar |
+|---|---|
+| weten wat de monitor doet | [Wat het doet](#wat-het-doet) · [Hoe het in elkaar zit](#hoe-het-in-elkaar-zit) |
+| zien hoe het eruitziet | [Kaart, hardware en schermen](#van-dichtbij) · [Voorbeeld van een bedrijf](#voorbeeld-een-bedrijf) |
+| meldingen per mail | [E-mailmeldingen](#e-mailmeldingen) · [Tags in Proxmox](#tags-in-proxmox) |
+| hem installeren vanaf een lege machine | [docs/installatie.md](docs/installatie.md) |
+| hem even uitproberen | [Uitproberen](#uitproberen) |
+| hem echt gaan gebruiken | [Echt gebruiken](#echt-gebruiken) · [docs/beheerder.md](docs/beheerder.md) (Traefik en Authentik) |
+| een school of klant koppelen | [docs/agent.md](docs/agent.md) |
+| weten wat veilig is en wat niet kan | [Beveiliging](#beveiliging) · [Niet beschikbaar](#niet-beschikbaar) |
+| aan de code werken | [Waar staat wat](#waar-staat-wat) · [Ontwikkelen](#ontwikkelen) |
+
 ## Wat het doet
 
 - **Overzicht** van elke locatie: servers, opslag, VM's en containers, met live cijfers en grafieken.
@@ -192,14 +206,55 @@ npm run dev          # http://localhost:5174
   voor zijn eigen locatie melden; een schermtoken kan alleen kijken.
 - Geheimen horen in `.env`-bestanden, die niet in git zitten.
 
-## Ontwikkelen
+## Waar staat wat
 
-| Map | Inhoud |
+### Handleidingen
+
+| Bestand | Voor wie en waarover |
 |---|---|
-| `server/` | FastAPI-app, een pakket per onderdeel, en de agent (`python -m agent`) |
-| `web/` | React en TypeScript (Vite) |
-| `host/` | De teller voor een Proxmox-host, alleen standaardbibliotheek |
-| `docs/` | Handleidingen en screenshots |
+| [docs/installatie.md](docs/installatie.md) | Van een lege Debian tot een werkende monitor, met back-up en problemen oplossen |
+| [docs/beheerder.md](docs/beheerder.md) | De beheerder van een bestaande Traefik en Authentik |
+| [docs/agent.md](docs/agent.md) | Een locatie in een ander netwerk koppelen, en de teller voor wie met wie praat |
+| [docs/screenshots/](docs/screenshots/) | De afbeeldingen van deze README |
+
+### Instellen en starten
+
+| Bestand | Waarvoor |
+|---|---|
+| [.env.example](.env.example) | Adressen en namen voor Docker; kopieer naar `.env` |
+| [server/.env.example](server/.env.example) | Instellingen van de monitor, waaronder de login; kopieer naar `server/.env` |
+| [agent.env.example](agent.env.example) | Instellingen van een agent; kopieer naar `agent.env` |
+| [docker-compose.yml](docker-compose.yml) | De monitor zelf; altijd samen met een van de twee hieronder |
+| [docker-compose.local.yml](docker-compose.local.yml) | Testen op één machine, met een eigen Traefik |
+| [docker-compose.traefik.yml](docker-compose.traefik.yml) | Achter een Traefik die al draait, met https |
+| [docker-compose.agent.yml](docker-compose.agent.yml) | Een agent op een andere locatie |
+| [Dockerfile](Dockerfile) · [Dockerfile.agent](Dockerfile.agent) | De images van de monitor en de agent |
+
+### Code
+
+| Map of bestand | Inhoud |
+|---|---|
+| [server/main.py](server/main.py) | Startpunt van de server |
+| [server/proxmox/](server/proxmox/) | Proxmox uitlezen |
+| [server/sites/](server/sites/) | Het model van een locatie en de live stand |
+| [server/attention/](server/attention/) | De regels die bepalen wat een probleem is |
+| [server/alerts/](server/alerts/) | E-mailmeldingen |
+| [server/hardware/](server/hardware/) | Schijven, ZFS-pools en back-ups |
+| [server/history/](server/history/) | Cijfers van het verleden voor de grafieken |
+| [server/connections/](server/connections/) | Proxmox-verbindingen die je in de browser toevoegt |
+| [server/reports/](server/reports/) · [server/agent/](server/agent/) | Meldingen ontvangen · het programma dat ze stuurt |
+| [server/screens/](server/screens/) | Links voor tv en tweede scherm |
+| [server/auth/](server/auth/) | Inloggen en rollen |
+| [server/tests/](server/tests/) | Tests van de server |
+| [web/src/App.tsx](web/src/App.tsx) | Startpunt van de webpagina |
+| [web/src/sites/](web/src/sites/) | Overzicht en de pagina van een locatie |
+| [web/src/map/](web/src/map/) | De kaart |
+| [web/src/hardware/](web/src/hardware/) · [web/src/history/](web/src/history/) | Tabblad Hardware · grafieken |
+| [web/src/settings/](web/src/settings/) | Pagina Instellingen |
+| [web/src/screens/](web/src/screens/) | Weergave op een tv |
+| [host/flow_collector.py](host/flow_collector.py) | De teller op een Proxmox-host |
+
+## Ontwikkelen
 
 ```sh
 # in server/
