@@ -3,6 +3,7 @@ import logging
 import time
 from typing import Awaitable, Callable, Protocol
 
+from agent.line_sender import LineReceiver, LineSender, LineSource
 from history.point import TIMEFRAMES, HistoryPoint
 from sites.model import Site
 
@@ -14,14 +15,14 @@ RECENT_TIMEFRAMES = ("hour", "day")
 RECENT_HISTORY_SECONDS = 60.0
 
 
-class LocalSource(Protocol):
+class LocalSource(LineSource, Protocol):
     async def fetch(self) -> list[Site]: ...
 
     async def history(self, site_id: str, timeframe: str) -> list[HistoryPoint] | None: ...
 
 
-class Monitor(Protocol):
-    async def send_site(self, site: Site) -> None: ...
+class Monitor(LineReceiver, Protocol):
+    async def send_site(self, site: Site) -> dict[str, list[str]]: ...
 
     async def send_history(self, timeframe: str, points: list[HistoryPoint]) -> None: ...
 
@@ -45,13 +46,14 @@ class AgentRunner:
         self._clock = clock
         self._sleep = sleep
         self._history_sent_at: dict[tuple[str, str], float] = {}
+        self._lines = LineSender(source, monitor, clock)
 
     async def run_once(self) -> None:
         sites = await self._source.fetch()
-        for site in sites:
-            await self._monitor.send_site(site)
+        wanted = {site.id: await self._monitor.send_site(site) for site in sites}
         for site in sites:
             await self._send_due_history(site.id)
+            await self._lines.send(site.id, wanted[site.id] or {})
 
     def _is_due(self, site_id: str, timeframe: str) -> bool:
         sent_at = self._history_sent_at.get((site_id, timeframe))

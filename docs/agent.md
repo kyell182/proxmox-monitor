@@ -13,6 +13,7 @@ sequenceDiagram
         A->>P: stand opvragen (alleen lezen)
         P-->>A: servers, opslag, VM's
         A->>M: melden over https, met het token van de locatie
+        M-->>A: welke grafieken iemand bekijkt
     end
     Note over M: 60 seconden niets ontvangen: de locatie is "stil"
 ```
@@ -54,19 +55,12 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
 ## Wat de agent doet
 - Elke 5 seconden de stand versturen. De geschiedenis uit Proxmox volgt elke minuut (uur en dag) of elke
   5 minuten (week, maand, jaar).
+- De grafiek van één server, machine of opslag stuurt hij alleen als iemand ernaar kijkt: de monitor vraagt
+  erom in zijn antwoord op een melding. De eerste keer duurt dat een paar seconden.
 - Is de monitor niet bereikbaar, dan probeert hij het opnieuw met oplopende wachttijd (tot 60 seconden).
 - Meldt hij 60 seconden niets, dan toont de monitor de locatie als **stil** met de laatste cijfers.
 
-## Bijwerken
-Werk de agent samen met de monitor bij, anders ontbreken nieuwe cijfers. In de map van de agent:
-
-```
-git pull
-docker compose -f docker-compose.agent.yml up -d --build
-```
-
 ## Wat het niet doet
-- De grafieken van zo'n locatie tonen alleen de totalen, niet per server, machine of opslag.
 - De agent controleert het certificaat van de Proxmox met het CA-bestand dat je opgeeft. Het controleren
   uitzetten kan niet.
 - Verkeer **tussen** VM's (wie praat met wie) kent de Proxmox-API niet. Daarvoor is de teller hieronder.

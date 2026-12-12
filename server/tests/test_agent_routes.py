@@ -42,7 +42,7 @@ def test_a_token_cannot_report_for_another_site(client):
 
 
 def test_a_reported_site_shows_up_in_the_list(client):
-    assert client.post("/api/agent/report", json=a_site(), headers=bearer()).status_code == 204
+    assert client.post("/api/agent/report", json=a_site(), headers=bearer()).json() == {"wanted": {}}
     asyncio.run(client.app.state.snapshot.refresh())
     sites = client.get("/api/sites").json()
     assert [site["id"] for site in sites] == ["school"]

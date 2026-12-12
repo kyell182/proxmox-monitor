@@ -32,7 +32,7 @@ function Figures({ line, stats, metric }: { line: ChartLine; stats: SeriesStats;
 }
 
 function emptyText(isLoading: boolean): string {
-  return isLoading ? 'wordt opgehaald…' : 'geen metingen in deze periode (uit, of een locatie via een agent)'
+  return isLoading ? 'wordt opgehaald…' : 'geen metingen in deze periode'
 }
 
 export function LineSummary({ lines, metric, isLoading }: LineSummaryProps) {
