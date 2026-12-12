@@ -1,19 +1,21 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import type { AttentionItem } from '../attention/attention'
 import { AttentionList } from '../attention/AttentionList'
-import { GuestTable } from '../guests/GuestTable'
+import { GuestSection } from '../guests/GuestSection'
 import { HistoryChart } from '../history/HistoryChart'
 import { NodeList } from '../nodes/NodeList'
 import { StorageList } from '../storage/StorageList'
 import type { Site } from './site'
 import { summarizeSite } from './summarizeSite'
 
-type GuestFilter = 'all' | 'running' | 'stopped'
+// The map library is only downloaded when the map is opened.
+const TrafficMap = lazy(() => import('../map/TrafficMap').then((module) => ({ default: module.TrafficMap })))
 
-const FILTERS: { value: GuestFilter; label: string }[] = [
-  { value: 'all', label: 'Alles' },
-  { value: 'running', label: 'Aan' },
-  { value: 'stopped', label: 'Uit' },
+type View = 'overview' | 'map'
+
+const VIEWS: { value: View; label: string }[] = [
+  { value: 'overview', label: 'Overzicht' },
+  { value: 'map', label: 'Kaart' },
 ]
 
 interface SiteDetailProps {
@@ -22,29 +24,40 @@ interface SiteDetailProps {
   onBack: () => void
 }
 
+function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => void }) {
+  return (
+    <div className="actions" role="group" aria-label="Weergave">
+      {VIEWS.map(({ value, label }) => (
+        <button key={value} className={`small ${view === value ? 'outline-accent' : ''}`} aria-pressed={view === value} onClick={() => onChange(value)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function SiteDetail({ site, attention, onBack }: SiteDetailProps) {
-  const [filter, setFilter] = useState<GuestFilter>('all')
+  const [view, setView] = useState<View>('overview')
   const summary = summarizeSite(site)
-  const shown = site.guests.filter((guest) => filter === 'all' || guest.status === filter)
   return (
     <div className="page">
       <button className="quiet small" onClick={onBack}>← Alle locaties</button>
       <h1>{site.name}</h1>
       <p className="muted">{site.nodes.length} {site.nodes.length === 1 ? 'server' : 'servers'} · {summary.running} aan · {summary.stopped} uit</p>
+      <ViewSwitch view={view} onChange={setView} />
       <AttentionList items={attention} showSite={false} />
-      <HistoryChart siteId={site.id} />
-      <NodeList nodes={site.nodes} />
-      <StorageList storage={site.storage} />
-      <section className="card">
-        <div className="actions" role="group" aria-label="Filter">
-          {FILTERS.map(({ value, label }) => (
-            <button key={value} className={`small ${filter === value ? 'outline-accent' : ''}`} aria-pressed={filter === value} onClick={() => setFilter(value)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <GuestTable guests={shown} />
-      </section>
+      {view === 'map' ? (
+        <Suspense fallback={<p className="muted">Kaart laden…</p>}>
+          <TrafficMap site={site} />
+        </Suspense>
+      ) : (
+        <>
+          <HistoryChart siteId={site.id} />
+          <NodeList nodes={site.nodes} />
+          <StorageList storage={site.storage} />
+          <GuestSection guests={site.guests} />
+        </>
+      )}
     </div>
   )
 }

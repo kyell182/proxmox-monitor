@@ -1,6 +1,21 @@
 export type GuestKind = 'vm' | 'container'
 export type GuestStatus = 'running' | 'stopped'
 
+/** One network card of a guest: the bridge it is plugged into and, if any, its VLAN tag. */
+export interface Nic {
+  bridge: string
+  vlan: number | null
+}
+
+/** A virtual switch of a server, which the guests are plugged into. */
+export interface Bridge {
+  id: string
+  name: string
+  node: string
+  ports: string[]
+  address: string | null
+}
+
 export interface Guest {
   id: string
   name: string
@@ -15,6 +30,7 @@ export interface Guest {
   uploadBitsPerSecond: number
   /** The owner marked this guest as one that must always run. */
   alwaysOn: boolean
+  nics: Nic[]
 }
 
 /** One Proxmox server (node) of a site. */
@@ -45,4 +61,5 @@ export interface Site {
   nodes: ClusterNode[]
   storage: Storage[]
   guests: Guest[]
+  bridges: Bridge[]
 }

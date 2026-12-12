@@ -1,0 +1,99 @@
+import type { Bridge, Guest, Nic, Site } from '../sites/site'
+import type { MapEdge, MapGraph, MapNode } from './mapTypes'
+import { ROW_GAP, average, spread } from './spread'
+
+export const COLUMN_X = { host: 0, bridge: 340, guest: 700 }
+
+const hostId = (node: string) => `node:${node}`
+const bridgeId = (bridge: Bridge) => `bridge:${bridge.id}`
+const guestId = (guest: Guest) => `guest:${guest.id}`
+
+function totalTraffic(guest: Guest): number {
+  return guest.downloadBitsPerSecond + guest.uploadBitsPerSecond
+}
+
+function findBridge(site: Site, guest: Guest, nic: Nic): Bridge | undefined {
+  return site.bridges.find((bridge) => bridge.node === guest.node && bridge.name === nic.bridge)
+}
+
+function orderedGuests(site: Site): Guest[] {
+  return [...site.guests].sort((a, b) => a.node.localeCompare(b.node) || a.name.localeCompare(b.name))
+}
+
+function guestEdges(site: Site, guest: Guest): MapEdge[] {
+  return guest.nics.flatMap((nic, index) => {
+    const bridge = findBridge(site, guest, nic)
+    if (!bridge) return []
+    const bitsPerSecond = index === 0 ? totalTraffic(guest) : null
+    const isActive = guest.status === 'running' && (bitsPerSecond ?? 0) > 0
+    return [{
+      id: `${guestId(guest)}>${bridgeId(bridge)}#${index}`,
+      source: bridgeId(bridge),
+      target: guestId(guest),
+      type: 'traffic',
+      data: { bitsPerSecond, vlan: nic.vlan, isActive },
+    }]
+  })
+}
+
+function uplinkEdges(site: Site, guestLines: MapEdge[]): MapEdge[] {
+  return site.bridges.map((bridge) => {
+    const load = guestLines.filter((edge) => edge.source === bridgeId(bridge)).reduce((sum, edge) => sum + (edge.data?.bitsPerSecond ?? 0), 0)
+    return {
+      id: `${hostId(bridge.node)}>${bridgeId(bridge)}`,
+      source: hostId(bridge.node),
+      target: bridgeId(bridge),
+      type: 'traffic',
+      data: { bitsPerSecond: load, vlan: null, isActive: load > 0 },
+    }
+  })
+}
+
+function guestNodes(guests: Guest[]): MapNode[] {
+  return guests.map((guest, row) => ({
+    id: guestId(guest),
+    type: 'guest',
+    position: { x: COLUMN_X.guest, y: row * ROW_GAP },
+    data: { name: guest.name, kind: guest.kind, status: guest.status, alwaysOn: guest.alwaysOn },
+  }))
+}
+
+function bridgeNodes(site: Site, guestRows: Map<string, number>, lines: MapEdge[]): MapNode[] {
+  const wanted = site.bridges.map((bridge, index) => {
+    const rows = lines.filter((edge) => edge.source === bridgeId(bridge)).map((edge) => guestRows.get(edge.target) ?? 0)
+    return { id: bridgeId(bridge), wantedY: average(rows, index * ROW_GAP) }
+  })
+  const placed = spread(wanted)
+  return site.bridges.map((bridge) => ({
+    id: bridgeId(bridge),
+    type: 'bridge',
+    position: { x: COLUMN_X.bridge, y: placed.get(bridgeId(bridge)) ?? 0 },
+    data: { name: bridge.name, address: bridge.address, ports: bridge.ports },
+  }))
+}
+
+function hostNodes(site: Site, bridges: MapNode[]): MapNode[] {
+  const wanted = site.nodes.map((node, index) => {
+    const own = site.bridges.filter((bridge) => bridge.node === node.name).map((bridge) => bridges.find((entry) => entry.id === bridgeId(bridge))?.position.y ?? 0)
+    return { id: hostId(node.name), wantedY: average(own, index * ROW_GAP) }
+  })
+  const placed = spread(wanted)
+  return site.nodes.map((node) => ({
+    id: hostId(node.name),
+    type: 'host',
+    position: { x: COLUMN_X.host, y: placed.get(hostId(node.name)) ?? 0 },
+    data: { name: node.name, isOnline: node.isOnline, cpu: node.cpu, memory: node.memory },
+  }))
+}
+
+/** Turns a site into the boxes (servers, bridges, guests) and lines of the map. */
+export function buildMap(site: Site): MapGraph {
+  const guests = guestNodes(orderedGuests(site))
+  const guestRows = new Map(guests.map((node) => [node.id, node.position.y]))
+  const lines = orderedGuests(site).flatMap((guest) => guestEdges(site, guest))
+  const bridges = bridgeNodes(site, guestRows, lines)
+  return {
+    nodes: [...hostNodes(site, bridges), ...bridges, ...guests],
+    edges: [...uplinkEdges(site, lines), ...lines],
+  }
+}

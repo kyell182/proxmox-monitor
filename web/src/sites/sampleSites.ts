@@ -1,4 +1,4 @@
-import type { ClusterNode, Guest, GuestKind, Site, Storage } from './site'
+import type { Bridge, ClusterNode, Guest, GuestKind, Nic, Site, Storage } from './site'
 
 const GIB = 1024 ** 3
 const DAY = 24 * 60 * 60
@@ -9,6 +9,15 @@ function node(name: string, uptimeDays: number, cpu: number, memory: number): Cl
 
 function storage(id: string, name: string, usedGiB: number, totalGiB: number): Storage {
   return { id, name, usedBytes: usedGiB * GIB, totalBytes: totalGiB * GIB }
+}
+
+function bridge(node: string, name: string, address: string | null = null): Bridge {
+  return { id: `${node}/${name}`, name, node, ports: ['nic0'], address }
+}
+
+function onVlan(guests: Guest[], names: string[], vlan: number): Guest[] {
+  const card: Nic = { bridge: 'vmbr0', vlan }
+  return guests.map((guest) => (names.includes(guest.name) ? { ...guest, nics: [card] } : guest))
 }
 
 interface Figures {
@@ -34,6 +43,7 @@ function running(id: string, name: string, node: string, figures: Figures, alway
     downloadBitsPerSecond: figures.down,
     uploadBitsPerSecond: figures.up,
     alwaysOn,
+    nics: [{ bridge: 'vmbr0', vlan: null }],
   }
 }
 
@@ -48,6 +58,7 @@ const homelab: Site = {
   secondsSinceReport: 6,
   nodes: [node('pve1', 41, 0.16, 0.58)],
   storage: [storage('h-lvm', 'local-lvm', 710, 1000), storage('h-local', 'local', 24, 100)],
+  bridges: [bridge('pve1', 'vmbr0', '192.168.0.249/24')],
   guests: [
     running('h1', 'jellyfin', 'pve1', { cpu: 0.18, memory: 0.52, disk: 0.71, down: 4_200_000, up: 38_000_000 }, true),
     running('h2', 'minecraft-server', 'pve1', { cpu: 0.34, memory: 0.78, disk: 0.44, down: 900_000, up: 2_400_000 }, true),
@@ -66,7 +77,8 @@ const school: Site = {
   secondsSinceReport: 11,
   nodes: [node('node-a', 96, 0.38, 0.64), node('node-b', 12, 0.44, 0.71)],
   storage: [storage('s-ceph', 'ceph-pool', 3600, 8000), storage('s-files', 'fileserver-data', 1820, 2000)],
-  guests: [
+  bridges: [bridge('node-a', 'vmbr0', '10.20.0.11/24'), bridge('node-b', 'vmbr0', '10.20.0.12/24')],
+  guests: onVlan([
     running('s1', 'student-lab-01', 'node-a', { cpu: 0.42, memory: 0.61, disk: 0.35, down: 12_000_000, up: 3_000_000 }),
     running('s2', 'student-lab-02', 'node-a', { cpu: 0.37, memory: 0.58, disk: 0.35, down: 9_500_000, up: 2_100_000 }),
     running('s3', 'student-lab-03', 'node-a', { cpu: 0.55, memory: 0.66, disk: 0.36, down: 15_000_000, up: 4_800_000 }),
@@ -78,7 +90,7 @@ const school: Site = {
     stopped('s9', 'student-lab-06', 'node-a', 0.35),
     stopped('s10', 'student-lab-07', 'node-b', 0.35),
     stopped('s11', 'exam-environment', 'node-a', 0.6, true),
-  ],
+  ], ['student-lab-01', 'student-lab-02', 'student-lab-03', 'student-lab-04', 'student-lab-05', 'student-lab-06', 'student-lab-07'], 20),
 }
 
 const customer: Site = {
@@ -88,6 +100,7 @@ const customer: Site = {
   secondsSinceReport: 2 * 60 * 60 + 14 * 60,
   nodes: [node('pve-janssen', 203, 0.2, 0.6)],
   storage: [storage('c-lvm', 'local-lvm', 820, 1000)],
+  bridges: [bridge('pve-janssen', 'vmbr0', '192.168.10.2/24')],
   guests: [
     running('c1', 'erp-app', 'pve-janssen', { cpu: 0.21, memory: 0.67, disk: 0.58, down: 3_000_000, up: 5_000_000 }, true),
     running('c2', 'erp-database', 'pve-janssen', { cpu: 0.33, memory: 0.74, disk: 0.69, down: 2_000_000, up: 4_000_000 }, true),

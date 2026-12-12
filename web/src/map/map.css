@@ -1,0 +1,117 @@
+.traffic-map__canvas {
+  height: 560px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.map-node {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+
+.map-node--host {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+
+.map-node--bridge {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+.map-node--off {
+  opacity: 0.55;
+  border-style: dashed;
+}
+
+.map-node__kind {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.map-node__line {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.map-edge__label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  position: absolute;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-2);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.map-edge__label:empty {
+  display: none;
+}
+
+.map-edge__vlan {
+  padding: 0 5px;
+  border-radius: 999px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.map-edge--flowing {
+  stroke-dasharray: 6 4;
+  animation: map-flow 0.9s linear infinite;
+}
+
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-edge--flowing {
+    animation: none;
+  }
+}
+
+/* The library's colours follow the theme of the page. */
+.traffic-map .react-flow {
+  --xy-background-color: var(--panel);
+  --xy-background-pattern-color: var(--line);
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--neutral-soft);
+  --xy-controls-button-color: var(--text);
+  --xy-controls-button-border-color: var(--line);
+  --xy-minimap-background-color: var(--panel);
+  --xy-minimap-mask-background-color: var(--neutral-soft);
+}
+
+.traffic-map .react-flow__controls-button {
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.traffic-map .react-flow__controls-button svg {
+  width: 12px;
+  max-width: 12px;
+  max-height: 12px;
+  fill: currentColor;
+}

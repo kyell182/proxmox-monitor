@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest'
+import { SAMPLE_SITES } from '../sites/sampleSites'
+import type { Guest, Site } from '../sites/site'
+import { buildMap } from './buildMap'
+import { vlanColor } from './vlanColor'
+
+const school = SAMPLE_SITES.find((site) => site.id === 'school') as Site
+const homelab = SAMPLE_SITES.find((site) => site.id === 'homelab') as Site
+
+describe('buildMap', () => {
+  it('has a box for every server, bridge and guest', () => {
+    const { nodes } = buildMap(school)
+    expect(nodes.filter((node) => node.type === 'host')).toHaveLength(2)
+    expect(nodes.filter((node) => node.type === 'bridge')).toHaveLength(2)
+    expect(nodes.filter((node) => node.type === 'guest')).toHaveLength(school.guests.length)
+  })
+
+  it('plugs every guest into the bridge of its own server', () => {
+    const { edges } = buildMap(school)
+    const lab4 = school.guests.find((guest) => guest.name === 'student-lab-04') as Guest
+    const line = edges.find((edge) => edge.target === `guest:${lab4.id}`)
+    expect(line?.source).toBe('bridge:node-b/vmbr0')
+    expect(line?.data?.vlan).toBe(20)
+  })
+
+  it('shows the total traffic of a guest on its line and the sum on the line of the server', () => {
+    const { edges } = buildMap(homelab)
+    const jellyfin = homelab.guests.find((guest) => guest.name === 'jellyfin') as Guest
+    const line = edges.find((edge) => edge.target === `guest:${jellyfin.id}`)
+    expect(line?.data?.bitsPerSecond).toBe(jellyfin.downloadBitsPerSecond + jellyfin.uploadBitsPerSecond)
+    const uplink = edges.find((edge) => edge.source === 'node:pve1')
+    const sum = homelab.guests.reduce((total, guest) => total + guest.downloadBitsPerSecond + guest.uploadBitsPerSecond, 0)
+    expect(uplink?.data?.bitsPerSecond).toBe(sum)
+  })
+
+  it('does not move traffic on the line of a stopped guest', () => {
+    const { edges } = buildMap(homelab)
+    const proxy = homelab.guests.find((guest) => guest.name === 'proxy') as Guest
+    expect(edges.find((edge) => edge.target === `guest:${proxy.id}`)?.data?.isActive).toBe(false)
+  })
+
+  it('counts the traffic of a guest with two cards once', () => {
+    const twoCards: Site = { ...homelab, guests: [{ ...homelab.guests[0], nics: [{ bridge: 'vmbr0', vlan: null }, { bridge: 'vmbr0', vlan: 5 }] }] }
+    const lines = buildMap(twoCards).edges.filter((edge) => edge.target.startsWith('guest:'))
+    expect(lines.map((line) => line.data?.bitsPerSecond === null)).toEqual([false, true])
+  })
+
+  it('keeps a guest without a known bridge on the map, without a line', () => {
+    const lost: Site = { ...homelab, guests: [{ ...homelab.guests[0], nics: [{ bridge: 'vmbr9', vlan: null }] }] }
+    const graph = buildMap(lost)
+    expect(graph.nodes.some((node) => node.id.startsWith('guest:'))).toBe(true)
+    expect(graph.edges.filter((edge) => edge.target.startsWith('guest:'))).toEqual([])
+  })
+
+  it('never lets two boxes of a column overlap', () => {
+    const rows = buildMap(school).nodes.filter((node) => node.type === 'bridge').map((node) => node.position.y)
+    expect(Math.abs(rows[0] - rows[1])).toBeGreaterThanOrEqual(96)
+  })
+})
+
+describe('vlanColor', () => {
+  it('gives each VLAN a stable colour and untagged its own', () => {
+    expect(vlanColor(20)).toBe(vlanColor(20))
+    expect(vlanColor(20)).not.toBe(vlanColor(21))
+    expect(vlanColor(null)).toContain('neutral')
+  })
+})
