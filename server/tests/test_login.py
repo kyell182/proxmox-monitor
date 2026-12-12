@@ -1,9 +1,12 @@
+from dataclasses import replace
+
+import pytest
 from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
 
 from auth.user import SessionUser
 from main import create_app
-from shared.settings import OidcSettings, Settings
+from shared.settings import OidcSettings, Settings, load_settings
 from sites.demo_source import DemoSource
 
 OIDC = OidcSettings("http://idp/", "id", "secret", "monitor-admin", "monitor-viewer", "http://localhost:8000", "x" * 32)
@@ -30,6 +33,31 @@ def test_api_needs_a_login():
         assert client.get("/api/sites").status_code == 401
         assert client.get("/api/stream").status_code == 401
         assert client.get("/auth/me").status_code == 401
+
+
+def reading_client(read_key: str | None) -> TestClient:
+    settings = replace(SETTINGS, read_key=read_key)
+    return TestClient(create_app(settings, DemoSource(), FakeLogin(None)), follow_redirects=False)
+
+
+def test_the_read_key_reads_the_sites_and_nothing_else():
+    bearer = {"Authorization": "Bearer " + "k" * 32}
+    with reading_client("k" * 32) as client:
+        assert client.get("/api/sites", headers=bearer).status_code == 200
+        assert client.get("/api/stream", headers=bearer).status_code == 401
+        assert client.get("/auth/me", headers=bearer).status_code == 401
+
+
+def test_a_wrong_or_unset_read_key_does_not_read():
+    for read_key, given in (("k" * 32, "x" * 32), (None, ""), (None, "k" * 32)):
+        with reading_client(read_key) as client:
+            response = client.get("/api/sites", headers={"Authorization": f"Bearer {given}"})
+            assert response.status_code == 401
+
+
+def test_a_short_read_key_is_refused():
+    with pytest.raises(ValueError, match="READ_KEY"):
+        load_settings({"READ_KEY": "short"})
 
 
 def test_login_sends_the_browser_to_the_provider():

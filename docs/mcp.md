@@ -1,0 +1,66 @@
+# Vragen stellen via Claude (MCP)
+
+De monitor heeft een adres, `/mcp`, waarlangs Claude hem kan bevragen. Daarna kun je gewoon vragen:
+"is er iets mis?" of "welke VM's staan uit op school?".
+
+Het **leest alleen**: er kan niets mee veranderd worden, niet in de monitor en niet in Proxmox.
+
+| Gereedschap | Antwoordt op |
+|---|---|
+| `locaties` | Welke locaties zijn er, met servers, opslag en het aantal VM's en problemen |
+| `problemen` | Wat vraagt nu aandacht, met advies |
+| `gasten` | De VM's en containers, te filteren op locatie en op aan of uit |
+| `hardware` | Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken |
+
+## 1. Aanzetten met een sleutel
+
+Zonder sleutel bestaat `/mcp` niet. Maak er een:
+
+```sh
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Zet hem in `server/.env` als `READ_KEY=...` en start de monitor opnieuw.
+
+Met deze sleutel kan iemand alle gegevens van alle locaties lezen, ook IP-adressen en serienummers van schijven.
+Instellingen bekijken of veranderen kan er niet mee. Een nieuwe sleutel trekt de oude in.
+
+## 2. Koppelen aan Claude Code
+
+Zet in de map waarin je Claude Code gebruikt een bestand `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "proxmox-monitor": {
+      "type": "http",
+      "url": "https://monitor.example/mcp",
+      "headers": { "Authorization": "Bearer ${PROXMOX_MONITOR_KEY}" }
+    }
+  }
+}
+```
+
+Vul bij `url` het adres van de monitor in. Zet de sleutel in de omgevingsvariabele `PROXMOX_MONITOR_KEY`, zodat
+hij niet in het bestand staat. Op Windows:
+
+```powershell
+setx PROXMOX_MONITOR_KEY "de-sleutel"
+```
+
+Sluit daarna Claude Code (of VS Code) helemaal af en open het opnieuw. Keur de server goed als Claude daarom
+vraagt en controleer met `/mcp` of hij verbonden is.
+
+Gebruik `http://` alleen voor een monitor op dezelfde machine: de sleutel gaat bij elke vraag mee.
+
+Bij een test op dezelfde machine kent Windows een naam als `monitor.localhost` niet buiten de browser. Gebruik
+dan `http://127.0.0.1/mcp` als `url` en zet bij `headers` ook `"Host": "monitor.localhost"`.
+
+## Werkt het niet?
+
+| Melding | Oplossing |
+|---|---|
+| `401` | De sleutel klopt niet, of Claude Code is na `setx` niet opnieuw gestart |
+| `404` of `405` | `READ_KEY` staat niet in `server/.env`, of de monitor is daarna niet opnieuw gestart |
+| Niet bereikbaar | Controleer het adres en of de monitor draait |
+| `hardware` is leeg | De monitor heeft het nog niet gelezen, of de demogegevens staan aan |

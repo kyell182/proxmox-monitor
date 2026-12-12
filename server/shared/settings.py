@@ -13,6 +13,7 @@ DEFAULT_ALWAYS_ON_TAG = "always-on"
 DEFAULT_ADMIN_GROUP = "monitor-admin"
 DEFAULT_VIEWER_GROUP = "monitor-viewer"
 MIN_SESSION_SECRET_LENGTH = 32
+MIN_READ_KEY_LENGTH = 32
 
 
 @dataclass(frozen=True)
@@ -50,6 +51,8 @@ class Settings:
     # Where the settings made in the browser are kept. Without it there is no settings page and no agents.
     data_dir: str | None = None
     key_file: str = DEFAULT_KEY_FILE
+    # Lets a program without a browser read the sites. Without it only a login does.
+    read_key: str | None = None
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -113,6 +116,13 @@ def _load_oidc(env: Mapping[str, str]) -> OidcSettings | None:
     )
 
 
+def _load_read_key(env: Mapping[str, str]) -> str | None:
+    key = env.get("READ_KEY", "").strip()
+    if key and len(key) < MIN_READ_KEY_LENGTH:
+        raise ValueError(f"READ_KEY must be at least {MIN_READ_KEY_LENGTH} characters")
+    return key or None
+
+
 def load_settings(env: Mapping[str, str]) -> Settings:
     source = env.get("SOURCE", SOURCE_DEMO).strip().lower()
     if source not in SOURCES:
@@ -126,4 +136,5 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         oidc=_load_oidc(env),
         data_dir=env.get("DATA_DIR", "").strip() or DEFAULT_DATA_DIR,
         key_file=env.get("ENCRYPTION_KEY_FILE", "").strip() or DEFAULT_KEY_FILE,
+        read_key=_load_read_key(env),
     )

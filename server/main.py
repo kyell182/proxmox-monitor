@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import os
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -16,6 +16,7 @@ from connections.reader import ConnectionReader
 from connections.single_source import SingleSource
 from history.routes import router as history_router
 from management import add_management
+from mcp_endpoint.endpoint import add_mcp
 from proxmox.client import ProxmoxClient
 from proxmox.proxmox_source import ProxmoxSource
 from reports.flow_source import FlowSource
@@ -69,6 +70,7 @@ def _start_tasks(app: FastAPI, snapshot: SiteSnapshot, seconds: float) -> list[a
 
 def _add_login(app: FastAPI, settings: Settings, login: OidcLogin | None) -> None:
     app.state.login = login
+    app.state.read_key = settings.read_key
     oidc = settings.oidc
     if oidc is None:
         return
@@ -94,7 +96,8 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         tasks = _start_tasks(app, snapshot, settings.refresh_seconds)
-        yield
+        async with mcp_running():
+            yield
         for task in tasks:
             task.cancel()
         for opened in (client, connections):
@@ -110,6 +113,8 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app.include_router(auth_router)
     app.include_router(sites_router)
     app.include_router(history_router)
+    # Without a read key there is no /mcp at all.
+    mcp_running = add_mcp(app, snapshot, settings.read_key) if settings.read_key else nullcontext
     if WEB_BUILD.is_dir():
         app.mount("/", StaticFiles(directory=WEB_BUILD, html=True), name="web")
     return app
