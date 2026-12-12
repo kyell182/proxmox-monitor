@@ -16,6 +16,19 @@ describe('alert rules', () => {
     expect(splitList(' a@x.be, b@x.be; c@x.be ')).toEqual(['a@x.be', 'b@x.be', 'c@x.be'])
   })
 
+  it('fills in a new rule from a template', async () => {
+    const fetch = vi.fn(async () => new Response('[]'))
+    vi.stubGlobal('fetch', fetch)
+    render(<RulesSection />)
+    await userEvent.click(screen.getByRole('button', { name: 'Regel toevoegen' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Back-ups' }))
+    await userEvent.type(screen.getByLabelText(/Naar wie/), 'a@x.be')
+    await userEvent.click(screen.getByRole('button', { name: 'Opslaan' }))
+
+    const body = JSON.stringify({ name: 'Back-ups', reasons: ['backup_job_off', 'guest_not_backed_up'], siteIds: [], tags: [], recipients: ['a@x.be'], delayMinutes: 1440, sendResolved: false, isEnabled: true })
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/settings/alerts/rules', expect.objectContaining({ method: 'POST', body })))
+  })
+
   it('saves who gets a rule', async () => {
     const fetch = vi.fn(async (url: string) => new Response(JSON.stringify(url.includes('/rules') ? [starter] : [])))
     vi.stubGlobal('fetch', fetch)

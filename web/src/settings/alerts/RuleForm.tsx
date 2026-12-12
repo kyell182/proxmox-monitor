@@ -3,10 +3,12 @@ import type { Location } from '../screens/screensApi'
 import { splitList, type Rule, type RuleSettings } from './alerts'
 import { saveRule } from './alertsApi'
 import { RuleFields } from './RuleFields'
+import { SERIOUS } from './ruleTemplates'
+import { TemplatePicker } from './TemplatePicker'
 
 const NEW_RULE: RuleSettings = {
   name: '',
-  reasons: ['agent_offline', 'node_offline', 'always_on_stopped', 'disk_failing', 'pool_degraded', 'pool_errors'],
+  reasons: SERIOUS.rule.reasons,
   siteIds: [],
   tags: [],
   recipients: [],
@@ -40,6 +42,7 @@ export function RuleForm({ rule, locations, onSaved, onCancel }: RuleFormProps) 
   return (
     <form className="form settings__form" onSubmit={submit}>
       <h3>{rule ? `${rule.name} wijzigen` : 'Nieuwe regel'}</h3>
+      {!rule && <TemplatePicker name={fields.name} onPick={(picked) => setFields((current) => ({ ...current, ...picked }))} />}
       <RuleFields
         fields={fields}
         typed={{ tags, recipients }}
