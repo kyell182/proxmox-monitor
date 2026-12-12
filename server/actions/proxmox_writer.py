@@ -58,6 +58,9 @@ class ProxmoxWriter:
     async def create_container(self, node: str, data: dict) -> list[str]:
         return await self._finish(node, await self._call("POST", f"/nodes/{node}/lxc", data))
 
+    async def delete_container(self, node: str, vmid: int) -> list[str]:
+        return await self._finish(node, await self._call("DELETE", f"/nodes/{node}/lxc/{vmid}"))
+
     async def clone(self, node: str, kind: str, template: int, new_id: int, name: str) -> list[str]:
         name_field = "name" if kind == "qemu" else "hostname"
         data = {"newid": new_id, name_field: name, "pool": self.pool}

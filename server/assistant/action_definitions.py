@@ -34,4 +34,6 @@ ACTION_DEFINITIONS = [
            "actie": {**TEXT, "enum": ["starten", "afsluiten", "herstarten", "hard_uitzetten"]}}, ["machines", "actie"]),
     _tool("stel_wijziging_voor", "Stelt voor om geheugen of processors van een bestaande machine te veranderen. Verandert niets.",
           {"machine": TEXT, "geheugen_mb": NUMBER, "processors": NUMBER}, ["machine"]),
+    _tool("stel_verwijderen_voor", "Stelt voor om containers te verwijderen die de monitor zelf maakte en die uit staan. Doet niets.",
+          {"machines": {"type": "array", "items": TEXT, "description": "Namen of nummers"}}, ["machines"]),
 ]

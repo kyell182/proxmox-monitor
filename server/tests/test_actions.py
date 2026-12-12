@@ -149,6 +149,22 @@ def test_an_old_proposal_cannot_be_approved(tmp_path):
         service.approve(proposal_id, "beheer", Answers(password="heel-geheim"))
 
 
+def test_the_assistant_is_told_what_became_of_the_proposals(tmp_path):
+    async def run():
+        service = service_with(FakeProxmox(), tmp_path)
+        toolbox = Toolbox(None, AiActions(service, "assistent"))
+        assert toolbox.context() == ""
+        proposal_id = await proposed(service)
+        waiting = toolbox.context()
+        service.approve(proposal_id, "beheer", Answers(password="heel-geheim"))
+        await service.finish()
+        return waiting, toolbox.context()
+
+    waiting, done = asyncio.run(run())
+    assert "web-01 (nieuwe container): wacht op goedkeuring" in waiting
+    assert "web-01 (nieuwe container): goedgekeurd en uitgevoerd" in done and "heel-geheim" not in done
+
+
 def test_the_assistant_can_propose_and_has_no_way_to_approve(tmp_path):
     proxmox = FakeProxmox()
     toolbox = Toolbox(None, AiActions(service_with(proxmox, tmp_path), "assistent"))
@@ -193,7 +209,7 @@ def test_mcp_can_propose_but_has_no_tool_to_approve():
         names = [tool["name"] for tool in ask_mcp(client, "tools/list", {})["tools"]]
         propose_over_mcp(client)
     assert names[4:] == ["sjablonen", "stel_kopieen_voor", "stel_containers_voor", "voorstel_status",
-                         "beheerbare_machines", "stel_aan_uit_voor", "stel_wijziging_voor"]
+                         "beheerbare_machines", "stel_aan_uit_voor", "stel_wijziging_voor", "stel_verwijderen_voor"]
     assert proxmox.changes == []
 
 

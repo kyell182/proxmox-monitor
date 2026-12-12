@@ -46,6 +46,7 @@ class Toolbox:
     def __init__(self, snapshot: SiteSnapshot, actions: AiActions | None = None) -> None:
         self._snapshot = snapshot
         self.definitions = DEFINITIONS + (ACTION_DEFINITIONS if actions else [])
+        self._ai_actions = actions
         self._actions = {
             "sjablonen": actions.templates,
             "stel_kopieen_voor": actions.propose_copies,
@@ -54,7 +55,16 @@ class Toolbox:
             "beheerbare_machines": actions.machines,
             "stel_aan_uit_voor": actions.propose_power,
             "stel_wijziging_voor": actions.propose_change,
+            "stel_verwijderen_voor": actions.propose_delete,
         } if actions else {}
+
+    @property
+    def proposes(self) -> bool:
+        return self._ai_actions is not None
+
+    def context(self) -> str:
+        """What the model should know before every question."""
+        return self._ai_actions.overview() if self._ai_actions else ""
 
     async def run(self, name: str, arguments: str) -> str:
         """The answer as text. A mistake of the model is answered too, so that it can try again."""

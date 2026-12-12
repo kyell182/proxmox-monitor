@@ -8,6 +8,7 @@ from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
 from actions.outcome import Outcome
+from actions.made_machines import mac_in
 from actions.planning import BYTES_PER_MB, Refusal, memory_warnings, numbered_names
 from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
@@ -54,6 +55,8 @@ class CloneAction(ApiModel):
         writer = backend.writer
         template = self.template
         warnings = await writer.clone(template.node, template.guest_kind, template.vmid, vmid, name)
+        if template.guest_kind == "lxc":
+            backend.made.add(vmid, name, mac_in(await writer.config(template.node, "lxc", vmid)))
         changes = {key: value for key, value in (("memory", self.memory_mb), ("cores", self.cores)) if value}
         if changes:
             await writer.configure(template.node, template.guest_kind, vmid, changes)

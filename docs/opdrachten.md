@@ -12,6 +12,7 @@ Voorbeelden:
 - "Maak 2 containers met Debian 13 en installeer nginx." (met scripts aan)
 - "Zet test-01 aan."
 - "Geef web 2 GB geheugen."
+- "Verwijder test-01 en test-02."
 
 > Nog maar weinig getest op een echte Proxmox. Probeer het eerst met één kleine machine.
 
@@ -23,6 +24,7 @@ Voorbeelden:
 | Kopieën van een sjabloon (VM of container) | sjabloon, aantal, naam, geheugen, processors, starten |
 | Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
+| Containers verwijderen | alleen containers die de monitor zelf maakte en die uit staan |
 
 Grenzen: hoogstens 20 machines per keer, 128 tot 8192 MB geheugen, 4 processors en 64 GB schijf per machine.
 De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
@@ -37,7 +39,11 @@ De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
   Proxmox zelf standaard doet; nieuwere systemen zoals Debian 13 hebben dat nodig.
 - De gebruikersnaam en het wachtwoord typt de beheerder bij het goedkeuren. De AI ziet ze niet en de monitor
   bewaart het wachtwoord niet.
-- Er wordt niets verwijderd en aan schijven niets veranderd.
+- Aan schijven van bestaande machines wordt niets veranderd.
+- **Verwijderen** kan alleen bij containers die de monitor zelf heeft aangemaakt en die uit staan. Jij typt bij
+  één container zijn naam, bij meer `verwijder` met het aantal (bijvoorbeeld `verwijder 12`). Dit kan niet
+  ongedaan gemaakt worden; back-ups blijven bestaan. De monitor herkent zijn eigen containers aan de netwerkkaart,
+  zodat een andere machine die later hetzelfde nummer krijgt blijft staan.
 - Bij **hard uitzetten**, en bij het uitzetten van een machine met de tag `always-on`, typt de beheerder eerst
   de naam van de machine.
 - Een machine met de tag `ai-protected` blijft altijd buiten bereik.
@@ -167,5 +173,5 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 - Iets inrichten in een bestaande machine of in een VM.
 - Nieuwe VM's vanaf nul (een kopie van een VM-sjabloon kan wel).
 - Schijven of netwerk van een bestaande machine aanpassen.
-- Opruimen: dat gebeurt met de hand in Proxmox.
+- VM's verwijderen, en machines die niet door de monitor zijn aangemaakt: dat gebeurt met de hand in Proxmox.
 - Locaties die via een agent gekoppeld zijn. Voorstellen werken op één Proxmox die de monitor rechtstreeks bereikt.

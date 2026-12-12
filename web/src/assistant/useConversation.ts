@@ -9,11 +9,18 @@ export function useConversation() {
   async function ask(model: string, question: string) {
     const asked: Message[] = [...messages, { role: 'user', content: question }]
     let answer = ''
+    let check: string | undefined
     const show = (event: AssistantEvent) => {
       if (event.type === 'tool') return setStatus(`Kijkt bij ${event.name}…`)
-      answer += event.type === 'text' ? event.text : event.message
+      if (event.type === 'reset') {
+        answer = ''
+        setMessages(asked)
+        return setStatus('Controleert zichzelf…')
+      }
+      if (event.type === 'check') check = event.text
+      else answer += event.type === 'text' ? event.text : event.message
       setStatus('')
-      setMessages([...asked, { role: 'assistant', content: answer }])
+      setMessages([...asked, { role: 'assistant', content: answer, check }])
     }
     setMessages(asked)
     setIsBusy(true)

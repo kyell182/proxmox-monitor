@@ -5,11 +5,12 @@ from pydantic import Field
 from actions.kinds.change import ChangeAction
 from actions.kinds.clone import CloneAction
 from actions.kinds.container import ContainerAction
+from actions.kinds.delete import DeleteAction
 from actions.kinds.power import PowerAction
 from shared.api_model import ApiModel
 
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired"]
-Action = Annotated[CloneAction | ContainerAction | PowerAction | ChangeAction, Field(discriminator="kind")]
+Action = Annotated[CloneAction | ContainerAction | PowerAction | ChangeAction | DeleteAction, Field(discriminator="kind")]
 
 
 class Result(ApiModel):

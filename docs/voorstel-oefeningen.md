@@ -51,7 +51,8 @@ te vinden zijn.
 | Binnenin de machine, met een script | webserver installeren en er een fout in zetten |
 | Uitleg | de opdracht en wat de student moet opleveren |
 
-Niet mogelijk: iets veranderen aan bestaande servers, iets verwijderen, of werken op de Proxmox-server zelf.
+Niet mogelijk: iets verwijderen dat de monitor niet zelf heeft aangemaakt, of werken op de Proxmox-server zelf.
+Bestaande machines kan de AI alleen voorstellen te beheren als daar in Proxmox apart toegang voor gegeven is.
 
 ## Afgeschermd in Proxmox
 

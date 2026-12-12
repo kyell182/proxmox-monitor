@@ -27,6 +27,17 @@ describe('Assistant', () => {
     expect(await screen.findByText(/Geen antwoord gekregen/)).toBeTruthy()
   })
 
+  it('shows what the monitor says under an answer', async () => {
+    const lines = '{"type":"text","text":"Hij is verwijderd."}\n{"type":"check","text":"Niets uitgevoerd."}\n'
+    vi.stubGlobal('fetch', async (_: string, init?: RequestInit) =>
+      new Response(init?.method === 'POST' ? lines : '{"model":"qwen","models":["qwen"]}'))
+    render(<AiPanel />)
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Assistent' }))
+    await user.type(screen.getByLabelText('Vraag'), 'weg-01{Enter}')
+    expect((await screen.findByText('Niets uitgevoerd.')).className).toBe('assistant__check')
+  })
+
   it('shows the answer that streams in', async () => {
     const lines = '{"type":"tool","name":"problemen"}\n{"type":"text","text":"Alles "}\n{"type":"text","text":"goed."}\n'
     vi.stubGlobal('fetch', async (_: string, init?: RequestInit) =>

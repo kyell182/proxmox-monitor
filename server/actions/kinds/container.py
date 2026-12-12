@@ -9,6 +9,7 @@ from actions.answers import Answers
 from actions.backend import Backend
 from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
+from actions.made_machines import mac_in
 from actions.outcome import Outcome
 from actions.planning import Refusal, memory_warnings, numbered_names
 from actions.proxmox_writer import ProxmoxWriter
@@ -62,6 +63,8 @@ class ContainerAction(ApiModel):
         key = backend.access.new_key() if answers.username or self.script else None
         login = self._login(answers, key)
         warnings = await writer.create_container(self.node, {**self._settings(vmid, name, writer.pool), **login})
+        # Right away, so that a machine of which the rest fails can be cleared too.
+        backend.made.add(vmid, name, mac_in(await writer.config(self.node, "lxc", vmid)))
         if self.start:
             warnings += await writer.start(self.node, "lxc", vmid)
         if not key:
@@ -119,7 +122,7 @@ def _find(found: dict[str, str], wanted: str) -> tuple[str, str]:
 def _changes(action: ContainerAction, names: list[str]) -> list[tuple[str, str]]:
     return [
         ("Machines", f"{len(names)} × nieuwe container: {', '.join(names)}"),
-        ("Beveiliging", "unprivileged, nesting aan"),
+        ("Beveiliging", "afgeschermd van de server (unprivileged), nesting aan"),
         ("Besturingssysteem", f"{_short(action.os_template)} op {action.node}"),
         ("Geheugen per machine", f"{action.memory_mb} MB"),
         ("Processors", str(action.cores)),

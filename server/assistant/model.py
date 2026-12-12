@@ -11,6 +11,8 @@ MAX_MESSAGE_LENGTH = 4000
 class Message(ApiModel):
     role: Literal["user", "assistant"]
     content: str = Field(min_length=1, max_length=MAX_MESSAGE_LENGTH)
+    # What the monitor itself noted under an earlier answer.
+    check: str = Field(default="", max_length=MAX_MESSAGE_LENGTH)
 
 
 class Question(ApiModel):

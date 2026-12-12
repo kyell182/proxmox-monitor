@@ -54,3 +54,17 @@
   display: flex;
   gap: 8px;
 }
+
+.assistant__check {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.assistant__check::before {
+  content: 'Monitor: ';
+  font-weight: 600;
+}

@@ -1,10 +1,14 @@
 """Proposing something for existing machines, offered over MCP."""
 
 from mcp.server import MCPServer
+from mcp.types import ToolAnnotations
 
 from actions.ai_tools import AiActions
 from actions.service import ActionService
 from mcp_endpoint.action_tools import PROPOSES, READ_ONLY, answer
+
+
+DELETES = ToolAnnotations(read_only_hint=False, destructive_hint=True)
 
 
 def add_manage_tools(server: MCPServer, service: ActionService) -> None:
@@ -26,3 +30,9 @@ def add_manage_tools(server: MCPServer, service: ActionService) -> None:
         """Stelt voor om geheugen of processors van een bestaande machine te veranderen. Verandert niets:
         een beheerder keurt het eerst goed."""
         return await answer(actions.propose_change(machine, geheugen_mb, processors))
+
+    @server.tool(name="stel_verwijderen_voor", annotations=DELETES)
+    async def propose_delete(machines: list[str]) -> dict:
+        """Stelt voor om containers te verwijderen. Kan alleen bij containers die de monitor zelf maakte en
+        die uit staan. Doet niets: een beheerder keurt het eerst goed."""
+        return await answer(actions.propose_delete(machines))

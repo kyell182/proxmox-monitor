@@ -7,6 +7,7 @@ from actions import limits
 from actions.kinds.change import ChangeWish, plan_change
 from actions.kinds.clone import CloneWish, plan_clone, templates_in
 from actions.kinds.container import ContainerWish, plan_container
+from actions.kinds.delete import DeleteWish, plan_delete
 from actions.kinds.power import PowerWish, plan_power
 from actions.machines import manageable
 from actions.planning import BYTES_PER_MB, Refusal
@@ -16,6 +17,13 @@ WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten g
 INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine letters, cijfers en streepjes, geheugen "
            f"{limits.MIN_MEMORY_MB}-{limits.MAX_MEMORY_MB} MB, processors 1-{limits.MAX_CORES}, "
            f"schijf {limits.MIN_DISK_GB}-{limits.MAX_DISK_GB} GB, actie starten, afsluiten, herstarten of hard_uitzetten.")
+
+
+STATES = {"waiting": "wacht op goedkeuring, nog niets gebeurd", "running": "goedgekeurd, bezig",
+          "done": "goedgekeurd en uitgevoerd", "failed": "goedgekeurd maar mislukt", "rejected": "afgewezen",
+          "expired": "verlopen, niet uitgevoerd"}
+KINDS = {"container": "nieuwe container", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen"}
+PROPOSALS_TOLD = 8
 
 
 class AiActions:
@@ -44,6 +52,12 @@ class AiActions:
                 "script": script, "explanation": uitleg}
         return await self._propose(ContainerWish, plan_container, wish)
 
+    def overview(self) -> str:
+        """What became of the recent proposals, so that an AI does not rely on what was said earlier."""
+        lines = [f"- {', '.join(proposal.names)} ({KINDS[proposal.action.kind]}): {STATES[proposal.state]}"
+                 for proposal in self._service.recent()[:PROPOSALS_TOLD]]
+        return "\nDe stand van de voorstellen op dit moment, nieuwste eerst:\n" + "\n".join(lines) if lines else ""
+
     async def machines(self) -> dict:
         writer = self._service.writer
         found = await manageable(writer, await writer.resources())
@@ -57,6 +71,12 @@ class AiActions:
     async def propose_change(self, machine: str, geheugen_mb: int | None = None, processors: int | None = None) -> dict:
         wish = {"machine": machine, "memory_mb": geheugen_mb, "cores": processors}
         return await self._propose(ChangeWish, plan_change, wish)
+
+    async def propose_delete(self, machines: list[str]) -> dict:
+        def plan(wish: DeleteWish, writer):
+            return plan_delete(wish, writer, self._service.made)
+
+        return await self._propose(DeleteWish, plan, {"machines": machines})
 
     async def state(self, voorstel_id: str) -> dict:
         # Without what scripts printed: that is for the person who approved.

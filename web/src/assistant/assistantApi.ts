@@ -1,11 +1,16 @@
 export interface Message {
   role: 'user' | 'assistant'
   content: string
+  /** What the monitor itself says about an answer: what was really prepared. */
+  check?: string
 }
 
 export type AssistantEvent =
   | { type: 'text'; text: string }
   | { type: 'tool'; name: string }
+  | { type: 'check'; text: string }
+  // The answer so far is withdrawn and written anew.
+  | { type: 'reset' }
   | { type: 'error'; message: string }
 
 // The server refuses more, and longer conversations only slow the model down.

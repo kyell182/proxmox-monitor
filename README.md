@@ -4,8 +4,8 @@ Een webpagina die Proxmox-servers op meerdere plaatsen in de gaten houdt: thuis,
 Ze toont wat er draait, waarschuwt als er iets mis is en mailt de juiste persoon.
 
 De monitor **leest alleen** uit Proxmox en verandert daar niets. De enige uitzondering zijn
-[AI-opdrachten](docs/opdrachten.md): machines die een AI voorstelt aan te maken, aan of uit te zetten of aan te
-passen. Die functie staat standaard uit en doet alleen iets na goedkeuring door een beheerder.
+[AI-opdrachten](docs/opdrachten.md): machines die een AI voorstelt aan te maken, aan of uit te zetten, aan te
+passen of (alleen eigen containers) te verwijderen. Die functie staat standaard uit en doet alleen iets na goedkeuring door een beheerder.
 
 ![Het overzicht met drie locaties en wat aandacht nodig heeft](docs/screenshots/overview.png)
 
