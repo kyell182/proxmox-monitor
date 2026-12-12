@@ -6,7 +6,10 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.sessions import SessionMiddleware
 
+from auth.oidc_login import OidcLogin
+from auth.routes import router as auth_router
 from proxmox.client import ProxmoxClient
 from proxmox.proxmox_source import ProxmoxSource
 from shared.settings import SOURCE_PROXMOX, Settings, load_settings, read_env_file
@@ -15,6 +18,9 @@ from sites.routes import router as sites_router
 from sites.snapshot import SiteSnapshot
 from sites.source import SiteSource
 
+SESSION_COOKIE = "pm_session"
+SESSION_HOURS = 8
+SECONDS_PER_HOUR = 3600
 WEB_BUILD = Path(__file__).resolve().parent.parent / "web" / "dist"
 
 
@@ -31,7 +37,22 @@ async def _keep_refreshing(snapshot: SiteSnapshot, seconds: float) -> None:
         await asyncio.sleep(seconds)
 
 
-def create_app(settings: Settings, source: SiteSource | None = None) -> FastAPI:
+def _add_login(app: FastAPI, settings: Settings, login: OidcLogin | None) -> None:
+    app.state.login = login
+    oidc = settings.oidc
+    if oidc is None:
+        return
+    app.add_middleware(
+        SessionMiddleware,
+        secret_key=oidc.session_secret,
+        session_cookie=SESSION_COOKIE,
+        max_age=SESSION_HOURS * SECONDS_PER_HOUR,
+        same_site="lax",
+        https_only=oidc.public_url.startswith("https://"),
+    )
+
+
+def create_app(settings: Settings, source: SiteSource | None = None, login: OidcLogin | None = None) -> FastAPI:
     built_source, client = (source, None) if source else build_source(settings)
     snapshot = SiteSnapshot(built_source)
 
@@ -45,6 +66,8 @@ def create_app(settings: Settings, source: SiteSource | None = None) -> FastAPI:
 
     app = FastAPI(title="Proxmox Monitor", lifespan=lifespan)
     app.state.snapshot = snapshot
+    _add_login(app, settings, login or (OidcLogin(settings.oidc) if settings.oidc else None))
+    app.include_router(auth_router)
     app.include_router(sites_router)
     if WEB_BUILD.is_dir():
         app.mount("/", StaticFiles(directory=WEB_BUILD, html=True), name="web")
