@@ -13,6 +13,9 @@ export interface Sample {
   value: number
 }
 
+/** Where the grid lines run on both axes, as a fraction of the chart. The labels on the axes use the same places. */
+export const GRID_FRACTIONS = [0, 0.25, 0.5, 0.75, 1]
+
 const MINIMUM_GAP_SECONDS = 300
 const GAP_IN_BLOCKS = 3
 const BLOCKS_PER_RANGE = 300
@@ -28,6 +31,28 @@ function coordinate(sample: Sample, area: ChartArea, range: ChartRange, max: num
   return `${x.toFixed(1)},${y.toFixed(1)}`
 }
 
+function segments(samples: Sample[], range: ChartRange): Sample[][] {
+  const gap = gapSeconds(range)
+  return samples.reduce<Sample[][]>((groups, sample, index) => {
+    if (index === 0 || sample.time - samples[index - 1].time > gap) groups.push([])
+    groups[groups.length - 1].push(sample)
+    return groups
+  }, [])
+}
+
+/** A closed shape under the line, one per stretch without gaps, to colour the area under the line. */
+export function areaPath(samples: Sample[], area: ChartArea, range: ChartRange, max: number): string {
+  if (max <= 0) return ''
+  return segments(samples, range)
+    .map((group) => {
+      const points = group.map((sample) => coordinate(sample, area, range, max))
+      const [firstX] = points[0].split(',')
+      const [lastX] = points[points.length - 1].split(',')
+      return `M${firstX},${area.height} L${points.join(' L')} L${lastX},${area.height} Z`
+    })
+    .join(' ')
+}
+
 /** An SVG path for the samples, which must be in time order. Empty when there is nothing to draw. */
 export function linePath(samples: Sample[], area: ChartArea, range: ChartRange, max: number): string {
   if (samples.length === 0 || max <= 0) return ''
@@ -40,11 +65,11 @@ export function linePath(samples: Sample[], area: ChartArea, range: ChartRange, 
     .join(' ')
 }
 
-/** The top of the scale: a round number just above the highest value, so the line never touches the edge. */
+/** The top of the scale: a round number just above the highest value, one that splits into four round steps for the grid. */
 export function niceMax(values: number[]): number {
   const highest = Math.max(0, ...values)
   if (highest === 0) return 1
   const magnitude = 10 ** Math.floor(Math.log10(highest))
-  const step = [1, 2, 5, 10].find((candidate) => candidate * magnitude >= highest)!
+  const step = [2, 4, 8, 10].find((candidate) => candidate * magnitude >= highest)!
   return step * magnitude
 }

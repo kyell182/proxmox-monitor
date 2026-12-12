@@ -1,34 +1,62 @@
 import { useState } from 'react'
-import { linePath, niceMax } from './chartGeometry'
+import { ChartPlot } from './ChartPlot'
+import { GRID_FRACTIONS, niceMax } from './chartGeometry'
+import { summarize } from './chartStats'
+import { timeTicks } from './chartTicks'
 import { TIMEFRAMES } from './history'
 import { METRICS, type Metric } from './metrics'
 import { useHistory } from './useHistory'
 import './history.css'
 
 const SECONDS_PER_HOUR = 3600
-const AREA = { width: 640, height: 180 }
+const HEADROOM = 1.15
 
-function ChartLines({ metric, points, timeframe }: { metric: Metric; points: NonNullable<ReturnType<typeof useHistory>['points']>; timeframe: (typeof TIMEFRAMES)[number] }) {
+type Points = NonNullable<ReturnType<typeof useHistory>['points']>
+type TimeframeOption = (typeof TIMEFRAMES)[number]
+
+function Summary({ metric, series }: { metric: Metric; series: ReturnType<typeof buildSeries> }) {
+  return (
+    <ul className="history-chart__summary">
+      {metric.lines.map((line, index) => {
+        const stats = summarize(series[index])
+        if (!stats) return null
+        return (
+          <li key={line.label} className={`history-chart__key history-chart__key--${index}`}>
+            <strong>{line.label}</strong> nu {metric.format(stats.latest)} · gemiddeld {metric.format(stats.average)} · piek {metric.format(stats.peak)}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+function buildSeries(metric: Metric, points: Points) {
+  return metric.lines.map((line) => points.map((point) => ({ time: point.time, value: line.pick(point) })))
+}
+
+function Figure({ metric, points, timeframe }: { metric: Metric; points: Points; timeframe: TimeframeOption }) {
   const end = Math.floor(Date.now() / 1000)
   const range = { start: end - timeframe.hours * SECONDS_PER_HOUR, end }
-  const series = metric.lines.map((line) => points.map((point) => ({ time: point.time, value: line.pick(point) })))
-  const max = metric.fixedMax ?? niceMax(series.flat().map((sample) => sample.value))
+  const series = buildSeries(metric, points)
+  const highest = Math.max(...series.flat().map((sample) => sample.value))
+  const max = metric.fixedMax ?? Math.max(metric.minMax, niceMax([highest * HEADROOM]))
   return (
-    <figure className="history-chart__figure">
-      <svg viewBox={`0 0 ${AREA.width} ${AREA.height}`} role="img" aria-label={`${metric.label}, laatste ${timeframe.label.toLowerCase()}`} preserveAspectRatio="none">
-        <line className="history-chart__grid" x1="0" x2={AREA.width} y1={AREA.height / 2} y2={AREA.height / 2} />
-        {series.map((samples, index) => (
-          <path key={metric.lines[index].label} className={`history-chart__line history-chart__line--${index}`} d={linePath(samples, AREA, range, max)} />
+    <>
+      <Summary metric={metric} series={series} />
+      <div className="history-chart__body">
+        <div className="history-chart__yaxis muted" aria-hidden="true">
+          {[...GRID_FRACTIONS].reverse().map((fraction) => (
+            <span key={fraction}>{metric.format(max * fraction)}</span>
+          ))}
+        </div>
+        <ChartPlot metric={metric} series={series} range={range} max={max} label={`${metric.label}, laatste ${timeframe.label.toLowerCase()}`} />
+      </div>
+      <div className="history-chart__xaxis muted" aria-hidden="true">
+        {timeTicks(range.start, range.end, timeframe.value).map((tick) => (
+          <span key={tick.fraction} style={{ left: `${tick.fraction * 100}%` }}>{tick.label}</span>
         ))}
-      </svg>
-      <figcaption className="history-chart__scale muted">
-        <span>{metric.format(max)}</span>
-        <span>{metric.format(0)}</span>
-      </figcaption>
-      <p className="history-chart__legend muted">
-        {metric.lines.map((line, index) => <span key={line.label} className={`history-chart__key history-chart__key--${index}`}>{line.label}</span>)}
-      </p>
-    </figure>
+      </div>
+    </>
   )
 }
 
@@ -51,7 +79,7 @@ export function HistoryChart({ siteId }: { siteId: string }) {
           ))}
         </div>
       </div>
-      {points && points.length >= 2 ? <ChartLines metric={metric} points={points} timeframe={timeframe} /> : <p className="muted">{hasFailed ? 'Geschiedenis kon niet worden opgehaald.' : 'Proxmox heeft hier nog geen metingen van.'}</p>}
+      {points && points.length >= 2 ? <Figure metric={metric} points={points} timeframe={timeframe} /> : <p className="muted">{hasFailed ? 'Geschiedenis kon niet worden opgehaald.' : 'Proxmox heeft hier nog geen metingen van.'}</p>}
     </section>
   )
 }

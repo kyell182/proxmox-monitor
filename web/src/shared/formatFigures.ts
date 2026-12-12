@@ -11,6 +11,14 @@ export function formatPercent(fraction: number): string {
   return `${Math.round(percent)}%`
 }
 
+const PRECISE_BELOW_FRACTION = 0.1
+
+/** Like formatPercent, but with a decimal below 10%, where whole percents hide what a quiet line does. */
+export function formatPercentPrecise(fraction: number): string {
+  if (fraction >= PRECISE_BELOW_FRACTION) return formatPercent(fraction)
+  return `${(fraction * 100).toFixed(1).replace('.', ',')}%`
+}
+
 export function formatRate(bitsPerSecond: number): string {
   if (bitsPerSecond < BITS_PER_KILOBIT) return `${Math.round(bitsPerSecond)} bps`
   const kilobits = bitsPerSecond / BITS_PER_KILOBIT
