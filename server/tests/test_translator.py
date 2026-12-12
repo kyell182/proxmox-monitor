@@ -60,3 +60,16 @@ def test_guest_gets_its_network_cards_and_site_its_bridges():
     site = translate(RESOURCES, {}, "home", "Home", "always-on", topology)
     assert site.bridges == [bridge]
     assert next(g for g in site.guests if g.id == guest_id).nics[0].vlan == 10
+
+
+def test_other_tags_are_listed_without_the_always_on_tag():
+    resource = {"type": "lxc", "id": "lxc/1", "node": "pve1", "name": "web", "status": "running", "tags": "web;always-on;prod"}
+    guest = translate([resource], {}, "home", "Home", "always-on").guests[0]
+    assert guest.tags == ["prod", "web"] and guest.always_on
+
+
+def test_only_a_running_guest_has_an_uptime():
+    base = {"type": "lxc", "node": "pve1", "uptime": 120}
+    resources = [{**base, "id": "lxc/1", "status": "running"}, {**base, "id": "lxc/2", "status": "stopped"}]
+    guests = translate(resources, {}, "home", "Home", "always-on").guests
+    assert [guest.uptime_seconds for guest in guests] == [120, 0]

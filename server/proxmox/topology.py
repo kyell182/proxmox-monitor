@@ -22,18 +22,26 @@ class Topology:
     nics: dict[str, list[Nic]] = field(default_factory=dict)
 
 
-def parse_nic(value: str) -> Nic | None:
+def static_ip(address: str | None) -> str | None:
+    """`192.168.0.10/24` to `192.168.0.10`. `dhcp` and `manual` say nothing about the address."""
+    if not address or address in ("dhcp", "manual"):
+        return None
+    return address.split("/")[0]
+
+
+def parse_nic(value: str, addresses: dict[str, str] | None = None) -> Nic | None:
     """Reads a Proxmox card line such as `virtio=AA:BB,bridge=vmbr0,tag=10` or `name=eth0,bridge=vmbr0`."""
     options = dict(part.split("=", 1) for part in value.split(",") if "=" in part)
     bridge = options.get("bridge")
     if not bridge:
         return None
     tag = options.get("tag")
-    return Nic(bridge=bridge, vlan=int(tag) if tag and tag.isdigit() else None)
+    ip = static_ip(options.get("ip")) or (addresses or {}).get(options.get("name", ""))
+    return Nic(bridge=bridge, vlan=int(tag) if tag and tag.isdigit() else None, ip=ip)
 
 
-def parse_nics(config: dict) -> list[Nic]:
-    cards = [parse_nic(value) for key, value in sorted(config.items()) if NIC_KEY.fullmatch(key)]
+def parse_nics(config: dict, addresses: dict[str, str] | None = None) -> list[Nic]:
+    cards = [parse_nic(value, addresses) for key, value in sorted(config.items()) if NIC_KEY.fullmatch(key)]
     return [card for card in cards if card]
 
 
@@ -79,4 +87,16 @@ class TopologyReader:
         except Exception:
             logger.exception("Reading the network cards of %s failed", guest["id"])
             return []
-        return parse_nics(config)
+        return parse_nics(config, await self._addresses(guest))
+
+    async def _addresses(self, guest: dict) -> dict[str, str]:
+        """The addresses a running container really has, which is the only way to know a DHCP one."""
+        if guest["type"] != "lxc" or guest.get("status") != "running":
+            return {}
+        try:
+            interfaces = await self._client.container_interfaces(guest["node"], guest["vmid"])
+        except Exception:
+            logger.exception("Reading the addresses of %s failed", guest["id"])
+            return {}
+        found = {entry["name"]: static_ip(entry.get("inet")) for entry in interfaces}
+        return {name: ip for name, ip in found.items() if ip}

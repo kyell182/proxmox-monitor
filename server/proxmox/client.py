@@ -47,5 +47,10 @@ class ProxmoxClient:
         response.raise_for_status()
         return response.json()["data"]
 
+    async def container_interfaces(self, node: str, vmid: int) -> list[dict]:
+        response = await self._http.get(f"/nodes/{node}/lxc/{vmid}/interfaces")
+        response.raise_for_status()
+        return response.json()["data"] or []
+
     async def close(self) -> None:
         await self._http.aclose()

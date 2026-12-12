@@ -26,6 +26,9 @@ class FakeClient:
             return {"net0": "name=eth0,bridge=vmbr0,ip=192.168.0.10/24,type=veth"}
         return {"net0": "virtio=AA:BB:CC:DD:EE:FF,bridge=vmbr1,tag=20", "net1": "e1000=11:22,bridge=vmbr0"}
 
+    async def container_interfaces(self, node: str, vmid: int) -> list[dict]:
+        return [{"name": "lo", "inet": "127.0.0.1/8"}, {"name": "eth0", "inet": "192.168.0.57/24"}]
+
 
 class Clock:
     now = 0.0
@@ -78,3 +81,23 @@ def test_a_failing_guest_does_not_break_the_rest():
     topology = asyncio.run(TopologyReader(Broken()).read(RESOURCES))
     assert topology.nics["lxc/101"] == []
     assert len(topology.bridges) == 1
+
+
+def test_card_reads_a_fixed_address():
+    assert parse_nic("name=eth0,bridge=vmbr0,ip=192.168.0.10/24").ip == "192.168.0.10"
+
+
+def test_dhcp_card_takes_the_address_the_container_has():
+    card = "name=eth0,bridge=vmbr0,ip=dhcp"
+    assert parse_nic(card).ip is None
+    assert parse_nic(card, {"eth0": "192.168.0.57"}).ip == "192.168.0.57"
+
+
+def test_reader_asks_a_running_container_for_its_address():
+    class Dhcp(FakeClient):
+        async def guest_config(self, node, kind, vmid):
+            return {"net0": "name=eth0,bridge=vmbr0,ip=dhcp"}
+
+    running = [{"type": "lxc", "id": "lxc/101", "node": "pve1", "vmid": 101, "status": "running"}]
+    topology = asyncio.run(TopologyReader(Dhcp()).read(running))
+    assert topology.nics["lxc/101"][0].ip == "192.168.0.57"

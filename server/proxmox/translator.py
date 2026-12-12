@@ -39,6 +39,8 @@ def _guest(resource: dict, rates: Rates, always_on_tag: str, nics: list[Nic]) ->
         upload_bits_per_second=up if is_running else 0.0,
         always_on=always_on_tag in _tags(resource),
         nics=nics,
+        uptime_seconds=int(resource.get("uptime", 0)) if is_running else 0,
+        tags=sorted(_tags(resource) - {always_on_tag}),
     )
 
 

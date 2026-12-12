@@ -13,6 +13,7 @@ class ApiModel(BaseModel):
 class Nic(ApiModel):
     bridge: str
     vlan: int | None = None
+    ip: str | None = None
 
 
 class Bridge(ApiModel):
@@ -44,6 +45,8 @@ class Guest(ApiModel):
     upload_bits_per_second: float
     always_on: bool
     nics: list[Nic] = []
+    tags: list[str] = []
+    uptime_seconds: int = 0
 
 
 class ClusterNode(ApiModel):
