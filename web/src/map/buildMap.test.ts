@@ -58,6 +58,29 @@ describe('buildMap', () => {
   })
 })
 
+describe('traffic between guests', () => {
+  const [first, second] = homelab.guests
+  const talking: Site = {
+    ...homelab,
+    flows: [
+      { source: first.id, target: second.id, bitsPerSecond: 1000 },
+      { source: second.id, target: first.id, bitsPerSecond: 500 },
+      { source: first.id, target: 'lxc/999', bitsPerSecond: 9 },
+    ],
+  }
+
+  it('draws one line per pair with both directions added up, and none to unknown guests', () => {
+    const lines = buildMap(talking).edges.filter((edge) => edge.type === 'flow')
+    expect(lines).toHaveLength(1)
+    expect(lines[0].data?.bitsPerSecond).toBe(1500)
+  })
+
+  it('leaves the lines to the bridges as they are', () => {
+    const count = (site: Site) => buildMap(site).edges.filter((edge) => edge.type === 'traffic').length
+    expect(count(talking)).toBe(count({ ...homelab, flows: [] }))
+  })
+})
+
 describe('vlanColor', () => {
   it('gives each VLAN a stable colour and untagged its own', () => {
     expect(vlanColor(20)).toBe(vlanColor(20))

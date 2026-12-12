@@ -14,6 +14,8 @@ from history.routes import router as history_router
 from proxmox.client import ProxmoxClient
 from proxmox.proxmox_source import ProxmoxSource
 from reports.agent_source import AgentSource
+from reports.flow_source import FlowSource
+from reports.flow_store import FlowStore
 from reports.routes import router as agent_router
 from reports.tokens import TokenRegistry
 from shared.settings import SOURCE_DEMO, SOURCE_PROXMOX, Settings, load_settings, read_env_file
@@ -74,7 +76,9 @@ def _add_login(app: FastAPI, settings: Settings, login: OidcLogin | None) -> Non
 def create_app(settings: Settings, source: SiteSource | None = None, login: OidcLogin | None = None) -> FastAPI:
     agents = AgentSource() if settings.agent_tokens_file else None
     built_source, client = (source, None) if source else build_source(settings, agents)
-    snapshot = SiteSnapshot(built_source)
+    flow_store = FlowStore()
+    measured = FlowSource(built_source, flow_store) if agents else built_source
+    snapshot = SiteSnapshot(measured)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -87,6 +91,7 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app = FastAPI(title="Proxmox Monitor", lifespan=lifespan)
     app.state.snapshot = snapshot
     app.state.history_source = built_source
+    app.state.flow_store = flow_store
     _add_login(app, settings, login or (OidcLogin(settings.oidc) if settings.oidc else None))
     app.add_api_route("/healthz", lambda: {"status": "ok"}, include_in_schema=False)
     app.include_router(auth_router)

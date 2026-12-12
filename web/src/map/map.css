@@ -115,3 +115,14 @@
   max-height: 12px;
   fill: currentColor;
 }
+
+/* The points where the lines between guests start and end need no dot of their own. */
+.map-node__flow {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.map-edge__label--flow {
+  border-color: var(--flow-alt);
+  color: var(--text);
+}

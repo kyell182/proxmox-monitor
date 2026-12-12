@@ -49,6 +49,26 @@ function uplinkEdges(site: Site, guestLines: MapEdge[]): MapEdge[] {
   })
 }
 
+/** One line per pair of guests, whichever way the traffic goes. */
+function flowEdges(site: Site): MapEdge[] {
+  const known = new Set(site.guests.map((guest) => guest.id))
+  const pairs = new Map<string, { ends: [string, string]; bitsPerSecond: number }>()
+  for (const flow of site.flows.filter((entry) => known.has(entry.source) && known.has(entry.target))) {
+    const ends = [flow.source, flow.target].sort() as [string, string]
+    const total = (pairs.get(ends.join('~'))?.bitsPerSecond ?? 0) + flow.bitsPerSecond
+    pairs.set(ends.join('~'), { ends, bitsPerSecond: total })
+  }
+  return [...pairs].map(([key, { ends, bitsPerSecond }]) => ({
+    id: `flow:${key}`,
+    source: `guest:${ends[0]}`,
+    target: `guest:${ends[1]}`,
+    sourceHandle: 'flow-out',
+    targetHandle: 'flow-in',
+    type: 'flow',
+    data: { bitsPerSecond, vlan: null, isActive: bitsPerSecond > 0 },
+  }))
+}
+
 function guestNodes(guests: Guest[]): MapNode[] {
   return guests.map((guest, row) => ({
     id: guestId(guest),
@@ -94,6 +114,6 @@ export function buildMap(site: Site): MapGraph {
   const bridges = bridgeNodes(site, guestRows, lines)
   return {
     nodes: [...hostNodes(site, bridges), ...bridges, ...guests],
-    edges: [...uplinkEdges(site, lines), ...lines],
+    edges: [...uplinkEdges(site, lines), ...lines, ...flowEdges(site)],
   }
 }

@@ -23,6 +23,14 @@ class Bridge(ApiModel):
     address: str | None = None
 
 
+class Flow(ApiModel):
+    """What one guest sends to another, measured on the Proxmox host."""
+
+    source: str
+    target: str
+    bits_per_second: float
+
+
 class Guest(ApiModel):
     id: str
     name: str
@@ -62,3 +70,4 @@ class Site(ApiModel):
     storage: list[Storage]
     guests: list[Guest]
     bridges: list[Bridge] = []
+    flows: list[Flow] = []

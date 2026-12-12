@@ -2,11 +2,16 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
 from history.point import HistoryPoint
 from history.routes import Timeframe
-from sites.model import Site
+from sites.model import ApiModel, Flow, Site
 
 router = APIRouter(prefix="/api/agent")
 
 BEARER = "bearer "
+
+
+class FlowReport(ApiModel):
+    node: str
+    flows: list[Flow]
 
 
 def reporting_site(request: Request, authorization: str | None = Header(default=None)) -> str:
@@ -23,6 +28,11 @@ async def report(request: Request, site: Site, reporter: str = Depends(reporting
     if site.id != reporter:
         raise HTTPException(status_code=403, detail="Dit token hoort bij een andere locatie")
     request.app.state.agent_source.receive(site)
+
+
+@router.post("/flows", status_code=204)
+async def report_flows(request: Request, body: FlowReport, reporter: str = Depends(reporting_site)) -> None:
+    request.app.state.flow_store.receive(reporter, body.node, body.flows)
 
 
 @router.put("/history/{timeframe}", status_code=204)

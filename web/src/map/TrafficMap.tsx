@@ -3,6 +3,7 @@ import '@xyflow/react/dist/style.css'
 import { useCallback, useEffect, useMemo } from 'react'
 import type { Site } from '../sites/site'
 import { BridgeNode } from './BridgeNode'
+import { FlowEdge } from './FlowEdge'
 import { GuestNode } from './GuestNode'
 import { HostNode } from './HostNode'
 import { TrafficEdge } from './TrafficEdge'
@@ -14,7 +15,7 @@ import './map.css'
 const NODE_TYPES = { host: HostNode, bridge: BridgeNode, guest: GuestNode }
 // A small map is overseen at a glance, and the overview would only cover boxes.
 const MINIMAP_FROM_BOXES = 12
-const EDGE_TYPES = { traffic: TrafficEdge }
+const EDGE_TYPES = { traffic: TrafficEdge, flow: FlowEdge }
 
 function placeNodes(fresh: MapNode[], current: MapNode[], remembered: Positions): MapNode[] {
   return fresh.map((node) => ({ ...node, position: current.find((entry) => entry.id === node.id)?.position ?? remembered[node.id] ?? node.position }))
@@ -62,7 +63,10 @@ export function TrafficMap({ site }: { site: Site }) {
           {nodes.length > MINIMAP_FROM_BOXES && <MiniMap pannable zoomable style={{ width: 140, height: 90 }} />}
         </ReactFlow>
       </div>
-      <p className="muted small">Het verkeer op een lijn is het totaal van die VM of container. Wie met wie praat, kan Proxmox niet vertellen.</p>
+      <p className="muted small">
+        Het verkeer op een grijze of VLAN-lijn is het totaal van die VM of container. Paarse bogen tonen wie met wie praat; die zijn er alleen als de
+        teller op de Proxmox-server draait.
+      </p>
     </section>
   )
 }

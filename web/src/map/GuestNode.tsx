@@ -10,6 +10,8 @@ export function GuestNode({ data }: NodeProps) {
       <span className="map-node__kind">{guest.kind === 'vm' ? 'VM' : 'Container'}{guest.alwaysOn ? ' · altijd aan' : ''}</span>
       <strong>{guest.name}</strong>
       <span className="map-node__line">{isRunning ? 'Aan' : 'Uit'}</span>
+      <Handle className="map-node__flow" type="source" id="flow-out" position={Position.Right} />
+      <Handle className="map-node__flow" type="target" id="flow-in" position={Position.Right} />
     </div>
   )
 }

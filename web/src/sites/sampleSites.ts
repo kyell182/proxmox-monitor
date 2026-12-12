@@ -59,6 +59,7 @@ const homelab: Site = {
   nodes: [node('pve1', 41, 0.16, 0.58)],
   storage: [storage('h-lvm', 'local-lvm', 710, 1000), storage('h-local', 'local', 24, 100)],
   bridges: [bridge('pve1', 'vmbr0', '192.168.0.249/24')],
+  flows: [{ source: 'h1', target: 'h3', bitsPerSecond: 800_000 }],
   guests: [
     running('h1', 'jellyfin', 'pve1', { cpu: 0.18, memory: 0.52, disk: 0.71, down: 4_200_000, up: 38_000_000 }, true),
     running('h2', 'minecraft-server', 'pve1', { cpu: 0.34, memory: 0.78, disk: 0.44, down: 900_000, up: 2_400_000 }, true),
@@ -78,6 +79,7 @@ const school: Site = {
   nodes: [node('node-a', 96, 0.38, 0.64), node('node-b', 12, 0.44, 0.71)],
   storage: [storage('s-ceph', 'ceph-pool', 3600, 8000), storage('s-files', 'fileserver-data', 1820, 2000)],
   bridges: [bridge('node-a', 'vmbr0', '10.20.0.11/24'), bridge('node-b', 'vmbr0', '10.20.0.12/24')],
+  flows: [],
   guests: onVlan([
     running('s1', 'student-lab-01', 'node-a', { cpu: 0.42, memory: 0.61, disk: 0.35, down: 12_000_000, up: 3_000_000 }),
     running('s2', 'student-lab-02', 'node-a', { cpu: 0.37, memory: 0.58, disk: 0.35, down: 9_500_000, up: 2_100_000 }),
@@ -101,6 +103,7 @@ const customer: Site = {
   nodes: [node('pve-janssen', 203, 0.2, 0.6)],
   storage: [storage('c-lvm', 'local-lvm', 820, 1000)],
   bridges: [bridge('pve-janssen', 'vmbr0', '192.168.10.2/24')],
+  flows: [],
   guests: [
     running('c1', 'erp-app', 'pve-janssen', { cpu: 0.21, memory: 0.67, disk: 0.58, down: 3_000_000, up: 5_000_000 }, true),
     running('c2', 'erp-database', 'pve-janssen', { cpu: 0.33, memory: 0.74, disk: 0.69, down: 2_000_000, up: 4_000_000 }, true),

@@ -31,7 +31,16 @@ class CombinedSource:
                 logger.error("A source failed; its sites keep their old figures", exc_info=result)
             else:
                 self._last[index] = (self._clock(), result)
-        return [site for index, result in enumerate(results) for site in self._sites_of(index, result)]
+        sites = [site for index, result in enumerate(results) for site in self._sites_of(index, result)]
+        return self._unique(sites)
+
+    @staticmethod
+    def _unique(sites: list[Site]) -> list[Site]:
+        """An agent must not add a second copy of a site the server already reads itself."""
+        by_id: dict[str, Site] = {}
+        for site in sites:
+            by_id.setdefault(site.id, site)
+        return list(by_id.values())
 
     def _sites_of(self, index: int, result: list[Site] | BaseException) -> list[Site]:
         if not isinstance(result, BaseException):

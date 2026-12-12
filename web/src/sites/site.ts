@@ -16,6 +16,13 @@ export interface Bridge {
   address: string | null
 }
 
+/** What one guest sends to another, measured on the Proxmox host. */
+export interface Flow {
+  source: string
+  target: string
+  bitsPerSecond: number
+}
+
 export interface Guest {
   id: string
   name: string
@@ -62,4 +69,5 @@ export interface Site {
   storage: Storage[]
   guests: Guest[]
   bridges: Bridge[]
+  flows: Flow[]
 }

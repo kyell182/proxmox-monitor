@@ -41,12 +41,29 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
 | `HTTPS_PROXY` | Achter een bedrijfsproxy. |
 
 ## Wat de agent doet
-- Elke 5 seconden de stand versturen, en elke 5 minuten de geschiedenis uit Proxmox (uur, dag, week, maand, jaar).
+- Elke 5 seconden de stand versturen. De geschiedenis uit Proxmox volgt elke minuut (uur en dag) of elke
+  5 minuten (week, maand, jaar).
 - Is de monitor niet bereikbaar, dan probeert hij het opnieuw met oplopende wachttijd (tot 60 seconden).
 - Meldt hij 60 seconden niets, dan toont de monitor de locatie als **stil** met de laatste cijfers.
 
 ## Wat het niet doet
 - De agent controleert het certificaat van de Proxmox met het CA-bestand dat je opgeeft. Het controleren
   uitzetten kan niet.
-- Verkeer **tussen** VM's (wie praat met wie) kent Proxmox niet. Dat vraagt tellen op de host en is een
-  aparte stap.
+- Verkeer **tussen** VM's (wie praat met wie) kent de Proxmox-API niet. Daarvoor is de teller hieronder.
+
+## Verkeer tussen VM's en containers (optioneel)
+`host/flow_collector.py` draait **op de Proxmox-host zelf**, als root. Hij telt met nftables hoeveel elke gast
+naar elke andere stuurt: alleen afzender en ontvanger, nooit de inhoud, en hij wijzigt of blokkeert niets.
+Alleen paren van twee gasten gaan naar de monitor, met hetzelfde token als de locatie.
+
+```
+scp host/flow_collector.py root@<proxmox>:/root/
+ssh -t root@<proxmox> python3 /root/flow_collector.py install     # vraagt het adres en het token
+ssh root@<proxmox> python3 /usr/local/lib/proxmox-monitor/flow_collector.py uninstall
+```
+
+- Heeft de monitor een certificaat van een eigen CA, installeer dan met
+  `MONITOR_CA_FILE=/root/bedrijfs-ca.pem python3 flow_collector.py install`.
+- Verkeer tussen gasten op dezelfde server wordt gezien, ook tussen VLAN-leden op dezelfde brug.
+- Alleen bruggen met een naam `vmbr...` tellen mee (SDN-vnets niet).
+- Op een cluster zet je hem op elke server.
