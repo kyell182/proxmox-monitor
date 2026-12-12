@@ -3,31 +3,38 @@ import { storageFraction } from '../sites/summarizeSite'
 import type { AttentionItem, AttentionReason, Severity } from './attention'
 import { FULL_WARNING_FRACTION } from './limits'
 
-function itemFor(site: Site, subjectName: string, reason: AttentionReason, severity: Severity, value = 0): AttentionItem {
-  return { siteId: site.id, siteName: site.name, subjectName, reason, severity, value }
+interface Subject {
+  id: string
+  name: string
+}
+
+const WHOLE_SITE: Subject = { id: '', name: '' }
+
+function itemFor(site: Site, subject: Subject, reason: AttentionReason, severity: Severity, value = 0): AttentionItem {
+  return { siteId: site.id, siteName: site.name, subjectId: subject.id, subjectName: subject.name, reason, severity, value }
 }
 
 function guestItems(site: Site, guest: Guest): AttentionItem[] {
   if (guest.status === 'stopped') {
-    return guest.alwaysOn ? [itemFor(site, guest.name, 'always_on_stopped', 'error')] : []
+    return guest.alwaysOn ? [itemFor(site, guest, 'always_on_stopped', 'error')] : []
   }
   // A guest's own disk is not checked: Proxmox reports 0 for VMs without guest agent. Storage is checked instead.
-  if (guest.memory >= FULL_WARNING_FRACTION) return [itemFor(site, guest.name, 'memory_high', 'warning', guest.memory)]
+  if (guest.memory >= FULL_WARNING_FRACTION) return [itemFor(site, guest, 'memory_high', 'warning', guest.memory)]
   return []
 }
 
 function nodeItems(site: Site, node: ClusterNode): AttentionItem[] {
-  return node.isOnline ? [] : [itemFor(site, node.name, 'node_offline', 'error')]
+  return node.isOnline ? [] : [itemFor(site, { id: node.name, name: node.name }, 'node_offline', 'error')]
 }
 
 function storageItems(site: Site, storage: Storage): AttentionItem[] {
   const fraction = storageFraction(storage)
-  return fraction >= FULL_WARNING_FRACTION ? [itemFor(site, storage.name, 'storage_high', 'warning', fraction)] : []
+  return fraction >= FULL_WARNING_FRACTION ? [itemFor(site, storage, 'storage_high', 'warning', fraction)] : []
 }
 
 function siteItems(site: Site): AttentionItem[] {
   // Figures of a silent site are old, so only the silence itself is worth reporting.
-  if (!site.agentOnline) return [itemFor(site, '', 'agent_offline', 'error')]
+  if (!site.agentOnline) return [itemFor(site, WHOLE_SITE, 'agent_offline', 'error')]
   return [
     ...site.nodes.flatMap((node) => nodeItems(site, node)),
     ...site.storage.flatMap((storage) => storageItems(site, storage)),

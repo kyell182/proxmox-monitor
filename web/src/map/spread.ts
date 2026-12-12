@@ -1,4 +1,4 @@
-export const ROW_GAP = 96
+export const ROW_GAP = 116
 
 export interface Placement {
   id: string

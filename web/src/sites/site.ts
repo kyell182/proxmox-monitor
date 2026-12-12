@@ -5,6 +5,8 @@ export type GuestStatus = 'running' | 'stopped'
 export interface Nic {
   bridge: string
   vlan: number | null
+  /** Only known for containers. */
+  ip: string | null
 }
 
 /** A virtual switch of a server, which the guests are plugged into. */
@@ -38,6 +40,10 @@ export interface Guest {
   /** The owner marked this guest as one that must always run. */
   alwaysOn: boolean
   nics: Nic[]
+  /** Proxmox tags, without the one behind alwaysOn. */
+  tags: string[]
+  /** 0 while the guest is off. */
+  uptimeSeconds: number
 }
 
 /** One Proxmox server (node) of a site. */

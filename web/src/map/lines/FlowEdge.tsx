@@ -1,6 +1,6 @@
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react'
-import { formatRate } from '../shared/formatFigures'
-import type { TrafficData } from './mapTypes'
+import { formatRate } from '../../shared/formatFigures'
+import type { TrafficData } from '../mapTypes'
 
 const BULGE = 60
 const BULGE_PER_PIXEL = 0.25

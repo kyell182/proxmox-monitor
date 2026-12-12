@@ -1,6 +1,6 @@
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyflow/react'
-import { formatRate } from '../shared/formatFigures'
-import type { TrafficData } from './mapTypes'
+import { formatRate } from '../../shared/formatFigures'
+import type { TrafficData } from '../mapTypes'
 import { vlanColor } from './vlanColor'
 
 const LABEL_DISTANCE = 90

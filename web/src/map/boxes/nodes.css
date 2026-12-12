@@ -1,0 +1,194 @@
+/* The boxes of the map: servers, bridges and guests. */
+.map-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 220px;
+  padding: 10px 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+
+.map-node--host {
+  border-color: var(--accent);
+  border-width: 2px;
+}
+
+.map-node--bridge {
+  border-style: dashed;
+  border-color: var(--accent);
+}
+
+.map-node--off {
+  border-style: dashed;
+  background: var(--neutral-soft);
+}
+
+.map-node--off .map-node__icon {
+  opacity: 0.45;
+}
+
+.map-node--warning {
+  border: 2px solid var(--warn);
+  background: var(--warn-soft);
+}
+
+.map-node--error {
+  border: 2px solid var(--danger);
+  background: var(--danger-soft);
+  animation: map-alarm 1.8s ease-in-out infinite;
+}
+
+@keyframes map-alarm {
+  50% {
+    box-shadow: 0 0 0 6px var(--danger-soft);
+  }
+}
+
+.map-node__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.map-node__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #22d3ee;
+}
+
+.map-node__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.map-node__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.map-node__title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.map-node__line {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.map-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neutral-line);
+}
+
+.map-dot--on {
+  background: var(--ok);
+}
+
+.map-node__tags {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  overflow: hidden;
+}
+
+.map-tag {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.map-tag--locked {
+  background: var(--neutral-soft);
+}
+
+.map-node__load {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Badges that sit on the bottom edge of a box. */
+.map-chips {
+  position: absolute;
+  bottom: -10px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.map-chip {
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--text-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.map-chip--busy {
+  border-color: var(--warn);
+  color: var(--warn-text);
+}
+
+.map-chip--full {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.map-problem {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.map-problem--error {
+  background: var(--danger);
+  color: var(--on-danger);
+}
+
+.map-problem--warning {
+  background: var(--warn);
+  color: var(--panel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-node--error {
+    animation: none;
+  }
+}

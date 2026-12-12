@@ -37,7 +37,8 @@ export function formatAge(seconds: number): string {
 export function formatUptime(seconds: number): string {
   const hours = Math.floor(seconds / (SECONDS_PER_MINUTE * MINUTES_PER_HOUR))
   if (hours < HOURS_PER_DAY) return `${hours} uur`
-  return `${Math.floor(hours / HOURS_PER_DAY)} dagen`
+  const days = Math.floor(hours / HOURS_PER_DAY)
+  return days === 1 ? '1 dag' : `${days} dagen`
 }
 
 export function formatBytes(bytes: number): string {

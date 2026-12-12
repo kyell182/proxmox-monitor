@@ -1,15 +1,23 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react'
-import type { BridgeData } from './mapTypes'
+import type { BridgeData } from '../mapTypes'
+import { NodeIcon } from './NodeIcon'
 
 export function BridgeNode({ data }: NodeProps) {
   const bridge = data as BridgeData
   return (
     <div className="map-node map-node--bridge">
       <Handle type="target" position={Position.Left} />
-      <span className="map-node__kind">Brug</span>
-      <strong>{bridge.name}</strong>
-      <span className="map-node__line">{bridge.address ?? 'zonder adres'}</span>
-      {bridge.ports.length > 0 && <span className="map-node__line">via {bridge.ports.join(', ')}</span>}
+      <div className="map-node__head">
+        <NodeIcon kind="bridge" />
+        <div className="map-node__title">
+          <strong>{bridge.name}</strong>
+          <span className="map-node__line">Brug{bridge.ports.length > 0 && ` · via ${bridge.ports.join(', ')}`}</span>
+        </div>
+      </div>
+      <span className="map-chips">
+        <span className="map-chip">{bridge.address ?? 'zonder adres'}</span>
+        <span className="map-chip">{bridge.guestCount} aangesloten</span>
+      </span>
       <Handle type="source" position={Position.Right} />
     </div>
   )

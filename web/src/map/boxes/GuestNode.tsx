@@ -1,15 +1,39 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react'
-import type { GuestData } from './mapTypes'
+import { GuestChips } from './GuestChips'
+import type { GuestData } from '../mapTypes'
+import { NodeIcon } from './NodeIcon'
+import { ProblemBadge } from './ProblemBadge'
+
+function GuestTags({ guest }: { guest: GuestData }) {
+  if (!guest.alwaysOn && guest.tags.length === 0) return null
+  return (
+    <span className="map-node__tags">
+      {guest.alwaysOn && <span className="map-tag map-tag--locked">🔒 altijd aan</span>}
+      {guest.tags.map((tag) => <span key={tag} className="map-tag">{tag}</span>)}
+    </span>
+  )
+}
 
 export function GuestNode({ data }: NodeProps) {
   const guest = data as GuestData
   const isRunning = guest.status === 'running'
+  const state = `${isRunning ? '' : 'map-node--off'} ${guest.problem ? `map-node--${guest.problem.severity}` : ''}`
   return (
-    <div className={`map-node map-node--guest ${isRunning ? '' : 'map-node--off'}`}>
+    <div className={`map-node map-node--guest ${state}`}>
       <Handle type="target" position={Position.Left} />
-      <span className="map-node__kind">{guest.kind === 'vm' ? 'VM' : 'Container'}{guest.alwaysOn ? ' · altijd aan' : ''}</span>
-      <strong>{guest.name}</strong>
-      <span className="map-node__line">{isRunning ? 'Aan' : 'Uit'}</span>
+      <ProblemBadge problem={guest.problem} />
+      <div className="map-node__head">
+        <NodeIcon kind={guest.kind} />
+        <div className="map-node__title">
+          <strong>{guest.name}</strong>
+          <span className="map-node__line">
+            <span className={`map-dot ${isRunning ? 'map-dot--on' : ''}`} />
+            {guest.kind === 'vm' ? 'VM' : 'Container'} · {isRunning ? 'aan' : 'uit'}
+          </span>
+        </div>
+      </div>
+      <GuestTags guest={guest} />
+      <GuestChips guest={guest} />
       <Handle className="map-node__flow" type="source" id="flow-out" position={Position.Right} />
       <Handle className="map-node__flow" type="target" id="flow-in" position={Position.Right} />
     </div>

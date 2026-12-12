@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { SAMPLE_SITES } from '../sites/sampleSites'
 import type { Guest, Site } from '../sites/site'
 import { buildMap } from './buildMap'
-import { vlanColor } from './vlanColor'
+import type { GuestData, HostData } from './mapTypes'
+import { ROW_GAP } from './spread'
+import { vlanColor } from './lines/vlanColor'
 
 const school = SAMPLE_SITES.find((site) => site.id === 'school') as Site
 const homelab = SAMPLE_SITES.find((site) => site.id === 'homelab') as Site
@@ -40,13 +42,13 @@ describe('buildMap', () => {
   })
 
   it('counts the traffic of a guest with two cards once', () => {
-    const twoCards: Site = { ...homelab, guests: [{ ...homelab.guests[0], nics: [{ bridge: 'vmbr0', vlan: null }, { bridge: 'vmbr0', vlan: 5 }] }] }
+    const twoCards: Site = { ...homelab, guests: [{ ...homelab.guests[0], nics: [{ bridge: 'vmbr0', vlan: null, ip: null }, { bridge: 'vmbr0', vlan: 5, ip: null }] }] }
     const lines = buildMap(twoCards).edges.filter((edge) => edge.target.startsWith('guest:'))
     expect(lines.map((line) => line.data?.bitsPerSecond === null)).toEqual([false, true])
   })
 
   it('keeps a guest without a known bridge on the map, without a line', () => {
-    const lost: Site = { ...homelab, guests: [{ ...homelab.guests[0], nics: [{ bridge: 'vmbr9', vlan: null }] }] }
+    const lost: Site = { ...homelab, guests: [{ ...homelab.guests[0], nics: [{ bridge: 'vmbr9', vlan: null, ip: null }] }] }
     const graph = buildMap(lost)
     expect(graph.nodes.some((node) => node.id.startsWith('guest:'))).toBe(true)
     expect(graph.edges.filter((edge) => edge.target.startsWith('guest:'))).toEqual([])
@@ -54,7 +56,30 @@ describe('buildMap', () => {
 
   it('never lets two boxes of a column overlap', () => {
     const rows = buildMap(school).nodes.filter((node) => node.type === 'bridge').map((node) => node.position.y)
-    expect(Math.abs(rows[0] - rows[1])).toBeGreaterThanOrEqual(96)
+    expect(Math.abs(rows[0] - rows[1])).toBeGreaterThanOrEqual(ROW_GAP)
+  })
+})
+
+describe('what the boxes tell', () => {
+  const box = <Data,>(site: Site, id: string) => buildMap(site).nodes.find((node) => node.id === id)?.data as Data
+
+  it('counts the guests that run on a server', () => {
+    const host = box<HostData>(homelab, 'node:pve1')
+    expect([host.runningGuests, host.totalGuests]).toEqual([4, 7])
+  })
+
+  it('shows the address and tags of a container', () => {
+    const board = box<GuestData>(homelab, 'guest:h3')
+    expect([board.ip, board.tags]).toEqual(['192.168.0.101', ['web']])
+  })
+
+  it('marks a guest that should run but is off as an error, and leaves the others alone', () => {
+    expect(box<GuestData>(homelab, 'guest:h5').problem?.severity).toBe('error')
+    expect(box<GuestData>(homelab, 'guest:h1').problem).toBeNull()
+  })
+
+  it('marks a guest with full memory as a warning', () => {
+    expect(box<GuestData>(school, 'guest:s5').problem?.severity).toBe('warning')
   })
 })
 

@@ -5,7 +5,9 @@ export type AttentionReason = 'agent_offline' | 'node_offline' | 'always_on_stop
 export interface AttentionItem {
   siteId: string
   siteName: string
-  /** The guest, node or storage the problem is about. Empty for a problem of the whole site. */
+  /** Id of the guest or storage, or name of the node. Empty for a problem of the whole site. */
+  subjectId: string
+  /** Its name, to show. */
   subjectName: string
   reason: AttentionReason
   severity: Severity

@@ -1,5 +1,6 @@
-import type { Bridge, Guest, Nic, Site } from '../sites/site'
-import type { MapEdge, MapGraph, MapNode } from './mapTypes'
+import type { Bridge, ClusterNode, Guest, Nic, Site } from '../sites/site'
+import { findProblems, type Problems } from './boxes/boxProblems'
+import type { HostData, MapEdge, MapGraph, MapNode } from './mapTypes'
 import { ROW_GAP, average, spread } from './spread'
 
 export const COLUMN_X = { host: 0, bridge: 340, guest: 700 }
@@ -69,12 +70,22 @@ function flowEdges(site: Site): MapEdge[] {
   }))
 }
 
-function guestNodes(guests: Guest[]): MapNode[] {
+function guestNodes(guests: Guest[], problems: Problems): MapNode[] {
   return guests.map((guest, row) => ({
     id: guestId(guest),
     type: 'guest',
     position: { x: COLUMN_X.guest, y: row * ROW_GAP },
-    data: { name: guest.name, kind: guest.kind, status: guest.status, alwaysOn: guest.alwaysOn },
+    data: {
+      name: guest.name,
+      kind: guest.kind,
+      status: guest.status,
+      alwaysOn: guest.alwaysOn,
+      cpu: guest.cpu,
+      memory: guest.memory,
+      ip: guest.nics.find((nic) => nic.ip)?.ip ?? null,
+      tags: guest.tags,
+      problem: problems.guest(guest.id),
+    },
   }))
 }
 
@@ -88,11 +99,29 @@ function bridgeNodes(site: Site, guestRows: Map<string, number>, lines: MapEdge[
     id: bridgeId(bridge),
     type: 'bridge',
     position: { x: COLUMN_X.bridge, y: placed.get(bridgeId(bridge)) ?? 0 },
-    data: { name: bridge.name, address: bridge.address, ports: bridge.ports },
+    data: {
+      name: bridge.name,
+      address: bridge.address,
+      ports: bridge.ports,
+      guestCount: new Set(lines.filter((edge) => edge.source === bridgeId(bridge)).map((edge) => edge.target)).size,
+    },
   }))
 }
 
-function hostNodes(site: Site, bridges: MapNode[]): MapNode[] {
+function hostData(site: Site, node: ClusterNode, problems: Problems): HostData {
+  const guests = site.guests.filter((guest) => guest.node === node.name)
+  return {
+    name: node.name,
+    isOnline: node.isOnline,
+    cpu: node.cpu,
+    memory: node.memory,
+    runningGuests: guests.filter((guest) => guest.status === 'running').length,
+    totalGuests: guests.length,
+    problem: problems.node(node.name),
+  }
+}
+
+function hostNodes(site: Site, bridges: MapNode[], problems: Problems): MapNode[] {
   const wanted = site.nodes.map((node, index) => {
     const own = site.bridges.filter((bridge) => bridge.node === node.name).map((bridge) => bridges.find((entry) => entry.id === bridgeId(bridge))?.position.y ?? 0)
     return { id: hostId(node.name), wantedY: average(own, index * ROW_GAP) }
@@ -102,18 +131,19 @@ function hostNodes(site: Site, bridges: MapNode[]): MapNode[] {
     id: hostId(node.name),
     type: 'host',
     position: { x: COLUMN_X.host, y: placed.get(hostId(node.name)) ?? 0 },
-    data: { name: node.name, isOnline: node.isOnline, cpu: node.cpu, memory: node.memory },
+    data: hostData(site, node, problems),
   }))
 }
 
 /** Turns a site into the boxes (servers, bridges, guests) and lines of the map. */
 export function buildMap(site: Site): MapGraph {
-  const guests = guestNodes(orderedGuests(site))
+  const problems = findProblems(site)
+  const guests = guestNodes(orderedGuests(site), problems)
   const guestRows = new Map(guests.map((node) => [node.id, node.position.y]))
   const lines = orderedGuests(site).flatMap((guest) => guestEdges(site, guest))
   const bridges = bridgeNodes(site, guestRows, lines)
   return {
-    nodes: [...hostNodes(site, bridges), ...bridges, ...guests],
+    nodes: [...hostNodes(site, bridges, problems), ...bridges, ...guests],
     edges: [...uplinkEdges(site, lines), ...lines, ...flowEdges(site)],
   }
 }

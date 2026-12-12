@@ -15,8 +15,12 @@ function bridge(node: string, name: string, address: string | null = null): Brid
   return { id: `${node}/${name}`, name, node, ports: ['nic0'], address }
 }
 
+function withAddress(guest: Guest, ip: string, tags: string[] = []): Guest {
+  return { ...guest, nics: guest.nics.map((card) => ({ ...card, ip })), tags }
+}
+
 function onVlan(guests: Guest[], names: string[], vlan: number): Guest[] {
-  const card: Nic = { bridge: 'vmbr0', vlan }
+  const card: Nic = { bridge: 'vmbr0', vlan, ip: null }
   return guests.map((guest) => (names.includes(guest.name) ? { ...guest, nics: [card] } : guest))
 }
 
@@ -43,12 +47,14 @@ function running(id: string, name: string, node: string, figures: Figures, alway
     downloadBitsPerSecond: figures.down,
     uploadBitsPerSecond: figures.up,
     alwaysOn,
-    nics: [{ bridge: 'vmbr0', vlan: null }],
+    nics: [{ bridge: 'vmbr0', vlan: null, ip: null }],
+    tags: [],
+    uptimeSeconds: 9 * DAY,
   }
 }
 
 function stopped(id: string, name: string, node: string, disk: number, alwaysOn = false): Guest {
-  return { ...running(id, name, node, { ...ASLEEP, disk }, alwaysOn), status: 'stopped' }
+  return { ...running(id, name, node, { ...ASLEEP, disk }, alwaysOn), status: 'stopped', uptimeSeconds: 0 }
 }
 
 const homelab: Site = {
@@ -63,8 +69,8 @@ const homelab: Site = {
   guests: [
     running('h1', 'jellyfin', 'pve1', { cpu: 0.18, memory: 0.52, disk: 0.71, down: 4_200_000, up: 38_000_000 }, true),
     running('h2', 'minecraft-server', 'pve1', { cpu: 0.34, memory: 0.78, disk: 0.44, down: 900_000, up: 2_400_000 }, true),
-    running('h3', 'gezinsbord', 'pve1', { cpu: 0.01, memory: 0.14, disk: 0.2, down: 20_000, up: 60_000 }, true, 'container'),
-    running('h4', 'noip-duc-updater', 'pve1', { cpu: 0.0, memory: 0.05, disk: 0.12, down: 1_000, up: 1_000 }, false, 'container'),
+    withAddress(running('h3', 'gezinsbord', 'pve1', { cpu: 0.01, memory: 0.14, disk: 0.2, down: 20_000, up: 60_000 }, true, 'container'), '192.168.0.101', ['web']),
+    withAddress(running('h4', 'noip-duc-updater', 'pve1', { cpu: 0.0, memory: 0.05, disk: 0.12, down: 1_000, up: 1_000 }, false, 'container'), '192.168.0.102'),
     stopped('h5', 'proxy', 'pve1', 0.3, true),
     stopped('h6', 'enterprise-networking-ch6-vm1', 'pve1', 0.4),
     stopped('h7', 'enterprise-networking-ch6-vm2', 'pve1', 0.4),
