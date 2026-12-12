@@ -7,6 +7,7 @@ TEXTS: dict[Reason, tuple[str, str]] = {
     "agent_offline": ("Geen meting meer ontvangen", "Controleer of de Proxmox-server bereikbaar is, of dat de agent in dat netwerk nog draait."),
     "node_offline": ("Server {name} is niet bereikbaar", "Controleer stroom en netwerk van de server. Gasten op deze server draaien niet."),
     "always_on_stopped": ("{name} staat uit", "Dit moet altijd aan staan. Start het, of haal de tag 'always-on' in Proxmox weg als dat niet meer zo is."),
+    "guest_stopped": ("{name} staat uit", "Start het als dat niet de bedoeling was."),
     "memory_high": ("{name}: geheugen {detail} vol", "Geef meer geheugen of kijk welk programma er veel gebruikt."),
     "storage_high": ("Opslag {name} {detail} vol", "Ruim bestanden of back-ups op, of voeg opslag toe voordat hij vol is."),
     "disk_failing": ("Schijf {name}: {detail}", "Zorg voor een back-up en vervang deze schijf. Kijk op het tabblad Hardware voor het serienummer."),

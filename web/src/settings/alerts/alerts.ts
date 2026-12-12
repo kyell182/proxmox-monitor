@@ -4,6 +4,7 @@ export const REASONS: { key: AttentionReason; label: string }[] = [
   { key: 'agent_offline', label: 'Geen meting meer' },
   { key: 'node_offline', label: 'Server onbereikbaar' },
   { key: 'always_on_stopped', label: 'Altijd-aan-VM uit' },
+  { key: 'guest_stopped', label: 'VM gaat uit (ook zonder tag)' },
   { key: 'disk_failing', label: 'Schijf vervangen' },
   { key: 'disk_watch', label: 'Schijf in de gaten houden' },
   { key: 'pool_degraded', label: 'Pool niet in orde' },
@@ -28,6 +29,8 @@ export interface RuleSettings {
   reasons: AttentionReason[]
   /** Empty means every location. */
   siteIds: string[]
+  /** Empty means everything; else only problems of guests with one of these tags. */
+  tags: string[]
   recipients: string[]
   delayMinutes: number
   sendResolved: boolean
@@ -61,6 +64,7 @@ export interface Thresholds {
   storagePercent: number
 }
 
-export function splitAddresses(text: string): string[] {
+/** Addresses or tags typed with commas or spaces between them. */
+export function splitList(text: string): string[] {
   return text.split(/[\s,;]+/).filter(Boolean)
 }

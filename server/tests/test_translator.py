@@ -73,3 +73,8 @@ def test_only_a_running_guest_has_an_uptime():
     resources = [{**base, "id": "lxc/1", "status": "running"}, {**base, "id": "lxc/2", "status": "stopped"}]
     guests = translate(resources, {}, "home", "Home", "always-on").guests
     assert [guest.uptime_seconds for guest in guests] == [120, 0]
+
+
+def test_a_blank_tag_is_no_tag():
+    resource = {"id": "qemu/1", "type": "qemu", "node": "pve", "status": "stopped", "tags": " "}
+    assert translate([resource], {}, "home", "Thuis", "always-on").guests[0].tags == []

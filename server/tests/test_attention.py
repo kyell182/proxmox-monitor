@@ -64,5 +64,5 @@ def test_hardware_problems_come_with_errors_first():
                         load_average=0, version="9", kernel="6", certificate_expires_at=10 * 86_400)],
     )
     items = find_attention(site(hardware=hardware), Thresholds(), now=0)
-    assert reasons(items) == ["disk_failing", "pool_errors", "backup_job_off", "guest_not_backed_up", "certificate_expiring"]
-    assert items[-1].title == "Certificaat van pve1 verloopt over 10 dagen"
+    assert reasons(items) == ["disk_failing", "pool_errors", "backup_job_off", "certificate_expiring", "guest_not_backed_up"]
+    assert items[-2].title == "Certificaat van pve1 verloopt over 10 dagen"

@@ -13,3 +13,4 @@ class Finding:
     subject_name: str = ""
     # What the sentence needs besides the name, such as a percentage.
     detail: str = ""
+    tags: tuple[str, ...] = ()

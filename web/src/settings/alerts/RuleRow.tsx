@@ -4,7 +4,8 @@ import { DELAYS, type Rule } from './alerts'
 function summaryOf(rule: Rule): string {
   const delay = DELAYS.find((option) => option.minutes === rule.delayMinutes)?.label ?? `Na ${rule.delayMinutes} minuten`
   const sorts = `${rule.reasons.length} ${rule.reasons.length === 1 ? 'soort' : 'soorten'}`
-  return [rule.recipients.join(', '), sorts, delay.toLowerCase()].filter(Boolean).join(' · ')
+  const tags = rule.tags.length > 0 ? `tag ${rule.tags.join(', ')}` : ''
+  return [rule.recipients.join(', '), sorts, tags, delay.toLowerCase()].filter(Boolean).join(' · ')
 }
 
 export function RuleRow({ rule, onEdit, onDelete }: { rule: Rule; onEdit: () => void; onDelete: () => void }) {

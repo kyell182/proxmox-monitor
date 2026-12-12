@@ -5,6 +5,8 @@ from shared.api_model import ApiModel
 Reason = Literal[
     "agent_offline", "node_offline", "always_on_stopped", "memory_high", "storage_high", "disk_failing", "disk_watch",
     "pool_degraded", "pool_errors", "backup_job_off", "guest_not_backed_up", "certificate_expiring",
+    # Only for e-mail rules: the page would be full of guests that are simply off.
+    "guest_stopped",
 ]
 Severity = Literal["error", "warning"]
 
@@ -20,3 +22,5 @@ class AttentionItem(ApiModel):
     severity: Severity
     title: str
     advice: str
+    # The tags of the guest it is about, for rules that only follow some.
+    tags: list[str] = []

@@ -12,4 +12,10 @@ export const deleteScreen = (id: string) => request<void>(`${BASE}/${id}`, 'DELE
 
 export const issueScreenLink = (id: string) => request<{ token: string }>(`${BASE}/${id}/link`, 'POST')
 
-export const listLocations = () => request<{ id: string; name: string }[]>('/api/sites')
+export interface Location {
+  id: string
+  name: string
+  guests?: { tags: string[] }[]
+}
+
+export const listLocations = () => request<Location[]>('/api/sites')

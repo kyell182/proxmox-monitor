@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -16,6 +16,9 @@ class Tracked:
     # Since when it is no longer there; None while it is.
     gone_since: float | None = None
     severity: str = "warning"
+    tags: list[str] = field(default_factory=list)
+    # Known without ever having been mailed, so its end is not mailed either.
+    is_silent: bool = False
 
     @property
     def key(self) -> str:

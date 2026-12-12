@@ -2,21 +2,30 @@
 
 import time
 
+from attention.backup_rules import backup_findings
 from attention.finding import Finding
 from attention.hardware_rules import hardware_findings
-from attention.model import AttentionItem
+from attention.model import AttentionItem, Reason, Severity
+from attention.tags import is_muted
 from attention.texts import words_for
 from attention.thresholds import Thresholds
 from sites.model import Guest, Site, Storage
 
 
+def _about(guest: Guest, reason: Reason, severity: Severity, detail: str = "") -> Finding:
+    tags = tuple(tag.lower() for tag in guest.tags)
+    return Finding(reason, severity, guest.id, guest.name, detail, tags)
+
+
 def _guest_findings(guest: Guest, thresholds: Thresholds) -> list[Finding]:
+    if is_muted(guest):
+        return []
     if guest.status == "stopped":
-        return [Finding("always_on_stopped", "error", guest.id, guest.name)] if guest.always_on else []
+        return [_about(guest, "always_on_stopped", "error")] if guest.always_on else []
     # A guest's own disk is not checked: Proxmox reports 0 for VMs without guest agent. Storage is checked instead.
     if guest.memory * 100 < thresholds.memory_percent:
         return []
-    return [Finding("memory_high", "warning", guest.id, guest.name, f"{round(guest.memory * 100)}%")]
+    return [_about(guest, "memory_high", "warning", f"{round(guest.memory * 100)}%")]
 
 
 def _storage_findings(storage: Storage, thresholds: Thresholds) -> list[Finding]:
@@ -35,6 +44,7 @@ def _findings(site: Site, thresholds: Thresholds, now: float) -> list[Finding]:
         *(finding for storage in site.storage for finding in _storage_findings(storage, thresholds)),
         *(finding for guest in site.guests for finding in _guest_findings(guest, thresholds)),
         *(hardware_findings(site.hardware, now) if site.hardware else []),
+        *backup_findings(site),
     ]
 
 
@@ -42,7 +52,7 @@ def _item(site: Site, finding: Finding) -> AttentionItem:
     title, advice = words_for(finding)
     return AttentionItem(
         site_id=site.id, site_name=site.name, subject_id=finding.subject_id,
-        reason=finding.reason, severity=finding.severity, title=title, advice=advice,
+        reason=finding.reason, severity=finding.severity, title=title, advice=advice, tags=list(finding.tags),
     )
 
 
@@ -51,6 +61,14 @@ def find_attention(site: Site, thresholds: Thresholds, now: float | None = None)
     moment = time.time() if now is None else now
     items = [_item(site, finding) for finding in _findings(site, thresholds, moment)]
     return sorted(items, key=lambda item: item.severity != "error")
+
+
+def find_stopped(site: Site) -> list[AttentionItem]:
+    """Every guest that is off and may be so; only rules that ask for it use this."""
+    if not site.agent_online:
+        return []
+    off = (guest for guest in site.guests if guest.status == "stopped" and not guest.always_on and not is_muted(guest))
+    return [_item(site, _about(guest, "guest_stopped", "warning")) for guest in off]
 
 
 def with_attention(site: Site, thresholds: Thresholds) -> Site:

@@ -1,10 +1,18 @@
 import json
 from dataclasses import asdict
 
+from alerts.memory import RuleMemory
 from alerts.tracked import Tracked
 from shared.database import Database
 
 SCHEMA = "CREATE TABLE IF NOT EXISTS alert_state (rule_id TEXT PRIMARY KEY, entries TEXT NOT NULL)"
+
+
+def _memory(stored) -> RuleMemory:
+    # The first version stored only the list of problems.
+    data = {"entries": stored} if isinstance(stored, list) else stored
+    entries = [Tracked(**entry) for entry in data["entries"]]
+    return RuleMemory({entry.key: entry for entry in entries}, set(data.get("watched", [])))
 
 
 class TrackedStore:
@@ -15,13 +23,13 @@ class TrackedStore:
         with database.connect() as connection:
             connection.execute(SCHEMA)
 
-    def get(self, rule_id: str) -> dict[str, Tracked]:
+    def get(self, rule_id: str) -> RuleMemory:
         with self._database.connect() as connection:
             row = connection.execute("SELECT entries FROM alert_state WHERE rule_id = ?", (rule_id,)).fetchone()
-        entries = [Tracked(**entry) for entry in json.loads(row["entries"])] if row else []
-        return {entry.key: entry for entry in entries}
+        return _memory(json.loads(row["entries"])) if row else RuleMemory()
 
-    def save(self, rule_id: str, entries: dict[str, Tracked]) -> None:
-        config = json.dumps([asdict(entry) for entry in entries.values()])
+    def save(self, rule_id: str, memory: RuleMemory) -> None:
+        entries = [asdict(entry) for entry in memory.entries.values()]
+        config = json.dumps({"entries": entries, "watched": sorted(memory.watched)})
         with self._database.connect() as connection:
             connection.execute("INSERT OR REPLACE INTO alert_state VALUES (?, ?)", (rule_id, config))

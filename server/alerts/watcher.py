@@ -48,11 +48,11 @@ class AlertWatcher:
         plan = plan_rule(rule, self._tracked.get(rule.id), sites, self._clock())
         if (plan.new or plan.solved) and await self._mail(rule, plan):
             for entry in plan.new:
-                plan.state[entry.key] = replace(entry, is_mailed=True)
+                plan.memory.entries[entry.key] = replace(entry, is_mailed=True)
             for entry in plan.solved:
-                plan.state.pop(entry.key, None)
+                plan.memory.entries.pop(entry.key, None)
         # After a failed mail the state stays as it was planned, so it is tried again.
-        self._tracked.save(rule.id, plan.state)
+        self._tracked.save(rule.id, plan.memory)
 
     async def _mail(self, rule: AlertRule, plan: Plan) -> bool:
         if self._clock() < self._retry_at:

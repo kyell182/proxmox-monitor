@@ -1,10 +1,10 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { splitAddresses, type Rule } from './alerts'
+import { splitList, type Rule } from './alerts'
 import { RulesSection } from './RulesSection'
 
-const starter: Rule = { id: 'r1', name: 'Ernstige problemen', reasons: ['node_offline'], siteIds: [], recipients: [], delayMinutes: 5, sendResolved: true, isEnabled: true }
+const starter: Rule = { id: 'r1', name: 'Ernstige problemen', reasons: ['node_offline'], siteIds: [], tags: [], recipients: [], delayMinutes: 5, sendResolved: true, isEnabled: true }
 
 afterEach(() => {
   cleanup()
@@ -13,7 +13,7 @@ afterEach(() => {
 
 describe('alert rules', () => {
   it('splits the receivers however they are typed', () => {
-    expect(splitAddresses(' a@x.be, b@x.be; c@x.be ')).toEqual(['a@x.be', 'b@x.be', 'c@x.be'])
+    expect(splitList(' a@x.be, b@x.be; c@x.be ')).toEqual(['a@x.be', 'b@x.be', 'c@x.be'])
   })
 
   it('saves who gets a rule', async () => {

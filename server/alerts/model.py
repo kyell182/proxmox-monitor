@@ -18,6 +18,7 @@ def _checked_address(address: str) -> str:
 
 
 EmailAddress = Annotated[str, AfterValidator(_checked_address)]
+Tag = Annotated[str, AfterValidator(lambda tag: tag.strip().lower())]
 
 
 class AlertRuleInput(ApiModel):
@@ -27,6 +28,8 @@ class AlertRuleInput(ApiModel):
     reasons: list[Reason] = Field(min_length=1, max_length=20)
     # Empty means every location.
     site_ids: list[str] = Field(default=[], max_length=100)
+    # Empty means everything; else only problems of guests with one of these tags.
+    tags: list[Tag] = Field(default=[], max_length=20)
     recipients: list[EmailAddress] = Field(default=[], max_length=20)
     delay_minutes: int = Field(default=5, ge=0, le=MAX_DELAY_MINUTES)
     send_resolved: bool = True

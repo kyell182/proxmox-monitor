@@ -1,12 +1,14 @@
 import { CheckList } from '../CheckList'
+import type { Location } from '../screens/screensApi'
 import { DELAYS, REASONS, type RuleSettings } from './alerts'
 
 interface RuleFieldsProps {
-  fields: Omit<RuleSettings, 'recipients'>
-  recipients: string
-  locations: { id: string; name: string }[]
+  fields: Omit<RuleSettings, 'recipients' | 'tags'>
+  /** The fields that are typed as one line of text. */
+  typed: { tags: string; recipients: string }
+  locations: Location[]
   onChange: (changes: Partial<RuleSettings>) => void
-  onRecipients: (text: string) => void
+  onTyped: { tags: (text: string) => void; recipients: (text: string) => void }
 }
 
 function When({ fields, onChange }: Pick<RuleFieldsProps, 'fields' | 'onChange'>) {
@@ -24,7 +26,18 @@ function When({ fields, onChange }: Pick<RuleFieldsProps, 'fields' | 'onChange'>
   )
 }
 
-export function RuleFields({ fields, recipients, locations, onChange, onRecipients }: RuleFieldsProps) {
+function TagField({ value, locations, onChange }: { value: string; locations: Location[]; onChange: (text: string) => void }) {
+  const known = [...new Set(locations.flatMap((location) => location.guests ?? []).flatMap((guest) => guest.tags))].sort()
+  return (
+    <label>
+      Alleen VM's met tag (leeg = alles)
+      <input value={value} placeholder={known.length > 0 ? `Bekend: ${known.join(', ')}` : 'klas-3a'} onChange={(event) => onChange(event.target.value)} />
+      {value.trim() && <span className="muted">Problemen van servers, schijven en pools vallen dan buiten deze regel.</span>}
+    </label>
+  )
+}
+
+export function RuleFields({ fields, typed, locations, onChange, onTyped }: RuleFieldsProps) {
   return (
     <>
       <label>Naam<input required maxLength={60} value={fields.name} placeholder="Schijven en pools" onChange={(event) => onChange({ name: event.target.value })} /></label>
@@ -35,7 +48,8 @@ export function RuleFields({ fields, recipients, locations, onChange, onRecipien
         chosen={fields.siteIds}
         onChange={(siteIds) => onChange({ siteIds })}
       />
-      <label>Naar wie (meerdere met een komma ertussen)<input value={recipients} placeholder="jij@voorbeeld.be" onChange={(event) => onRecipients(event.target.value)} /></label>
+      <TagField value={typed.tags} locations={locations} onChange={onTyped.tags} />
+      <label>Naar wie (meerdere met een komma ertussen)<input value={typed.recipients} placeholder="jij@voorbeeld.be" onChange={(event) => onTyped.recipients(event.target.value)} /></label>
       <When fields={fields} onChange={onChange} />
     </>
   )

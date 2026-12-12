@@ -19,6 +19,7 @@ export function RulesSection() {
     <section className="card">
       <h2>Meldregels</h2>
       <p className="muted">Elke regel bepaalt wat gemaild wordt en naar wie. Een probleem wordt maar één keer gemaild. De pagina en de schermen tonen altijd alles.</p>
+      <p className="muted">In Proxmox kan je een VM de tag <code>no-alerts</code> geven (nooit een melding) of <code>no-backup</code> (hoeft niet in een back-up).</p>
       {error && <p className="alert">{error}</p>}
       <ul>
         {items?.map((rule) => <RuleRow key={rule.id} rule={rule} onEdit={() => setEditing(rule)} onDelete={() => void deleteRule(rule.id).then(reload)} />)}

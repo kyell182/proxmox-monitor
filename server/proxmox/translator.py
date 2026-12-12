@@ -10,7 +10,9 @@ def _fraction(used: float, total: float) -> float:
 
 
 def _tags(resource: dict) -> set[str]:
-    return {tag for tag in resource.get("tags", "").replace(",", ";").split(";") if tag}
+    """Proxmox can answer with a lone space when a guest has no tags."""
+    parts = resource.get("tags", "").replace(",", ";").split(";")
+    return {tag.strip() for tag in parts if tag.strip()}
 
 
 def _node(resource: dict) -> ClusterNode:

@@ -27,11 +27,7 @@ def _pool_findings(pool: Pool) -> list[Finding]:
 
 
 def _backup_findings(hardware: Hardware) -> list[Finding]:
-    found = [Finding("backup_job_off", "warning", job.id, job.storage) for job in hardware.backup_jobs if not job.is_enabled]
-    if hardware.without_backup:
-        names = ", ".join(hardware.without_backup)
-        found.append(Finding("guest_not_backed_up", "warning", "without-backup", names))
-    return found
+    return [Finding("backup_job_off", "warning", job.id, job.storage) for job in hardware.backup_jobs if not job.is_enabled]
 
 
 def _certificate_findings(hardware: Hardware, now: float) -> list[Finding]:
