@@ -1,125 +1,129 @@
 # Proxmox Monitor
 
-A web page that keeps an eye on Proxmox servers at several places: at home, at school and at customers.
-It shows what is running, warns when something is wrong and mails the right person.
+Een webpagina die Proxmox-servers op meerdere plaatsen in de gaten houdt: thuis, op school en bij klanten.
+Ze toont wat er draait, waarschuwt als er iets mis is en mailt de juiste persoon.
 
-The interface is in Dutch. The monitor **only reads** from Proxmox and never changes anything there.
+De monitor **leest alleen** uit Proxmox en verandert daar nooit iets.
 
-![The overview with three locations and what needs attention](docs/screenshots/overview.png)
+![Het overzicht met drie locaties en wat aandacht nodig heeft](docs/screenshots/overview.png)
 
-*All screenshots show invented locations and figures.*
+*Alle screenshots tonen verzonnen locaties en cijfers.*
 
-## What it does
+## Wat het doet
 
-- **Overview** of every location: servers, storage, VMs and containers, with live figures and history graphs.
-- **Points of attention**: a server that is down, a failing disk, a degraded ZFS pool, a full storage,
-  a missing backup, an expiring certificate.
-- **Map** of each location: which guest hangs on which bridge and VLAN, how much traffic there is,
-  and optionally who talks to whom.
-- **Hardware**: disks with their SMART figures, ZFS pools, backup jobs and failed tasks.
-- **E-mail alerts** with rules you make yourself.
-- **Screens** for a tv or a second monitor, each with its own link and its own panels.
-- **Login** through Authentik (or another OpenID Connect provider), with an administrator and a viewer role.
+- **Overzicht** van elke locatie: servers, opslag, VM's en containers, met live cijfers en grafieken.
+- **Aandachtspunten**: een server die weg is, een slechte schijf, een ZFS-pool die niet in orde is, volle
+  opslag, een ontbrekende back-up, een certificaat dat verloopt.
+- **Kaart** van elke locatie: welke gast aan welke brug en welk VLAN hangt, hoeveel verkeer er is, en
+  eventueel wie met wie praat.
+- **Hardware**: schijven met hun SMART-gegevens, ZFS-pools, back-upjobs en mislukte taken.
+- **E-mailmeldingen** met regels die je zelf maakt.
+- **Schermen** voor een tv of tweede monitor, elk met een eigen link en eigen onderdelen.
+- **Inloggen** via Authentik (of een andere OpenID Connect-provider), met een beheerder en een kijker.
 
-## How it fits together
+## Hoe het in elkaar zit
 
 ```mermaid
 flowchart LR
-    subgraph near["Network the monitor can reach"]
-        P1[("Proxmox<br/>cluster or server")]
+    subgraph near["Netwerk dat de monitor kan bereiken"]
+        P1[("Proxmox<br/>cluster of server")]
     end
-    subgraph far["Another network: school, customer"]
+    subgraph far["Ander netwerk: school, klant"]
         P2[("Proxmox")] --- A["Agent"]
     end
-    subgraph monitor["Monitor (one container)"]
-        S["Server<br/>FastAPI"] --- DB[("SQLite<br/>secrets encrypted")]
+    subgraph monitor["Monitor (één container)"]
+        S["Server<br/>FastAPI"] --- DB[("SQLite<br/>geheimen versleuteld")]
     end
-    P1 -- "API, read only" --> S
-    A -- "HTTPS, outbound only" --> S
-    S -- "live updates" --> B["Browser"]
-    S -- "screen link" --> TV["Tv or monitor"]
+    P1 -- "API, alleen lezen" --> S
+    A -- "HTTPS, alleen uitgaand" --> S
+    S -- "live cijfers" --> B["Browser"]
+    S -- "schermlink" --> TV["Tv of monitor"]
     S -- "SMTP" --> M["E-mail"]
-    L["Authentik"] -. "login" .- S
+    L["Authentik"] -. "inloggen" .- S
 ```
 
-A server on the internet cannot reach into a private network. For those places a small **agent** runs
-inside the network and sends the figures out. Nothing has to be opened in its firewall, and the Proxmox
-token never leaves that network. See [docs/agent.md](docs/agent.md) (Dutch).
+Een server op internet kan niet in een privénetwerk kijken. Op zo'n plaats draait een kleine **agent** in
+het netwerk, die de cijfers naar buiten stuurt. In de firewall hoeft niets open, en het Proxmox-token verlaat
+dat netwerk nooit. Zie [docs/agent.md](docs/agent.md).
 
-## A closer look
+## Van dichtbij
 
-### Map
+### Kaart
 
-![Map of a school with two servers, VLANs and traffic between guests](docs/screenshots/map.png)
+![Kaart van een school met twee servers, VLAN's en verkeer tussen gasten](docs/screenshots/map.png)
 
-Hover over a box for its details. Lines show traffic and VLAN. The purple arcs show which guests talk to
-each other, which needs the optional [flow collector](docs/agent.md) on the Proxmox host.
+Wijs een blok aan voor de details. De lijnen tonen verkeer en VLAN. De paarse bogen tonen welke gasten met
+elkaar praten; daarvoor is de optionele [teller](docs/agent.md) op de Proxmox-host nodig.
 
 ### Hardware
 
-A disk is judged more strictly than its own SMART verdict: unreadable blocks count, even when it still
-says `PASSED`.
+Een schijf wordt strenger beoordeeld dan haar eigen SMART-oordeel: onleesbare blokken tellen, ook als ze nog
+`PASSED` zegt.
 
-<img src="docs/screenshots/hardware.png" alt="Disks, pools, backups and server facts of one location" width="640">
+<img src="docs/screenshots/hardware.png" alt="Schijven, pools, back-ups en servergegevens van een locatie" width="640">
 
-### Screens
+### Schermen
 
-Every screen gets its own link and shows only what you chose for it, without login, menu or buttons.
-Making a new link ends the old one.
+Elk scherm krijgt een eigen link en toont alleen wat je ervoor koos, zonder inloggen, menu of knoppen. Een
+nieuwe link maakt de oude ongeldig.
 
-![A tv screen with the locations and their servers](docs/screenshots/tv-screen.png)
+![Een tv-scherm met de locaties en hun servers](docs/screenshots/tv-screen.png)
 
-## E-mail alerts
+## E-mailmeldingen
 
-A rule says **what** is mailed, for **which locations**, to **whom** and **after how long**.
+Een regel bepaalt **wat** gemaild wordt, voor **welke locaties**, naar **wie** en **na hoe lang**.
 
-<img src="docs/screenshots/alert-rules.png" alt="Two alert rules, one of them limited to a tag" width="640">
+<img src="docs/screenshots/alert-rules.png" alt="Twee meldregels, waarvan een beperkt tot een tag" width="640">
 
-<img src="docs/screenshots/email.png" alt="An e-mail with a serious problem, a warning and a solved one" width="420">
+<img src="docs/screenshots/email.png" alt="Een mail met een ernstig probleem, een waarschuwing en een opgelost probleem" width="420">
 
-A problem is mailed once. Restarts and short hiccups stay quiet:
+Een probleem wordt één keer gemaild. Herstarten en korte haperingen blijven stil:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Waiting: problem appears
-    Waiting --> [*]: gone before the delay ends
-    Waiting --> Mailed: still there after the delay
-    Mailed --> Clearing: problem gone
-    Clearing --> Mailed: back again
-    Clearing --> [*]: gone for 5 minutes, "solved" is mailed
+    state "Wachten" as Waiting
+    state "Gemaild" as Mailed
+    state "Weg, nog even afwachten" as Clearing
+    [*] --> Waiting: probleem verschijnt
+    Waiting --> [*]: weg voor de wachttijd om is
+    Waiting --> Mailed: na de wachttijd nog aanwezig
+    Mailed --> Clearing: probleem weg
+    Clearing --> Mailed: toch terug
+    Clearing --> [*]: 5 minuten weg, mail "opgelost"
 ```
 
-A location that stops reporting does not count its problems as solved. A mail that cannot be sent is
-tried again after 5 minutes.
+Een locatie die niets meer meldt, telt haar problemen niet als opgelost. Een mail die niet vertrekt, wordt na
+5 minuten opnieuw geprobeerd.
 
-Any SMTP server works (STARTTLS or TLS). With Gmail you need an *app password*. Outlook.com and many
-Microsoft 365 mailboxes no longer accept a plain password, so they can receive the alerts but not send them.
+Elke SMTP-server werkt (STARTTLS of TLS). Bij Gmail heb je een *app-wachtwoord* nodig. Outlook.com en veel
+Microsoft 365-mailboxen aanvaarden geen gewoon wachtwoord meer: ze kunnen de meldingen ontvangen, maar niet
+versturen.
 
 ### Tags in Proxmox
 
-The monitor reads these tags; you set them in Proxmox itself.
+De monitor leest deze tags; je zet ze in Proxmox zelf.
 
-| Tag | Effect |
+| Tag | Gevolg |
 |---|---|
-| `always-on` | This guest must always run; being off is a serious problem. |
-| `no-alerts` | This guest never gives a point of attention. |
-| `no-backup` | This guest does not have to be in a backup job. |
-| any other, such as `class-3a` | A rule can be limited to guests with this tag. |
+| `always-on` | Deze gast moet altijd draaien; staat hij uit, dan is dat ernstig. |
+| `no-alerts` | Deze gast geeft nooit een melding. |
+| `no-backup` | Deze gast hoeft niet in een back-upjob. |
+| een andere, zoals `klas-3a` | Een regel kan beperkt worden tot gasten met die tag. |
 
-A rule can also mail **every** guest that goes off. Guests that were already off are not mailed.
+Een regel kan ook **elke** gast mailen die uitgaat. Wat al uit stond, wordt niet gemaild.
 
-## Try it
+## Uitproberen
 
-The demo runs on invented data and without login.
+De demo werkt met verzonnen gegevens en zonder inloggen.
 
-### With Docker
+### Met Docker
 
 ```sh
 cp .env.example .env
 cp server/.env.example server/.env
 ```
 
-In **both** files leave `OIDC_ISSUER=` empty, and keep `SOURCE=demo` in `server/.env`. Then:
+Laat in **beide** bestanden `OIDC_ISSUER=` leeg, en houd `SOURCE=demo` in `server/.env`. Daarna:
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
@@ -127,50 +131,50 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
 
 Open <http://monitor.localhost>.
 
-### Without Docker
+### Zonder Docker
 
-Needs Python 3.14 and Node 24.
+Nodig: Python 3.14 en Node 24.
 
 ```sh
-# server, in server/ (on Linux and macOS use .venv/bin/python)
+# server, in server/ (op Linux en macOS: .venv/bin/python)
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m uvicorn main:create_app_from_environment --factory --port 8000 --timeout-graceful-shutdown 3
 
-# web page, in web/
+# webpagina, in web/
 npm install
 npm run dev          # http://localhost:5174
 ```
 
-## Use it for real
+## Echt gebruiken
 
-1. **In Proxmox**, make an API token with the role `PVEAuditor` on `/`, for the user and for the token.
-2. **In the monitor**, open *Instellingen* and add the connection with the CA certificate of that Proxmox.
-   Certificate checking cannot be switched off.
-3. For a network the monitor cannot reach, make an agent token there and start the
+1. **In Proxmox**: maak een API-token met de rol `PVEAuditor` op `/`, voor de gebruiker en voor het token.
+2. **In de monitor**: open *Instellingen* en voeg de verbinding toe met het CA-certificaat van die Proxmox.
+   Het controleren van het certificaat kan niet uitgezet worden.
+3. Voor een netwerk dat de monitor niet kan bereiken: maak daar een agent-token en start de
    [agent](docs/agent.md).
-4. To put it behind an existing Traefik and Authentik, follow [docs/beheerder.md](docs/beheerder.md) (Dutch).
+4. Achter een bestaande Traefik en Authentik: volg [docs/beheerder.md](docs/beheerder.md).
 
-> Without `OIDC_ISSUER` there is no login and everyone who can open the page is administrator.
-> That is meant for testing on your own machine only.
+> Zonder `OIDC_ISSUER` is er geen login en is iedereen die de pagina kan openen beheerder. Dat is alleen
+> bedoeld om op je eigen pc te testen.
 
-## Security
+## Beveiliging
 
-- Proxmox is only read. The token cannot change anything.
-- Secrets typed in the browser are stored encrypted, with a key in a separate volume, and are never shown
-  again. **Back up both volumes.**
-- Agents and screens use their own tokens, of which only a hash is kept. An agent token can only report
-  for its own location; a screen token can only look.
-- Secrets belong in `.env` files, which are not part of git.
+- Proxmox wordt alleen gelezen. Het token kan niets wijzigen.
+- Geheimen die je in de browser invult, worden versleuteld bewaard, met een sleutel in een apart volume, en
+  nooit meer getoond. **Maak van beide volumes een back-up.**
+- Agents en schermen hebben eigen tokens, waarvan alleen een hash bewaard wordt. Een agent-token kan alleen
+  voor zijn eigen locatie melden; een schermtoken kan alleen kijken.
+- Geheimen horen in `.env`-bestanden, die niet in git zitten.
 
-## Development
+## Ontwikkelen
 
-| Folder | What |
+| Map | Inhoud |
 |---|---|
-| `server/` | FastAPI app, one package per feature, and the agent (`python -m agent`) |
-| `web/` | React and TypeScript (Vite) |
-| `host/` | The flow collector for a Proxmox host, standard library only |
-| `docs/` | Guides and screenshots |
+| `server/` | FastAPI-app, een pakket per onderdeel, en de agent (`python -m agent`) |
+| `web/` | React en TypeScript (Vite) |
+| `host/` | De teller voor een Proxmox-host, alleen standaardbibliotheek |
+| `docs/` | Handleidingen en screenshots |
 
 ```sh
 # in server/
@@ -182,7 +186,7 @@ npm run lint
 npm run build
 ```
 
-## Not available
+## Niet beschikbaar
 
-- Temperature of processor and fans, and pending updates: the read-only token cannot see them.
-- How full the disk **inside** a VM is: Proxmox does not know that reliably. Storage of the server is shown.
+- Temperatuur van processor en ventilatoren, en openstaande updates: het alleen-lezen token ziet die niet.
+- Hoe vol de schijf **binnen** een VM is: Proxmox weet dat niet betrouwbaar. De opslag van de server zie je wel.
