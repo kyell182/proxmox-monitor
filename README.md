@@ -3,7 +3,9 @@
 Een webpagina die Proxmox-servers op meerdere plaatsen in de gaten houdt: thuis, op school en bij klanten.
 Ze toont wat er draait, waarschuwt als er iets mis is en mailt de juiste persoon.
 
-De monitor **leest alleen** uit Proxmox en verandert daar nooit iets.
+De monitor **leest alleen** uit Proxmox en verandert daar niets. De enige uitzondering zijn
+[AI-opdrachten](docs/opdrachten.md): nieuwe machines die een AI voorstelt. Die functie staat standaard uit en
+maakt alleen iets aan na goedkeuring door een beheerder.
 
 ![Het overzicht met drie locaties en wat aandacht nodig heeft](docs/screenshots/overview.png)
 
@@ -219,6 +221,8 @@ npm run dev          # http://localhost:5174
 | [docs/agent.md](docs/agent.md) | Een locatie in een ander netwerk koppelen, en de teller voor wie met wie praat |
 | [docs/mcp.md](docs/mcp.md) | Claude vragen laten beantwoorden over de locaties (MCP) |
 | [docs/assistent.md](docs/assistent.md) | De knop Assistent, met een eigen AI-model |
+| [docs/opdrachten.md](docs/opdrachten.md) | Machines laten voorstellen door AI en zelf goedkeuren |
+| [docs/voorstel-oefeningen.md](docs/voorstel-oefeningen.md) | Voorstel: oefeningen klaarzetten met AI, altijd met toestemming |
 | [docs/screenshots/](docs/screenshots/) | De afbeeldingen van deze README |
 
 ### Instellen en starten
@@ -249,6 +253,7 @@ npm run dev          # http://localhost:5174
 | [server/reports/](server/reports/) · [server/agent/](server/agent/) | Meldingen ontvangen · het programma dat ze stuurt |
 | [server/screens/](server/screens/) | Links voor tv en tweede scherm |
 | [server/assistant/](server/assistant/) · [web/src/assistant/](web/src/assistant/) | De assistent in de webpagina |
+| [server/actions/](server/actions/) · [web/src/proposals/](web/src/proposals/) | AI-opdrachten: voorstel, goedkeuring en aanmaken |
 | [server/mcp_endpoint/](server/mcp_endpoint/) | Vragen van Claude beantwoorden (`/mcp`) |
 | [server/auth/](server/auth/) | Inloggen en rollen |
 | [server/tests/](server/tests/) | Tests van de server |

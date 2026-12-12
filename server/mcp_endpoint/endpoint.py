@@ -8,6 +8,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from actions.service import ActionService
 from auth.dependencies import is_read_key
 from mcp_endpoint.tools import create_server
 from sites.snapshot import SiteSnapshot
@@ -28,9 +29,10 @@ class ReadKeyGuard:
         await self._inner(scope, receive, send)
 
 
-def add_mcp(app: FastAPI, snapshot: SiteSnapshot, read_key: str) -> Callable[[], ContextManager]:
+def add_mcp(app: FastAPI, snapshot: SiteSnapshot, read_key: str,
+            actions: ActionService | None = None) -> Callable[[], ContextManager]:
     """Adds the endpoint and returns what has to run for as long as the app does."""
-    server = create_server(snapshot)
+    server = create_server(snapshot, actions)
     # The guard against DNS rebinding only knows fixed host names. The key already stops a
     # web page from using this address, and the name of the monitor differs per installation.
     security = TransportSecuritySettings(enable_dns_rebinding_protection=False)

@@ -53,6 +53,21 @@ class AssistantSettings:
 
 
 @dataclass(frozen=True)
+class ActionSettings:
+    """A second token, which may change things, but only inside one pool."""
+
+    url: str
+    token_id: str
+    token_secret: str
+    pool: str
+    # Where new containers go; an AI cannot choose these.
+    storage: str
+    template_storage: str
+    bridge: str
+    ca_file: str | None = None
+
+
+@dataclass(frozen=True)
 class Settings:
     source: str
     refresh_seconds: float
@@ -65,6 +80,8 @@ class Settings:
     read_key: str | None = None
     # The AI model behind the Assistant button. Without it there is no button.
     assistant: AssistantSettings | None = None
+    # What an AI may propose and a person approve. Without it nothing in Proxmox can ever be changed.
+    actions: ActionSettings | None = None
 
 
 def read_env_file(path: Path) -> dict[str, str]:
@@ -158,6 +175,25 @@ def _load_assistant(env: Mapping[str, str]) -> AssistantSettings | None:
     return AssistantSettings(url, model, env.get("AI_KEY", "").strip())
 
 
+def _load_actions(env: Mapping[str, str]) -> ActionSettings | None:
+    token_id = env.get("ACTIONS_TOKEN_ID", "").strip()
+    if not token_id:
+        return None
+    url = env.get("ACTIONS_PROXMOX_URL", "").strip() or env.get("PROXMOX_URL", "").split(",")[0].strip()
+    if not url.startswith("https://"):
+        raise ValueError("ACTIONS_PROXMOX_URL (or PROXMOX_URL) must start with https://")
+    return ActionSettings(
+        url=url.rstrip("/"),
+        token_id=token_id,
+        token_secret=require(env, "ACTIONS_TOKEN_SECRET"),
+        pool=env.get("ACTIONS_POOL", "").strip() or "ai",
+        storage=env.get("ACTIONS_STORAGE", "").strip() or "local-lvm",
+        template_storage=env.get("ACTIONS_TEMPLATE_STORAGE", "").strip() or "local",
+        bridge=env.get("ACTIONS_BRIDGE", "").strip() or "vmbr0",
+        ca_file=env.get("ACTIONS_CA_FILE", "").strip() or env.get("PROXMOX_CA_FILE", "").strip() or None,
+    )
+
+
 def load_settings(env: Mapping[str, str]) -> Settings:
     source = env.get("SOURCE", SOURCE_DEMO).strip().lower()
     if source not in SOURCES:
@@ -173,4 +209,5 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         key_file=env.get("ENCRYPTION_KEY_FILE", "").strip() or DEFAULT_KEY_FILE,
         read_key=_load_read_key(env),
         assistant=_load_assistant(env),
+        actions=_load_actions(env),
     )

@@ -1,0 +1,76 @@
+.proposals {
+  position: fixed;
+  top: 72px;
+  right: 16px;
+  z-index: 60;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  font-weight: 400;
+  text-align: left;
+}
+
+.proposals__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.proposal {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--neutral-line);
+  border-radius: 10px;
+}
+
+.proposal--waiting,
+.proposal--running {
+  border-left-color: var(--accent);
+}
+
+.proposal--done {
+  border-left-color: var(--ok);
+}
+
+.proposal--failed {
+  border-left-color: var(--danger);
+}
+
+.proposal dl {
+  margin: 0;
+}
+
+.proposal dl div {
+  display: flex;
+  gap: 8px;
+}
+
+.proposal dt {
+  flex: 0 0 150px;
+  color: var(--muted);
+}
+
+.proposal dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.proposal__warning {
+  color: var(--warn-text);
+}
+
+.proposal__decision {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.proposal__decision label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

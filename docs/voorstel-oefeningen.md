@@ -1,0 +1,86 @@
+# Voorstel: oefeningen klaarzetten met AI
+
+Een docent beschrijft in gewone taal welke oefening de klas nodig heeft. De AI maakt daarvan een voorstel, en
+pas na toestemming van de docent wordt het uitgevoerd in Proxmox.
+
+**Stand:** stap 1 (containers aanmaken en sjablonen kopiëren, met instellingen) is gebouwd en nog maar weinig op een
+echt Proxmox getest, zie [opdrachten.md](opdrachten.md). Stap 2 is er nog niet.
+
+## De vaste regel
+
+**Een AI verandert nooit iets op eigen houtje.** Dit geldt voor **elke AI**, van welk merk of model ook: een
+eigen model op een AI-cluster van school, Claude, of wat later komt.
+
+De regel zit daarom niet in de instructies aan het model, want een model kan die verkeerd begrijpen of
+negeren. Hij zit in de monitor zelf:
+
+- Een AI krijgt alleen gereedschap om te **lezen** en om een **voorstel** te maken. Gereedschap om iets uit te
+  voeren bestaat niet voor een AI.
+- Uitvoeren kan alleen met een **knop in de webpagina**, door een ingelogde beheerder. "Ja" typen in een
+  gesprek is niet genoeg.
+- Het voorstel toont wat er verandert, bij instellingen als oud en nieuw: `geheugen: 1 GB → 2 GB`.
+- Uitgevoerd wordt precies wat getoond is. Elke wijziging aan het voorstel vraagt nieuwe toestemming.
+- Een toestemming geldt één keer en vervalt na tien minuten.
+- Er wordt bijgehouden wie wat goedkeurde en wanneer.
+
+**Waar de regel ophoudt:** hij geldt voor alles wat via de monitor gaat. Een AI die zelf een wachtwoord of
+token van Proxmox krijgt, of via SSH op een server werkt, gaat buiten de monitor om. Geef een AI daarom geen
+eigen toegang tot Proxmox.
+
+## Voorbeeld
+
+> Maak voor 12 studenten een oefening: een Linux-server met een webserver die niet start. Ze moeten de fout
+> zoeken.
+
+1. De AI stelt voor: 12 virtuele machines met namen per student, hun geheugen en netwerk, het script dat de
+   fout inbouwt, en de opdracht voor de studenten.
+2. De docent leest het voorstel en het script, past aan wat nodig is en keurt het goed.
+3. Eerst wordt **één** proefmachine gemaakt. De docent test die.
+4. Pas na een tweede toestemming volgen de andere elf.
+
+De proefmachine is nodig omdat een AI fouten maakt: een script kan mislukken, of de ingebouwde fout kan niet
+te vinden zijn.
+
+## Wat de AI mag voorstellen
+
+| Onderdeel | Voorbeeld |
+|---|---|
+| Machines klonen van een sjabloon | 12 keer de basis-Linux |
+| Instellingen | processor, geheugen, schijf, netwerk (VLAN), starten |
+| Accounts | een eigen wachtwoord per student |
+| Binnenin de machine, met een script | webserver installeren en er een fout in zetten |
+| Uitleg | de opdracht en wat de student moet opleveren |
+
+Niet mogelijk: iets veranderen aan bestaande servers, iets verwijderen, of werken op de Proxmox-server zelf.
+
+## Afgeschermd in Proxmox
+
+Ook na toestemming is de ruimte beperkt:
+
+- Een **apart token** dat alleen mag werken in een eigen pool. Het token waarmee de monitor uitleest,
+  blijft alleen-lezen.
+- Alleen sjablonen met de tag `ai-template` kunnen gekloond worden, hoogstens 20 machines per keer.
+- De oefenmachines staan bij voorkeur op een eigen VLAN, los van de rest van het netwerk.
+
+## Bouwen in twee stappen
+
+1. **Klonen en instellen:** aantal, namen, geheugen, netwerk en starten. Dit is op zichzelf al bruikbaar.
+2. **Binnenin configureren:** de AI schrijft het script, met de proefmachine ertussen.
+
+In de eerste versie kan dit alleen op een Proxmox die de monitor rechtstreeks bereikt, niet op een locatie die
+via een agent gekoppeld is. Opruimen na de les gebeurt met de hand in Proxmox.
+
+## Wat er nodig is in Proxmox
+
+- Een VM-sjabloon met de **QEMU guest agent** en **cloud-init**.
+- Een eigen pool en een token met rechten op alleen die pool.
+- Voldoende geheugen en opslag: elke virtuele machine neemt een deel in.
+
+## Vragen aan de docent
+
+1. Hoeveel studenten en hoeveel oefeningen tegelijk?
+2. Zijn virtuele machines nodig, of volstaan containers? Containers zijn lichter, maar de AI kan er niet
+   binnenin configureren.
+3. Krijgt elke student een eigen wachtwoord, en hoe komt het bij de student?
+4. Op welke Proxmox komen de oefeningen, en is er een apart netwerk voor?
+5. Wie mag goedkeuren: alleen de docent, of ook anderen?

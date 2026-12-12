@@ -1,4 +1,4 @@
-"""What Claude can ask the monitor. Every tool only reads the latest snapshot."""
+"""What Claude can ask the monitor. No tool changes anything; at most one makes a proposal."""
 
 from typing import Callable, Literal
 
@@ -6,13 +6,15 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
+from actions.service import ActionService
 from mcp_endpoint import summaries
+from mcp_endpoint.action_tools import add_action_tools
 from sites.snapshot import SiteSnapshot
 
 READ_ONLY = ToolAnnotations(read_only_hint=True)
 
 
-def create_server(snapshot: SiteSnapshot) -> MCPServer:
+def create_server(snapshot: SiteSnapshot, actions: ActionService | None = None) -> MCPServer:
     server = MCPServer("proxmox-monitor")
 
     def answer(summarize: Callable[..., list[dict]], *filters: str | None) -> list[dict]:
@@ -43,4 +45,6 @@ def create_server(snapshot: SiteSnapshot) -> MCPServer:
         """Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken per locatie."""
         return answer(summaries.hardware, locatie)
 
+    if actions:
+        add_action_tools(server, actions)
     return server

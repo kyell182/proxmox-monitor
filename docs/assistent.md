@@ -36,6 +36,11 @@ Alleen wat nodig is om te antwoorden: namen van locaties, servers, VM's en conta
 opslag, meldingen, schijven en back-ups. IP-adressen en serienummers worden weggelaten. De AI-server kan vragen
 en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of klant gebruikt.
 
+## Iets laten klaarzetten
+
+Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook nieuwe machines **voorstellen**. Er gebeurt
+pas iets als een beheerder het voorstel onder **Voorstellen** goedkeurt.
+
 ## Werkt het niet?
 
 | Melding | Oplossing |

@@ -1,7 +1,12 @@
-"""What the model may look up: the same four questions as MCP, without addresses and serial numbers."""
+"""What the model may look up, without addresses and serial numbers, and what it may propose."""
 
 import json
 
+import httpx
+
+from actions.ai_tools import AiActions
+from actions.planning import Refusal
+from assistant.action_definitions import ACTION_DEFINITIONS
 from mcp_endpoint import summaries
 from sites.snapshot import SiteSnapshot
 
@@ -38,11 +43,20 @@ def _without_hidden(value):
 
 
 class Toolbox:
-    def __init__(self, snapshot: SiteSnapshot) -> None:
+    def __init__(self, snapshot: SiteSnapshot, actions: AiActions | None = None) -> None:
         self._snapshot = snapshot
+        self.definitions = DEFINITIONS + (ACTION_DEFINITIONS if actions else [])
+        self._actions = {
+            "sjablonen": actions.templates,
+            "stel_kopieen_voor": actions.propose_copies,
+            "stel_containers_voor": actions.propose_containers,
+            "voorstel_status": actions.state,
+        } if actions else {}
 
-    def run(self, name: str, arguments: str) -> str:
+    async def run(self, name: str, arguments: str) -> str:
         """The answer as text. A mistake of the model is answered too, so that it can try again."""
+        if name in self._actions:
+            return await self._act(name, arguments)
         if name not in _HANDLERS:
             return f"Onbekend gereedschap: {name}"
         summarize, parameters = _HANDLERS[name]
@@ -55,3 +69,12 @@ class Toolbox:
         except summaries.UnknownSite as error:
             return str(error)
         return json.dumps(_without_hidden(answer), ensure_ascii=False)
+
+    async def _act(self, name: str, arguments: str) -> str:
+        try:
+            answer = await self._actions[name](**json.loads(arguments or "{}"))
+        except (ValueError, TypeError) as error:
+            return f"Ongeldige argumenten: {error}"
+        except (Refusal, RuntimeError, httpx.HTTPError) as error:
+            return str(error)
+        return json.dumps(answer, ensure_ascii=False)

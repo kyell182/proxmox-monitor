@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
+from actions.setup import add_actions
 from assistant.setup import add_assistant
 from attention.rules import with_attention
 from attention.thresholds import Thresholds
@@ -104,8 +105,9 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
         for opened in (client, connections):
             if opened:
                 await opened.close()
-        if chat_client:
-            await chat_client.close()
+        for extra in (chat_client, actions):
+            if extra:
+                await extra.close()
 
     app.router.lifespan_context = lifespan
     app.state.snapshot = snapshot
@@ -116,9 +118,10 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app.include_router(auth_router)
     app.include_router(sites_router)
     app.include_router(history_router)
-    chat_client = add_assistant(app, snapshot, settings.assistant) if settings.assistant else None
+    actions = add_actions(app, settings)
+    chat_client = add_assistant(app, snapshot, settings.assistant, actions) if settings.assistant else None
     # Without a read key there is no /mcp at all.
-    mcp_running = add_mcp(app, snapshot, settings.read_key) if settings.read_key else nullcontext
+    mcp_running = add_mcp(app, snapshot, settings.read_key, actions) if settings.read_key else nullcontext
     if WEB_BUILD.is_dir():
         app.mount("/", StaticFiles(directory=WEB_BUILD, html=True), name="web")
     return app

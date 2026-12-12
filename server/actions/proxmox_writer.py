@@ -1,0 +1,86 @@
+"""The only code that changes something in Proxmox. It uses its own token, limited to one pool."""
+
+import asyncio
+
+import httpx
+
+from proxmox.client import build_ssl_context
+from shared.settings import ActionSettings
+
+TIMEOUT_SECONDS = 30.0
+TASK_POLL_SECONDS = 1.0
+TASK_MAX_POLLS = 600
+TASK_LOG_LINES = 200
+# Proxmox also offers templates for other processors; those do not start on an ordinary server.
+FOREIGN_ARCHITECTURE = "_arm64"
+
+
+class ProxmoxWriter:
+    def __init__(self, settings: ActionSettings, transport: httpx.AsyncBaseTransport | None = None) -> None:
+        self.pool, self.storage, self.bridge = settings.pool, settings.storage, settings.bridge
+        self._template_storage = settings.template_storage
+        self._http = httpx.AsyncClient(
+            base_url=f"{settings.url}/api2/json",
+            headers={"Authorization": f"PVEAPIToken={settings.token_id}={settings.token_secret}"},
+            verify=build_ssl_context(settings.ca_file) if settings.ca_file else True,
+            timeout=TIMEOUT_SECONDS,
+            transport=transport,
+        )
+
+    async def resources(self) -> list[dict]:
+        return await self._call("GET", "/cluster/resources")
+
+    async def os_templates(self, resources: list[dict]) -> dict[str, str]:
+        """Volume of every operating system template -> the first node that has it."""
+        found: dict[str, str] = {}
+        for node in sorted(item["node"] for item in resources if item.get("type") == "node"):
+            path = f"/nodes/{node}/storage/{self._template_storage}/content?content=vztmpl"
+            for entry in await self._call("GET", path):
+                if FOREIGN_ARCHITECTURE not in entry["volid"]:
+                    found.setdefault(entry["volid"], node)
+        return found
+
+    async def next_id(self) -> int:
+        return int(await self._call("GET", "/cluster/nextid"))
+
+    async def create_container(self, node: str, data: dict) -> list[str]:
+        return await self._finish(node, await self._call("POST", f"/nodes/{node}/lxc", data))
+
+    async def clone(self, node: str, kind: str, template: int, new_id: int, name: str) -> list[str]:
+        name_field = "name" if kind == "qemu" else "hostname"
+        data = {"newid": new_id, name_field: name, "pool": self.pool}
+        return await self._finish(node, await self._call("POST", f"/nodes/{node}/{kind}/{template}/clone", data))
+
+    async def configure(self, node: str, kind: str, vmid: int, changes: dict) -> None:
+        await self._call("PUT", f"/nodes/{node}/{kind}/{vmid}/config", changes)
+
+    async def start(self, node: str, kind: str, vmid: int) -> list[str]:
+        return await self._finish(node, await self._call("POST", f"/nodes/{node}/{kind}/{vmid}/status/start"))
+
+    async def close(self) -> None:
+        await self._http.aclose()
+
+    async def _finish(self, node: str, task: str) -> list[str]:
+        """Proxmox answers at once with a task; this waits until it is done and returns its warnings."""
+        for _ in range(TASK_MAX_POLLS):
+            status = await self._call("GET", f"/nodes/{node}/tasks/{task}/status")
+            if status["status"] == "stopped":
+                exit_status = status.get("exitstatus", "")
+                # "WARNINGS: 1" means that it did succeed.
+                if exit_status.startswith("WARNINGS"):
+                    return await self._warnings(node, task)
+                if exit_status != "OK":
+                    raise RuntimeError(f"Proxmox: {exit_status}")
+                return []
+            await asyncio.sleep(TASK_POLL_SECONDS)
+        raise RuntimeError("Proxmox is na tien minuten nog niet klaar.")
+
+    async def _warnings(self, node: str, task: str) -> list[str]:
+        lines = await self._call("GET", f"/nodes/{node}/tasks/{task}/log?limit={TASK_LOG_LINES}")
+        return [line["t"].strip() for line in lines if line["t"].strip().startswith("WARN")]
+
+    async def _call(self, method: str, path: str, data: dict | None = None):
+        response = await self._http.request(method, path, data=data)
+        if response.is_error:
+            raise RuntimeError(f"Proxmox weigerde (HTTP {response.status_code} {response.reason_phrase}).")
+        return response.json()["data"]

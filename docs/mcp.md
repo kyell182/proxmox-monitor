@@ -3,7 +3,8 @@
 De monitor heeft een adres, `/mcp`, waarlangs Claude hem kan bevragen. Daarna kun je gewoon vragen:
 "is er iets mis?" of "welke VM's staan uit op school?".
 
-Het **leest alleen**: er kan niets mee veranderd worden, niet in de monitor en niet in Proxmox.
+Via MCP verandert er **niets uit zichzelf**. De AI leest, en als [AI-opdrachten](opdrachten.md) aan staan kan hij
+nieuwe machines **voorstellen**; uitvoeren kan alleen een beheerder in de webpagina.
 
 | Gereedschap | Antwoordt op |
 |---|---|
@@ -23,7 +24,8 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 Zet hem in `server/.env` als `READ_KEY=...` en start de monitor opnieuw.
 
 Met deze sleutel kan iemand alle gegevens van alle locaties lezen, ook IP-adressen en serienummers van schijven.
-Instellingen bekijken of veranderen kan er niet mee. Een nieuwe sleutel trekt de oude in.
+Instellingen bekijken of veranderen kan er niet mee. Staan AI-opdrachten aan, dan kan er ook een voorstel mee
+gedaan worden, maar niets goedgekeurd. Een nieuwe sleutel trekt de oude in.
 
 ## 2. Koppelen aan Claude Code
 
