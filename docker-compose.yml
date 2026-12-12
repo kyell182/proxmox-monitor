@@ -12,15 +12,10 @@ services:
       OIDC_ISSUER: ${OIDC_ISSUER}
       PROXMOX_CA_FILE: /certs/${PROXMOX_CA_NAME:-pve-root-ca.pem}
       # The port is only reachable from the Traefik network, so any proxy there may set these headers.
-      HISTORY_DB: /data/history.db
       FORWARDED_ALLOW_IPS: "*"
     volumes:
       - ./server/certs:/certs:ro
-      - history:/data
     labels:
       - traefik.enable=true
       - traefik.http.routers.monitor.rule=Host(`${MONITOR_HOST}`)
       - traefik.http.services.monitor.loadbalancer.server.port=8000
-
-volumes:
-  history:

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { HistoryPoint } from './history'
+import type { HistoryPoint, Timeframe } from './history'
 import { useHistoryLoader } from './HistoryContext'
 
 const REFRESH_MILLISECONDS = 60_000
@@ -10,7 +10,7 @@ export interface HistoryState {
   hasFailed: boolean
 }
 
-export function useHistory(siteId: string, hours: number): HistoryState {
+export function useHistory(siteId: string, timeframe: Timeframe): HistoryState {
   const load = useHistoryLoader()
   const [state, setState] = useState<HistoryState>({ points: null, hasFailed: false })
 
@@ -19,7 +19,7 @@ export function useHistory(siteId: string, hours: number): HistoryState {
 
     async function refresh() {
       try {
-        const points = await load(siteId, hours)
+        const points = await load(siteId, timeframe)
         if (!isCancelled) setState({ points, hasFailed: false })
       } catch {
         if (!isCancelled) setState((previous) => ({ points: previous.points, hasFailed: true }))
@@ -33,7 +33,7 @@ export function useHistory(siteId: string, hours: number): HistoryState {
       isCancelled = true
       clearInterval(timer)
     }
-  }, [load, siteId, hours])
+  }, [load, siteId, timeframe])
 
   return state
 }

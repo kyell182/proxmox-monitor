@@ -10,9 +10,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from auth.oidc_login import OidcLogin
 from auth.routes import router as auth_router
-from history.recorder import HistoryRecorder
 from history.routes import router as history_router
-from history.store import HistoryStore
 from proxmox.client import ProxmoxClient
 from proxmox.proxmox_source import ProxmoxSource
 from shared.settings import SOURCE_PROXMOX, Settings, load_settings, read_env_file
@@ -55,36 +53,21 @@ def _add_login(app: FastAPI, settings: Settings, login: OidcLogin | None) -> Non
     )
 
 
-def _open_history(settings: Settings) -> HistoryStore:
-    path = settings.history.database_path
-    if path != ":memory:":
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-    return HistoryStore(path)
-
-
 def create_app(settings: Settings, source: SiteSource | None = None, login: OidcLogin | None = None) -> FastAPI:
     built_source, client = (source, None) if source else build_source(settings)
     snapshot = SiteSnapshot(built_source)
 
-    store = _open_history(settings)
-    recorder = HistoryRecorder(store, settings.history.keep_days)
-
     @asynccontextmanager
     async def lifespan(_: FastAPI):
-        tasks = [
-            asyncio.create_task(_keep_refreshing(snapshot, settings.refresh_seconds)),
-            asyncio.create_task(recorder.run(snapshot)),
-        ]
+        task = asyncio.create_task(_keep_refreshing(snapshot, settings.refresh_seconds))
         yield
-        for task in tasks:
-            task.cancel()
-        store.close()
+        task.cancel()
         if client:
             await client.close()
 
     app = FastAPI(title="Proxmox Monitor", lifespan=lifespan)
     app.state.snapshot = snapshot
-    app.state.history_store = store
+    app.state.history_source = built_source
     _add_login(app, settings, login or (OidcLogin(settings.oidc) if settings.oidc else None))
     app.add_api_route("/healthz", lambda: {"status": "ok"}, include_in_schema=False)
     app.include_router(auth_router)

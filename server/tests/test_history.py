@@ -2,98 +2,78 @@ import asyncio
 
 from fastapi.testclient import TestClient
 
-from history.point import HistoryPoint, point_of
-from history.recorder import RECORD_INTERVAL_SECONDS, HistoryRecorder
-from history.store import HistoryStore
 from main import create_app
+from proxmox.rrd_history import ProxmoxHistory, merge
 from shared.settings import load_settings
 from sites.demo_source import DemoSource
-from sites.model import Site
+
+GIB = 1024**3
 
 
-def demo_site(is_online: bool = True) -> Site:
-    site = asyncio.run(DemoSource().fetch())[0]
-    return site.model_copy(update={"agent_online": is_online})
-
-
-def point(time: int, cpu: float = 0.5) -> HistoryPoint:
-    return HistoryPoint(time=time, cpu=cpu, memory=0.5, storage=0.2, download_bits_per_second=100,
-                        upload_bits_per_second=50, guests_running=2)
-
-
-class Clock:
+class FakeClient:
     def __init__(self):
-        self.now = 1_000_000.0
+        self.calls: list[str] = []
 
-    def __call__(self):
-        return self.now
+    async def cluster_resources(self):
+        return [
+            {"type": "node", "node": "a", "status": "online"},
+            {"type": "node", "node": "b", "status": "online"},
+            {"type": "node", "node": "c", "status": "offline"},
+            {"type": "storage", "node": "a", "storage": "local-lvm", "status": "available"},
+            {"type": "storage", "node": "a", "storage": "ceph", "shared": 1, "status": "available"},
+            {"type": "storage", "node": "b", "storage": "ceph", "shared": 1, "status": "available"},
+        ]
 
-
-def test_point_summarises_a_site():
-    result = point_of(demo_site(), 123)
-    assert result.time == 123 and result.cpu == 0.2 and result.memory == 0.5
-    assert result.storage == 100 / 500 and result.download_bits_per_second == 1_000_000
-    assert result.guests_running == 1
-
-
-def test_store_returns_points_since_a_moment_in_order():
-    store = HistoryStore(":memory:")
-    for time in (100, 200, 300):
-        store.add("a", point(time))
-    store.add("b", point(150))
-    assert [p.time for p in store.since("a", 150, 400)] == [200, 300]
+    async def rrd_data(self, path: str, timeframe: str):
+        self.calls.append(path)
+        if "storage" in path:
+            return [{"time": 60, "used": 1 * GIB, "total": 4 * GIB}]
+        return [{"time": 60, "cpu": 0.2, "memused": 2 * GIB, "memtotal": 4 * GIB, "netin": 1000, "netout": 500}]
 
 
-def test_store_averages_long_ranges_into_blocks():
-    store = HistoryStore(":memory:")
-    for time in range(0, 6000, 10):
-        store.add("a", point(time, cpu=time / 6000))
-    points = store.since("a", 0, 6000)
-    assert len(points) <= 300 and points[0].time == 0 and points[-1].cpu > points[0].cpu
+def test_merge_joins_nodes_and_storages_per_moment():
+    nodes = [
+        [{"time": 60, "cpu": 0.2, "memused": 2, "memtotal": 4, "netin": 100, "netout": 10}],
+        [{"time": 60, "cpu": 0.4, "memused": 2, "memtotal": 4, "netin": 300, "netout": 30}],
+    ]
+    storages = [[{"time": 60, "used": 1, "total": 4}], [{"time": 60, "used": 3, "total": 4}]]
+    (point,) = merge(nodes, storages)
+    assert round(point.cpu, 2) == 0.3 and point.memory == 0.5 and point.storage == 0.5
+    assert point.download_bits_per_second == 400 * 8 and point.upload_bits_per_second == 40 * 8
 
 
-def test_store_deletes_old_points():
-    store = HistoryStore(":memory:")
-    store.add("a", point(100))
-    store.add("a", point(900))
-    store.delete_before(500)
-    assert [p.time for p in store.since("a", 0, 1000)] == [900]
+def test_merge_skips_moments_without_figures_and_handles_nothing():
+    assert merge([], []) == []
+    rows = [[{"time": 60, "cpu": None, "memtotal": None}, {"time": 120, "cpu": 0.1, "memused": 1, "memtotal": 2}]]
+    assert [point.time for point in merge(rows, [])] == [120]
 
 
-def test_recorder_writes_one_point_per_minute():
-    clock, store = Clock(), HistoryStore(":memory:")
-    recorder = HistoryRecorder(store, keep_days=30, clock=clock)
-    recorder.record([demo_site()])
-    clock.now += RECORD_INTERVAL_SECONDS - 1
-    recorder.record([demo_site()])
-    clock.now += 1
-    recorder.record([demo_site()])
-    assert len(store.since("demo", int(clock.now) - 600, int(clock.now) + 1)) == 2
+def test_history_reads_online_nodes_and_a_shared_storage_once():
+    client = FakeClient()
+    points = asyncio.run(ProxmoxHistory(client, "homelab").history("homelab", "day"))
+    assert sorted(client.calls) == ["/nodes/a", "/nodes/a/storage/ceph", "/nodes/a/storage/local-lvm", "/nodes/b"]
+    assert points[0].memory == 0.5 and points[0].storage == 0.25
 
 
-def test_recorder_skips_a_silent_site():
-    store = HistoryStore(":memory:")
-    HistoryRecorder(store, keep_days=30, clock=Clock()).record([demo_site(is_online=False)])
-    assert store.last_time("demo") is None
+def test_history_is_cached_for_a_short_while():
+    clock, client = [0.0], FakeClient()
+    history = ProxmoxHistory(client, "homelab", lambda: clock[0])
+    asyncio.run(history.history("homelab", "day"))
+    first_round = len(client.calls)
+    asyncio.run(history.history("homelab", "day"))
+    assert len(client.calls) == first_round
+    clock[0] = 31
+    asyncio.run(history.history("homelab", "day"))
+    assert len(client.calls) == 2 * first_round
 
 
-def test_recorder_removes_points_past_the_keep_time():
-    clock, store = Clock(), HistoryStore(":memory:")
-    store.add("demo", point(1))
-    HistoryRecorder(store, keep_days=1, clock=clock).record([])
-    assert store.last_time("demo") is None
+def test_history_does_not_know_another_site():
+    assert asyncio.run(ProxmoxHistory(FakeClient(), "homelab").history("elders", "day")) is None
 
 
-def test_history_route_returns_camel_case_points():
-    app = create_app(load_settings({"HISTORY_DB": ":memory:"}), DemoSource())
-    with TestClient(app) as client:
-        app.state.history_store.add("demo", point(int(__import__("time").time()) - 60))
-        response = client.get("/api/sites/demo/history?hours=24")
-    body = response.json()
-    assert response.status_code == 200 and body["siteId"] == "demo"
-    assert body["points"][0]["downloadBitsPerSecond"] == 100
-
-
-def test_history_route_refuses_an_absurd_range():
-    with TestClient(create_app(load_settings({"HISTORY_DB": ":memory:"}), DemoSource())) as client:
-        assert client.get("/api/sites/demo/history?hours=100000").status_code == 422
+def test_route_returns_the_timeframe_and_refuses_unknown_ones():
+    with TestClient(create_app(load_settings({}), DemoSource())) as client:
+        body = client.get("/api/sites/demo/history?timeframe=week").json()
+        assert body == {"siteId": "demo", "timeframe": "week", "points": []}
+        assert client.get("/api/sites/elders/history").status_code == 404
+        assert client.get("/api/sites/demo/history?timeframe=eeuw").status_code == 422

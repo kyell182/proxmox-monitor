@@ -31,5 +31,11 @@ class ProxmoxClient:
         response.raise_for_status()
         return response.json()["data"]
 
+    async def rrd_data(self, path: str, timeframe: str) -> list[dict]:
+        """Proxmox's own history (what its web interface draws) for a node, storage or guest."""
+        response = await self._http.get(f"{path}/rrddata", params={"timeframe": timeframe})
+        response.raise_for_status()
+        return response.json()["data"]
+
     async def close(self) -> None:
         await self._http.aclose()

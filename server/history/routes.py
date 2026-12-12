@@ -1,25 +1,27 @@
-import time
+from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from auth.dependencies import current_user
 from history.point import HistoryPoint
-from history.store import HistoryStore
+from history.source import HistorySource
 from sites.model import ApiModel
 
-MAX_HOURS = 24 * 30
-SECONDS_PER_HOUR = 3600
+Timeframe = Literal["hour", "day", "week", "month", "year"]
 
 router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 
 
 class SiteHistory(ApiModel):
     site_id: str
+    timeframe: Timeframe
     points: list[HistoryPoint]
 
 
 @router.get("/sites/{site_id}/history", response_model=SiteHistory)
-def site_history(request: Request, site_id: str, hours: int = Query(24, ge=1, le=MAX_HOURS)) -> SiteHistory:
-    store: HistoryStore = request.app.state.history_store
-    end = int(time.time())
-    return SiteHistory(site_id=site_id, points=store.since(site_id, end - hours * SECONDS_PER_HOUR, end))
+async def site_history(request: Request, site_id: str, timeframe: Timeframe = Query("day")) -> SiteHistory:
+    source: HistorySource = request.app.state.history_source
+    points = await source.history(site_id, timeframe)
+    if points is None:
+        raise HTTPException(status_code=404, detail="Onbekende locatie")
+    return SiteHistory(site_id=site_id, timeframe=timeframe, points=points)

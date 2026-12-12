@@ -8,7 +8,7 @@ const SECONDS_PER_HOUR = 3600
 const AREA = { width: 200, height: 36 }
 
 export function Sparkline({ siteId }: { siteId: string }) {
-  const { points } = useHistory(siteId, HOURS)
+  const { points } = useHistory(siteId, 'day')
   if (!points || points.length < 2) return null
   const end = Math.floor(Date.now() / 1000)
   const range = { start: end - HOURS * SECONDS_PER_HOUR, end }

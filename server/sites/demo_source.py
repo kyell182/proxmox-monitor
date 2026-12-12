@@ -1,3 +1,4 @@
+from history.point import HistoryPoint
 from sites.model import ClusterNode, Guest, Site, Storage
 
 GIB = 1024**3
@@ -20,3 +21,6 @@ class DemoSource:
                 guests=[guest],
             )
         ]
+
+    async def history(self, site_id: str, timeframe: str) -> list[HistoryPoint] | None:
+        return [] if site_id == "demo" else None

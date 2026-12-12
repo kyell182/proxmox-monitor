@@ -1,24 +1,21 @@
 import { useState } from 'react'
 import { linePath, niceMax } from './chartGeometry'
+import { TIMEFRAMES } from './history'
 import { METRICS, type Metric } from './metrics'
 import { useHistory } from './useHistory'
 import './history.css'
 
-const RANGES = [
-  { hours: 24, label: '24 uur' },
-  { hours: 168, label: '7 dagen' },
-]
 const SECONDS_PER_HOUR = 3600
 const AREA = { width: 640, height: 180 }
 
-function ChartLines({ metric, points, hours }: { metric: Metric; points: NonNullable<ReturnType<typeof useHistory>['points']>; hours: number }) {
+function ChartLines({ metric, points, timeframe }: { metric: Metric; points: NonNullable<ReturnType<typeof useHistory>['points']>; timeframe: (typeof TIMEFRAMES)[number] }) {
   const end = Math.floor(Date.now() / 1000)
-  const range = { start: end - hours * SECONDS_PER_HOUR, end }
+  const range = { start: end - timeframe.hours * SECONDS_PER_HOUR, end }
   const series = metric.lines.map((line) => points.map((point) => ({ time: point.time, value: line.pick(point) })))
   const max = metric.fixedMax ?? niceMax(series.flat().map((sample) => sample.value))
   return (
     <figure className="history-chart__figure">
-      <svg viewBox={`0 0 ${AREA.width} ${AREA.height}`} role="img" aria-label={`${metric.label}, laatste ${hours} uur`} preserveAspectRatio="none">
+      <svg viewBox={`0 0 ${AREA.width} ${AREA.height}`} role="img" aria-label={`${metric.label}, laatste ${timeframe.label.toLowerCase()}`} preserveAspectRatio="none">
         <line className="history-chart__grid" x1="0" x2={AREA.width} y1={AREA.height / 2} y2={AREA.height / 2} />
         {series.map((samples, index) => (
           <path key={metric.lines[index].label} className={`history-chart__line history-chart__line--${index}`} d={linePath(samples, AREA, range, max)} />
@@ -37,8 +34,8 @@ function ChartLines({ metric, points, hours }: { metric: Metric; points: NonNull
 
 export function HistoryChart({ siteId }: { siteId: string }) {
   const [metric, setMetric] = useState<Metric>(METRICS[0])
-  const [hours, setHours] = useState(RANGES[0].hours)
-  const { points, hasFailed } = useHistory(siteId, hours)
+  const [timeframe, setTimeframe] = useState(TIMEFRAMES[1])
+  const { points, hasFailed } = useHistory(siteId, timeframe.value)
   return (
     <section className="card history-chart" aria-labelledby="history-title">
       <div className="history-chart__head">
@@ -49,12 +46,12 @@ export function HistoryChart({ siteId }: { siteId: string }) {
           ))}
         </div>
         <div className="actions" role="group" aria-label="Periode">
-          {RANGES.map((range) => (
-            <button key={range.hours} className={`small ${range.hours === hours ? 'outline-accent' : ''}`} aria-pressed={range.hours === hours} onClick={() => setHours(range.hours)}>{range.label}</button>
+          {TIMEFRAMES.map((item) => (
+            <button key={item.value} className={`small ${item === timeframe ? 'outline-accent' : ''}`} aria-pressed={item === timeframe} onClick={() => setTimeframe(item)}>{item.label}</button>
           ))}
         </div>
       </div>
-      {points && points.length >= 2 ? <ChartLines metric={metric} points={points} hours={hours} /> : <p className="muted">{hasFailed ? 'Geschiedenis kon niet worden opgehaald.' : 'Nog niet genoeg metingen. Na een paar minuten verschijnt hier het verloop.'}</p>}
+      {points && points.length >= 2 ? <ChartLines metric={metric} points={points} timeframe={timeframe} /> : <p className="muted">{hasFailed ? 'Geschiedenis kon niet worden opgehaald.' : 'Proxmox heeft hier nog geen metingen van.'}</p>}
     </section>
   )
 }

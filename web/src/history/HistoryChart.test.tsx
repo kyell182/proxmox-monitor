@@ -14,7 +14,6 @@ function pointsEndingNow(count: number): HistoryPoint[] {
     storage: 0.3,
     downloadBitsPerSecond: 1_000_000,
     uploadBitsPerSecond: 500_000,
-    guestsRunning: 3,
   }))
 }
 
@@ -26,22 +25,22 @@ describe('HistoryChart', () => {
   it('draws the processor line for the last 24 hours', async () => {
     const loader = vi.fn(async () => pointsEndingNow(10))
     renderChart(loader)
-    expect(await screen.findByRole('img', { name: 'Processor, laatste 24 uur' })).toBeTruthy()
-    expect(loader).toHaveBeenCalledWith('homelab', 24)
+    expect(await screen.findByRole('img', { name: 'Processor, laatste dag' })).toBeTruthy()
+    expect(loader).toHaveBeenCalledWith('homelab', 'day')
   })
 
   it('switches to traffic and to a week', async () => {
     const loader = vi.fn(async () => pointsEndingNow(10))
     renderChart(loader)
     await userEvent.click(await screen.findByRole('button', { name: 'Verkeer' }))
-    await userEvent.click(screen.getByRole('button', { name: '7 dagen' }))
-    expect(await screen.findByRole('img', { name: 'Verkeer, laatste 168 uur' })).toBeTruthy()
-    expect(loader).toHaveBeenCalledWith('homelab', 168)
+    await userEvent.click(screen.getByRole('button', { name: 'Week' }))
+    expect(await screen.findByRole('img', { name: 'Verkeer, laatste week' })).toBeTruthy()
+    expect(loader).toHaveBeenCalledWith('homelab', 'week')
   })
 
   it('explains when there are too few measurements', async () => {
     renderChart(async () => [])
-    expect(await screen.findByText(/Nog niet genoeg metingen/)).toBeTruthy()
+    expect(await screen.findByText(/nog geen metingen/)).toBeTruthy()
   })
 
   it('says so when the history cannot be loaded', async () => {
