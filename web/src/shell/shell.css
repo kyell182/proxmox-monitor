@@ -7,3 +7,15 @@
   background: var(--panel);
   box-shadow: var(--shadow);
 }
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-menu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

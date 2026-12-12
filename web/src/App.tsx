@@ -3,13 +3,23 @@ import { findAttention } from './attention/findAttention'
 import './attention/attention.css'
 import './guests/guests.css'
 import { ConnectionNotice } from './shell/ConnectionNotice'
+import { fetchCurrentUser, goToLogin, logOut, type CurrentUser, type UserLoader } from './shell/currentUser'
 import { ThemeToggle } from './shell/ThemeToggle'
+import { UserMenu } from './shell/UserMenu'
+import { useCurrentUser } from './shell/useCurrentUser'
 import type { Site } from './sites/site'
 import { SiteDetail } from './sites/SiteDetail'
 import { SiteOverview } from './sites/SiteOverview'
 import { openSiteStream, type SiteStreamOpener } from './sites/siteStream'
 import { useSites } from './sites/useSites'
 import './sites/sites.css'
+
+interface AppProps {
+  loadUser?: UserLoader
+  openStream?: SiteStreamOpener
+  onLoginRequired?: () => void
+  onLogOut?: () => void
+}
 
 function Sites({ sites }: { sites: Site[] }) {
   const [openSiteId, setOpenSiteId] = useState<string | null>(null)
@@ -21,16 +31,41 @@ function Sites({ sites }: { sites: Site[] }) {
   return <SiteOverview sites={sites} attention={attention} onOpenSite={setOpenSiteId} />
 }
 
-export function App({ openStream = openSiteStream }: { openStream?: SiteStreamOpener }) {
+function Dashboard({ openStream }: { openStream: SiteStreamOpener }) {
   const { sites, error } = useSites(openStream)
   return (
     <>
-      <header className="app-header">
-        <strong>Proxmox Monitor</strong>
-        <ThemeToggle />
-      </header>
       {error && <ConnectionNotice message={error} hasOldFigures={sites !== null} />}
       {sites ? <Sites sites={sites} /> : !error && <p className="page muted">Gegevens laden…</p>}
+    </>
+  )
+}
+
+function Content({ state, openStream }: { state: ReturnType<typeof useCurrentUser>; openStream: SiteStreamOpener }) {
+  if (state.status === 'ready') return <Dashboard openStream={openStream} />
+  if (state.status === 'error') return <ConnectionNotice message={state.message} hasOldFigures={false} />
+  const message = state.status === 'login-required' ? 'Doorsturen naar inloggen…' : 'Laden…'
+  return <p className="page muted">{message}</p>
+}
+
+function Header({ user, onLogOut }: { user: CurrentUser | null; onLogOut: () => void }) {
+  return (
+    <header className="app-header">
+      <strong>Proxmox Monitor</strong>
+      <span className="app-header__actions">
+        {user && <UserMenu user={user} onLogOut={onLogOut} />}
+        <ThemeToggle />
+      </span>
+    </header>
+  )
+}
+
+export function App({ loadUser = fetchCurrentUser, openStream = openSiteStream, onLoginRequired = goToLogin, onLogOut = logOut }: AppProps) {
+  const state = useCurrentUser(loadUser, onLoginRequired)
+  return (
+    <>
+      <Header user={state.status === 'ready' ? state.user : null} onLogOut={onLogOut} />
+      <Content state={state} openStream={openStream} />
     </>
   )
 }
