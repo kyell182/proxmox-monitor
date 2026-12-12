@@ -1,13 +1,7 @@
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
-from pydantic.alias_generators import to_camel
-
-
-class ApiModel(BaseModel):
-    """Serialised in camelCase so the web page can use the data as it is."""
-
-    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
+from hardware.model import Hardware
+from shared.api_model import ApiModel
 
 
 class Nic(ApiModel):
@@ -74,3 +68,5 @@ class Site(ApiModel):
     guests: list[Guest]
     bridges: list[Bridge] = []
     flows: list[Flow] = []
+    # None until it has been read once, or when the token may not see it.
+    hardware: Hardware | None = None

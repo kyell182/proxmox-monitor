@@ -1,0 +1,25 @@
+/* A second line under the name, over the whole width of the row. */
+.hardware__line {
+  flex-basis: 100%;
+}
+
+.hardware__reasons {
+  color: var(--warn-text);
+  font-weight: 600;
+}
+
+.hardware__disk--bad .hardware__reasons {
+  color: var(--danger);
+}
+
+.hardware__facts {
+  margin: 0;
+}
+
+.hardware__facts dt {
+  min-width: 160px;
+}
+
+.hardware__facts dd {
+  margin: 0;
+}

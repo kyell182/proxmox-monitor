@@ -1,3 +1,5 @@
+import type { Hardware } from '../hardware/hardware'
+
 export type GuestKind = 'vm' | 'container'
 export type GuestStatus = 'running' | 'stopped'
 
@@ -76,4 +78,6 @@ export interface Site {
   guests: Guest[]
   bridges: Bridge[]
   flows: Flow[]
+  /** Missing until the server has read it once. */
+  hardware?: Hardware | null
 }

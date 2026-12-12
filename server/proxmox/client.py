@@ -46,6 +46,36 @@ class ProxmoxClient:
     async def container_interfaces(self, node: str, vmid: int) -> list[dict]:
         return await self._get(f"/nodes/{node}/lxc/{vmid}/interfaces") or []
 
+    async def disks(self, node: str) -> list[dict]:
+        return await self._get(f"/nodes/{node}/disks/list")
+
+    async def disk_smart(self, node: str, device: str) -> dict:
+        return await self._get(f"/nodes/{node}/disks/smart", {"disk": device})
+
+    async def zfs_pools(self, node: str) -> list[dict]:
+        return await self._get(f"/nodes/{node}/disks/zfs")
+
+    async def zfs_pool(self, node: str, name: str) -> dict:
+        return await self._get(f"/nodes/{node}/disks/zfs/{name}")
+
+    async def node_status(self, node: str) -> dict:
+        return await self._get(f"/nodes/{node}/status")
+
+    async def node_services(self, node: str) -> list[dict]:
+        return await self._get(f"/nodes/{node}/services")
+
+    async def node_certificates(self, node: str) -> list[dict]:
+        return await self._get(f"/nodes/{node}/certificates/info")
+
+    async def failed_tasks(self, node: str) -> list[dict]:
+        return await self._get(f"/nodes/{node}/tasks", {"errors": 1, "limit": 20})
+
+    async def backup_jobs(self) -> list[dict]:
+        return await self._get("/cluster/backup")
+
+    async def guests_without_backup(self) -> list[dict]:
+        return await self._get("/cluster/backup-info/not-backed-up")
+
     async def close(self) -> None:
         await self._http.aclose()
 

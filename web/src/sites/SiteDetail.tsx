@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 import type { AttentionItem } from '../attention/attention'
 import { AttentionList } from '../attention/AttentionList'
 import { GuestSection } from '../guests/GuestSection'
+import { HardwareView } from '../hardware/HardwareView'
 import { HistoryChart } from '../history/HistoryChart'
 import { NodeList } from '../nodes/NodeList'
 import { StorageList } from '../storage/StorageList'
@@ -11,11 +12,12 @@ import { summarizeSite } from './summarizeSite'
 // The map library is only downloaded when the map is opened.
 const TrafficMap = lazy(() => import('../map/TrafficMap').then((module) => ({ default: module.TrafficMap })))
 
-type View = 'overview' | 'map'
+type View = 'overview' | 'map' | 'hardware'
 
 const VIEWS: { value: View; label: string }[] = [
   { value: 'overview', label: 'Overzicht' },
   { value: 'map', label: 'Kaart' },
+  { value: 'hardware', label: 'Hardware' },
 ]
 
 interface SiteDetailProps {
@@ -46,11 +48,13 @@ export function SiteDetail({ site, attention, onBack }: SiteDetailProps) {
       <p className="muted">{site.nodes.length} {site.nodes.length === 1 ? 'server' : 'servers'} · {summary.running} aan · {summary.stopped} uit</p>
       <ViewSwitch view={view} onChange={setView} />
       <AttentionList items={attention} showSite={false} />
-      {view === 'map' ? (
+      {view === 'hardware' && <HardwareView hardware={site.hardware} />}
+      {view === 'map' && (
         <Suspense fallback={<p className="muted">Kaart laden…</p>}>
           <TrafficMap site={site} />
         </Suspense>
-      ) : (
+      )}
+      {view === 'overview' && (
         <>
           <HistoryChart siteId={site.id} />
           <NodeList nodes={site.nodes} />

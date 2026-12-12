@@ -4,6 +4,7 @@ const SMALLEST_SHOWN_PERCENT = 1
 const SECONDS_PER_MINUTE = 60
 const MINUTES_PER_HOUR = 60
 const HOURS_PER_DAY = 24
+const DAYS_PER_YEAR = 365
 
 export function formatPercent(fraction: number): string {
   const percent = fraction * 100
@@ -39,6 +40,12 @@ export function formatUptime(seconds: number): string {
   if (hours < HOURS_PER_DAY) return `${hours} uur`
   const days = Math.floor(hours / HOURS_PER_DAY)
   return days === 1 ? '1 dag' : `${days} dagen`
+}
+
+export function formatDuration(hours: number): string {
+  const days = hours / HOURS_PER_DAY
+  if (days < DAYS_PER_YEAR) return formatUptime(hours * SECONDS_PER_MINUTE * MINUTES_PER_HOUR)
+  return `${(days / DAYS_PER_YEAR).toFixed(1).replace('.', ',')} jaar`
 }
 
 export function formatBytes(bytes: number): string {

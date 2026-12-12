@@ -1,6 +1,7 @@
 import type { ClusterNode, Guest, Site, Storage } from '../sites/site'
 import { storageFraction } from '../sites/summarizeSite'
 import type { AttentionItem, AttentionReason, Severity } from './attention'
+import { hardwareFindings, type Finding } from './hardwareItems'
 import { FULL_WARNING_FRACTION } from './limits'
 
 interface Subject {
@@ -32,6 +33,10 @@ function storageItems(site: Site, storage: Storage): AttentionItem[] {
   return fraction >= FULL_WARNING_FRACTION ? [itemFor(site, storage, 'storage_high', 'warning', fraction)] : []
 }
 
+function fromFinding(site: Site, { subject, reason, severity, value, detail }: Finding): AttentionItem {
+  return { ...itemFor(site, subject, reason, severity, value), detail }
+}
+
 function siteItems(site: Site): AttentionItem[] {
   // Figures of a silent site are old, so only the silence itself is worth reporting.
   if (!site.agentOnline) return [itemFor(site, WHOLE_SITE, 'agent_offline', 'error')]
@@ -39,6 +44,7 @@ function siteItems(site: Site): AttentionItem[] {
     ...site.nodes.flatMap((node) => nodeItems(site, node)),
     ...site.storage.flatMap((storage) => storageItems(site, storage)),
     ...site.guests.flatMap((guest) => guestItems(site, guest)),
+    ...(site.hardware ? hardwareFindings(site.hardware).map((finding) => fromFinding(site, finding)) : []),
   ]
 }
 

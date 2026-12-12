@@ -1,3 +1,4 @@
+from hardware.reader import HardwareReader
 from proxmox.client import ProxmoxClient
 from history.point import HistoryPoint
 from proxmox.rates import RateTracker
@@ -17,13 +18,15 @@ class ProxmoxSource:
         self._rates = rates or RateTracker()
         self._history = ProxmoxHistory(client, settings.site_id)
         self._topology = TopologyReader(client)
+        self._hardware = HardwareReader(client)
 
     async def fetch(self) -> list[Site]:
         resources = await self._client.cluster_resources()
         rates = self._rates.update(resources)
         topology = await self._topology.read(resources)
         settings = self._settings
-        return [translate(resources, rates, settings.site_id, settings.site_name, settings.always_on_tag, topology)]
+        site = translate(resources, rates, settings.site_id, settings.site_name, settings.always_on_tag, topology)
+        return [site.model_copy(update={"hardware": self._hardware.latest(resources)})]
 
     async def history(self, site_id: str, timeframe: str) -> list[HistoryPoint] | None:
         return await self._history.history(site_id, timeframe)
