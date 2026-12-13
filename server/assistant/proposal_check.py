@@ -7,8 +7,10 @@ import re
 PROPOSING_PREFIX = "stel_"
 # An answer or question like this can make someone believe that something was prepared or done.
 ABOUT_CHANGES = re.compile(r"voorstel|\b(klaargezet|verwijderd|aangemaakt|afgesloten|herstart|gewijzigd|uitgevoerd)\b", re.IGNORECASE)
-ASKS_FOR_CHANGE = re.compile(r"^\s*(verwijder|maak|sluit|start|stop|zet|geef|herstart|installeer)\b", re.IGNORECASE)
-CORRECTION = ("[Controle van de monitor] Je hebt geen gereedschap om iets voor te stellen aangeroepen, dus er is "
+ASKS_FOR_CHANGE = re.compile(r"^\s*(verwijder|maak|sluit|start|stop|stel|zet|geef|herstart|installeer)\b", re.IGNORECASE)
+# Only the monitor writes this; a model that saw it under an earlier answer may copy it.
+OWN_NOTE = "[Controle van de monitor"
+CORRECTION = (f"{OWN_NOTE}] Je hebt geen gereedschap om iets voor te stellen aangeroepen, dus er is "
               "niets klaargezet. Roep het juiste gereedschap nu aan, of zeg eerlijk dat het niet kan.")
 NOTHING = "Bij dit antwoord is niets klaargezet of uitgevoerd. Onder Voorstellen staat wat er echt gebeurd is."
 
@@ -33,7 +35,7 @@ class ProposalCheck:
 
     def correction(self, question: str, answer: str) -> str | None:
         """What to send back, once, when a change was asked and claimed without even trying."""
-        claimed = ASKS_FOR_CHANGE.search(question) and ABOUT_CHANGES.search(answer)
+        claimed = OWN_NOTE in answer or (ASKS_FOR_CHANGE.search(question) and ABOUT_CHANGES.search(answer))
         if self._tried or self._corrected or not claimed:
             return None
         self._corrected = True

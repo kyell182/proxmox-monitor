@@ -54,6 +54,16 @@ def test_sends_an_empty_claim_back_once(tmp_path):
     assert model.histories[1][-1]["content"].startswith("[Controle van de monitor]")
 
 
+@pytest.mark.parametrize("question, answer", [
+    ("Stel 1 container voor.", "Voorstel ingediend."),
+    ("En nu?", "Klaar. [Controle van de monitor: Dit voorstel wacht op goedkeuring.]"),
+])
+def test_sends_back_a_claim_that_needs_no_order_or_copies_the_monitor(tmp_path, question, answer):
+    model = Model(answer, "Er is niets klaargezet.")
+    checks(tmp_path, model, ask(question))
+    assert model.histories[1][-1]["content"].startswith("[Controle van de monitor]")
+
+
 def test_names_what_was_really_proposed(tmp_path):
     call = ToolCall("1", "stel_containers_voor", '{"besturingssysteem": "debian-13", "aantal": 1, "naam": "web"}')
     noted = checks(tmp_path, Model(call, "Staat klaar."), ask("Maak een container"))
