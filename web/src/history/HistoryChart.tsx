@@ -14,6 +14,7 @@ import { HistoryFigure } from './views/HistoryFigure'
 import { SeparateFigures } from './views/SeparateFigures'
 import { useLayout } from './views/useLayout'
 import './history.css'
+import './controls.css'
 import './period/period.css'
 
 /** The period, its measurements and whether the form for an own period is open. */
@@ -42,7 +43,7 @@ export function HistoryChart({ site, isFixed = false }: { site: Site; isFixed?: 
     setIsChoosing(false)
   }
   return (
-    <section className="card history-chart" aria-labelledby="history-title">
+    <section className={`card history-chart history-chart--${metric.key}`} aria-labelledby="history-title">
       <HistoryHeader metric={metric} onMetric={setMetric} layout={layout} onLayout={setLayout} isFixed={isFixed} preset={preset}
         onPreset={(value) => { setIsChoosing(value === null); if (value) period.choose({ preset: value }) }} />
       {isChoosing && <CustomPeriod initial={shown.range} onChoose={(custom) => { period.choose({ custom }); setIsChoosing(false) }} />}

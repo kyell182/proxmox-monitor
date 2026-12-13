@@ -1,0 +1,88 @@
+.history-chart__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+/* A tile in the colour of its line. */
+.history-stat {
+  display: flex;
+  flex-direction: column;
+  min-width: 250px;
+  padding: 12px 16px 14px;
+  border: 1px solid color-mix(in srgb, var(--series) 40%, var(--line));
+  border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--series) 18%, transparent), transparent 75%);
+  font-size: 14px;
+}
+
+.history-stat__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin: 0 0 6px;
+}
+
+.history-stat__more {
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+/* The figure of now is larger, the others are for comparison. */
+.history-stat__figures {
+  display: flex;
+  gap: 24px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-stat__figures dt {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.history-stat__figures dd {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 36px;
+  white-space: nowrap;
+}
+
+/* An invisible character in the large size keeps the small and large figures on one line. */
+.history-stat__figures dd::before {
+  content: '\200b';
+  font-size: 30px;
+}
+
+.history-stat__figures > :first-child dd {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.history-stat__figures small {
+  font-size: 13px;
+}
+
+.history-stat__bar {
+  height: 6px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--neutral-soft);
+  color: var(--ok);
+}
+
+.history-stat__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}

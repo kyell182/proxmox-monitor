@@ -1,0 +1,35 @@
+/* Each figure has its own colour, on the chosen button and on the first line. */
+.history-chart--memory {
+  --series-1: var(--flow-alt);
+}
+
+.history-chart--storage {
+  --series-1: var(--accent);
+}
+
+/* The choices that belong together sit in one rounded bar. */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--neutral-soft);
+}
+
+.segmented button.small {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-2);
+}
+
+.segmented button.small:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--series-1) 16%, transparent);
+  color: var(--text);
+}
+
+.segmented button.small[aria-pressed='true'] {
+  background: var(--series-1);
+  color: var(--on-accent);
+  box-shadow: 0 4px 14px -6px var(--series-1);
+}

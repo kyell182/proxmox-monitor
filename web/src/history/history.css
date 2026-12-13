@@ -33,37 +33,6 @@
   margin-right: auto;
 }
 
-.history-chart__summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 32px;
-  margin: 14px 0 10px;
-  padding: 0;
-  list-style: none;
-}
-
-.history-stat {
-  display: flex;
-  flex-direction: column;
-  font-size: 14px;
-}
-
-.history-stat__now {
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-
-.history-stat__now small {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.history-stat__more {
-  color: var(--text-2);
-}
-
 .tone--busy {
   color: var(--warn-text);
 }
@@ -124,10 +93,12 @@
   opacity: 0.6;
 }
 
+/* The area under a single line fades away towards the bottom. */
 .history-chart__area {
   fill: var(--series);
-  fill-opacity: 0.12;
+  fill-opacity: 0.38;
   stroke: none;
+  mask-image: linear-gradient(to bottom, #000, transparent);
 }
 
 .history-chart__cursor {
@@ -277,12 +248,24 @@
 .history-chart__small {
   display: flex;
   flex-direction: column;
-  margin: 0 0 8px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--series-1) 12%, transparent), transparent 55%);
 }
 
 /* A small chart is lower and labels only the bottom, the middle and the top. */
 .history-chart__grid-of-small .history-chart__summary {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
+}
+
+/* A small chart is a tile of its own, so its figures need no second one inside it. */
+.history-chart__small .history-stat {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 .history-chart__grid-of-small .history-chart__body {

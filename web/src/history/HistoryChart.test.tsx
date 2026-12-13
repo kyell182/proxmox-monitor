@@ -76,7 +76,8 @@ describe('HistoryChart', () => {
   it('offers waiting for the disk next to the processor total', async () => {
     renderChart(async () => pointsEndingNow(10).map((point) => ({ ...point, ioWait: 0.3 })))
     await userEvent.click(await screen.findByRole('button', { name: 'Wachten op schijf' }))
-    expect(await screen.findByText('gemiddeld 30% · piek 30%')).toBeTruthy()
+    // Now, on average and at its highest.
+    expect(await screen.findAllByText('30%', { selector: 'dd' })).toHaveLength(3)
   })
 
   it('gives every machine a chart of its own, under the total', async () => {

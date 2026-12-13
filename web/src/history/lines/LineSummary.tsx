@@ -3,6 +3,7 @@ import { lineClass, type ChartLine } from '../chart/chartLine'
 import { summarize, type SeriesStats } from '../chart/chartStats'
 import type { Metric } from '../metrics'
 import { loadTone } from './loadTone'
+import './summary.css'
 
 interface LineSummaryProps {
   lines: ChartLine[]
@@ -18,15 +19,38 @@ function about(line: ChartLine, latest: number, format: Metric['format']): strin
   return [line.units, amount, ownShare].filter(Boolean).join(' · ')
 }
 
+function Figure({ label, value, tone }: { label: string; value: string; tone?: ReturnType<typeof loadTone> }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd className={tone?.className}>
+        {value} {tone?.word && <small>{tone.word}</small>}
+      </dd>
+    </div>
+  )
+}
+
+/** How full or busy it is now, green, amber or red. The figure next to it says the same in words. */
+function LoadBar({ fraction, tone }: { fraction: number; tone: string }) {
+  return (
+    <div className="history-stat__bar" aria-hidden="true">
+      <span className={tone} style={{ width: `${Math.min(fraction, 1) * 100}%` }} />
+    </div>
+  )
+}
+
+/** Now, on average and at its highest, side by side under their own labels. */
 function Figures({ line, stats, metric }: { line: ChartLine; stats: SeriesStats; metric: Metric }) {
-  const tone = loadTone(metric, stats.latest / (line.share ?? 1))
+  const own = stats.latest / (line.share ?? 1)
+  const tone = loadTone(metric, own)
   return (
     <>
-      <span className={`history-stat__now ${tone.className}`}>
-        <small>nu</small> {metric.format(stats.latest)} {tone.word && <small>{tone.word}</small>}
-      </span>
-      <span className="history-stat__more">gemiddeld {metric.format(stats.average)} · piek {metric.format(stats.peak)}</span>
-      <span className="history-stat__more">{about(line, stats.latest, metric.format)}</span>
+      <dl className="history-stat__figures">
+        <Figure label="Nu" value={metric.format(stats.latest)} tone={tone} />
+        <Figure label="Gemiddeld" value={metric.format(stats.average)} />
+        <Figure label="Piek" value={metric.format(stats.peak)} />
+      </dl>
+      {metric.isLoad && <LoadBar fraction={own} tone={tone.className} />}
     </>
   )
 }
@@ -41,8 +65,11 @@ export function LineSummary({ lines, metric, isLoading }: LineSummaryProps) {
       {lines.map((line) => {
         const stats = summarize(line.samples)
         return (
-          <li key={line.key} className="history-stat">
-            <strong className={lineClass('history-chart__key', line)}>{line.name}</strong>
+          <li key={line.key} className={lineClass('history-stat', line)}>
+            <p className="history-stat__head">
+              <strong className={lineClass('history-chart__key', line)}>{line.name}</strong>
+              {stats && <span className="history-stat__more">{about(line, stats.latest, metric.format)}</span>}
+            </p>
             {stats ? <Figures line={line} stats={stats} metric={metric} /> : <span className="history-stat__more">{emptyText(isLoading)}</span>}
           </li>
         )

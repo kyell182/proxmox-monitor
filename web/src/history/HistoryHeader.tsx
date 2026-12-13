@@ -16,9 +16,9 @@ interface SwitchProps<Value> {
 
 function Switch<Value>({ name, options, chosen, onChoose }: SwitchProps<Value>) {
   return (
-    <div className="actions" role="group" aria-label={name}>
+    <div className="segmented" role="group" aria-label={name}>
       {options.map(({ value, label }) => (
-        <button key={label} type="button" className={`small ${value === chosen ? 'outline-accent' : ''}`} aria-pressed={value === chosen} onClick={() => onChoose(value)}>{label}</button>
+        <button key={label} type="button" className="small" aria-pressed={value === chosen} onClick={() => onChoose(value)}>{label}</button>
       ))}
     </div>
   )
