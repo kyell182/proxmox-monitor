@@ -1,30 +1,96 @@
+/* Each kind of tag has its own colour; the rows are panes of glass, like the lines of the history. */
+.info-group {
+  --group: var(--neutral-line);
+  margin-top: 20px;
+}
+
+.info-group--alerts {
+  --group: var(--series-1);
+}
+
+.info-group--backup {
+  --group: var(--series-3);
+}
+
+.info-group--upkeep {
+  --group: var(--series-4);
+}
+
+.info-group--ai {
+  --group: var(--series-5);
+}
+
+.info-group h3 {
+  color: color-mix(in srgb, var(--group) 75%, var(--text));
+}
+
 .info-tags {
-  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 
-.info-tags li,
-.info-facts > div {
+.info-tags li {
   display: grid;
-  grid-template-columns: minmax(150px, 190px) 2fr 1fr;
-  gap: 4px 20px;
-  padding: 10px 0;
-  border-top: 1px solid var(--line);
+  grid-template-columns: minmax(170px, 210px) 2fr 1.4fr;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-left: 3px solid color-mix(in srgb, var(--group) 45%, transparent);
+  border-radius: 12px;
 }
 
-.info-facts > div {
-  grid-template-columns: minmax(150px, 190px) 1fr;
+.info-tags li.info-tags--used {
+  border-color: color-mix(in srgb, var(--group) 45%, transparent);
+  border-left-color: var(--group);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 6%, transparent), transparent 55%),
+    linear-gradient(90deg, color-mix(in srgb, var(--group) 24%, transparent), color-mix(in srgb, var(--group) 6%, transparent));
 }
 
-/* Tags in use stand out, the others step back without becoming unreadable. */
+.info-tags__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .info-tags--used code {
-  color: var(--accent);
   font-weight: 600;
 }
 
-.info-tags--unused {
-  opacity: 0.45;
+/* Unused tags step back without becoming unreadable. */
+.info-tags--unused > * {
+  opacity: 0.5;
+}
+
+.info-tags__count,
+.info-machine {
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--group) 55%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--group) 18%, transparent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.info-machines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+
+.info-facts > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 190px) 1fr;
+  gap: 4px 20px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
 }
 
 .info-facts dt {
@@ -35,12 +101,7 @@
   margin: 0;
 }
 
-.info-tags__machines {
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .info-tags li,
   .info-facts > div {
     grid-template-columns: 1fr;
