@@ -10,9 +10,11 @@ export interface HistoryState {
   hasFailed: boolean
 }
 
+const NOTHING: HistoryState = { points: null, hasFailed: false }
+
 export function useHistory(siteId: string, timeframe: Timeframe): HistoryState {
   const load = useHistoryLoader()
-  const [state, setState] = useState<HistoryState>({ points: null, hasFailed: false })
+  const [state, setState] = useState({ ...NOTHING, siteId })
 
   useEffect(() => {
     let isCancelled = false
@@ -20,13 +22,14 @@ export function useHistory(siteId: string, timeframe: Timeframe): HistoryState {
     async function refresh() {
       try {
         const points = await load(siteId, timeframe)
-        if (!isCancelled) setState({ points, hasFailed: false })
+        if (!isCancelled) setState({ siteId, points, hasFailed: false })
       } catch {
-        if (!isCancelled) setState((previous) => ({ points: previous.points, hasFailed: true }))
+        if (!isCancelled) setState((previous) => ({ ...previous, hasFailed: true }))
       }
     }
 
-    setState({ points: null, hasFailed: false })
+    // Another period keeps the old points until the new ones are in; another site starts empty.
+    setState((previous) => (previous.siteId === siteId ? { ...previous, hasFailed: false } : { ...NOTHING, siteId }))
     refresh()
     const timer = setInterval(refresh, REFRESH_MILLISECONDS)
     return () => {
@@ -35,5 +38,5 @@ export function useHistory(siteId: string, timeframe: Timeframe): HistoryState {
     }
   }, [load, siteId, timeframe])
 
-  return state
+  return state.siteId === siteId ? state : NOTHING
 }

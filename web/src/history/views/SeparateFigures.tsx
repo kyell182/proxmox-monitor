@@ -5,7 +5,8 @@ import { compareRow, nextSorting, sortRows, type Sorting } from '../compare/comp
 import { CompareTable } from '../compare/CompareTable'
 import type { HistoryFigureProps } from './HistoryFigure'
 import { buildLines } from '../lines/buildLines'
-import { busiestFirst, CROWD, matching } from '../lines/pick/crowd'
+import { CROWD, matching } from '../lines/pick/crowd'
+import { useSteadyOrder } from '../lines/pick/useSteadyOrder'
 import { DownloadButton } from '../export/DownloadButton'
 import { LineSummary } from '../lines/summary/LineSummary'
 import { SearchField } from '../lines/pick/SearchField'
@@ -41,7 +42,7 @@ export function SeparateFigures({ site, metric, shown, totals }: HistoryFigurePr
   const [sorting, setSorting] = useState<Sorting>({ column: 'average', isReversed: false })
   const subjects = buildSubjects(site, metric, totals)
   // Every chart is one question to Proxmox, so a big location shows them a handful at a time, the busiest first.
-  const all = busiestFirst(partsOf(subjects, site.nodes.length), site, metric.key)
+  const all = useSteadyOrder(partsOf(subjects, site.nodes.length), site, metric.key)
   const parts = matching(all, query)
   const visible = parts.slice(0, shownCount)
   const { lines, isLoading, hasFailed } = useLines(site.id, shown.timeframe, visible.map((part) => part.id))

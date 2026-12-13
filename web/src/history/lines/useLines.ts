@@ -9,6 +9,7 @@ const RETRY_MILLISECONDS = 3_000
 const RETRIES = 8
 
 interface Answer {
+  site: string
   request: string
   lines: Record<string, LinePoint[]>
   hasFailed: boolean
@@ -26,8 +27,9 @@ export interface LinesState {
 /** The history of the chosen servers, guests and storages; nothing is asked when none is chosen. */
 export function useLines(siteId: string, timeframe: Timeframe, subjects: string[]): LinesState {
   const load = useLinesLoader()
-  const request = JSON.stringify([siteId, timeframe, subjects])
-  const [answer, setAnswer] = useState<Answer>({ request: '', lines: {}, hasFailed: false, isWaiting: false })
+  // Sorted: the same lines in another order is not another question.
+  const request = JSON.stringify([siteId, timeframe, [...subjects].sort()])
+  const [answer, setAnswer] = useState<Answer>({ site: '', request: '', lines: {}, hasFailed: false, isWaiting: false })
 
   useEffect(() => {
     const [site, frame, asked] = JSON.parse(request) as [string, Timeframe, string[]]
@@ -46,9 +48,11 @@ export function useLines(siteId: string, timeframe: Timeframe, subjects: string[
           retries -= 1
           retry = setTimeout(refresh, RETRY_MILLISECONDS)
         }
-        setAnswer({ request, lines, hasFailed: false, isWaiting })
+        setAnswer({ site, request, lines, hasFailed: false, isWaiting })
       } catch {
-        if (!isCancelled) setAnswer({ request, lines: {}, hasFailed: true, isWaiting: false })
+        // What was already there stays on screen.
+        const kept = (previous: Answer) => (previous.site === site ? previous.lines : {})
+        if (!isCancelled) setAnswer((previous) => ({ site, request, lines: kept(previous), hasFailed: true, isWaiting: false }))
       }
     }
 
@@ -63,7 +67,8 @@ export function useLines(siteId: string, timeframe: Timeframe, subjects: string[
 
   const isCurrent = answer.request === request
   return {
-    lines: isCurrent ? answer.lines : {},
+    // Until the new answer is in, the previous one stays, or the page would jump.
+    lines: answer.site === siteId ? answer.lines : {},
     isLoading: subjects.length > 0 && (!isCurrent || answer.isWaiting),
     hasFailed: isCurrent && answer.hasFailed,
   }

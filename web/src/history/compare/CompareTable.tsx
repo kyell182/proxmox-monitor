@@ -1,7 +1,8 @@
 import type { SeriesStats } from '../chart/chartStats'
 import { loadTone } from '../lines/summary/loadTone'
 import type { Metric } from '../metrics'
-import type { CompareRow, SortColumn, Sorting } from './compareRows'
+import type { CompareRow, SortColumn, SortDirection, Sorting } from './compareRows'
+import { SortIcon } from './SortIcon'
 
 const COLUMNS: { value: SortColumn; label: string }[] = [
   { value: 'name', label: 'Naam' },
@@ -31,7 +32,7 @@ function Cell({ row, column, metric }: { row: CompareRow; column: keyof SeriesSt
 }
 
 /** Which way the column that sorts the table runs. */
-function directionOf(column: SortColumn, { isReversed }: Sorting): 'ascending' | 'descending' {
+function directionOf(column: SortColumn, { isReversed }: Sorting): SortDirection {
   return (column === 'name') === isReversed ? 'descending' : 'ascending'
 }
 
@@ -47,7 +48,7 @@ export function CompareTable({ rows, metric, sorting, onSort }: CompareTableProp
               return (
                 <th key={value} aria-sort={direction}>
                   <button type="button" className="quiet small" title="Sorteren; nog eens klikken draait de volgorde om" onClick={() => onSort(value)}>
-                    {label}{direction && (direction === 'ascending' ? ' ▲' : ' ▼')}
+                    {label}<SortIcon direction={direction} />
                   </button>
                 </th>
               )

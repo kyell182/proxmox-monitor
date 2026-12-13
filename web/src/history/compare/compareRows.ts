@@ -1,6 +1,8 @@
 import type { ChartLine } from '../chart/chartLine'
 import { summarize, type SeriesStats } from '../chart/chartStats'
 
+export type SortDirection = 'ascending' | 'descending'
+
 export type SortColumn = 'name' | 'latest' | 'average' | 'peak'
 
 export interface CompareRow {

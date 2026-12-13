@@ -47,8 +47,26 @@
 }
 
 .compare-table th button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 0;
   text-transform: inherit;
+}
+
+.sort-icon {
+  width: 9px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.sort-icon path {
+  opacity: 0.3;
+}
+
+.sort-icon path.sort-icon__on {
+  fill: var(--accent);
+  opacity: 1;
 }
 
 .compare-table__value {
