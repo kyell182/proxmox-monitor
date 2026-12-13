@@ -77,3 +77,12 @@ def test_route_returns_the_timeframe_and_refuses_unknown_ones():
         assert body == {"siteId": "demo", "timeframe": "week", "points": []}
         assert client.get("/api/sites/elders/history").status_code == 404
         assert client.get("/api/sites/demo/history?timeframe=eeuw").status_code == 422
+
+
+def test_a_program_reads_the_graphs_with_the_read_key_only():
+    env = {"OIDC_ISSUER": "https://auth.example/o/x/", "OIDC_CLIENT_ID": "id", "OIDC_CLIENT_SECRET": "secret",
+           "SESSION_SECRET": "s" * 32, "PUBLIC_URL": "https://monitor.example", "READ_KEY": "k" * 40}
+    with TestClient(create_app(load_settings(env), DemoSource())) as client:
+        for path in ("/api/sites/demo/history", "/api/sites/demo/history/lines?subject=lxc/100"):
+            assert client.get(path).status_code == 401
+            assert client.get(path, headers={"Authorization": f"Bearer {'k' * 40}"}).status_code == 200

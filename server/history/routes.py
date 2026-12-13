@@ -2,7 +2,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from auth.dependencies import current_user
+from auth.dependencies import require_reader
 from history.point import HistoryPoint, LinePoint
 from history.source import HistorySource
 from sites.model import ApiModel
@@ -11,7 +11,8 @@ Timeframe = Literal["hour", "day", "week", "month", "year"]
 
 MAX_LINES = 8
 
-router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
+# Only reading, so a program with the read key may too.
+router = APIRouter(prefix="/api", dependencies=[Depends(require_reader)])
 
 
 class SiteHistory(ApiModel):

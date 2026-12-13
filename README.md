@@ -252,6 +252,7 @@ npm run dev          # http://localhost:5174
 | [docs/beheerder.md](docs/beheerder.md) | De beheerder van een bestaande Traefik en Authentik |
 | [docs/agent.md](docs/agent.md) | Een locatie in een ander netwerk koppelen, en de teller voor wie met wie praat |
 | [docs/mcp.md](docs/mcp.md) | Claude vragen laten beantwoorden over de locaties (MCP) |
+| [docs/api.md](docs/api.md) | De adressen voor andere programma's, zoals n8n |
 | [docs/assistent.md](docs/assistent.md) | De knop Assistent, met een eigen AI-model |
 | [docs/opdrachten.md](docs/opdrachten.md) | Machines laten aanmaken of beheren: de AI stelt voor, een beheerder keurt goed |
 | [docs/voorstel-oefeningen.md](docs/voorstel-oefeningen.md) | Voorstel: oefeningen klaarzetten met AI, altijd met toestemming |

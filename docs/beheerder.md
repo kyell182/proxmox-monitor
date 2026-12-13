@@ -152,7 +152,7 @@ verschijnt er geen melding als ze uit staan, tenzij een meldregel elke VM volgt 
   - `/api/agent/*`: een token per locatie, dat alleen voor die ene locatie kan melden. Je trekt het in door zijn
     regel te verwijderen.
   - `/api/screen`: het token in de link van een tv-scherm, alleen kijken.
-  - `/mcp` en `/api/sites`: de `READ_KEY`, alleen als die ingesteld is (zie [mcp.md](mcp.md)).
+  - `/mcp`, `/api/sites` en de grafieken eronder: de `READ_KEY`, alleen als die ingesteld is (zie [mcp.md](mcp.md)).
 - De sessie zit in een ondertekende cookie (HttpOnly, SameSite=Lax, Secure bij https, 8 uur).
 - Het token om uit te lezen kan niets wijzigen. Alleen met [AI-opdrachten](opdrachten.md) kan de monitor iets
   veranderen, en pas na goedkeuring door een beheerder.
