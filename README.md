@@ -88,7 +88,8 @@ elkaar praten; daarvoor is de optionele [teller](docs/agent.md) op de Proxmox-ho
 - Kies een uur, dag, week, maand, jaar of een **eigen periode**. Slepen in een grafiek zoomt in; dubbelklikken
   of **Uitzoomen** toont een langere periode.
 - Onder Processor kan **Wachten op schijf** erbij, onder Geheugen **Swap**.
-- Bij veel machines staat de drukste vooraan en is er een zoekveld.
+- Je kiest zelf hoeveel lijnen je aanzet, elk in een eigen kleur. Bij veel machines vink je ze aan in een lijst met
+  zoekveld, en boven 8 lijnen staan de cijfers in een tabel. Bij **Apart** staat de drukste vooraan.
 - **Download als CSV** geeft de cijfers voor een rekenblad.
 
 ### Hardware

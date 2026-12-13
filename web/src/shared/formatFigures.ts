@@ -24,7 +24,7 @@ export function formatRate(bitsPerSecond: number): string {
   if (bitsPerSecond < BITS_PER_KILOBIT) return `${Math.round(bitsPerSecond)} bps`
   const kilobits = bitsPerSecond / BITS_PER_KILOBIT
   if (kilobits < KILOBITS_PER_MEGABIT) return `${Math.round(kilobits)} kbps`
-  return `${(kilobits / KILOBITS_PER_MEGABIT).toFixed(1)} Mbps`
+  return `${(kilobits / KILOBITS_PER_MEGABIT).toFixed(1).replace('.', ',')} Mbps`
 }
 
 /** In bits per second; download is what comes in. */

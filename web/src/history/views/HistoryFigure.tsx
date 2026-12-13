@@ -3,12 +3,11 @@ import { Plot, scaleMax } from '../chart/Plot'
 import { DownloadButton } from '../export/DownloadButton'
 import type { HistoryPoint } from '../history'
 import { buildLines } from '../lines/buildLines'
-import { busiestFirst } from '../lines/crowd'
-import { LineSummary } from '../lines/LineSummary'
-import { LineToggles } from '../lines/LineToggles'
+import { LineSummary } from '../lines/summary/LineSummary'
+import { LineToggles } from '../lines/pick/LineToggles'
 import { buildSubjects, EXTRA, TOTAL } from '../lines/subjects'
 import { useLines } from '../lines/useLines'
-import { useSelection } from '../lines/useSelection'
+import { useSelection } from '../lines/pick/useSelection'
 import type { Metric } from '../metrics'
 import { linesWithin, type Shown } from '../period/period'
 
@@ -25,13 +24,13 @@ export interface HistoryFigureProps {
 /** One chart with the chosen lines together. */
 export function HistoryFigure({ site, metric, shown, totals, isFixed }: HistoryFigureProps) {
   const subjects = buildSubjects(site, metric, totals)
-  const { slots, toggle } = useSelection(`${site.id}:${metric.key}`, subjects.map((subject) => subject.id), isFixed)
+  const { slots, toggle, setMany } = useSelection(`${site.id}:${metric.key}`, subjects.map((subject) => subject.id), isFixed)
   const asked = slots.filter((id): id is string => id !== null && id !== TOTAL && id !== EXTRA)
   const { lines, isLoading, hasFailed } = useLines(site.id, shown.timeframe, asked)
   const drawn = buildLines(slots, subjects, metric, { totals, lines: linesWithin(lines, shown.range) }, true)
   return (
     <>
-      {!isFixed && <LineToggles subjects={busiestFirst(subjects, site, metric.key)} slots={slots} onToggle={toggle} />}
+      {!isFixed && <LineToggles subjects={subjects} slots={slots} onToggle={toggle} onSetMany={setMany} />}
       {hasFailed && <p className="muted">De lijnen per server of machine konden niet worden opgehaald.</p>}
       <LineSummary lines={drawn} metric={metric} isLoading={isLoading} />
       {metric.note && <p className="muted history-chart__note">{metric.note}</p>}

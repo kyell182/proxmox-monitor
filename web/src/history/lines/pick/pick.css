@@ -1,0 +1,51 @@
+.line-picker {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+}
+
+.line-picker > summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.line-picker__list {
+  max-height: 320px;
+  margin: 8px 0 12px;
+  overflow-y: auto;
+}
+
+.line-picker__section header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.line-picker__section ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 2px 12px;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.line-picker__section label {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  overflow-wrap: anywhere;
+}
+
+/* A small box in front of the name, not a field of the full width. */
+.line-picker__section input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}

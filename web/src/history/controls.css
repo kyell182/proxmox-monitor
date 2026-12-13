@@ -1,10 +1,13 @@
 /* Each figure has its own colour, on the chosen button and on the first line. */
+/* The colour that moves aside takes blue, so that no two lines look alike. */
 .history-chart--memory {
   --series-1: var(--flow-alt);
+  --series-7: var(--series-blue);
 }
 
 .history-chart--storage {
   --series-1: var(--accent);
+  --series-3: var(--series-blue);
 }
 
 /* The choices that belong together sit in one rounded bar. */

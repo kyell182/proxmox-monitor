@@ -1,5 +1,5 @@
-import { meterTone, type MeterTone } from '../../guests/meterTone'
-import type { Metric } from '../metrics'
+import { meterTone, type MeterTone } from '../../../guests/meterTone'
+import type { Metric } from '../../metrics'
 
 const WORDS: Record<MeterTone, string> = { ok: '', busy: 'hoog', full: 'zeer hoog' }
 

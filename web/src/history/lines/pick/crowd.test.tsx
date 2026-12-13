@@ -1,11 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
-import type { Guest, Site } from '../../sites/site'
+import { describe, expect, it, vi } from 'vitest'
+import type { Guest, Site } from '../../../sites/site'
 import { busiestFirst, matching } from './crowd'
 import { LineToggles } from './LineToggles'
 import { DEFAULT_SLOTS } from './selection'
-import type { Subject } from './subjects'
+import type { Subject } from '../subjects'
 
 const subjects: Subject[] = Array.from({ length: 40 }, (_, index) => ({ id: `lxc/${index}`, label: `vm-${index}`, group: 'guest' }))
 
@@ -17,16 +17,27 @@ describe('a location with many machines', () => {
     expect(busiestFirst(subjects.slice(0, 3), site, 'cpu').map((subject) => subject.id)).toEqual(['lxc/2', 'lxc/0', 'lxc/1'])
   })
 
+  it('keeps the switches in place when the busiest changes', () => {
+    const named = (label: string): Subject => ({ id: label, label, group: 'guest' })
+    render(<LineToggles subjects={[named('web'), named('db')]} slots={DEFAULT_SLOTS} onToggle={vi.fn()} onSetMany={vi.fn()} />)
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['db', 'web'])
+  })
+
   it('searches by name without caring about capitals', () => {
     expect(matching(subjects, ' VM-3').map((subject) => subject.label)).toContain('vm-31')
     expect(matching(subjects, '')).toHaveLength(40)
   })
 
-  it('shows a handful of switches and finds the rest by searching', async () => {
-    render(<LineToggles subjects={subjects} slots={DEFAULT_SLOTS} onToggle={() => undefined} />)
-    expect(screen.getAllByRole('button')).toHaveLength(12)
-    expect(screen.getByText('en nog 28')).toBeTruthy()
+  it('offers a list to tick instead of forty switches', async () => {
+    const onToggle = vi.fn()
+    const onSetMany = vi.fn()
+    render(<LineToggles subjects={subjects} slots={DEFAULT_SLOTS} onToggle={onToggle} onSetMany={onSetMany} />)
+    await userEvent.click(screen.getByText('Lijnen kiezen (0 van 40 aan)'))
+    expect(screen.getAllByRole('checkbox')).toHaveLength(40)
     await userEvent.type(screen.getByRole('searchbox'), 'vm-39')
-    expect(screen.getByRole('button', { name: 'vm-39' })).toBeTruthy()
+    await userEvent.click(screen.getByRole('checkbox', { name: 'vm-39' }))
+    expect(onToggle).toHaveBeenCalledWith('lxc/39')
+    await userEvent.click(screen.getByRole('button', { name: 'alles aan' }))
+    expect(onSetMany).toHaveBeenCalledWith(['lxc/39'], true)
   })
 })

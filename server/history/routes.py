@@ -9,7 +9,7 @@ from sites.model import ApiModel
 
 Timeframe = Literal["hour", "day", "week", "month", "year"]
 
-MAX_LINES = 6
+MAX_LINES = 8
 
 router = APIRouter(prefix="/api", dependencies=[Depends(current_user)])
 

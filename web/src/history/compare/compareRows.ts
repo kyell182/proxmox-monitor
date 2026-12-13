@@ -35,7 +35,9 @@ export function sortRows(rows: CompareRow[], { column, isReversed }: Sorting): C
   const direction = isReversed ? -1 : 1
   return [...rows].sort((first, second) => {
     if (isMeasured(first) !== isMeasured(second)) return isMeasured(first) ? -1 : 1
-    const order = column === 'name' ? first.name.localeCompare(second.name) : weight(second, column) - weight(first, column)
+    const byName = first.name.localeCompare(second.name)
+    // Equal figures go by name, or they would swap places at every new measurement.
+    const order = column === 'name' ? byName : weight(second, column) - weight(first, column) || byName
     return order * direction
   })
 }

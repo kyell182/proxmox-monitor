@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { zoomOut, zoomRange } from '../period/period'
 import { areaPath, GRID_FRACTIONS, linePath, type ChartRange } from './chartGeometry'
-import { lineClass, type ChartLine } from './chartLine'
+import { lineClass, seriesStyle, type ChartLine } from './chartLine'
 import { useChartSync } from './ChartSync'
 import { nearestSample } from './chartStats'
 import { formatMoment } from './chartTicks'
@@ -24,13 +24,19 @@ interface TooltipProps {
   format: (value: number) => string
 }
 
+/** More than this would not fit beside the chart. */
+const TOOLTIP_LINES = 10
+
 function Tooltip({ lines, time, fraction, format }: TooltipProps) {
+  const measured = lines.filter((line) => line.samples.length > 0).map((line) => ({ line, value: nearestSample(line.samples, time).value }))
+  const shown = measured.length > TOOLTIP_LINES ? [...measured].sort((first, second) => second.value - first.value).slice(0, TOOLTIP_LINES) : measured
   return (
     <div className="history-chart__tooltip" style={{ left: `${fraction * 100}%` }} data-flip={fraction > 0.7}>
       <strong>{formatMoment(time)}</strong>
-      {lines.filter((line) => line.samples.length > 0).map((line) => (
-        <span key={line.key} className={lineClass('history-chart__key', line)}>{line.name}: {format(nearestSample(line.samples, time).value)}</span>
+      {shown.map(({ line, value }) => (
+        <span key={line.key} className={lineClass('history-chart__key', line)} style={seriesStyle(line.slot)}>{line.name}: {format(value)}</span>
       ))}
+      {measured.length > shown.length && <span className="muted">en nog {measured.length - shown.length}</span>}
     </div>
   )
 }
@@ -87,7 +93,7 @@ export function ChartPlot({ lines, range, max, format, label }: ChartPlotProps) 
       <svg viewBox={`0 0 ${AREA.width} ${AREA.height}`} role="img" aria-label={label} preserveAspectRatio="none">
         <Grid />
         {lines.map((line) => (
-          <g key={line.key}>
+          <g key={line.key} style={seriesStyle(line.slot)}>
             {lines.length === 1 && <path className={lineClass('history-chart__area', line)} d={areaPath(line.samples, AREA, range, max)} />}
             <path className={lineClass('history-chart__line', line)} d={linePath(line.samples, AREA, range, max)} />
           </g>

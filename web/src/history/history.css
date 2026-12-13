@@ -228,6 +228,14 @@
   --series: var(--series-6);
 }
 
+.series-6 {
+  --series: var(--series-7);
+}
+
+.series-7 {
+  --series: var(--series-8);
+}
+
 /* The charts follow the width of their own card, not of the window. */
 .history-chart {
   container-type: inline-size;
@@ -309,4 +317,13 @@
   align-items: center;
   gap: 8px 16px;
   margin-bottom: 8px;
+}
+
+/* "40,0 Mbps" needs more room beside a small chart than "100%". */
+.history-chart--traffic .history-chart__grid-of-small .history-chart__body {
+  grid-template-columns: 72px 1fr;
+}
+
+.history-chart--traffic .history-chart__grid-of-small .history-chart__xaxis {
+  margin-left: 80px;
 }

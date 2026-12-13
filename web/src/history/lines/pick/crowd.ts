@@ -1,8 +1,8 @@
-import type { Guest, Site } from '../../sites/site'
-import type { MetricKey } from '../metrics'
-import type { Subject } from './subjects'
+import type { Guest, Site } from '../../../sites/site'
+import type { MetricKey } from '../../metrics'
+import type { Subject } from '../subjects'
 
-/** Up to this many everything is simply shown; above it there is a search field and a selection. */
+/** Up to this many everything is simply shown; above it there is a list to choose from, or a handful of charts at a time. */
 export const CROWD = 12
 
 const GUEST_VALUES: Record<MetricKey, (guest: Guest) => number> = {

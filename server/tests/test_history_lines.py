@@ -60,5 +60,5 @@ def test_route_refuses_too_many_lines_and_unknown_sites():
     with TestClient(create_app(load_settings({}), DemoSource())) as client:
         assert client.get("/api/sites/demo/history/lines?subject=node/pve1").json()["lines"] == {}
         assert client.get("/api/sites/elders/history/lines?subject=node/pve1").status_code == 404
-        many = "&".join(f"subject=lxc/{number}" for number in range(7))
+        many = "&".join(f"subject=lxc/{number}" for number in range(9))
         assert client.get(f"/api/sites/demo/history/lines?{many}").status_code == 422

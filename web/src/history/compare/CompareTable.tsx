@@ -1,5 +1,5 @@
 import type { SeriesStats } from '../chart/chartStats'
-import { loadTone } from '../lines/loadTone'
+import { loadTone } from '../lines/summary/loadTone'
 import type { Metric } from '../metrics'
 import type { CompareRow, SortColumn, Sorting } from './compareRows'
 
