@@ -1,3 +1,5 @@
+import { breakUp } from './breakUp'
+
 /** The little markup the model is asked to use, turned into blocks. Anything else stays plain text. */
 export type Level = 'error' | 'warning' | 'ok'
 
@@ -36,7 +38,7 @@ function addListItem(blocks: Block[], line: Line): void {
 
 export function parseAnswer(answer: string): Block[] {
   const blocks: Block[] = []
-  for (const raw of answer.split('\n')) {
+  for (const raw of answer.split('\n').flatMap(breakUp)) {
     const text = raw.trim()
     if (!text) continue
     const title = TITLE.exec(text)
