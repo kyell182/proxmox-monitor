@@ -68,6 +68,27 @@ class Nothing:
         return []
 
 
+class Agent(History):
+    """Sends the lines of a machine only after they were asked for."""
+
+    def __init__(self) -> None:
+        self.arrived = False
+
+    async def lines(self, site_id, timeframe, subjects):
+        return await super().lines(site_id, timeframe, subjects) if self.arrived else {}
+
+
+def test_waits_for_the_lines_of_a_location_with_an_agent():
+    agent, waited = Agent(), []
+
+    async def pause(seconds):
+        waited.append(seconds)
+        agent.arrived = True
+
+    answer = asyncio.run(Trends(agent, pause).ranking([SITE]))
+    assert [row["naam"] for row in answer["drukste"]] == ["druk", "rustig"] and len(waited) == 1
+
+
 def test_the_assistant_hears_why_instead_of_failing():
     toolbox = Toolbox(Nothing(), trends=Trends(History()))
     assert "verloop" in [tool["function"]["name"] for tool in toolbox.definitions]

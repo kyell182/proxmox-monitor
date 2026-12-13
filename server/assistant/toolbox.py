@@ -25,7 +25,7 @@ def _tool(name: str, description: str, properties: dict) -> dict:
 DEFINITIONS = [
     _tool("locaties", "Alle locaties met servers, opslag, aantal VM's en containers en aantal problemen.", {}),
     _tool("problemen", "Wat er nu aandacht vraagt, met advies.", LOCATION),
-    _tool("gasten", "De VM's en containers met status, belasting (0-1), netwerk en tags.", {**LOCATION, **STATUS}),
+    _tool("gasten", "De VM's en containers met status, wat ze kregen (cores, geheugen, schijf), belasting (0-1), netwerk en tags.", {**LOCATION, **STATUS}),
     _tool("hardware", "Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken.", LOCATION),
 ]
 _HANDLERS = {

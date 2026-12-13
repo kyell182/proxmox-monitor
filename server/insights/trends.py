@@ -1,5 +1,8 @@
 """How things went over time, for an AI. Reads the same history as the graphs."""
 
+import asyncio
+from typing import Awaitable, Callable
+
 from history.source import HistorySource
 from insights.figures import figures, storage_forecast
 from mcp_endpoint.summaries import select_sites
@@ -8,6 +11,8 @@ PERIODS = {"uur": "hour", "dag": "day", "week": "week", "maand": "month", "jaar"
 RANKED = {"processor": ("processorProcent",), "geheugen": ("geheugenProcent",), "verkeer": ("downloadMbit", "uploadMbit")}
 LINES_PER_REQUEST = 8
 MAX_MACHINES = 40
+# An agent reports every five seconds and sends the lines of single machines only once they are asked for.
+AGENT_WAIT_SECONDS = 8.0
 TOP = 10
 NOT_YET = "Nog geen cijfers. Bij een locatie met een agent komen ze pas na enkele seconden: vraag het dan nog eens."
 
@@ -40,8 +45,9 @@ def _timeframe(period: str) -> str:
 
 
 class Trends:
-    def __init__(self, history: HistorySource) -> None:
+    def __init__(self, history: HistorySource, pause: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
         self._history = history
+        self._pause = pause
 
     async def course(self, sites: list[dict], location: str | None = None, period: str = "dag",
                      names: list[str] | None = None) -> dict:
@@ -69,8 +75,15 @@ class Trends:
         return {"location": site["name"], "periode": period, "op": by, "drukste": ranked[:TOP] or NOT_YET}
 
     async def _per_subject(self, site: dict, timeframe: str, subjects: dict[str, str]) -> list[dict]:
-        ids, rows = list(subjects), []
+        ids = list(subjects)
+        lines = await self._lines(site["id"], timeframe, ids)
+        if len(lines) < len(ids):
+            await self._pause(AGENT_WAIT_SECONDS)
+            lines = await self._lines(site["id"], timeframe, ids)
+        return [{"naam": subjects[subject], **figures(points)} for subject, points in lines.items() if points]
+
+    async def _lines(self, site_id: str, timeframe: str, ids: list[str]) -> dict:
+        found: dict = {}
         for start in range(0, len(ids), LINES_PER_REQUEST):
-            lines = await self._history.lines(site["id"], timeframe, ids[start:start + LINES_PER_REQUEST])
-            rows += [{"naam": subjects[subject], **figures(points)} for subject, points in (lines or {}).items() if points]
-        return rows
+            found |= await self._history.lines(site_id, timeframe, ids[start:start + LINES_PER_REQUEST]) or {}
+        return found
