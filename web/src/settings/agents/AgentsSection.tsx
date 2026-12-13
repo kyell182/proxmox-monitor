@@ -12,6 +12,7 @@ function AgentRow({ agent, onRevoke }: { agent: Agent; onRevoke: () => void }) {
     <li className="list-row">
       <strong>{agent.siteId}</strong>
       <span className="muted">{seen}</span>
+      {agent.canAct && <span className="chip chip--accent">voert voorstellen uit</span>}
       <span className="settings__row-end"><ConfirmButton label="Intrekken" question="Token intrekken?" onConfirm={onRevoke} /></span>
     </li>
   )

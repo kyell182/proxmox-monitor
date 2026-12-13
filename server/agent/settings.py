@@ -1,8 +1,8 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Mapping
 from urllib.parse import urlparse
 
-from shared.settings import ProxmoxSettings, load_proxmox, require
+from shared.settings import ActionSettings, ProxmoxSettings, load_actions, load_proxmox, require
 
 DEFAULT_INTERVAL_SECONDS = 5.0
 DEFAULT_HISTORY_SECONDS = 300.0
@@ -17,6 +17,8 @@ class AgentSettings:
     monitor_ca_file: str | None
     interval_seconds: float
     history_seconds: float
+    # Only with a token for it: then this agent also carries out what is approved on the monitor.
+    actions: ActionSettings | None = None
 
 
 def _is_local(host: str) -> bool:
@@ -32,6 +34,12 @@ def _monitor_url(env: Mapping[str, str]) -> str:
     raise ValueError("MONITOR_URL must start with https:// (http is only allowed for localhost)")
 
 
+def _actions(env: Mapping[str, str]) -> ActionSettings | None:
+    actions = load_actions(env)
+    # Scripts are not run at a distance.
+    return replace(actions, scripts=False) if actions else None
+
+
 def load_agent_settings(env: Mapping[str, str]) -> AgentSettings:
     return AgentSettings(
         proxmox=load_proxmox(env),
@@ -40,4 +48,5 @@ def load_agent_settings(env: Mapping[str, str]) -> AgentSettings:
         monitor_ca_file=env.get("MONITOR_CA_FILE", "").strip() or None,
         interval_seconds=float(env.get("AGENT_INTERVAL_SECONDS", DEFAULT_INTERVAL_SECONDS)),
         history_seconds=float(env.get("AGENT_HISTORY_SECONDS", DEFAULT_HISTORY_SECONDS)),
+        actions=_actions(env),
     )

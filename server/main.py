@@ -23,6 +23,7 @@ from mcp_endpoint.endpoint import add_mcp
 from proxmox.client import ProxmoxClient
 from proxmox.proxmox_source import ProxmoxSource
 from reports.flow_source import FlowSource
+from remote.setup import add_proposals
 from reports.flow_store import FlowStore
 from shared.settings import SOURCE_DEMO, SOURCE_PROXMOX, Settings, load_settings, read_env_file
 from sites.combined_source import CombinedSource
@@ -121,6 +122,7 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app.include_router(sites_router)
     app.include_router(history_router)
     actions = add_actions(app, settings, snapshot)
+    add_proposals(app, settings, actions)
     trends = Trends(built_source)
     assistant = add_assistant(app, snapshot, settings.assistant, actions, trends)
     # Without a read key there is no /mcp at all.

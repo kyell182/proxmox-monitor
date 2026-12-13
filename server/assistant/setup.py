@@ -25,7 +25,8 @@ def add_assistant(app: FastAPI, snapshot: SiteSnapshot, settings: AssistantSetti
         return None
     app.state.assistant = provider = AssistantProvider(settings, store)
     toolbox = Toolbox(snapshot, AiActions(actions, "assistent") if actions else None, trends=trends)
-    app.state.scope = LocationScope(toolbox, snapshot, actions.site if actions else None)
+    remote = getattr(app.state, "remote_proposals", None)
+    app.state.scope = LocationScope(toolbox, snapshot, actions.site if actions else None, remote)
     app.state.question_limit = HourlyLimit(QUESTIONS_PER_HOUR)
     app.include_router(router)
     if store:

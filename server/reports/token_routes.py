@@ -13,6 +13,8 @@ class AgentView(ApiModel):
     created_at: int
     # None when the agent has not reported since the server started.
     seconds_since_report: int | None
+    # It fetches commands, so approved proposals can be carried out there.
+    can_act: bool = False
 
 
 class NewAgent(ApiModel):
@@ -27,8 +29,10 @@ class IssuedToken(ApiModel):
 @router.get("", response_model=list[AgentView])
 def list_agents(request: Request) -> list[AgentView]:
     reports = request.app.state.agent_source
+    queue = getattr(request.app.state, "command_queue", None)
     return [
-        AgentView(site_id=site_id, created_at=made, seconds_since_report=reports.seconds_since(site_id))
+        AgentView(site_id=site_id, created_at=made, seconds_since_report=reports.seconds_since(site_id),
+                  can_act=bool(queue) and queue.is_listening(site_id))
         for site_id, made in request.app.state.token_store.sites().items()
     ]
 
@@ -46,3 +50,5 @@ def revoke(request: Request, site_id: str) -> None:
     if not request.app.state.token_store.revoke(site_id):
         raise HTTPException(status_code=404, detail="Dit token bestaat niet meer")
     request.app.state.agent_source.forget(site_id)
+    if queue := getattr(request.app.state, "command_queue", None):
+        queue.forget(site_id)

@@ -30,6 +30,12 @@ def _check_password(password: str) -> None:
         raise Refusal("Een wachtwoord mag geen regeleinden of andere stuurtekens bevatten.")
 
 
+def expired(proposal: Proposal, now: float) -> Proposal:
+    if proposal.state != "waiting" or now - proposal.created_at <= VALID_SECONDS:
+        return proposal
+    return proposal.model_copy(update={"state": "expired"})
+
+
 class ActionService:
     def __init__(self, writer: ProxmoxWriter, store: ProposalStore, now: Callable[[], float] = time.time,
                  access: GuestAccess | None = None, site: ActionSite | None = None,
@@ -57,20 +63,20 @@ class ActionService:
         return proposal
 
     def recent(self) -> list[Proposal]:
-        return [self._expired(proposal) for proposal in self._store.recent()]
+        return [expired(proposal, self._now()) for proposal in self._store.recent()]
 
     def get(self, proposal_id: str) -> Proposal:
         proposal = self._store.get(proposal_id)
         if proposal is None:
             raise Refusal("Dit voorstel bestaat niet.")
-        return self._expired(proposal)
+        return expired(proposal, self._now())
 
     def reject(self, proposal_id: str) -> None:
         self._claim(proposal_id, "rejected")
 
     def approve(self, proposal_id: str, approved_by: str, answers: Answers | None = None) -> Proposal:
         """Starts making exactly what was proposed. Works once, and only while it is fresh."""
-        answers = self._checked(self.get(proposal_id), answers or Answers())
+        answers = self.checked(self.get(proposal_id), answers or Answers())
         proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
         self._store.save(proposal)
         task = asyncio.create_task(self._make(proposal, answers))
@@ -87,7 +93,7 @@ class ActionService:
         await self.writer.close()
 
     @staticmethod
-    def _checked(proposal: Proposal, answers: Answers) -> Answers:
+    def checked(proposal: Proposal, answers: Answers) -> Answers:
         """What was typed, refused or tidied up. Root as username is the same as none."""
         username = answers.username.strip()
         username = "" if username == "root" else username
@@ -109,11 +115,6 @@ class ActionService:
         if proposal.state != "waiting" or not self._store.claim(proposal_id, state):
             raise Refusal("Dit voorstel wacht niet meer op een beslissing.")
         return proposal
-
-    def _expired(self, proposal: Proposal) -> Proposal:
-        if proposal.state != "waiting" or self._now() - proposal.created_at <= VALID_SECONDS:
-            return proposal
-        return proposal.model_copy(update={"state": "expired"})
 
     async def _make(self, proposal: Proposal, answers: Answers) -> None:
         # One after the other: Proxmox hands out the next free number only when the last one exists.

@@ -7,6 +7,8 @@ export interface Agent {
   createdAt: number
   /** Null when it has not reported since the server started. */
   secondsSinceReport: number | null
+  /** It also carries out what is approved here. */
+  canAct: boolean
 }
 
 export interface IssuedToken {

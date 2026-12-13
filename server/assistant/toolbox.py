@@ -1,6 +1,7 @@
 """What the model may look up, without addresses and serial numbers, and what it may propose."""
 
 import json
+from operator import attrgetter
 
 import httpx
 
@@ -36,6 +37,35 @@ _HANDLERS = {
 }
 
 
+# Which method of the actions answers each proposing tool.
+ACTION_METHODS = {
+    "sjablonen": "templates",
+    "stel_kopieen_voor": "propose_copies",
+    "stel_containers_voor": "propose_containers",
+    "voorstel_status": "state",
+    "beheerbare_machines": "machines",
+    "stel_aan_uit_voor": "propose_power",
+    "stel_wijziging_voor": "propose_change",
+    "stel_verwijderen_voor": "propose_delete",
+    "stel_tags_voor": "propose_tags",
+    "stel_momentopname_voor": "propose_snapshot",
+    "stel_backup_voor": "propose_backup",
+    "momentopnames": "snapshots",
+    "stel_schijf_voor": "propose_disk",
+    "stel_terugzetten_voor": "propose_rollback",
+    "stel_script_voor": "propose_script",
+    "meldregels": "monitor.overview",
+    "stel_meldregel_voor": "monitor.propose_rule",
+    "stel_grenzen_voor": "monitor.propose_thresholds",
+}
+
+
+def _handlers(actions) -> dict:
+    """Everything these actions can do; a location with an agent offers only part of it."""
+    offered = getattr(actions, "tool_names", None) or ACTION_METHODS
+    return {tool: attrgetter(method)(actions) for tool, method in ACTION_METHODS.items() if tool in offered}
+
+
 def _without_hidden(value):
     if isinstance(value, dict):
         return {key: _without_hidden(item) for key, item in value.items() if key not in HIDDEN_FIELDS}
@@ -54,32 +84,13 @@ class Toolbox:
         self._site_id = site_id
         self._may_propose = may_propose and actions is not None
         self._note = note
+        self._actions = _handlers(actions) if self._may_propose else {}
         reading = DEFINITIONS + (insight_tools.DEFINITIONS if trends else [])
-        self.definitions = reading + (ACTION_DEFINITIONS if self._may_propose else [])
-        self._actions = {
-            "sjablonen": actions.templates,
-            "stel_kopieen_voor": actions.propose_copies,
-            "stel_containers_voor": actions.propose_containers,
-            "voorstel_status": actions.state,
-            "beheerbare_machines": actions.machines,
-            "stel_aan_uit_voor": actions.propose_power,
-            "stel_wijziging_voor": actions.propose_change,
-            "stel_verwijderen_voor": actions.propose_delete,
-            "stel_tags_voor": actions.propose_tags,
-            "stel_momentopname_voor": actions.propose_snapshot,
-            "stel_backup_voor": actions.propose_backup,
-            "momentopnames": actions.snapshots,
-            "stel_schijf_voor": actions.propose_disk,
-            "stel_terugzetten_voor": actions.propose_rollback,
-            "stel_script_voor": actions.propose_script,
-            "meldregels": actions.monitor.overview,
-            "stel_meldregel_voor": actions.monitor.propose_rule,
-            "stel_grenzen_voor": actions.monitor.propose_thresholds,
-        } if self._may_propose else {}
+        self.definitions = reading + [tool for tool in ACTION_DEFINITIONS if tool["function"]["name"] in self._actions]
 
-    def narrowed(self, site_id: str | None, may_propose: bool, note: str) -> "Toolbox":
-        """The same tools for one question, about one location."""
-        return Toolbox(self._snapshot, self._ai_actions, site_id, may_propose, note, self._trends)
+    def narrowed(self, site_id: str | None, may_propose: bool, note: str, actions=None) -> "Toolbox":
+        """The same tools for one question, about one location; `actions` when that location has its own."""
+        return Toolbox(self._snapshot, actions or self._ai_actions, site_id, may_propose, note, self._trends)
 
     @property
     def proposes(self) -> bool:

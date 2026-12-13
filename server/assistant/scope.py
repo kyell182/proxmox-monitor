@@ -6,6 +6,8 @@ from assistant.chat_client import ChatClient
 from assistant.conversation import Conversation
 from assistant.model import Location
 from assistant.toolbox import Toolbox
+from remote.ai_tools import RemoteAiActions
+from remote.proposals import RemoteProposals
 from sites.model import Site
 from sites.snapshot import SiteSnapshot
 
@@ -13,6 +15,8 @@ ONE = " De gebruiker kijkt nu naar de locatie '{name}'; al je gereedschap gaat a
 ALL = " De gebruiker kijkt naar alle locaties."
 ELSEWHERE = " Hier kun je niets voorstellen of uitvoeren; dat kan alleen bij de locatie '{name}'. Zeg dat als erom gevraagd wordt."
 CHOOSE = " Voor een voorstel kiest de gebruiker eerst boven dit venster de locatie '{name}'; zeg dat als om een wijziging gevraagd wordt."
+AT_A_DISTANCE = (" Deze locatie heeft een agent. Voorstellen kan hier alleen voor aan en uit, geheugen en processors, "
+                 "momentopnames (maken en terugzetten) en back-up; de rest doet de gebruiker zelf in Proxmox.")
 UNKNOWN = " Voorstellen kan nu niet: de monitor weet niet bij welke locatie de opdrachten horen (instelling ACTIONS_SITE_ID). Zeg dat als erom gevraagd wordt."
 
 
@@ -21,14 +25,17 @@ class UnknownLocation(Exception):
 
 
 class LocationScope:
-    def __init__(self, toolbox: Toolbox, snapshot: SiteSnapshot, site: ActionSite | None) -> None:
+    def __init__(self, toolbox: Toolbox, snapshot: SiteSnapshot, site: ActionSite | None,
+                 remote: RemoteProposals | None = None) -> None:
+        self._remote = remote
         self._toolbox = toolbox
         self._snapshot = snapshot
         self._site = site
 
     async def locations(self) -> list[Location]:
         target = await self._target()
-        return [Location(id=site.id, name=site.name, can_propose=bool(target and site.id == target.id))
+        return [Location(id=site.id, name=site.name,
+                         can_propose=bool(target and site.id == target.id) or self._has_listening_agent(site.id))
                 for site in self._snapshot.sites()]
 
     async def conversation(self, client: ChatClient, wanted: str | None) -> Conversation:
@@ -39,11 +46,20 @@ class LocationScope:
         # With one location there is nothing to choose.
         chosen = chosen or (sites[0] if len(sites) == 1 else None)
         target = await self._target()
-        may_propose = bool(chosen and target and chosen.id == target.id)
+        is_own = bool(chosen and target and chosen.id == target.id)
+        agent = None
+        if chosen and not is_own and self._has_listening_agent(chosen.id):
+            agent = RemoteAiActions(self._remote, chosen, "assistent")
         note = ONE.format(name=chosen.name) if chosen else ALL
-        if self._site and not may_propose:
+        if agent:
+            note += AT_A_DISTANCE
+        elif self._site and not is_own:
             note += self._why_not(chosen, target)
-        return Conversation(client, self._toolbox.narrowed(chosen.id if chosen else None, may_propose, note))
+        toolbox = self._toolbox.narrowed(chosen.id if chosen else None, is_own or agent is not None, note, agent)
+        return Conversation(client, toolbox)
+
+    def _has_listening_agent(self, site_id: str) -> bool:
+        return bool(self._remote) and self._remote.queue.is_listening(site_id)
 
     async def _target(self) -> Site | None:
         return await self._site.find() if self._site else None

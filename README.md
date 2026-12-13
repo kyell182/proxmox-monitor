@@ -66,7 +66,8 @@ flowchart LR
 
 Een server op internet kan niet in een privénetwerk kijken. Op zo'n plaats draait een kleine **agent** in
 het netwerk, die de cijfers naar buiten stuurt. In de firewall hoeft niets open, en het Proxmox-token verlaat
-dat netwerk nooit. Zie [docs/agent.md](docs/agent.md).
+dat netwerk nooit. Wil je dat, dan voert de agent daar ook de voorstellen uit die een beheerder goedkeurt. Zie
+[docs/agent.md](docs/agent.md).
 
 ## Van dichtbij
 
@@ -241,8 +242,8 @@ npm run dev          # http://localhost:5174
   de machines die je er apart voor openzet. Zonder dat token kan de monitor niets veranderen.
 - Geheimen die je in de browser invult, worden versleuteld bewaard, met een sleutel in een apart volume, en
   nooit meer getoond. **Maak van beide volumes een back-up.**
-- Agents en schermen hebben eigen tokens, waarvan alleen een hash bewaard wordt. Een agent-token kan alleen
-  voor zijn eigen locatie melden; een schermtoken kan alleen kijken.
+- Agents en schermen hebben eigen tokens, waarvan alleen een hash bewaard wordt. Een agent-token geldt alleen
+  voor zijn eigen locatie; een schermtoken kan alleen kijken.
 - Geheimen horen in `.env`-bestanden, die niet in git zitten.
 
 ## Waar staat wat

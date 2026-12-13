@@ -19,21 +19,24 @@ def _from_our_page(x_requested_by: str = Header(default="")) -> None:
 
 @router.get("", response_model=list[Proposal])
 def list_proposals(request: Request) -> list[Proposal]:
-    return request.app.state.actions.recent()
+    desk = request.app.state.desk
+    if not desk.is_offered():
+        raise HTTPException(status_code=404, detail="Er is niets dat voorstellen kan uitvoeren.")
+    return desk.recent()
 
 
 @router.post("/{proposal_id}/approve", response_model=Proposal, dependencies=[Depends(_from_our_page)])
 async def approve(proposal_id: str, answers: Answers, request: Request,
                   user: SessionUser = Depends(require_admin)) -> Proposal:
     try:
-        return request.app.state.actions.approve(proposal_id, user.username, answers)
+        return await request.app.state.desk.approve(proposal_id, user.username, answers)
     except Refusal as refusal:
         raise HTTPException(status_code=409, detail=str(refusal)) from refusal
 
 
 @router.post("/{proposal_id}/reject", status_code=204, dependencies=[Depends(_from_our_page)])
-def reject(proposal_id: str, request: Request) -> None:
+async def reject(proposal_id: str, request: Request) -> None:
     try:
-        request.app.state.actions.reject(proposal_id)
+        await request.app.state.desk.reject(proposal_id)
     except Refusal as refusal:
         raise HTTPException(status_code=409, detail=str(refusal)) from refusal

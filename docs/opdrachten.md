@@ -37,6 +37,9 @@ Voorbeelden:
 Grenzen: hoogstens 20 machines per keer, 128 tot 8192 MB geheugen, 4 processors en 64 GB schijf per machine.
 De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
 
+Dit gaat over de Proxmox die de monitor zelf bereikt. Voor een locatie met een agent staat het in
+[agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel).
+
 ## Wat vaststaat
 
 - Een AI kan alleen voorstellen. Een gereedschap om goed te keuren of uit te voeren bestaat niet, welk merk of

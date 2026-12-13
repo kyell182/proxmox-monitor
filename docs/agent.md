@@ -18,7 +18,8 @@ sequenceDiagram
     Note over M: 60 seconden niets ontvangen: de locatie is "stil"
 ```
 
-De monitor maakt zelf nooit verbinding met de locatie.
+De monitor maakt zelf nooit verbinding met de locatie. Standaard leest de agent alleen; wil je dat goedgekeurde
+voorstellen daar ook uitgevoerd worden, zie [Voorstellen uitvoeren](#voorstellen-uitvoeren-op-de-locatie-optioneel).
 
 ## 1. Op de monitor: een token voor de locatie
 Log in als beheerder, open **Instellingen**, vul bij **Agents** een locatie-id in (bijvoorbeeld `school`) en
@@ -59,6 +60,57 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
   erom in zijn antwoord op een melding. De eerste keer duurt dat een paar seconden.
 - Is de monitor niet bereikbaar, dan probeert hij het opnieuw met oplopende wachttijd (tot 60 seconden).
 - Meldt hij 60 seconden niets, dan toont de monitor de locatie als **stil** met de laatste cijfers.
+
+## Voorstellen uitvoeren op de locatie (optioneel)
+
+Vraag je de assistent iets te veranderen op deze locatie, dan plant de agent het daar, jij keurt goed in de
+monitor en de agent voert het uit. Er hoeft niets open te staan: de agent haalt de opdracht zelf op.
+
+```mermaid
+sequenceDiagram
+    participant Y as Beheerder
+    participant M as Monitor
+    participant A as Agent
+    participant P as Proxmox van de locatie
+    A->>M: is er iets te doen?
+    M-->>A: maak een voorstel
+    A->>P: controleren (pool, rechten, tags)
+    A-->>M: dit zou er gebeuren
+    Y->>M: goedkeuren
+    M-->>A: voer voorstel uit
+    A->>P: uitvoeren wat in het voorstel staat
+    A-->>M: resultaat
+```
+
+**Kan op afstand:** aan en uit, geheugen en processors, momentopnames maken en terugzetten, back-ups starten.
+**Kan niet op afstand:** machines maken of verwijderen, schijven vergroten, tags en scripts. Voorstellen op een
+locatie met een agent doet alleen de assistent in de webpagina, niet `/mcp` of de HTTP-API.
+
+Nodig: **login** op de monitor, en op de locatie een tweede token dat alleen aan de machines in de pool mag:
+
+```sh
+pveum pool add ai
+pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Snapshot VM.Backup Pool.Audit"
+pveum user add ai-actions@pve
+pveum acl modify /pool/ai --users ai-actions@pve --roles AiOperate
+pveum acl modify /nodes --users ai-actions@pve --roles PVEAuditor
+pveum user token add ai-actions@pve agent --privsep 0
+```
+
+1. Zet de machines die de AI mag beheren in de pool: **Datacenter → ai → Members → Add → Virtual Machine**.
+2. Zet in `agent.env` op de locatie `ACTIONS_TOKEN_ID` en `ACTIONS_TOKEN_SECRET`. Voor back-ups ook
+   `ACTIONS_BACKUP_STORAGE`, met `pveum acl modify /storage/<naam> --users ai-actions@pve --roles PVEDatastoreUser`.
+3. Start de agent opnieuw: `docker compose -f docker-compose.agent.yml up -d --build`.
+
+In de monitor staat bij **Instellingen → Verbindingen → Agents** dan *voert voorstellen uit*, en bij de assistent
+kan je op die locatie iets laten klaarzetten.
+
+- De agent controleert zelf de pool, de rechten en de tag `ai-protected`. Ook een aangepaste of gehackte monitor
+  komt daar niet buiten. Wie de monitor beheerst, kan **binnen** de pool wel doen wat hierboven staat; zet er
+  dus niet meer in dan nodig.
+- Er wordt uitgevoerd wat de agent zelf gepland had, één keer, binnen 10 minuten.
+- Weer uitzetten: haal `ACTIONS_TOKEN_ID` uit `agent.env` en start de agent opnieuw, of verwijder het token in
+  Proxmox.
 
 ## Wat het niet doet
 - De agent controleert het certificaat van de Proxmox met het CA-bestand dat je opgeeft. Het controleren

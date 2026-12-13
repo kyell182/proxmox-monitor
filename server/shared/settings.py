@@ -189,7 +189,7 @@ def _load_assistant(env: Mapping[str, str]) -> AssistantSettings | None:
     return AssistantSettings(clean_ai_url(url), model, env.get("AI_KEY", "").strip())
 
 
-def _load_actions(env: Mapping[str, str]) -> ActionSettings | None:
+def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
     token_id = env.get("ACTIONS_TOKEN_ID", "").strip()
     if not token_id:
         return None
@@ -227,5 +227,5 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         key_file=env.get("ENCRYPTION_KEY_FILE", "").strip() or DEFAULT_KEY_FILE,
         read_key=_load_read_key(env),
         assistant=_load_assistant(env),
-        actions=_load_actions(env),
+        actions=load_actions(env),
     )
