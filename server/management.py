@@ -11,6 +11,7 @@ from alerts.routes import router as alerts_router
 from alerts.rule_store import RuleStore
 from alerts.tracked_store import TrackedStore
 from alerts.watcher import AlertWatcher
+from assistant.configuration.store import AiStore
 from attention.routes import router as thresholds_router
 from attention.thresholds import ThresholdStore
 from connections.model import ConnectionView
@@ -18,6 +19,7 @@ from connections.repository import ConnectionRepository
 from connections.routes import router as connections_router
 from connections.service import ConnectionService
 from connections.source import ConnectionsSource
+from overview.routes import router as overview_router
 from reports.agent_source import AgentSource
 from reports.routes import router as agent_router
 from reports.token_routes import router as token_router
@@ -81,7 +83,8 @@ def add_management(app: FastAPI, settings: Settings) -> tuple[ConnectionsSource,
     app.state.token_store = tokens
     app.state.screen_store = ScreenStore(database)
     app.state.agent_source = agents
+    app.state.ai_store = AiStore(database, cipher)
     _add_alerts(app, database, cipher, settings.oidc.public_url if settings.oidc else "")
-    for router in (connections_router, token_router, agent_router, screen_settings_router, screen_view_router):
+    for router in (connections_router, token_router, agent_router, screen_settings_router, screen_view_router, overview_router):
         app.include_router(router)
     return ConnectionsSource(repository, service), agents

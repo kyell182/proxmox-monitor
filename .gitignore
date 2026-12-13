@@ -13,6 +13,7 @@ web/dist/
 
 # local certificates
 server/certs/
+certs/
 
 # agent: its settings hold a token
 agent.env

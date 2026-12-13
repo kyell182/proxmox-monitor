@@ -169,18 +169,24 @@ def is_private_host(host: str) -> bool:
         return False
 
 
-def _load_assistant(env: Mapping[str, str]) -> AssistantSettings | None:
+def clean_ai_url(address: str) -> str:
     # Documentation of a gateway often shows the full address of one call; only the start is needed.
-    url = env.get("AI_URL", "").strip().rstrip("/").removesuffix("/chat/completions")
+    url = address.strip().rstrip("/").removesuffix("/chat/completions")
+    parsed = urlparse(url)
+    host = parsed.hostname or ""
+    if not host or not (parsed.scheme == "https" or (parsed.scheme == "http" and is_private_host(host))):
+        raise ValueError("AI_URL moet met https:// beginnen (http mag alleen binnen het eigen netwerk)")
+    return url
+
+
+def _load_assistant(env: Mapping[str, str]) -> AssistantSettings | None:
+    url = env.get("AI_URL", "").strip()
     if not url:
         return None
     model = env.get("AI_MODEL", "").strip()
     if not model:
         raise ValueError("AI_MODEL is required when AI_URL is set")
-    parsed = urlparse(url)
-    if parsed.scheme != "https" and not (parsed.scheme == "http" and is_private_host(parsed.hostname or "")):
-        raise ValueError("AI_URL must start with https:// (http is only allowed inside the own network)")
-    return AssistantSettings(url, model, env.get("AI_KEY", "").strip())
+    return AssistantSettings(clean_ai_url(url), model, env.get("AI_KEY", "").strip())
 
 
 def _load_actions(env: Mapping[str, str]) -> ActionSettings | None:

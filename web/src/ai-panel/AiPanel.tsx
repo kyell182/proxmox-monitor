@@ -5,8 +5,10 @@ import { useLocationChoice } from '../assistant/useLocationChoice'
 import { ProposalList } from '../proposals/ProposalList'
 import { useProposals } from '../proposals/useProposals'
 import './aiPanel.css'
-import { PanelTabs, type Tab } from './PanelTabs'
+import { Tabs } from '../shared/Tabs'
 import { usePanelSize } from './usePanelSize'
+
+type Tab = 'chat' | 'proposals'
 
 /**
  * The one button in the header for everything with AI: asking questions and deciding about proposals.
@@ -37,7 +39,7 @@ export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null 
       {isOpen && (
         <aside className={`ai-panel card ${isLarge ? 'ai-panel--large' : ''}`} aria-label="Assistent">
           <header className="ai-panel__header">
-            <PanelTabs tabs={tabs} active={active} onChoose={setChosen} />
+            <Tabs tabs={tabs} active={active} onChoose={setChosen} />
             <span className="actions">
               <button className="small quiet" aria-pressed={isLarge} onClick={toggleSize}>{isLarge ? 'Kleiner' : 'Groter'}</button>
               <button className="small quiet" onClick={() => setIsOpen(false)}>Sluiten</button>

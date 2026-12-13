@@ -44,21 +44,3 @@
   justify-content: space-between;
   gap: 8px;
 }
-
-.ai-panel__tabs {
-  display: flex;
-  gap: 4px;
-}
-
-.ai-panel__tabs [role='tab'] {
-  border: none;
-  border-bottom: 3px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--muted);
-}
-
-.ai-panel__tabs [role='tab'][aria-selected='true'] {
-  border-bottom-color: var(--accent);
-  color: var(--accent);
-}

@@ -4,11 +4,13 @@ import pytest
 
 from actions.answers import Answers
 from actions.guest.access import GuestError
+from actions.key_routes import _containers
 from actions.planning import Refusal
 from actions.script import clean_script
 from shared.settings import load_settings
 from tests.test_accounts import Container, FakeAccess, run_proposal
 from tests.test_actions import PROXMOX
+from tests.test_attention import guest, site
 
 SCRIPTS_ON = replace(PROXMOX, scripts=True)
 SCRIPT = {"script": "apt-get update\r\napt-get install -y nginx", "uitleg": "Installeert een webserver."}
@@ -51,6 +53,15 @@ def test_stops_after_the_first_machine_that_fails(tmp_path):
     state, done = run_proposal(tmp_path, ANSWERS, access, Container(), {**SCRIPT, "aantal": 3}, SCRIPTS_ON)
     assert done.state == "failed" and len(done.results) == 1
     assert done.results[0].output == "E: pakket niet gevonden" and "output" not in state["results"][0]
+
+
+def test_lists_the_containers_that_can_be_opened_for_scripts():
+    guests = [guest("web", id="lxc/101", kind="container", tags=["ai-scripts"]), guest("vm", id="qemu/102"),
+              guest("kluis", id="lxc/103", kind="container", tags=["ai-protected"]),
+              guest("db", id="lxc/100", kind="container")]
+    found = _containers(site(guests=guests))
+    assert [(item.vmid, item.is_open) for item in found] == [(100, False), (101, True)]
+    assert _containers(None) == []
 
 
 def test_scripts_are_off_unless_switched_on():

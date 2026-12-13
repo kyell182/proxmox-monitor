@@ -59,7 +59,7 @@ def _check_open(resource: dict) -> None:
     name = resource.get("name")
     if SCRIPT_TAG not in tags_of(resource):
         raise Refusal(f"'{name}' staat niet open voor scripts. Een beheerder geeft hem in Proxmox de tag {SCRIPT_TAG} "
-                      "en zet de sleutel van de monitor erin (Instellingen → Scripts).")
+                      "en zet de sleutel van de monitor erin (Instellingen → Verbindingen).")
     if resource.get("status") != "running":
         raise Refusal(f"'{name}' staat uit. Een script kan alleen in een machine die draait.")
 

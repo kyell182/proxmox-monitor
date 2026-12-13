@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from assistant.chat_client import ChatClient
 from assistant.limiter import HourlyLimit
+from assistant.provider import AssistantProvider
 from main import create_app
 from shared.settings import AssistantSettings, Settings, load_settings
 from sites.demo_source import DemoSource
@@ -32,7 +33,7 @@ def client_with(replies: list, seen: list) -> TestClient:
 
     app = create_app(Settings("demo", 60, None, None, assistant=AI), DemoSource())
     client = ChatClient(AI, httpx.MockTransport(handle))
-    app.state.chat_client = app.state.scope._client = client
+    app.state.assistant = AssistantProvider(AI, None, lambda _: client)
     return TestClient(app)
 
 

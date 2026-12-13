@@ -45,8 +45,8 @@ def test_finds_the_location_by_its_servers_and_refuses_to_guess():
 def offered(tmp_path, wanted):
     snapshot = Snapshot(site("home", "pve"), site("school", "node-a"))
     toolbox = Toolbox(snapshot, AiActions(service_with(FakeProxmox(), tmp_path), "assistent"))
-    scope = LocationScope(None, toolbox, snapshot, ActionSite(snapshot, Proxmox()))
-    conversation = asyncio.run(scope.conversation(wanted))
+    scope = LocationScope(toolbox, snapshot, ActionSite(snapshot, Proxmox()))
+    conversation = asyncio.run(scope.conversation(None, wanted))
     tools = conversation._toolbox
     return [tool["function"]["name"] for tool in tools.definitions], tools.context()
 

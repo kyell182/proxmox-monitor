@@ -36,6 +36,7 @@ describe('SettingsPage', () => {
     })
     render(<SettingsPage onBack={() => {}} />)
     const user = userEvent.setup()
+    await user.click(screen.getByRole('tab', { name: 'Verbindingen' }))
     await user.click(await screen.findByRole('button', { name: 'Verbinding toevoegen' }))
     await user.type(screen.getByLabelText('Naam'), 'School')
     await user.type(screen.getByLabelText('Token-id'), 'm@pve!t')

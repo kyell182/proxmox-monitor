@@ -27,7 +27,7 @@ Vervang in de nodes `https://monitor.voorbeeld.be` door het adres van de eigen m
 1. Kies een geheim van minstens 16 tekens, bijvoorbeeld de uitvoer van `openssl rand -hex 24`.
 2. In n8n: importeer `meldingen.json`, open de node **Melding van de monitor** en maak een **Header Auth**-credential met naam `X-Monitor-Secret` en als waarde het geheim.
 3. Zet de workflow aan en kopieer de **Production URL** van de node (niet de test-URL).
-4. In de monitor: **Instellingen → Webhook (n8n)**. Vul het adres en hetzelfde geheim in, sla op en druk op **Proefbericht**.
+4. In de monitor: **Instellingen → E-mail en webhook → Webhook (n8n)**. Vul het adres en hetzelfde geheim in, sla op en druk op **Proefbericht**.
 5. Vink bij de gewenste **meldregels** "Ook naar de webhook (n8n)" aan. Een e-mailadres is dan niet nodig.
 
 Het adres moet met `https://` beginnen. `http://` mag alleen binnen het eigen netwerk (een privé-IP-adres of een naam zonder punt).

@@ -22,7 +22,12 @@ uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een
 Nodig is een server met een **OpenAI-compatibele API** (LiteLLM, vLLM, Ollama, ...) en een model dat
 **tool calling** kan. Zonder dat kan het model de gegevens niet opzoeken.
 
-Zet in `server/.env` en start de monitor opnieuw:
+Vul het in de browser in onder **Instellingen → AI** (rechtsboven, onder het tandwiel). **Testen** stuurt één
+korte vraag naar het model. Herlaad na het opslaan de pagina om de knop te zien. De sleutel wordt versleuteld
+bewaard en nooit teruggegeven; verander je het adres, dan vul je de sleutel opnieuw in.
+
+Liever in een bestand? Zet het in `server/.env` en start de monitor opnieuw. Dit gaat voor: in de browser is het
+dan niet te veranderen.
 
 ```
 AI_URL=https://adres-van-de-ai-server/v1
@@ -30,7 +35,7 @@ AI_MODEL=naam-van-het-model
 AI_KEY=de-sleutel
 ```
 
-Zonder `AI_URL` is er geen knop. `http://` mag alleen binnen het eigen netwerk. De sleutel blijft op de server
+Zonder model is er geen knop. `http://` mag alleen binnen het eigen netwerk. De sleutel blijft op de server
 en komt nooit in de browser.
 
 Gebruikt de AI-server virtuele sleutels (LiteLLM), maak dan een aparte sleutel voor de monitor met een budget, en
@@ -60,7 +65,7 @@ Vertrouw op die regel en op **Voorstellen**, niet op de tekst van het model.
 
 | Melding | Oplossing |
 |---|---|
-| Geen knop | `AI_URL` ontbreekt, de monitor is niet opnieuw gestart, of je bent geen beheerder |
+| Geen knop | Er is geen model ingesteld, de pagina is niet herladen, of je bent geen beheerder |
 | Stuurt door naar een aanmeldpagina | `AI_URL` is de beheerpagina achter een login; gebruik het adres van de API |
 | Weigerde de vraag (HTTP 401) | De sleutel klopt niet of mag dit model niet gebruiken |
 | Weigerde de vraag (HTTP 404) | Controleer `AI_URL` (vaak eindigt die op `/v1`) en `AI_MODEL` |

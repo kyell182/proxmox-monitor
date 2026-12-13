@@ -1,0 +1,33 @@
+.overview {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.overview li {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 44px 1fr;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.overview__state {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.overview__state--on {
+  color: var(--ok);
+}
+
+@media (max-width: 600px) {
+  .overview li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .overview li span:last-child {
+    grid-column: 1 / -1;
+  }
+}

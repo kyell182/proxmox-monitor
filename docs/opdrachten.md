@@ -105,9 +105,10 @@ liefst op een eigen VLAN.
 Met `ACTIONS_SCRIPTS=on` kan een AI ook een script voorstellen voor een container die al bestaat. Dat kan alleen
 in een container die jij zelf openzet. Begin met een container waar niets belangrijks op staat.
 
-1. In de monitor: **Instellingen → Scripts in bestaande containers**. Daar staat een opdracht met de publieke
-   sleutel van de monitor.
-2. Voer die opdracht uit in de container. Er moet een SSH-server draaien, zoals in de Debian-templates.
+1. In de monitor: **Instellingen → Verbindingen → Scripts in bestaande containers**. Kies de container en kopieer
+   de regel met de publieke sleutel van de monitor.
+2. Plak die in de shell van de Proxmox-server die erbij staat. In de container moet een SSH-server draaien, zoals in
+   de Debian-templates.
 3. Geef de container in Proxmox de tag `ai-scripts`. Een AI kan die tag niet zelf zetten.
 4. Geef het token rechten op de container, zie [Bestaande machines laten beheren](#bestaande-machines-laten-beheren-mag-hoeft-niet).
 

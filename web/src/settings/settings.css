@@ -43,3 +43,17 @@
   width: auto;
   min-height: 0;
 }
+
+.settings__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings__panel[hidden] {
+  display: none;
+}
+
+.settings__token > button {
+  align-self: flex-start;
+}

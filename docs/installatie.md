@@ -1,16 +1,62 @@
-# Installeren vanaf nul
+# Installeren en instellen
 
-Van een lege Debian naar een werkende monitor die je Proxmox toont. Je hoeft niets van de code te kennen.
+Van een lege Debian tot een monitor met alles erop. Kennis van de code is niet nodig. Deel 1 is nodig; alles
+daarna kies je zelf, in de volgorde die je wil.
+
+## Inhoud
+
+| Deel | Onderwerp |
+|---|---|
+| [Overzicht](#overzicht) | Wat er draait en waar je iets instelt |
+| **Deel 1: basis** | [1. Machine](#1-de-machine-klaarzetten) · [2. Docker](#2-docker-installeren) · [3. Ophalen](#3-de-monitor-ophalen-en-instellen) · [4. Starten](#4-starten) · [5. Openen](#5-openen-vanaf-je-pc) · [6. Proxmox-token](#6-in-proxmox-een-token-maken-dat-alleen-kan-lezen) · [7. Verbinding](#7-de-verbinding-toevoegen) |
+| **Deel 2: voor anderen** | [8. Inloggen en https](#8-inloggen-en-https) |
+| **Deel 3: functies** | [9. Tags](#9-tags-in-proxmox) · [10. Meldingen](#10-meldingen-per-e-mail) · [11. n8n](#11-webhook-en-n8n) · [12. Schermen](#12-schermen-voor-een-tv) · [13. Andere locaties](#13-andere-locaties-met-een-agent) · [14. Verkeer](#14-wie-met-wie-praat-op-de-kaart) · [15. Assistent](#15-vragen-stellen-in-de-webpagina) · [16. Claude](#16-vragen-stellen-via-claude-mcp) · [17. AI-opdrachten](#17-ai-opdrachten) · [18. Scripts](#18-scripts-in-containers) |
+| **Deel 4: beheer** | [19. Bijwerken en back-up](#19-bijwerken-en-back-up) · [20. Alle instellingen](#20-alle-instellingen) · [21. Problemen](#21-werkt-het-niet) |
+
+## Overzicht
 
 ```mermaid
 flowchart LR
-    A["1. Machine"] --> B["2. Docker"] --> C["3. Monitor ophalen"] --> D["4. Starten"]
-    D --> E["5. Openen"] --> F["6. Token in Proxmox"] --> G["7. Verbinding toevoegen"]
+    B["Browser en tv"] --> T["Traefik<br/>(voordeur)"]
+    AG["Agent op een<br/>andere locatie"] --> T
+    T --> M["Monitor"]
+    M --- D[("gegevens en sleutel")]
+    M -- "alleen lezen" --> P[("Proxmox")]
+    M -- "inloggen" --> A["Authentik"]
+    M -- "mail" --> S["Mailserver"]
+    M -- "webhook" --> N["n8n"]
+    M -- "vragen" --> AI["AI-model"]
 ```
 
-> **Let op:** na stap 4 is er nog **geen login**. Wie de pagina kan openen, is beheerder. Daarom luistert de
-> monitor alleen op de machine zelf en open je hem via een SSH-tunnel. Voor gebruik door meerdere mensen:
-> [In gebruik nemen met login](#in-gebruik-nemen-met-login).
+Alleen de monitor en Proxmox zijn nodig. De rest voeg je toe als je het wil gebruiken.
+
+### Waar je iets instelt
+
+```mermaid
+flowchart TB
+    E1[".env<br/>adres, login-adres, opstelling"] --> M["Monitor"]
+    E2["server/.env<br/>geheimen en functies aan of uit"] --> M
+    UI["Instellingen in de browser<br/>verbindingen, meldingen, mail, AI-model, schermen"] --> M
+    PVE["Proxmox<br/>tokens, rechten en tags"] --> M
+```
+
+| Plek | Wanneer het geldt |
+|---|---|
+| `.env` en `server/.env` | Na `docker compose up -d` |
+| **Instellingen** in de browser | Meteen |
+| Tags en rechten in Proxmox | Binnen enkele minuten |
+
+**Instellingen** zit rechtsboven onder de knop met het tandwiel, bij het kleurthema en uitloggen. Het tabblad
+**Overzicht** toont wat aan en uit staat, en bij alles wat uit staat hoe je het aanzet.
+
+Staat iets in beide bestanden (`PUBLIC_URL`, `OIDC_ISSUER`), dan wint bij Docker het bestand `.env`.
+
+---
+
+# Deel 1: basis
+
+> **Let op:** na deel 1 is er nog **geen login**. Wie de pagina kan openen, is beheerder. Daarom luistert de
+> monitor alleen op de machine zelf en open je hem via een SSH-tunnel.
 
 ## Wat je nodig hebt
 
@@ -23,22 +69,16 @@ flowchart LR
 
 Maak in Proxmox een VM met Debian 13, of een LXC-container met het Debian 13-sjabloon.
 
-Gebruik je een **LXC**, zet dan vóór het starten onder **Options → Features** de vinkjes **nesting** en
-**keyctl** aan. Zonder die twee werkt Docker er niet in.
+- **LXC:** zet vóór het starten onder **Options → Features** de vinkjes **nesting** en **keyctl** aan. Zonder
+  die twee werkt Docker er niet in.
+- **Vast IP-adres:** bij een LXC onder **Network**: *Static*, bijvoorbeeld `192.168.0.20/24`, met het adres
+  van je router als gateway. Kies een adres buiten het DHCP-bereik van je router.
+- **Start at boot:** zet dat aan onder **Options**, anders blijft de monitor uit na een herstart van Proxmox.
+- **Gebruiker voor SSH:** in een LXC kan `root` standaard niet met een wachtwoord inloggen. Maak daarom een
+  gewone gebruiker: `adduser beheer`.
 
-Log in op de machine als `root`. Alle commando's hieronder voer je daar uit, tenzij er iets anders staat.
-
-Het wachtwoord bij het aanmaken is dat van `root` in de nieuwe machine. Kies een nieuw wachtwoord, niet dat
-van je Proxmox.
-
-Geef de machine een **vast IP-adres** (bij een LXC onder **Network**: *Static*, bijvoorbeeld
-`192.168.0.20/24`, met het adres van je router als gateway). Kies een adres buiten het DHCP-bereik van je
-router, anders kan ook een gsm of ander toestel het krijgen. Het containernummer bepaalt het adres niet.
-
-Zet bij **Options → Start at boot** het vinkje aan, anders blijft de monitor uit na een herstart van Proxmox.
-
-Je logt straks met SSH in vanaf je pc. In een LXC kan `root` dat standaard niet met een wachtwoord. Maak daarom
-in de machine een gewone gebruiker: `adduser beheer`.
+Kies voor `root` een nieuw wachtwoord, niet dat van je Proxmox. Voer de commando's hieronder in de machine uit
+als `root`.
 
 ## 2. Docker installeren
 
@@ -52,11 +92,6 @@ chmod a+r /etc/apt/keyrings/docker.asc
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $VERSION_CODENAME stable" > /etc/apt/sources.list.d/docker.list
 apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-```
-
-Controleer:
-
-```sh
 docker run --rm hello-world
 ```
 
@@ -71,56 +106,55 @@ cp .env.example .env
 cp server/.env.example server/.env
 sed -i 's/^OIDC_ISSUER=.*/OIDC_ISSUER=/' .env server/.env
 sed -i 's/^SOURCE=.*/SOURCE=none/' server/.env
+echo "COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml" >> .env
 ```
 
-De laatste twee regels zetten de login uit en zorgen dat de monitor leeg begint. Wil je eerst rondkijken met
-verzonnen gegevens, zet dan `SOURCE=demo` in `server/.env`.
+- De login staat nu uit en de monitor begint leeg. Met `SOURCE=demo` toont hij verzonnen gegevens om rond te
+  kijken.
+- `COMPOSE_FILE` onthoudt welke bestanden bij deze opstelling horen. Daardoor werkt overal gewoon
+  `docker compose ...`.
 
 ## 4. Starten
 
 ```sh
-docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+docker compose up -d --build
+docker compose ps
 ```
 
-De eerste keer duurt dit een paar minuten. Controleer daarna:
-
-```sh
-docker compose -f docker-compose.yml -f docker-compose.local.yml ps
-```
-
-Bij `monitor` hoort na ongeveer een halve minuut `healthy` te staan.
+De eerste keer duurt dit een paar minuten. Bij `monitor` hoort na ongeveer een halve minuut `healthy` te staan.
 
 ## 5. Openen vanaf je pc
 
-Zoek het adres van de machine met `ip -4 addr`. Open op **je eigen pc** een terminal en laat deze openstaan:
+Zoek het adres van de machine met `ip -4 addr`. Open op **je eigen pc** een terminal en laat die openstaan:
 
 ```sh
 ssh -L 8080:localhost:80 beheer@<adres-van-de-machine>
 ```
 
-Bij de eerste keer vraagt SSH of je de vingerafdruk vertrouwt. Vergelijk die met de uitvoer van dit commando in
-de machine zelf:
+Bij de eerste keer vraagt SSH of je de vingerafdruk vertrouwt. Vergelijk die met de uitvoer van
+`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` in de machine zelf.
 
-```sh
-ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
-```
-
-Ga in je browser naar **<http://monitor.localhost:8080>**. Je ziet een lege monitor met rechtsboven de knop
-**Instellingen**.
+Ga in je browser naar **<http://monitor.localhost:8080>**. Je ziet een lege monitor met rechtsboven een
+tandwiel; daaronder staat **Instellingen**.
 
 ## 6. In Proxmox een token maken dat alleen kan lezen
+
+```mermaid
+flowchart LR
+    U["Gebruiker<br/>monitor@pve"] --> R["Recht PVEAuditor op /<br/>(alleen lezen)"]
+    R --> T["API-token web<br/>zonder Privilege Separation"]
+    T --> C["CA-certificaat<br/>kopiëren"]
+```
 
 In de webinterface van de Proxmox die je wil volgen:
 
 1. **Datacenter → Permissions → Users → Add**: gebruiker `monitor`, realm *Proxmox VE authentication server*.
-   Typ alleen `monitor`, zonder `@pve`, en kies niet de realm *Linux PAM*. Kies een willekeurig lang
-   wachtwoord; je gebruikt het verder niet.
+   Typ alleen `monitor`, zonder `@pve`. Kies een willekeurig lang wachtwoord; je gebruikt het verder niet.
 2. **Datacenter → Permissions → Add → User Permission**: path `/`, user `monitor@pve`, role **PVEAuditor**.
 3. **Datacenter → Permissions → API Tokens → Add**: user `monitor@pve`, token id `web`, en **vink
    *Privilege Separation* uit**.
 4. Kopieer het **secret** meteen. Proxmox toont het maar één keer.
-5. Haal het certificaat op. Voer dit uit in de shell van de Proxmox-server zelf (klik links op de node, niet op
-   de monitor-machine) en kopieer de hele uitvoer, met de regels `BEGIN` en `END`:
+5. Voer in de shell van de Proxmox-server uit en kopieer de hele uitvoer, met de regels `BEGIN` en `END`:
 
    ```sh
    cat /etc/pve/pve-root-ca.pem
@@ -128,7 +162,7 @@ In de webinterface van de Proxmox die je wil volgen:
 
 ## 7. De verbinding toevoegen
 
-In de monitor: **Instellingen → Proxmox-verbindingen → Verbinding toevoegen**.
+**Instellingen → Verbindingen → Verbinding toevoegen**.
 
 | Veld | Invullen |
 |---|---|
@@ -138,38 +172,44 @@ In de monitor: **Instellingen → Proxmox-verbindingen → Verbinding toevoegen*
 | Adres | `https://<adres-van-proxmox>:8006`: het adres van **Proxmox**, niet van de monitor (bij een cluster elke node op een eigen regel) |
 | Certificaat van Proxmox | de uitvoer uit stap 6 |
 
-Klik op **Verbinding testen** en daarna op **Opslaan**. Na enkele seconden staat de locatie op de startpagina.
-Schijven en back-ups verschijnen iets later.
+Klik op **Verbinding testen** en dan op **Opslaan**. Na enkele seconden staat de locatie op de startpagina;
+schijven en back-ups volgen iets later. De basis staat.
 
-Klaar. De rest is optioneel.
+---
 
-## Daarna
+# Deel 2: voor anderen
 
-| Wat | Waar |
+## 8. Inloggen en https
+
+Nodig voor meerdere gebruikers, voor agents van buitenaf en voor AI-opdrachten. Je hebt een **Traefik** (https)
+en een **Authentik** of andere OpenID Connect-provider nodig, en een hostnaam die naar de machine wijst. Die
+twee installeren valt buiten deze handleiding ([Traefik](https://doc.traefik.io/traefik/),
+[Authentik](https://docs.goauthentik.io/)).
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant M as Monitor
+    participant A as Authentik
+    B->>M: pagina openen
+    M-->>B: ga eerst inloggen
+    B->>A: naam en wachtwoord
+    A-->>B: terug naar de monitor, met een code
+    B->>M: code
+    M->>A: code controleren
+    A-->>M: wie het is en in welke groep
+    M-->>B: sessie van 8 uur
+```
+
+| Groep in Authentik | Mag |
 |---|---|
-| Back-up van de machine | **Datacenter → Backup**: neem de machine op in een back-upjob. Zie ook [Onderhoud](#onderhoud). |
-| VM's die altijd moeten draaien | Geef ze in Proxmox de tag `always-on`. Andere tags: zie de [README](../README.md#tags-in-proxmox). |
-| E-mailmeldingen | **Instellingen → E-mail** (mailserver, bij Gmail `smtp.gmail.com` met een app-wachtwoord; dan *testmail*) en **Meldregels** (ontvanger invullen, of een nieuwe regel uit een sjabloon). |
-| Een tv of tweede scherm | **Instellingen → Schermen**. |
-| Een locatie in een ander netwerk | [agent.md](agent.md). De monitor moet dan via https bereikbaar zijn, zie hieronder. |
-| Wie met wie praat, op de kaart | De teller in [agent.md](agent.md#verkeer-tussen-vms-en-containers-optioneel). |
-| Vragen stellen aan een AI | In de webpagina: [assistent.md](assistent.md). Via Claude: [mcp.md](mcp.md). |
-| Machines laten aanmaken of beheren | [opdrachten.md](opdrachten.md), alleen met login. |
+| `monitor-admin` | alles, ook instellingen en voorstellen goedkeuren |
+| `monitor-viewer` | alleen kijken |
 
-## In gebruik nemen met login
+Wat er in Authentik en Traefik moet staan, ook als Traefik op een **andere machine** draait, staat in
+[beheerder.md](beheerder.md). Draait Traefik op dezelfde machine, pas dan dit aan.
 
-De opstelling hierboven is om te testen en voor jezelf. Voor anderen heb je nodig:
-
-- een **Traefik** die https verzorgt, en een **Authentik** (of andere OpenID Connect-provider) voor de login;
-- een hostnaam die naar de machine wijst.
-
-Die twee installeren valt buiten deze handleiding, zie de documentatie van
-[Traefik](https://doc.traefik.io/traefik/) en [Authentik](https://docs.goauthentik.io/). Draaien ze al, volg
-dan [beheerder.md](beheerder.md) voor wat er in Authentik en Traefik moet staan. Draait Traefik op een andere
-machine, volg dan [Traefik op een andere machine](beheerder.md#traefik-op-een-andere-machine). Op dezelfde
-machine pas je dit aan:
-
-In `.env`:
+`.env` (vervang de regel `COMPOSE_FILE` die er al staat):
 
 ```ini
 MONITOR_HOST=monitor.voorbeeld.nl
@@ -178,56 +218,290 @@ OIDC_ISSUER=https://authentik.voorbeeld.nl/application/o/proxmox-monitor/
 TRAEFIK_NETWORK=proxy
 TRAEFIK_ENTRYPOINT=websecure
 TRAEFIK_CERTRESOLVER=letsencrypt
+COMPOSE_FILE=docker-compose.yml:docker-compose.traefik.yml
 ```
 
-In `server/.env`: `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` en een `SESSION_SECRET`. Dat laatste maak je met
-`openssl rand -base64 48`.
+`server/.env`: `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` en `SESSION_SECRET` (maak die met
+`openssl rand -base64 48`).
 
-Stop de testopstelling en start met het andere bestand:
+Stop de testopstelling en start de nieuwe:
 
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.local.yml down
-docker compose -f docker-compose.yml -f docker-compose.traefik.yml up -d --build
+docker compose up -d --build
 ```
 
-Je instellingen blijven bewaard. Na een herstart zonder `local` gebruik je in alle commando's hieronder
-`docker-compose.traefik.yml` in plaats van `docker-compose.local.yml`.
+Je instellingen blijven bewaard.
 
-## Onderhoud
+---
+
+# Deel 3: functies
+
+## 9. Tags in Proxmox
+
+Zet ze in Proxmox bij een VM of container. De monitor leest ze alleen.
+
+| Tag | Gevolg |
+|---|---|
+| `always-on` | Moet altijd draaien; staat hij uit, dan is dat ernstig |
+| `no-alerts` | Geeft nooit een melding |
+| `no-backup` | Hoeft niet in een back-upjob |
+| `ai-protected` | Een AI kan er niet aan |
+| `ai-template` | Sjabloon dat een AI mag kopiëren |
+| `ai-scripts` | Staat open voor scripts, zie [18](#18-scripts-in-containers) |
+| een eigen tag, zoals `klas-3a` | Filteren op de kaart en in meldregels |
+
+## 10. Meldingen per e-mail
+
+```mermaid
+flowchart LR
+    P["Probleem<br/>op de pagina"] --> R{"Past het bij<br/>een meldregel?"}
+    R -- nee --> X["niets"]
+    R -- ja --> W["wachttijd"]
+    W --> S["één mail"]
+    S --> O["5 minuten weg:<br/>mail 'opgelost'"]
+```
+
+1. **Instellingen → E-mail en webhook → E-mail**: vul de mailserver in en stuur een **testmail**. Bij Gmail:
+   `smtp.gmail.com`, poort 587, met een *app-wachtwoord*.
+2. **Instellingen → Meldingen → Meldregels**: vul bij de klaargezette regel een ontvanger in, of maak een
+   regel uit een sjabloon. Een regel kiest **wat**, voor **welke locaties** en **tags**, naar **wie** en
+   **na hoe lang**.
+3. **Instellingen → Meldingen → Grenzen**: vanaf welk percentage geheugen en opslag "vol" zijn (standaard 90).
+
+De knop in een mail opent het adres uit `PUBLIC_URL`.
+
+## 11. Webhook en n8n
+
+Start een workflow bij een probleem of bij een voorstel dat wacht.
+
+1. Maak in n8n een webhook met **Header Auth**, naam `X-Monitor-Secret`, en een geheim van minstens 16 tekens.
+2. **Instellingen → E-mail en webhook → Webhook (n8n)**: vul adres en geheim in en stuur een **Proefbericht**.
+3. Vink bij de gewenste meldregels **Ook naar de webhook (n8n)** aan.
+
+`http://` mag alleen binnen het eigen netwerk. Klaargemaakte workflows en de berichten: [n8n.md](n8n.md).
+
+## 12. Schermen voor een tv
+
+```mermaid
+flowchart LR
+    B["Beheerder maakt<br/>een scherm"] --> L["Link<br/>(één keer te zien)"]
+    L --> TV["Tv opent de link,<br/>druk op F11"]
+    N["Nieuwe link"] -. "de oude stopt" .-> TV
+```
+
+**Instellingen → Schermen → Scherm toevoegen**: kies de onderdelen, de locaties, het wisselen, de grootte,
+licht of donker en een **kleurthema**. Kopieer de link en open hem op de tv. Een scherm kan alleen kijken, naar
+de gekozen locaties, zonder login. Behandel de link daarom als een wachtwoord.
+
+## 13. Andere locaties met een agent
+
+Voor een netwerk waar de monitor niet bij kan, zoals een school of klant. De monitor moet dan via **https**
+bereikbaar zijn ([8](#8-inloggen-en-https)).
+
+```mermaid
+flowchart LR
+    subgraph locatie["Netwerk van de locatie"]
+        P[("Proxmox")] -- "alleen lezen" --> A["Agent"]
+    end
+    A -- "https, alleen uitgaand" --> M["Monitor"]
+```
+
+1. Monitor: **Instellingen → Verbindingen → Agents**, vul een locatie-id in en klik **Token maken**.
+2. Proxmox op de locatie: een alleen-lezen token, zoals in [6](#6-in-proxmox-een-token-maken-dat-alleen-kan-lezen).
+3. Een machine op de locatie, met Docker ([2](#2-docker-installeren)):
+
+```sh
+git clone https://github.com/kyell182/proxmox-monitor.git /opt/proxmox-monitor
+cd /opt/proxmox-monitor
+cp agent.env.example agent.env      # MONITOR_URL, AGENT_TOKEN en PROXMOX_* invullen
+mkdir certs                         # hierin pve-root-ca.pem van die Proxmox
+docker compose -f docker-compose.agent.yml up -d --build
+```
+
+`PROXMOX_SITE_ID` moet gelijk zijn aan de locatie-id van het token. In de firewall hoeft niets open. Meer:
+[agent.md](agent.md).
+
+## 14. Wie met wie praat op de kaart
+
+De Proxmox-API weet niet wie met wie praat. Een kleine teller **op de Proxmox-host** telt dat: alleen afzender
+en ontvanger, nooit de inhoud.
+
+Maak eerst een token onder **Instellingen → Verbindingen → Agents**, met de locatie-id van de verbinding.
+
+```sh
+scp host/flow_collector.py root@<proxmox>:/root/
+ssh -t root@<proxmox> python3 /root/flow_collector.py install     # vraagt adres en token
+```
+
+Verwijderen: [agent.md](agent.md#verkeer-tussen-vms-en-containers-optioneel). Op een cluster zet je hem op elke
+server.
+
+## 15. Vragen stellen in de webpagina
+
+Nodig is een AI-server met een OpenAI-compatibele API en een model dat **tool calling** kan.
+
+```mermaid
+flowchart LR
+    V["Vraag"] --> M["Monitor"]
+    M <--> AI["AI-model"]
+    M -- "zoekt op wat het model vraagt" --> G["cijfers, zonder IP-adressen<br/>en serienummers"]
+```
+
+**Instellingen → AI**: vul adres, model en sleutel in, klik **Testen** en sla op. Herlaad daarna de pagina.
+
+Liever in een bestand? Zet het in `server/.env` en voer `docker compose up -d` uit. Dan is het in de browser niet
+meer te veranderen.
+
+```ini
+AI_URL=https://adres-van-de-ai-server/v1
+AI_MODEL=naam-van-het-model
+AI_KEY=de-sleutel
+```
+
+Bovenaan verschijnt de knop **Assistent**, voor beheerders. Meer: [assistent.md](assistent.md).
+
+## 16. Vragen stellen via Claude (MCP)
+
+1. Maak een sleutel: `openssl rand -base64 48`.
+2. Zet in `server/.env`: `READ_KEY=...` en voer `docker compose up -d` uit.
+3. Koppel Claude aan `https://<monitor>/mcp` met die sleutel: [mcp.md](mcp.md).
+
+Dezelfde sleutel laat ook andere programma's de gegevens lezen ([api.md](api.md)).
+
+## 17. AI-opdrachten
+
+Een AI zet iets klaar; er gebeurt pas iets als een beheerder op de knop drukt. Alleen mogelijk **met login**.
+
+```mermaid
+flowchart LR
+    Q["Vraag aan de AI"] --> V["Voorstel<br/>(10 minuten geldig)"]
+    V --> C{"Beheerder leest<br/>de kaart"}
+    C -- "Goedkeuren" --> P["Uitgevoerd in Proxmox<br/>met een tweede token"]
+    C -- "Afwijzen" --> N["niets"]
+```
+
+Wat kan: containers aanmaken, sjablonen kopiëren, aan en uit, geheugen en processors, grotere schijf, tags,
+momentopname maken en terugzetten, back-up, eigen containers verwijderen, scripts, meldregels en grenzen.
+
+1. **Proxmox:** maak de pool, de rol en het tweede token: [opdrachten.md](opdrachten.md#1-in-proxmox).
+2. **Certificaat:** zet `pve-root-ca.pem` van die Proxmox in `server/certs/`.
+3. **`server/.env`:**
+
+```ini
+ACTIONS_TOKEN_ID=ai-actions@pve!monitor
+ACTIONS_TOKEN_SECRET=het-geheim
+ACTIONS_PROXMOX_URL=https://<adres-van-proxmox>:8006
+ACTIONS_POOL=ai
+ACTIONS_STORAGE=local-lvm
+ACTIONS_TEMPLATE_STORAGE=local
+ACTIONS_BRIDGE=vmbr0
+ACTIONS_BACKUP_STORAGE=
+```
+
+4. `docker compose up -d`, en vraag in de assistent bijvoorbeeld "maak een container met Debian 13".
+
+Aan bestaande machines mag de AI alleen wat je er in Proxmox rechten voor geeft: machines in de pool `ai`, of
+per machine ([uitleg](opdrachten.md#bestaande-machines-laten-beheren-mag-hoeft-niet)).
+
+## 18. Scripts in containers
+
+Zet `ACTIONS_SCRIPTS=on` in `server/.env`. Een AI kan dan een script voorstellen: bij een nieuwe container, of
+in een bestaande die je zelf openzet. Het hele script staat op de kaart. **Lees het voor je goedkeurt.**
+
+Een bestaande container openzetten:
+
+1. **Instellingen → Verbindingen → Scripts in bestaande containers**: kies de container en kopieer de regel.
+2. Plak die in de shell van de Proxmox-server die erbij staat. De regel ziet er zo uit:
+
+```sh
+pct exec <nummer> -- sh -c "mkdir -p /root/.ssh && echo '<publieke sleutel>' >> /root/.ssh/authorized_keys"
+```
+
+3. Geef de container in Proxmox de tag `ai-scripts`.
+
+De container moet draaien, een SSH-server hebben en bereikbaar zijn voor de monitor.
+
+---
+
+# Deel 4: beheer
+
+## 19. Bijwerken en back-up
 
 Voer deze commando's uit in `/opt/proxmox-monitor`.
 
-**Bijwerken naar de nieuwste versie**
+**Bijwerken**
 
 ```sh
 git pull
-docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+docker compose up -d --build
 ```
 
-**Back-up** van je instellingen en de sleutel die de geheimen leest. Bewaar het bestand op een veilige plek:
-wie het heeft, heeft ook je tokens.
+**Back-up** van de instellingen, de sleutel die de geheimen leest en de `.env`-bestanden. Wie dit bestand
+heeft, heeft ook je tokens.
 
 ```sh
-docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v "$PWD":/backup debian:trixie-slim tar czf /backup/monitor-backup.tar.gz /data /keys
+docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v "$PWD":/backup debian:trixie-slim tar czf /backup/monitor-backup.tar.gz /data /keys /backup/.env /backup/server/.env /backup/server/certs
 ```
 
 **Terugzetten**, ook op een nieuwe machine na stap 1 tot 4:
 
 ```sh
-docker compose -f docker-compose.yml -f docker-compose.local.yml stop monitor
+docker compose stop monitor
 docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v "$PWD":/backup debian:trixie-slim tar xzf /backup/monitor-backup.tar.gz -C /
-docker compose -f docker-compose.yml -f docker-compose.local.yml start monitor
+docker compose up -d
 ```
 
-## Werkt het niet?
+## 20. Alle instellingen
 
-| Wat je ziet | Kijk hier |
+### `.env`
+
+| Naam | Betekenis |
 |---|---|
-| `docker run` geeft in een LXC een foutmelding over rechten | Zet **nesting** en **keyctl** aan en herstart de container. |
-| De browser toont niets op `monitor.localhost:8080` | Staat de SSH-tunnel van stap 5 nog open? Gebruik precies dit adres, niet `localhost`. |
-| SSH meldt *REMOTE HOST IDENTIFICATION HAS CHANGED* | Vergelijk de vingerafdruk (stap 5). Klopt die met je machine, wis dan de oude met `ssh-keygen -R <adres>`. Klopt ze niet, dan gebruikt een ander toestel hetzelfde adres. |
-| Op je gsm of een andere pc opent het adres van de machine niets | Zo bedoeld: zonder login is de monitor alleen via de SSH-tunnel te bereiken. Zie [In gebruik nemen met login](#in-gebruik-nemen-met-login). |
-| *404 page not found* | De monitor start nog. Wacht een halve minuut. |
-| *Verbinding testen* meldt een certificaatfout | Plak het hele CA-bestand, en gebruik als adres de naam of het IP van de Proxmox zelf. |
-| De locatie is leeg of toont weinig | Staat de rol **PVEAuditor** op `/`, en is *Privilege Separation* uit? |
-| Iets anders | `docker compose -f docker-compose.yml -f docker-compose.local.yml logs monitor` |
+| `COMPOSE_FILE` | Welke compose-bestanden samen de opstelling vormen |
+| `MONITOR_HOST` | Hostnaam waarop Traefik de monitor aanbiedt |
+| `AUTH_HOST` | Alleen voor een test met Authentik op dezelfde machine |
+| `PUBLIC_URL` | Volledig adres in de browser |
+| `OIDC_ISSUER` | Adres van de login; leeg = geen login |
+| `PROXMOX_CA_NAME` | Bestandsnaam van het CA-certificaat in `server/certs/` |
+| `TRAEFIK_NETWORK`, `TRAEFIK_ENTRYPOINT`, `TRAEFIK_CERTRESOLVER` | Voor een Traefik die al draait |
+
+### `server/.env`
+
+| Naam | Betekenis | Standaard |
+|---|---|---|
+| `SOURCE` | `none`, `proxmox` (de `PROXMOX_`-waarden) of `demo` | `demo` |
+| `REFRESH_SECONDS` | Hoe vaak de stand gelezen wordt | 5 |
+| `PROXMOX_URL`, `PROXMOX_TOKEN_ID`, `PROXMOX_TOKEN_SECRET`, `PROXMOX_SITE_ID`, `PROXMOX_SITE_NAME` | Een verbinding uit dit bestand, in plaats van uit de browser | |
+| `PROXMOX_ALWAYS_ON_TAG` | Tag voor "moet altijd draaien" | `always-on` |
+| `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` | Van Authentik | |
+| `OIDC_ADMIN_GROUP`, `OIDC_VIEWER_GROUP` | Namen van de groepen | `monitor-admin`, `monitor-viewer` |
+| `SESSION_SECRET` | Ondertekent de sessie, minstens 32 tekens | |
+| `READ_KEY` | Zet `/mcp` en lezen door programma's aan, minstens 32 tekens | uit |
+| `AI_URL`, `AI_MODEL`, `AI_KEY` | De assistent; kan ook in de browser | uit |
+| `ACTIONS_TOKEN_ID`, `ACTIONS_TOKEN_SECRET` | Tweede token; zet AI-opdrachten aan | uit |
+| `ACTIONS_PROXMOX_URL`, `ACTIONS_CA_FILE` | Alleen als ze afwijken van de `PROXMOX_`-waarden | |
+| `ACTIONS_POOL`, `ACTIONS_STORAGE`, `ACTIONS_TEMPLATE_STORAGE`, `ACTIONS_BRIDGE` | Waar nieuwe machines komen | `ai`, `local-lvm`, `local`, `vmbr0` |
+| `ACTIONS_BACKUP_STORAGE` | Opslag voor voorgestelde back-ups | geen back-ups |
+| `ACTIONS_SCRIPTS` | `on` laat scripts voorstellen | uit |
+| `ACTIONS_SITE_ID` | Alleen als meer locaties dezelfde servernamen hebben | |
+
+`DATA_DIR` en `ENCRYPTION_KEY_FILE` zet Docker zelf.
+
+## 21. Werkt het niet?
+
+Kijk eerst in het logboek: `docker compose logs monitor`.
+
+| Wat je ziet | Oplossing |
+|---|---|
+| `docker run` geeft in een LXC een fout over rechten | Zet **nesting** en **keyctl** aan en herstart de container |
+| De browser toont niets op `monitor.localhost:8080` | Staat de SSH-tunnel nog open? Gebruik precies dit adres |
+| SSH meldt *REMOTE HOST IDENTIFICATION HAS CHANGED* | Vergelijk de vingerafdruk. Klopt die, wis dan de oude met `ssh-keygen -R <adres>` |
+| Zonder login opent het adres op een ander toestel niets | Zo bedoeld, zie [8](#8-inloggen-en-https) |
+| *404 page not found* | De monitor start nog; wacht een halve minuut |
+| De monitor start niet na een wijziging in `.env` | Het logboek noemt de instelling die ontbreekt of niet klopt |
+| *Verbinding testen* meldt een certificaatfout | Plak het hele CA-bestand en gebruik de naam of het IP van de Proxmox zelf |
+| De locatie is leeg of toont weinig | Staat **PVEAuditor** op `/`, en is *Privilege Separation* uit? |
+| Na inloggen "geen toegang" | Zit de gebruiker in `monitor-admin` of `monitor-viewer`? |
+| Geen knop **Assistent** of **Voorstellen** | Kijk op **Instellingen → Overzicht** wat uit staat, en of je beheerder bent. Na het instellen van een model: herlaad de pagina |
+| Er komt geen mail | **Instellingen → E-mail en webhook** toont de laatste fout |

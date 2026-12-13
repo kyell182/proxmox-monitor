@@ -21,8 +21,7 @@ class UnknownLocation(Exception):
 
 
 class LocationScope:
-    def __init__(self, client: ChatClient, toolbox: Toolbox, snapshot: SiteSnapshot, site: ActionSite | None) -> None:
-        self._client = client
+    def __init__(self, toolbox: Toolbox, snapshot: SiteSnapshot, site: ActionSite | None) -> None:
         self._toolbox = toolbox
         self._snapshot = snapshot
         self._site = site
@@ -32,7 +31,7 @@ class LocationScope:
         return [Location(id=site.id, name=site.name, can_propose=bool(target and site.id == target.id))
                 for site in self._snapshot.sites()]
 
-    async def conversation(self, wanted: str | None) -> Conversation:
+    async def conversation(self, client: ChatClient, wanted: str | None) -> Conversation:
         sites = self._snapshot.sites()
         chosen = next((site for site in sites if site.id == wanted), None)
         if wanted and not chosen:
@@ -44,7 +43,7 @@ class LocationScope:
         note = ONE.format(name=chosen.name) if chosen else ALL
         if self._site and not may_propose:
             note += self._why_not(chosen, target)
-        return Conversation(self._client, self._toolbox.narrowed(chosen.id if chosen else None, may_propose, note))
+        return Conversation(client, self._toolbox.narrowed(chosen.id if chosen else None, may_propose, note))
 
     async def _target(self) -> Site | None:
         return await self._site.find() if self._site else None

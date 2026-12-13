@@ -89,6 +89,7 @@ def _add_login(app: FastAPI, settings: Settings, login: OidcLogin | None) -> Non
 
 def create_app(settings: Settings, source: SiteSource | None = None, login: OidcLogin | None = None) -> FastAPI:
     app = FastAPI(title="Proxmox Monitor")
+    app.state.settings = settings
     connections, agents = add_management(app, settings) if settings.data_dir else (None, None)
     managed = [part for part in (connections, agents) if part]
     built_source, client = (source, None) if source else build_source(settings, managed)
@@ -106,7 +107,7 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
         for opened in (client, connections):
             if opened:
                 await opened.close()
-        for extra in (chat_client, actions):
+        for extra in (assistant, actions):
             if extra:
                 await extra.close()
 
@@ -121,7 +122,7 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app.include_router(history_router)
     actions = add_actions(app, settings, snapshot)
     trends = Trends(built_source)
-    chat_client = add_assistant(app, snapshot, settings.assistant, actions, trends) if settings.assistant else None
+    assistant = add_assistant(app, snapshot, settings.assistant, actions, trends)
     # Without a read key there is no /mcp at all.
     mcp_running = add_mcp(app, snapshot, settings.read_key, actions, trends) if settings.read_key else nullcontext
     if WEB_BUILD.is_dir():

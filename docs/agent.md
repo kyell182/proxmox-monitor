@@ -68,7 +68,7 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
 ## Verkeer tussen VM's en containers (optioneel)
 `host/flow_collector.py` draait **op de Proxmox-host zelf**, als root. Hij telt met nftables hoeveel elke gast
 naar elke andere stuurt: alleen afzender en ontvanger, nooit de inhoud, en hij wijzigt of blokkeert niets.
-Alleen paren van twee gasten gaan naar de monitor, met het token van de locatie (**Instellingen > Agents**). Leest de
+Alleen paren van twee gasten gaan naar de monitor, met het token van de locatie (**Instellingen → Verbindingen → Agents**). Leest de
 monitor die Proxmox zelf, maak dan een token met de locatie-id van de verbinding.
 
 ```
