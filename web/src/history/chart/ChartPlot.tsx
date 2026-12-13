@@ -6,6 +6,7 @@ import { useChartSync } from './ChartSync'
 import { nearestSample } from './chartStats'
 import { formatMoment } from './chartTicks'
 import { fractionOf, useDrag, type Selection } from './useDrag'
+import { usePinch } from './usePinch'
 
 const AREA = { width: 640, height: 200 }
 
@@ -69,13 +70,27 @@ export function ChartPlot({ lines, range, max, format, label }: ChartPlotProps) 
   const [isPointed, setIsPointed] = useState(false)
   const span = range.end - range.start
   const timeAt = (fraction: number) => range.start + fraction * span
-  const drag = useDrag(onZoom && ((from, to) => onZoom(zoomRange(timeAt(from), timeAt(to)))))
+  const zoomTo = onZoom && ((from: number, to: number) => onZoom(zoomRange(timeAt(from), timeAt(to))))
+  const drag = useDrag(zoomTo)
+  const pinch = usePinch({ zoomIn: zoomTo, zoomOut: widen })
+  const selection = drag.selection ?? pinch.preview
   const at = hoverTime === null ? null : (hoverTime - range.start) / span
 
   function follow(event: PointerEvent<HTMLDivElement>) {
     setIsPointed(true)
     setHoverTime(timeAt(fractionOf(event)))
     drag.move(event)
+    pinch.move(event)
+  }
+
+  function press(event: PointerEvent<HTMLDivElement>) {
+    drag.start(event)
+    pinch.start(event)
+  }
+
+  function release() {
+    drag.finish()
+    pinch.finish()
   }
 
   function widen() {
@@ -89,7 +104,7 @@ export function ChartPlot({ lines, range, max, format, label }: ChartPlotProps) 
   }
 
   return (
-    <div className={`history-chart__plot ${onZoom ? 'history-chart__plot--zoomable' : ''}`} onPointerDown={drag.start} onPointerUp={drag.finish} onPointerMove={follow} onPointerLeave={leave} onDoubleClick={widen}>
+    <div className={`history-chart__plot ${onZoom ? 'history-chart__plot--zoomable' : ''}`} onPointerDown={press} onPointerUp={release} onPointerCancel={pinch.cancel} onPointerMove={follow} onPointerLeave={leave} onDoubleClick={widen}>
       <svg viewBox={`0 0 ${AREA.width} ${AREA.height}`} role="img" aria-label={label} preserveAspectRatio="none">
         <Grid />
         {lines.map((line) => (
@@ -98,9 +113,9 @@ export function ChartPlot({ lines, range, max, format, label }: ChartPlotProps) 
             <path className={lineClass('history-chart__line', line)} d={linePath(line.samples, AREA, range, max)} />
           </g>
         ))}
-        <Overlay selection={drag.selection} at={at} />
+        <Overlay selection={selection} at={at} />
       </svg>
-      {isPointed && at !== null && !drag.selection && <Tooltip lines={lines} time={hoverTime!} fraction={at} format={format} />}
+      {isPointed && at !== null && !selection && <Tooltip lines={lines} time={hoverTime!} fraction={at} format={format} />}
     </div>
   )
 }

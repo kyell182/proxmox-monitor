@@ -101,7 +101,7 @@
     padding-inline: 6px;
   }
 
-  .guest-table td:first-child .muted,
+  .guest-table td:first-child .muted:not(.guest-table__always-on),
   .guest-table .rate {
     display: block;
   }

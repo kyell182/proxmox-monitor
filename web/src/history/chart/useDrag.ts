@@ -14,7 +14,7 @@ export function fractionOf(event: PointerEvent<HTMLElement>): number {
   return Math.min(1, Math.max(0, (event.clientX - box.left) / box.width))
 }
 
-/** Dragging across a chart with the mouse; a finger keeps scrolling the page. */
+/** Dragging across a chart with the mouse; fingers are for `usePinch`. */
 export function useDrag(onSelect: ((from: number, to: number) => void) | undefined) {
   const [selection, setSelection] = useState<Selection | null>(null)
 

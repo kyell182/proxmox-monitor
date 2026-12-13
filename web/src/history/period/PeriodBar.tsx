@@ -21,7 +21,7 @@ export function PeriodBar({ shown, step, canGoBack, onBack, onZoom }: PeriodBarP
       <p className="muted">{formatMoment(shown.range.start)} tot {formatMoment(shown.range.end)}</p>
       <InfoTip>
         {step && <span>Hier staat {step}.</span>}
-        <span>Sleep in een grafiek om in te zoomen.</span>
+        <span>Sleep in een grafiek om in te zoomen, of spreid twee vingers op een aanraakscherm.</span>
         <span>Dubbelklik om uit te zoomen.</span>
       </InfoTip>
     </div>
