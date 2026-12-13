@@ -6,6 +6,8 @@ from shared.api_model import ApiModel
 from sites.model import Site
 
 Panel = Literal["attention", "locations", "servers", "storage", "guests", "history", "map", "disks", "backups"]
+# The same names as in web/src/shell/palettes.ts.
+Palette = Literal["default", "graphite", "forest", "violet", "sand", "contrast", "glass-aurora", "glass-sunset"]
 
 
 class ScreenInput(ApiModel):
@@ -19,6 +21,7 @@ class ScreenInput(ApiModel):
     rotate_seconds: int = Field(default=0, ge=0, le=600)
     zoom_percent: int = Field(default=125, ge=80, le=250)
     theme: Literal["dark", "light"] = "dark"
+    palette: Palette = "default"
 
 
 class ScreenView(ScreenInput):

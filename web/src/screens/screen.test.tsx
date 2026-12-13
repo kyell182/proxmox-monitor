@@ -6,7 +6,7 @@ import { screenLink, screenTokenFrom, type Screen } from './screen'
 import { INVALID_LINK } from './screenApi'
 import { ScreenView } from './ScreenView'
 
-const gang: Screen = { id: 'a', name: 'Gang', panels: ['attention', 'storage'], siteIds: [], rotateSeconds: 0, zoomPercent: 125, theme: 'dark' }
+const gang: Screen = { id: 'a', name: 'Gang', panels: ['attention', 'storage'], siteIds: [], rotateSeconds: 0, zoomPercent: 125, theme: 'dark', palette: 'default' }
 
 afterEach(() => {
   cleanup()

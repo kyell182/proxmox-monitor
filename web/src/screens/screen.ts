@@ -1,3 +1,4 @@
+import type { Palette } from '../shell/palettes'
 import type { Site } from '../sites/site'
 
 export type PanelKey = 'attention' | 'locations' | 'servers' | 'storage' | 'guests' | 'history' | 'map' | 'disks' | 'backups'
@@ -23,6 +24,7 @@ export interface ScreenSettings {
   rotateSeconds: number
   zoomPercent: number
   theme: 'dark' | 'light'
+  palette: Palette
 }
 
 export interface Screen extends ScreenSettings {

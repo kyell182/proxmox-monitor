@@ -10,8 +10,9 @@ ABOUT_CHANGES = re.compile(r"voorstel|\b(klaargezet|verwijderd|aangemaakt|afgesl
 ASKS_FOR_CHANGE = re.compile(r"^\s*(verwijder|maak|sluit|start|stop|stel|zet|geef|herstart|installeer|voeg|haal|neem|back-?up)\b", re.IGNORECASE)
 # Only the monitor writes this; a model that saw it under an earlier answer may copy it.
 OWN_NOTE = "[Controle van de monitor"
-CORRECTION = (f"{OWN_NOTE}] Je hebt geen gereedschap om iets voor te stellen aangeroepen, dus er is "
-              "niets klaargezet. Roep het juiste gereedschap nu aan, of zeg eerlijk dat het niet kan.")
+CORRECTION = (f"{OWN_NOTE}] Je hebt geen gereedschap om iets voor te stellen aangeroepen, dus er is niets klaargezet. "
+              "Roep het juiste gereedschap nu aan. Voorstellen kan altijd, er hoeft niets open te staan of te wachten. "
+              "Of iets niet kan weet je pas als het gereedschap weigert; zeg dan wat het antwoordde.")
 NOTHING = "Bij dit antwoord is niets klaargezet of uitgevoerd. Onder Voorstellen staat wat er echt gebeurd is."
 
 

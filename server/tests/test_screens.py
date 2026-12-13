@@ -1,4 +1,7 @@
 import asyncio
+import re
+from pathlib import Path
+from typing import get_args
 
 import pytest
 from fastapi.testclient import TestClient
@@ -6,6 +9,7 @@ from fastapi.testclient import TestClient
 from auth.dependencies import current_user
 from auth.user import SessionUser
 from main import create_app
+from screens.model import Palette
 from shared.settings import load_settings
 from sites.demo_source import DemoSource
 
@@ -66,3 +70,8 @@ def test_changing_a_screen_keeps_its_link(app):
 def test_a_viewer_cannot_make_screen_links(app):
     app.dependency_overrides[current_user] = lambda: SessionUser(username="v", name="V", role="viewer")
     assert TestClient(app).post("/api/settings/screens", json=WANTED).status_code == 403
+
+
+def test_every_colour_theme_of_the_page_can_be_chosen_for_a_screen():
+    page = (Path(__file__).parents[2] / "web" / "src" / "shell" / "palettes.ts").read_text(encoding="utf-8")
+    assert re.findall(r"key: '([a-z-]+)'", page) == list(get_args(Palette))

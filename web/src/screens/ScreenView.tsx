@@ -13,10 +13,12 @@ export function ScreenView({ token }: { token: string }) {
   const { data, error } = useScreenData(token)
   const loadHistory = useMemo(() => screenHistory(token), [token])
   const theme = data?.screen.theme ?? 'dark'
+  const palette = data?.screen.palette ?? 'default'
   useEffect(() => {
     document.documentElement.dataset.theme = theme
+    document.documentElement.dataset.palette = palette
     document.title = data ? `${data.screen.name} · Proxmox Monitor` : 'Proxmox Monitor'
-  }, [theme, data])
+  }, [theme, palette, data])
 
   return (
     <HistoryProvider loader={loadHistory}>

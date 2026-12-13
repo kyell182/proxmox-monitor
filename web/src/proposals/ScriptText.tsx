@@ -7,7 +7,7 @@ interface Props {
 export function ScriptText({ title, text }: Props) {
   return (
     <figure className="proposal__script">
-      <figcaption>{title}</figcaption>
+      {title && <figcaption>{title}</figcaption>}
       <pre>{text}</pre>
     </figure>
   )

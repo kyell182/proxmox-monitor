@@ -3,7 +3,7 @@ import type { Screen, ScreenSettings } from '../../screens/screen'
 import { ScreenFields } from './ScreenFields'
 import { saveScreen } from './screensApi'
 
-const NEW_SCREEN: ScreenSettings = { name: '', panels: ['attention', 'locations'], siteIds: [], rotateSeconds: 0, zoomPercent: 125, theme: 'dark' }
+const NEW_SCREEN: ScreenSettings = { name: '', panels: ['attention', 'locations'], siteIds: [], rotateSeconds: 0, zoomPercent: 125, theme: 'dark', palette: 'default' }
 
 interface ScreenFormProps {
   screen: Screen | null

@@ -1,0 +1,173 @@
+/*
+ * Other colour sets, each in light and dark. They change surfaces, text and accent only; the colours
+ * for warnings and graphs stay as in theme.css. Without a choice theme.css applies.
+ */
+:root[data-palette='graphite'][data-theme='light'] {
+  --bg: #f3f4f6;
+  --bg-grad: #f3f4f6;
+  --panel: #ffffff;
+  --text: #111827;
+  --text-2: #374151;
+  --muted: #57606c;
+  --line: #dde0e5;
+  --accent: #1d4ed8;
+  --on-accent: #ffffff;
+  --neutral-line: #9ca3af;
+  --neutral-soft: #eceef1;
+  --ink: #111827;
+  --accent-soft: rgba(29, 78, 216, 0.1);
+  --glow: 0 6px 18px -8px rgba(29, 78, 216, 0.6);
+}
+
+:root[data-palette='graphite'][data-theme='dark'] {
+  --bg: #101113;
+  --bg-grad: #101113;
+  --panel: #191b1e;
+  --text: #e6e7e9;
+  --text-2: #c2c5ca;
+  --muted: #999ea7;
+  --line: #2b2e33;
+  --accent: #7aa7ff;
+  --on-accent: #0a1124;
+  --neutral-line: #52575f;
+  --neutral-soft: #22252a;
+  --ink: #2a2d33;
+  --accent-soft: rgba(122, 167, 255, 0.12);
+  --glow: 0 6px 18px -8px rgba(122, 167, 255, 0.6);
+}
+
+:root[data-palette='forest'][data-theme='light'] {
+  --bg: #eef3ee;
+  --bg-grad: #eef3ee;
+  --panel: #ffffff;
+  --text: #132019;
+  --text-2: #2f4238;
+  --muted: #51645a;
+  --line: #d5e0d7;
+  --accent: #0f6b66;
+  --on-accent: #ffffff;
+  --neutral-line: #93a89b;
+  --neutral-soft: #e5ede6;
+  --ink: #132019;
+  --accent-soft: rgba(15, 107, 102, 0.1);
+  --glow: 0 6px 18px -8px rgba(15, 107, 102, 0.6);
+}
+
+:root[data-palette='forest'][data-theme='dark'] {
+  --bg: #0a120e;
+  --bg-grad: #0a120e;
+  --panel: #121d17;
+  --text: #e0ece4;
+  --text-2: #b7cabe;
+  --muted: #8aa294;
+  --line: #213228;
+  --accent: #5eead4;
+  --on-accent: #04201b;
+  --neutral-line: #466052;
+  --neutral-soft: #18261e;
+  --ink: #22362b;
+  --accent-soft: rgba(94, 234, 212, 0.12);
+  --glow: 0 6px 18px -8px rgba(94, 234, 212, 0.6);
+}
+
+:root[data-palette='violet'][data-theme='light'] {
+  --bg: #f3f0fb;
+  --bg-grad: #f3f0fb;
+  --panel: #ffffff;
+  --text: #1b1430;
+  --text-2: #3b3356;
+  --muted: #5f5878;
+  --line: #e0daf0;
+  --accent: #6d28d9;
+  --on-accent: #ffffff;
+  --neutral-line: #a49cc0;
+  --neutral-soft: #ece8f7;
+  --ink: #1b1430;
+  --accent-soft: rgba(109, 40, 217, 0.1);
+  --glow: 0 6px 18px -8px rgba(109, 40, 217, 0.6);
+}
+
+:root[data-palette='violet'][data-theme='dark'] {
+  --bg: #0e0a1a;
+  --bg-grad: #0e0a1a;
+  --panel: #181230;
+  --text: #e8e3f7;
+  --text-2: #c5bde0;
+  --muted: #9b92bb;
+  --line: #2b2350;
+  --accent: #b79cff;
+  --on-accent: #170b36;
+  --neutral-line: #524a75;
+  --neutral-soft: #211a3f;
+  --ink: #2f2658;
+  --accent-soft: rgba(183, 156, 255, 0.12);
+  --glow: 0 6px 18px -8px rgba(183, 156, 255, 0.6);
+}
+
+:root[data-palette='sand'][data-theme='light'] {
+  --bg: #f4efe6;
+  --bg-grad: #f4efe6;
+  --panel: #fffcf6;
+  --text: #2a2318;
+  --text-2: #463d2e;
+  --muted: #665b49;
+  --line: #e3d9c6;
+  --accent: #3b5487;
+  --on-accent: #ffffff;
+  --neutral-line: #ab9f89;
+  --neutral-soft: #efe8da;
+  --ink: #2a2318;
+  --accent-soft: rgba(59, 84, 135, 0.1);
+  --glow: 0 6px 18px -8px rgba(59, 84, 135, 0.6);
+}
+
+:root[data-palette='sand'][data-theme='dark'] {
+  --bg: #14110d;
+  --bg-grad: #14110d;
+  --panel: #1f1b15;
+  --text: #ece5d8;
+  --text-2: #cdc3b0;
+  --muted: #a39883;
+  --line: #352e23;
+  --accent: #a3bdf0;
+  --on-accent: #0d1730;
+  --neutral-line: #5f5643;
+  --neutral-soft: #29241c;
+  --ink: #383126;
+  --accent-soft: rgba(163, 189, 240, 0.12);
+  --glow: 0 6px 18px -8px rgba(163, 189, 240, 0.6);
+}
+
+:root[data-palette='contrast'][data-theme='light'] {
+  --bg: #ffffff;
+  --bg-grad: #ffffff;
+  --panel: #ffffff;
+  --text: #000000;
+  --text-2: #111111;
+  --muted: #333333;
+  --line: #767676;
+  --accent: #0040a0;
+  --on-accent: #ffffff;
+  --neutral-line: #555555;
+  --neutral-soft: #eeeeee;
+  --ink: #000000;
+  --accent-soft: rgba(0, 64, 160, 0.1);
+  --glow: 0 6px 18px -8px rgba(0, 64, 160, 0.6);
+}
+
+:root[data-palette='contrast'][data-theme='dark'] {
+  --bg: #000000;
+  --bg-grad: #000000;
+  --panel: #000000;
+  --text: #ffffff;
+  --text-2: #f0f0f0;
+  --muted: #cfcfcf;
+  --line: #6e6e6e;
+  --accent: #7fdbff;
+  --on-accent: #000000;
+  --neutral-line: #9a9a9a;
+  --neutral-soft: #161616;
+  --ink: #222222;
+  --accent-soft: rgba(127, 219, 255, 0.12);
+  --glow: 0 6px 18px -8px rgba(127, 219, 255, 0.6);
+}

@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { DecisionForm } from './DecisionForm'
+import { ProposalDetails } from './ProposalDetails'
 import type { Decision, Proposal } from './proposalsApi'
-import { ScriptText } from './ScriptText'
+import { summarize } from './proposalTitle'
 
 const STATES: Record<Proposal['state'], string> = {
   waiting: 'Wacht op jou',
@@ -11,6 +13,9 @@ const STATES: Record<Proposal['state'], string> = {
   expired: 'Verlopen',
 }
 
+// What is over is one line until someone opens it.
+const OPEN_AT_FIRST: Proposal['state'][] = ['waiting', 'running', 'failed']
+
 interface Props {
   proposal: Proposal
   onDecide: (id: string, decision: Decision) => void
@@ -18,28 +23,23 @@ interface Props {
 
 /** Everything that will happen, so that a person approves what they see. */
 export function ProposalCard({ proposal, onDecide }: Props) {
-  const where = proposal.location ? [['Locatie', proposal.location]] : []
-  const changes = [...where, ...proposal.changes, ['Gevraagd door', `AI via ${proposal.askedBy}`]]
+  // Kept after deciding, so that the result of what was just approved stays in sight.
+  const [isOpen, setIsOpen] = useState(() => OPEN_AT_FIRST.includes(proposal.state))
+  const { title, rows } = summarize(proposal)
+  const who = [proposal.location, `gevraagd door AI via ${proposal.askedBy}`, proposal.approvedBy && `goedgekeurd door ${proposal.approvedBy}`]
   return (
-    <article className={`proposal proposal--${proposal.state}`}>
-      <strong>{STATES[proposal.state]}</strong>
-      <dl>
-        {changes.map(([label, value]) => (
-          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-        ))}
-      </dl>
-      {proposal.script && <ScriptText title="Script: lees dit voor je goedkeurt" text={proposal.script} />}
-      {proposal.warnings.map((warning) => <p key={warning} className="proposal__warning">{warning}</p>)}
-      {proposal.results.map((result) => (
-        <div key={result.name}>
-          <p>{result.ok ? '✓' : '✗'} {result.name} {result.vmid} {result.message}</p>
-          {result.output && <ScriptText title={`Uitvoer van ${result.name}`} text={result.output} />}
-        </div>
-      ))}
-      {proposal.approvedBy && <p className="muted">Goedgekeurd door {proposal.approvedBy}</p>}
-      {proposal.state === 'waiting' && (
-        <DecisionForm proposal={proposal} onDecide={(decision) => onDecide(proposal.id, decision)} />
-      )}
-    </article>
+    <details className={`proposal proposal--${proposal.state}`} open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)}>
+      <summary>
+        <span className="proposal__title">{title}</span>
+        <span className="proposal__state">{STATES[proposal.state]}</span>
+      </summary>
+      <div className="proposal__body">
+        <ProposalDetails proposal={proposal} rows={rows} />
+        {proposal.state === 'waiting' && (
+          <DecisionForm proposal={proposal} onDecide={(decision) => onDecide(proposal.id, decision)} />
+        )}
+        <p className="proposal__who">{who.filter(Boolean).join(' · ')}</p>
+      </div>
+    </details>
   )
 }

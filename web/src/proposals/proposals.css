@@ -7,28 +7,56 @@
   overflow-y: auto;
 }
 
+/* One line each; only what still needs someone stands out. */
 .proposal {
-  display: flex;
-  flex-direction: column;
   flex-shrink: 0;
-  gap: 8px;
-  padding: 12px;
   border: 1px solid var(--line);
-  border-left: 4px solid var(--neutral-line);
   border-radius: 10px;
 }
 
 .proposal--waiting,
 .proposal--running {
-  border-left-color: var(--accent);
+  border-color: var(--accent);
 }
 
-.proposal--done {
-  border-left-color: var(--ok);
+.proposal > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
 }
 
-.proposal--failed {
-  border-left-color: var(--danger);
+.proposal__title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.proposal__state {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.proposal--waiting .proposal__state,
+.proposal--running .proposal__state {
+  color: var(--accent);
+}
+
+.proposal--done .proposal__state {
+  color: var(--ok);
+}
+
+.proposal--failed .proposal__state {
+  color: var(--danger);
+}
+
+.proposal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 12px 12px;
 }
 
 .proposal dl {
@@ -37,17 +65,36 @@
 
 .proposal dl div {
   display: flex;
-  gap: 8px;
+  gap: 12px;
 }
 
 .proposal dt {
-  flex: 0 0 150px;
+  flex: 0 0 120px;
   color: var(--muted);
 }
 
 .proposal dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+.proposal__who {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.proposal__decision .primary {
+  box-shadow: none;
+}
+
+.proposal__output summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.proposal__output pre {
+  max-height: 240px;
+  overflow-y: auto;
 }
 
 .proposal__warning {

@@ -1,4 +1,5 @@
 import { PANELS, type ScreenSettings } from '../../screens/screen'
+import { PALETTES } from '../../shell/palettes'
 import { CheckList } from '../CheckList'
 
 const ROTATIONS = [
@@ -13,6 +14,26 @@ interface ScreenFieldsProps {
   fields: ScreenSettings
   locations: { id: string; name: string }[]
   onChange: (changes: Partial<ScreenSettings>) => void
+}
+
+function Colours({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
+  return (
+    <>
+      <label>
+        Licht of donker
+        <select value={fields.theme} onChange={(event) => onChange({ theme: event.target.value as ScreenSettings['theme'] })}>
+          <option value="dark">Donker</option>
+          <option value="light">Licht</option>
+        </select>
+      </label>
+      <label>
+        Kleurthema
+        <select value={fields.palette} onChange={(event) => onChange({ palette: event.target.value as ScreenSettings['palette'] })}>
+          {PALETTES.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+    </>
+  )
 }
 
 function Display({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
@@ -30,13 +51,7 @@ function Display({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
           {ZOOMS.map((zoom) => <option key={zoom} value={zoom}>{zoom}%</option>)}
         </select>
       </label>
-      <label>
-        Kleuren
-        <select value={fields.theme} onChange={(event) => onChange({ theme: event.target.value as ScreenSettings['theme'] })}>
-          <option value="dark">Donker</option>
-          <option value="light">Licht</option>
-        </select>
-      </label>
+      <Colours fields={fields} onChange={onChange} />
     </div>
   )
 }

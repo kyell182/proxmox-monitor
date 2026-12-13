@@ -185,7 +185,7 @@
 
 .map-problem--warning {
   background: var(--warn);
-  color: var(--panel);
+  color: var(--panel-solid, var(--panel));
 }
 
 @media (prefers-reduced-motion: reduce) {

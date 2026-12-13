@@ -7,8 +7,7 @@
   height: min(860px, calc(100vh - 88px));
   font-size: 16px;
   line-height: 1.6;
-  border-color: var(--accent);
-  border-top-width: 4px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
   font-weight: 400;
   text-align: left;
 }
@@ -26,13 +25,13 @@
   font-size: 15px;
 }
 
+.ai-panel .assistant__check {
+  font-size: 14px;
+}
+
 .ai-panel input,
 .ai-panel select {
   font-size: 16px;
-}
-
-.ai-panel .answer__label {
-  font-size: 13px;
 }
 
 .ai-panel .proposal__script pre {

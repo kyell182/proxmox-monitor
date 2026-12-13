@@ -1,0 +1,28 @@
+import type { Proposal } from './proposalsApi'
+import { ScriptText } from './ScriptText'
+
+/** Everything that will happen and, afterwards, what came of it. */
+export function ProposalDetails({ proposal, rows }: { proposal: Proposal; rows: [string, string][] }) {
+  return (
+    <>
+      <dl>
+        {rows.map(([label, value]) => (
+          <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+      {proposal.script && <ScriptText title="Script: lees dit voor je goedkeurt" text={proposal.script} />}
+      {proposal.warnings.map((warning) => <p key={warning} className="proposal__warning">{warning}</p>)}
+      {proposal.results.map((result) => (
+        <div key={result.name}>
+          <p className={result.ok ? undefined : 'proposal__warning'}>{result.ok ? '✓' : '✗'} {result.name} {result.vmid} {result.message}</p>
+          {result.output && (
+            <details className="proposal__output">
+              <summary>Uitvoer van {result.name}</summary>
+              <ScriptText title="" text={result.output} />
+            </details>
+          )}
+        </div>
+      ))}
+    </>
+  )
+}

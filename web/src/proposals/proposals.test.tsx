@@ -44,6 +44,15 @@ describe('Proposals', () => {
     expect(container.querySelector('img')).toBeNull()
   })
 
+  it('folds what is over into one line and leaves what waits open', async () => {
+    const done = { ...PROPOSAL, id: 'p0', state: 'done', changes: [['Actie', 'schijf vergroten']] }
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify([PROPOSAL, done])))
+    const { container } = render(<AiPanel />)
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Voorstellen (1)' }))
+    expect([...container.querySelectorAll<HTMLDetailsElement>('.proposal')].map((card) => card.open)).toEqual([true, false])
+    expect(screen.getByText('Schijf vergroten · web-01')).toBeTruthy()
+  })
+
   it('keeps the button off until the name of a risky machine is typed', async () => {
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify([{ ...PROPOSAL, needsPassword: false, allowsUsername: false, confirmName: 'proxy' }])))
     render(<AiPanel />)

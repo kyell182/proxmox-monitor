@@ -53,8 +53,8 @@ opengezette container en meldregels kunnen zo voorgesteld worden. Wat er precies
 [opdrachten.md](opdrachten.md).
 
 Een AI-model kan beweren dat het iets heeft klaargezet of gedaan terwijl dat niet zo is. Daarom schrijft de
-monitor zelf onder zo'n antwoord wat er echt klaarstaat, in een gestippeld kader dat begint met **Monitor:**.
-Vertrouw op dat kader en op **Voorstellen**, niet op de tekst van het model.
+monitor zelf onder zo'n antwoord wat er echt klaarstaat, onder een streep, met **Monitor:** ervoor.
+Vertrouw op die regel en op **Voorstellen**, niet op de tekst van het model.
 
 ## Werkt het niet?
 

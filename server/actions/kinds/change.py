@@ -68,7 +68,7 @@ class ChangeAction(ApiModel):
 
 
 def _changes(action: ChangeAction) -> list[tuple[str, str]]:
-    rows = [("Machine", f"{action.machine.name} ({action.machine.vmid})")]
+    rows = [("Actie", "instellingen aanpassen"), ("Machine", f"{action.machine.name} ({action.machine.vmid})")]
     for key, value in action.new.items():
         label, unit = LABELS[key]
         old = f"{action.old[key]}{unit}" if action.old[key] is not None else "alle"

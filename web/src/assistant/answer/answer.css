@@ -1,13 +1,13 @@
+/* Calm on purpose: no box around a line. A dot and one coloured word carry a verdict. */
 .answer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow-wrap: anywhere;
 }
 
 .answer__title {
-  margin-top: 4px;
-  color: var(--accent);
+  margin-top: 8px;
 }
 
 .answer__list {
@@ -17,39 +17,40 @@
 }
 
 .answer__list .answer__line {
-  padding: 8px 10px;
-  border-left: 3px solid var(--neutral-line);
-  border-radius: 8px;
-  background: var(--neutral-soft);
+  position: relative;
+  padding-left: 18px;
 }
 
-.answer .answer__line--error {
-  padding: 8px 10px;
-  border-left: 3px solid var(--danger);
-  border-radius: 8px;
-  background: var(--danger-soft);
+.answer__list .answer__line::before {
+  content: '';
+  position: absolute;
+  top: 0.65em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--neutral-line);
 }
 
-.answer .answer__line--warning {
-  padding: 8px 10px;
-  border-left: 3px solid var(--warn);
-  border-radius: 8px;
-  background: var(--warn-soft);
+.answer__list .answer__line--error::before {
+  background: var(--danger);
 }
 
-.answer .answer__line--ok {
-  padding: 8px 10px;
-  border-left: 3px solid var(--ok);
-  border-radius: 8px;
-  background: var(--neutral-soft);
+.answer__list .answer__line--warning::before {
+  background: var(--warn);
+}
+
+.answer__list .answer__line--ok::before {
+  background: var(--ok);
 }
 
 .answer__label {
-  margin-right: 8px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  margin-right: 6px;
+  font-weight: 600;
+}
+
+.answer__label::after {
+  content: ':';
 }
 
 .answer__label--error {

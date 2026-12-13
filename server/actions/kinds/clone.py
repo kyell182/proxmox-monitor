@@ -88,6 +88,7 @@ def _changes(action: CloneAction, names: list[str]) -> list[tuple[str, str]]:
     template = action.template
     memory = f"{template.memory_mb} MB" + (f" → {action.memory_mb} MB" if action.memory_mb else "")
     return [
+        ("Actie", "sjabloon kopiëren"),
         ("Machines", f"{len(names)} × {'VM' if template.guest_kind == 'qemu' else 'container'}: {', '.join(names)}"),
         ("Kopie van", f"{template.name} op {template.node}"),
         ("Geheugen per machine", memory),

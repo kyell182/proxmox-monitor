@@ -121,6 +121,7 @@ def _find(found: dict[str, str], wanted: str) -> tuple[str, str]:
 
 def _changes(action: ContainerAction, names: list[str]) -> list[tuple[str, str]]:
     return [
+        ("Actie", "containers aanmaken"),
         ("Machines", f"{len(names)} × nieuwe container: {', '.join(names)}"),
         ("Beveiliging", "afgeschermd van de server (unprivileged), nesting aan"),
         ("Besturingssysteem", f"{_short(action.os_template)} op {action.node}"),

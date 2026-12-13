@@ -29,7 +29,7 @@ export function DecisionForm({ proposal: { needsPassword, allowsUsername, confir
         <button type="submit" className="primary" disabled={confirmName !== null && typedName.trim() !== confirmName}>
           Goedkeuren en uitvoeren
         </button>
-        <button type="button" className="danger" onClick={() => onDecide({ kind: 'reject' })}>Afwijzen</button>
+        <button type="button" className="quiet" onClick={() => onDecide({ kind: 'reject' })}>Afwijzen</button>
       </div>
     </form>
   )

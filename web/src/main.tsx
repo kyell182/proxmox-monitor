@@ -11,6 +11,8 @@ import { screenTokenFrom } from './screens/screen'
 import { ScreenView } from './screens/ScreenView'
 import './styles/theme.css'
 import './styles/base.css'
+import './styles/palettes.css'
+import './styles/glass.css'
 
 // A link with a screen key opens the screen itself, without login or menu.
 const screenToken = screenTokenFrom(window.location.hash)
