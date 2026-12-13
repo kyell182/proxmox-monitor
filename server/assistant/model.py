@@ -21,8 +21,18 @@ class Question(ApiModel):
     messages: list[Message] = Field(min_length=1, max_length=MAX_MESSAGES)
     # None is the model from the settings.
     model: str | None = None
+    # The location the person looks at; None is all of them.
+    location: str | None = None
+
+
+class Location(ApiModel):
+    id: str
+    name: str
+    # Whether something can be proposed and carried out here.
+    can_propose: bool
 
 
 class AssistantInfo(ApiModel):
     model: str
     models: list[str]
+    locations: list[Location] = []

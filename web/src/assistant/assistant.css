@@ -68,3 +68,16 @@
   content: 'Monitor: ';
   font-weight: 600;
 }
+
+.assistant__choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.assistant__hint {
+  order: 1;
+  flex-basis: 100%;
+  font-size: 13px;
+}

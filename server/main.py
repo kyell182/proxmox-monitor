@@ -118,7 +118,7 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app.include_router(auth_router)
     app.include_router(sites_router)
     app.include_router(history_router)
-    actions = add_actions(app, settings)
+    actions = add_actions(app, settings, snapshot)
     chat_client = add_assistant(app, snapshot, settings.assistant, actions) if settings.assistant else None
     # Without a read key there is no /mcp at all.
     mcp_running = add_mcp(app, snapshot, settings.read_key, actions) if settings.read_key else nullcontext

@@ -11,6 +11,7 @@ from actions.backend import Backend
 from actions.guest.access import GuestAccess
 from actions.made_machines import MadeMachines
 from actions.limits import MIN_PASSWORD_LENGTH, USERNAME_PATTERN
+from actions.location import ActionSite
 from actions.model import Proposal, Result
 from actions.planning import Refusal
 from actions.proxmox_writer import ProxmoxWriter
@@ -30,19 +31,20 @@ def _check_password(password: str) -> None:
 
 class ActionService:
     def __init__(self, writer: ProxmoxWriter, store: ProposalStore, now: Callable[[], float] = time.time,
-                 access: GuestAccess | None = None) -> None:
+                 access: GuestAccess | None = None, site: ActionSite | None = None) -> None:
         self.writer = writer
+        self.site = site
         self.access = access or GuestAccess()
         self._store = store
         self.made = MadeMachines(store.database)
         self._now = now
         self._running: set[asyncio.Task] = set()
 
-    def add(self, planned: dict, asked_by: str) -> Proposal:
+    def add(self, planned: dict, asked_by: str, location: str = "") -> Proposal:
         """Keeps what was planned until a person decides. Changes nothing in Proxmox."""
         if sum(proposal.state == "waiting" for proposal in self.recent()) >= MAX_WAITING:
             raise Refusal("Er wachten al te veel voorstellen. Keur ze eerst goed of af.")
-        proposal = Proposal(id=secrets.token_urlsafe(9), asked_by=asked_by, created_at=int(self._now()),
+        proposal = Proposal(id=secrets.token_urlsafe(9), asked_by=asked_by, location=location, created_at=int(self._now()),
                             needs_password=planned["action"].needs_password,
                             allows_username=planned["action"].allows_username, **planned)
         self._store.add(proposal)

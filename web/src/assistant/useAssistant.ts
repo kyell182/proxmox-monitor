@@ -13,7 +13,7 @@ export function useAssistant() {
     fetchAssistant().then(setInfo).catch(() => setInfo(null))
   }, [])
 
-  return info ? { models: info.models, choice, conversation } : null
+  return info ? { models: info.models, locations: info.locations ?? [], choice, conversation } : null
 }
 
 export type AssistantState = NonNullable<ReturnType<typeof useAssistant>>

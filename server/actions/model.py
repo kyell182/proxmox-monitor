@@ -37,6 +37,8 @@ class Proposal(ApiModel):
     confirm_name: str | None = None
     # Which AI asked, for the log.
     asked_by: str
+    # Where it will happen; empty when the monitor could not tell.
+    location: str = ""
     created_at: int
     state: State = "waiting"
     approved_by: str | None = None

@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { askAssistant, type AssistantEvent, type Message } from './assistantApi'
+import { askAssistant, type AskOptions, type AssistantEvent, type Message } from './assistantApi'
 
 export function useConversation() {
   const [messages, setMessages] = useState<Message[]>([])
   const [isBusy, setIsBusy] = useState(false)
   const [status, setStatus] = useState('')
 
-  async function ask(model: string, question: string) {
+  async function ask(options: AskOptions, question: string) {
     const asked: Message[] = [...messages, { role: 'user', content: question }]
     let answer = ''
     let check: string | undefined
@@ -26,7 +26,7 @@ export function useConversation() {
     setIsBusy(true)
     setStatus('Denkt na…')
     try {
-      await askAssistant(model, asked, show)
+      await askAssistant(options, asked, show)
       // A connection that drops can end without a word, for example when the monitor restarts.
       if (!answer) show({ type: 'error', message: 'Geen antwoord gekregen. Stel de vraag opnieuw.' })
     } catch (error) {

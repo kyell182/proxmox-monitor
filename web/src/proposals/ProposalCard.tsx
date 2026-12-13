@@ -18,7 +18,8 @@ interface Props {
 
 /** Everything that will happen, so that a person approves what they see. */
 export function ProposalCard({ proposal, onDecide }: Props) {
-  const changes = [...proposal.changes, ['Gevraagd door', `AI via ${proposal.askedBy}`]]
+  const where = proposal.location ? [['Locatie', proposal.location]] : []
+  const changes = [...where, ...proposal.changes, ['Gevraagd door', `AI via ${proposal.askedBy}`]]
   return (
     <article className={`proposal proposal--${proposal.state}`}>
       <strong>{STATES[proposal.state]}</strong>

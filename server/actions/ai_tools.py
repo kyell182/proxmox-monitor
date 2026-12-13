@@ -88,5 +88,7 @@ class AiActions:
             wish = wish_type(**values)
         except ValidationError as error:
             raise Refusal(INVALID) from error
-        proposal = self._service.add(await plan(wish, self._service.writer), self._asked_by)
+        planned = await plan(wish, self._service.writer)
+        site = await self._service.site.find() if self._service.site else None
+        proposal = self._service.add(planned, self._asked_by, site.name if site else "")
         return {"voorstel": proposal.model_dump(by_alias=True), "letOp": WAITING}

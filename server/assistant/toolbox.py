@@ -43,10 +43,15 @@ def _without_hidden(value):
 
 
 class Toolbox:
-    def __init__(self, snapshot: SiteSnapshot, actions: AiActions | None = None) -> None:
+    def __init__(self, snapshot: SiteSnapshot, actions: AiActions | None = None, site_id: str | None = None,
+                 may_propose: bool = True, note: str = "") -> None:
         self._snapshot = snapshot
-        self.definitions = DEFINITIONS + (ACTION_DEFINITIONS if actions else [])
         self._ai_actions = actions
+        # With a location chosen on the page the model cannot look or propose elsewhere.
+        self._site_id = site_id
+        self._may_propose = may_propose and actions is not None
+        self._note = note
+        self.definitions = DEFINITIONS + (ACTION_DEFINITIONS if self._may_propose else [])
         self._actions = {
             "sjablonen": actions.templates,
             "stel_kopieen_voor": actions.propose_copies,
@@ -56,7 +61,11 @@ class Toolbox:
             "stel_aan_uit_voor": actions.propose_power,
             "stel_wijziging_voor": actions.propose_change,
             "stel_verwijderen_voor": actions.propose_delete,
-        } if actions else {}
+        } if self._may_propose else {}
+
+    def narrowed(self, site_id: str | None, may_propose: bool, note: str) -> "Toolbox":
+        """The same tools for one question, about one location."""
+        return Toolbox(self._snapshot, self._ai_actions, site_id, may_propose, note)
 
     @property
     def proposes(self) -> bool:
@@ -64,7 +73,8 @@ class Toolbox:
 
     def context(self) -> str:
         """What the model should know before every question."""
-        return self._ai_actions.overview() if self._ai_actions else ""
+        overview = self._ai_actions.overview() if self._may_propose else ""
+        return self._note + overview
 
     async def run(self, name: str, arguments: str) -> str:
         """The answer as text. A mistake of the model is answered too, so that it can try again."""
@@ -75,7 +85,10 @@ class Toolbox:
         summarize, parameters = _HANDLERS[name]
         try:
             given = json.loads(arguments or "{}")
-            sites = [site.model_dump(by_alias=True, mode="json") for site in self._snapshot.sites()]
+            sites = [site.model_dump(by_alias=True, mode="json") for site in self._snapshot.sites()
+                     if self._site_id in (None, site.id)]
+            if self._site_id:
+                given.pop("locatie", None)
             answer = summarize(sites, *(given.get(parameter) for parameter in parameters))
         except (ValueError, AttributeError) as error:
             return f"Ongeldige argumenten: {error}"

@@ -5,6 +5,10 @@ uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een
 
 - Hij **leest alleen**. Er wordt niets uitgevoerd in de monitor of in Proxmox.
 - Alleen beheerders zien de knop, en op een tv-scherm staat hij niet.
+- Bovenaan staat over welke **locatie** je vraagt: die waar je op de pagina naar kijkt, of **Alle locaties** op het
+  overzicht. Je kan er ook een andere kiezen. De assistent ziet dan alleen die locatie.
+- Iets laten klaarzetten kan alleen bij de locatie van het token voor [opdrachten](opdrachten.md). De monitor
+  herkent die aan de namen van de servers; hebben meer locaties dezelfde namen, vul dan `ACTIONS_SITE_ID` in.
 - Met **Groter** wordt het venster breder en hoger; de browser onthoudt dat.
 - Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is
   de standaard.

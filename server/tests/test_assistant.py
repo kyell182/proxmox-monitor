@@ -32,7 +32,7 @@ def client_with(replies: list, seen: list) -> TestClient:
 
     app = create_app(Settings("demo", 60, None, None, assistant=AI), DemoSource())
     client = ChatClient(AI, httpx.MockTransport(handle))
-    app.state.chat_client = app.state.conversation._client = client
+    app.state.chat_client = app.state.scope._client = client
     return TestClient(app)
 
 
@@ -92,7 +92,8 @@ def model_list(*names: str) -> httpx.Response:
 
 def test_offers_the_chat_models_of_the_key_with_the_configured_one_first():
     with client_with([model_list("big", "text-embed", "qwen")], []) as client:
-        assert client.get("/api/assistant").json() == {"model": "qwen", "models": ["qwen", "big"]}
+        offered = client.get("/api/assistant").json()
+        assert (offered["model"], offered["models"]) == ("qwen", ["qwen", "big"])
 
 
 def test_asks_the_chosen_model_and_refuses_an_unknown_one():

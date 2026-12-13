@@ -17,10 +17,24 @@ export type AssistantEvent =
 const MAX_MESSAGES = 11
 const MAX_MESSAGE_LENGTH = 4000
 
+export interface AssistantLocation {
+  id: string
+  name: string
+  /** Whether something can be proposed and carried out here. */
+  canPropose: boolean
+}
+
 export interface AssistantInfo {
   // The model from the settings, used until another one is chosen.
   model: string
   models: string[]
+  locations?: AssistantLocation[]
+}
+
+/** What one question is asked with; an empty location means all of them. */
+export interface AskOptions {
+  model: string
+  location: string
 }
 
 /** Null when there is no assistant: the server has no AI model, or this user may not use it. */
@@ -31,11 +45,11 @@ export async function fetchAssistant(): Promise<AssistantInfo | null> {
   return info.model ? info : null
 }
 
-export async function askAssistant(model: string, messages: Message[], onEvent: (event: AssistantEvent) => void): Promise<void> {
+export async function askAssistant({ model, location }: AskOptions, messages: Message[], onEvent: (event: AssistantEvent) => void): Promise<void> {
   const response = await fetch('/api/assistant', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages: messages.slice(-MAX_MESSAGES).map(shorten) }),
+    body: JSON.stringify({ model, location: location || null, messages: messages.slice(-MAX_MESSAGES).map(shorten) }),
   })
   if (!response.ok || !response.body) {
     const detail = (await response.json().catch(() => null))?.detail

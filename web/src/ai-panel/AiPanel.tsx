@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AssistantChat } from '../assistant/AssistantChat'
 import { useAssistant } from '../assistant/useAssistant'
+import { useLocationChoice } from '../assistant/useLocationChoice'
 import { ProposalList } from '../proposals/ProposalList'
 import { useProposals } from '../proposals/useProposals'
 import './aiPanel.css'
@@ -11,8 +12,9 @@ import { usePanelSize } from './usePanelSize'
  * The one button in the header for everything with AI: asking questions and deciding about proposals.
  * Each part is only there when the server offers it.
  */
-export function AiPanel() {
+export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null }) {
   const assistant = useAssistant()
+  const where = useLocationChoice(assistant?.locations ?? [], viewedSiteId)
   const { proposals, error, decide } = useProposals()
   const [isOpen, setIsOpen] = useState(false)
   const [chosen, setChosen] = useState<Tab>('chat')
@@ -41,7 +43,7 @@ export function AiPanel() {
               <button className="small quiet" onClick={() => setIsOpen(false)}>Sluiten</button>
             </span>
           </header>
-          {active === 'chat' && assistant && <AssistantChat {...assistant} />}
+          {active === 'chat' && assistant && <AssistantChat {...assistant} where={where} />}
           {active === 'proposals' && proposals && <ProposalList proposals={proposals} error={error} decide={decide} />}
         </aside>
       )}

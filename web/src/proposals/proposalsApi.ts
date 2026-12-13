@@ -11,6 +11,8 @@ export interface Proposal {
   /** For something risky: the machine name the person has to type. */
   confirmName: string | null
   askedBy: string
+  /** Where it will happen; empty when the monitor could not tell. */
+  location?: string
   createdAt: number
   state: 'waiting' | 'running' | 'done' | 'failed' | 'rejected' | 'expired'
   approvedBy: string | null

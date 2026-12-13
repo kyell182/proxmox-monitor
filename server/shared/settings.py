@@ -69,6 +69,8 @@ class ActionSettings:
     always_on_tag: str = "always-on"
     # Whether an AI may propose scripts that run inside new containers.
     scripts: bool = False
+    # Which location the token belongs to, when the monitor cannot tell from the server names.
+    site_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -197,6 +199,7 @@ def _load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         ca_file=env.get("ACTIONS_CA_FILE", "").strip() or env.get("PROXMOX_CA_FILE", "").strip() or None,
         always_on_tag=env.get("PROXMOX_ALWAYS_ON_TAG", "").strip() or "always-on",
         scripts=env.get("ACTIONS_SCRIPTS", "").strip().lower() == "on",
+        site_id=env.get("ACTIONS_SITE_ID", "").strip() or None,
     )
 
 
