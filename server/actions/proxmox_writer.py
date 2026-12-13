@@ -81,6 +81,17 @@ class ProxmoxWriter:
         data = {"vmid": vmid, "storage": storage, "mode": "snapshot", "compress": "zstd", "remove": 0}
         return await self._finish(node, await self._call("POST", f"/nodes/{node}/vzdump", data), BACKUP_MAX_POLLS)
 
+    async def snapshots(self, node: str, kind: str, vmid: int) -> list[dict]:
+        return await self._call("GET", f"/nodes/{node}/{kind}/{vmid}/snapshot")
+
+    async def rollback(self, node: str, kind: str, vmid: int, name: str) -> list[str]:
+        return await self._finish(node, await self._call("POST", f"/nodes/{node}/{kind}/{vmid}/snapshot/{name}/rollback"))
+
+    async def resize(self, node: str, kind: str, vmid: int, disk: str, size: str) -> list[str]:
+        task = await self._call("PUT", f"/nodes/{node}/{kind}/{vmid}/resize", {"disk": disk, "size": size})
+        # Older versions of Proxmox are done at once and give no task.
+        return await self._finish(node, task) if task else []
+
     async def start(self, node: str, kind: str, vmid: int) -> list[str]:
         return await self.power(node, kind, vmid, "start")
 

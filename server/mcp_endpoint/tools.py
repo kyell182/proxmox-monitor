@@ -12,6 +12,7 @@ from mcp_endpoint import summaries
 from mcp_endpoint.action_tools import add_action_tools
 from mcp_endpoint.insight_tools import add_insight_tools
 from mcp_endpoint.manage_tools import add_manage_tools
+from mcp_endpoint.more_tools import add_more_tools
 from sites.snapshot import SiteSnapshot
 
 READ_ONLY = ToolAnnotations(read_only_hint=True)
@@ -56,4 +57,5 @@ def create_server(snapshot: SiteSnapshot, actions: ActionService | None = None,
     if actions:
         add_action_tools(server, actions)
         add_manage_tools(server, actions)
+        add_more_tools(server, actions)
     return server

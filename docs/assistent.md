@@ -48,7 +48,9 @@ en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of kl
 Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook **voorstellen** om machines aan te
 maken, aan of uit te zetten, meer of minder geheugen te geven, of eigen containers weer te verwijderen. Er gebeurt
 pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster onder het tabblad
-**Voorstellen**. Ook tags, momentopnames en back-ups van bestaande machines kunnen zo voorgesteld worden.
+**Voorstellen**. Ook tags, momentopnames (maken en terugzetten), back-ups, een grotere schijf, een script in een
+opengezette container en meldregels kunnen zo voorgesteld worden. Wat er precies mag staat in
+[opdrachten.md](opdrachten.md).
 
 Een AI-model kan beweren dat het iets heeft klaargezet of gedaan terwijl dat niet zo is. Daarom schrijft de
 monitor zelf onder zo'n antwoord wat er echt klaarstaat, in een gestippeld kader dat begint met **Monitor:**.

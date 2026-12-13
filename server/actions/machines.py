@@ -8,9 +8,12 @@ from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
 
 PROTECTED_TAG = "ai-protected"
+# Only a person can set it; without it no script goes into an existing container.
+SCRIPT_TAG = "ai-scripts"
 # What a right in Proxmox lets the AI propose, in words.
 ABILITIES = {"VM.PowerMgmt": "aan en uit", "VM.Config.Memory": "geheugen", "VM.Config.CPU": "processors",
-             "VM.Config.Options": "tags", "VM.Snapshot": "momentopname", "VM.Backup": "back-up"}
+             "VM.Config.Options": "tags", "VM.Config.Disk": "schijf vergroten",
+             "VM.Snapshot": "momentopname maken en terugzetten", "VM.Backup": "back-up"}
 GUEST_KINDS = ("qemu", "lxc")
 
 
@@ -59,16 +62,24 @@ async def find_machines(writer: ProxmoxWriter, resources: list[dict], wanted: li
     return [await find_machine(writer, resources, name, privileges) for name in dict.fromkeys(wanted)]
 
 
-def _abilities(writer: ProxmoxWriter, privileges: set[str]) -> list[str]:
-    return [words for right, words in ABILITIES.items()
-            if right in privileges and (right != "VM.Backup" or writer.backup_storage)]
+def _takes_scripts(writer: ProxmoxWriter, resource: dict, privileges: set[str]) -> bool:
+    return (writer.allows_scripts and resource.get("type") == "lxc" and SCRIPT_TAG in tags_of(resource)
+            and "VM.PowerMgmt" in privileges)
+
+
+def _abilities(writer: ProxmoxWriter, resource: dict, privileges: set[str]) -> list[str]:
+    abilities = [words for right, words in ABILITIES.items()
+                 if right in privileges and (right != "VM.Backup" or writer.backup_storage)]
+    return abilities + (["script"] if _takes_scripts(writer, resource, privileges) else [])
 
 
 async def manageable(writer: ProxmoxWriter, resources: list[dict]) -> list[tuple[dict, list[str]]]:
     """Every machine the AI may propose something for, with what exactly."""
     found = []
     for item in guests_in(resources):
-        if PROTECTED_TAG not in tags_of(item) and (abilities := _abilities(writer, await writer.privileges(item["vmid"]))):
+        if PROTECTED_TAG in tags_of(item):
+            continue
+        if abilities := _abilities(writer, item, await writer.privileges(item["vmid"])):
             found.append((item, abilities))
     return found
 

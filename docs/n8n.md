@@ -64,6 +64,13 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 | `POST /api/propose/tags` | `{"machines": ["web-01"], "add": ["klas-3a"], "remove": []}` |
 | `POST /api/propose/snapshot` | `{"machines": ["web-01"], "name": "voor-update"}` (naam mag weg) |
 | `POST /api/propose/backup` | `{"machines": ["web-01"]}` |
+| `POST /api/propose/disk` | `{"machine": "web-01", "sizeGb": 32}` (de nieuwe grootte) |
+| `POST /api/propose/rollback` | `{"machine": "web-01", "snapshot": "voor-update"}` |
+| `POST /api/propose/script` | `{"machine": "test-01", "script": "apt-get install -y nginx", "explanation": "webserver"}` |
+| `POST /api/propose/rule` | `{"name": "Gezinsbord", "reasons": ["guest_stopped"], "tags": ["gezin"]}` (ook `locations`, `delayMinutes`, `sendResolved`, `mail`, `webhook`, `enabled`) |
+| `POST /api/propose/thresholds` | `{"memoryPercent": 95, "storagePercent": 85}` |
+| `GET /api/propose/snapshots/{machine}` | welke momentopnames een machine heeft |
+| `GET /api/propose/rules` | de meldregels en grenzen, zonder e-mailadressen |
 | `GET /api/propose/templates` | welke sjablonen en besturingssystemen er zijn |
 | `GET /api/propose/machines` | welke machines te beheren zijn |
 | `GET /api/propose/status/{id}` | of een voorstel nog wacht, uitgevoerd of afgewezen is |

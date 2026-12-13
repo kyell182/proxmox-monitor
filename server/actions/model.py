@@ -7,14 +7,20 @@ from actions.kinds.change import ChangeAction
 from actions.kinds.clone import CloneAction
 from actions.kinds.container import ContainerAction
 from actions.kinds.delete import DeleteAction
+from actions.kinds.disk import DiskAction
+from actions.kinds.existing_script import ExistingScriptAction
+from actions.kinds.rollback import RollbackAction
 from actions.kinds.power import PowerAction
 from actions.kinds.snapshot import SnapshotAction
 from actions.kinds.tags import TagsAction
+from actions.monitor.alert_rule import RuleAction
+from actions.monitor.thresholds import ThresholdAction
 from shared.api_model import ApiModel
 
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired"]
 Action = Annotated[
-    CloneAction | ContainerAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction,
+    CloneAction | ContainerAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
+    | DiskAction | RollbackAction | ExistingScriptAction | RuleAction | ThresholdAction,
     Field(discriminator="kind"),
 ]
 

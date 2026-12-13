@@ -26,8 +26,13 @@ Voorbeelden:
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
 | Containers verwijderen | alleen containers die de monitor zelf maakte en die uit staan |
 | Tags van bestaande machines | toevoegen en weghalen, behalve tags die met `ai-` beginnen |
-| Momentopname (snapshot) | welke machines en de naam; terugzetten en verwijderen niet |
+| Momentopname (snapshot) | welke machines en de naam; verwijderen niet |
+| Terugzetten naar een momentopname | de machine en een momentopname die er al is |
 | Nu een back-up maken | welke machines; de opslag komt uit de instellingen, oudere back-ups blijven staan |
+| Grotere schijf | de machine en de nieuwe grootte (alleen de systeemschijf, hoogstens 64 GB erbij) |
+| [Script in een bestaande container](#een-script-in-een-bestaande-container) | het script, voor één container die jij hebt opengezet |
+| [Meldregel toevoegen of wijzigen](#meldregels-en-grenzen) | naam, soorten problemen, locaties, tags, wachttijd, mail en webhook |
+| Grenzen voor meldingen | vanaf welk percentage geheugen en opslag "vol" zijn |
 
 Grenzen: hoogstens 20 machines per keer, 128 tot 8192 MB geheugen, 4 processors en 64 GB schijf per machine.
 De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
@@ -42,7 +47,10 @@ De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
   Proxmox zelf standaard doet; nieuwere systemen zoals Debian 13 hebben dat nodig.
 - De gebruikersnaam en het wachtwoord typt de beheerder bij het goedkeuren. De AI ziet ze niet en de monitor
   bewaart het wachtwoord niet.
-- Aan schijven van bestaande machines wordt niets veranderd.
+- Een schijf van een bestaande machine wordt alleen **groter**, nooit kleiner of verwijderd. Bij een VM moet de
+  partitie daarna in de VM zelf nog vergroot worden.
+- Bij een grotere schijf, terugzetten naar een momentopname en een script in een bestaande container typt de
+  beheerder eerst de naam van de machine. **Na terugzetten is alles van na die momentopname weg.**
 - **Verwijderen** kan alleen bij containers die de monitor zelf heeft aangemaakt en die uit staan. Jij typt bij
   één container zijn naam, bij meer `verwijder` met het aantal (bijvoorbeeld `verwijder 12`). Dit kan niet
   ongedaan gemaakt worden; back-ups blijven bestaan. De monitor herkent zijn eigen containers aan de netwerkkaart,
@@ -90,7 +98,36 @@ Staan scripts aan, dan kan de AI bij **nieuwe containers** een script voorstelle
 - Het script en de uitvoer (de laatste 4000 tekens) blijven bewaard bij het voorstel.
 
 Een script kan alles binnen die container, ook het netwerk op waar de container in zit. Zet proefmachines
-liefst op een eigen VLAN. Bestaande machines inrichten kan nog niet.
+liefst op een eigen VLAN.
+
+## Een script in een bestaande container
+
+Met `ACTIONS_SCRIPTS=on` kan een AI ook een script voorstellen voor een container die al bestaat. Dat kan alleen
+in een container die jij zelf openzet. Begin met een container waar niets belangrijks op staat.
+
+1. In de monitor: **Instellingen → Scripts in bestaande containers**. Daar staat een opdracht met de publieke
+   sleutel van de monitor.
+2. Voer die opdracht uit in de container. Er moet een SSH-server draaien, zoals in de Debian-templates.
+3. Geef de container in Proxmox de tag `ai-scripts`. Een AI kan die tag niet zelf zetten.
+4. Geef het token rechten op de container, zie [Bestaande machines laten beheren](#bestaande-machines-laten-beheren-mag-hoeft-niet).
+
+Daarna kun je vragen: "installeer nginx op test-01". Het hele script staat op de kaart, je typt de naam van de
+container en de uitvoer zie alleen jij.
+
+- De container moet draaien en de monitor moet hem over het netwerk kunnen bereiken.
+- Bij de eerste keer onthoudt de monitor de SSH-sleutel van de container. Antwoordt er later een andere, dan
+  wordt er niets uitgevoerd. Die eerste keer kan hij niet controleren of het de juiste machine is.
+- Weer dichtzetten: haal de tag `ai-scripts` weg, en haal de sleutel uit `/root/.ssh/authorized_keys`.
+
+## Meldregels en grenzen
+
+Vraag bijvoorbeeld "mail me als gezinsbord uitvalt" of "meld opslag pas vanaf 95%". De AI stelt een
+meldregel of nieuwe grenzen voor; er verandert pas iets na goedkeuring. Een regel met dezelfde
+naam als een bestaande wijzigt die.
+
+De AI ziet en kiest **geen e-mailadressen**. Een gewijzigde regel houdt zijn ontvangers. Een nieuwe regel gaat
+naar iedereen die al bij een andere regel staat; de kaart toont hoeveel adressen dat zijn. Staat er nog nergens
+een adres, dan vul je het zelf in onder **Instellingen**. Verwijderen kan een AI niet.
 
 ## 1. In Proxmox
 
@@ -124,11 +161,18 @@ Wat in de pool `ai` staat, kan de AI al voorstellen te beheren. Voor een andere 
 Maak eerst één keer de rol, zonder recht om te verwijderen:
 
 ```sh
-pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Options VM.Snapshot VM.Backup"
+pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Disk VM.Config.Options VM.Snapshot VM.Backup"
 ```
 
-`VM.Config.Options` is voor tags, `VM.Snapshot` voor momentopnames en `VM.Backup` voor back-ups. Laat weg wat de
-AI niet mag voorstellen.
+`VM.Config.Options` is voor tags, `VM.Snapshot` voor momentopnames en terugzetten, `VM.Backup` voor back-ups,
+`VM.Config.Disk` voor een grotere schijf en `VM.PowerMgmt` ook voor scripts. Laat weg wat de AI niet mag
+voorstellen.
+
+Een grotere schijf vraagt ook recht op de opslag waar die schijf staat (voor `local-lvm` gaf je dat hierboven al):
+
+```sh
+pveum acl modify /storage/mpool-vm --users ai-actions@pve --roles PVEDatastoreUser
+```
 
 Daarna per machine, met het nummer ervan:
 
@@ -158,7 +202,7 @@ bestaat):
 
 ```sh
 pveum role modify AiMachines --privs "VM.Snapshot VM.Backup" --append
-pveum role modify AiOperate --privs "VM.Config.Options VM.Snapshot VM.Backup" --append
+pveum role modify AiOperate --privs "VM.Config.Disk VM.Config.Options VM.Snapshot VM.Backup" --append
 ```
 
 ## 2. Een eigen sjabloon (mag, hoeft niet)
@@ -196,9 +240,10 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 
 ## Nog niet mogelijk
 
-- Iets inrichten in een bestaande machine of in een VM.
+- Iets inrichten in een VM.
 - Nieuwe VM's vanaf nul (een kopie van een VM-sjabloon kan wel).
-- Schijven of netwerk van een bestaande machine aanpassen.
-- Een momentopname terugzetten of verwijderen, en een back-up terugzetten.
+- Een schijf verkleinen of toevoegen, en het netwerk van een bestaande machine aanpassen.
+- Een momentopname verwijderen, en een back-up terugzetten.
+- Meldregels verwijderen, en de mailserver, ontvangers of verbindingen instellen.
 - VM's verwijderen, en machines die niet door de monitor zijn aangemaakt: dat gebeurt met de hand in Proxmox.
 - Locaties die via een agent gekoppeld zijn. Voorstellen werken op één Proxmox die de monitor rechtstreeks bereikt.

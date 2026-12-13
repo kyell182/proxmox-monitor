@@ -15,6 +15,7 @@ from actions.location import ActionSite
 from actions.model import Proposal, Result
 from actions.planning import Refusal
 from actions.proxmox_writer import ProxmoxWriter
+from actions.reach import Reach
 from actions.store import ProposalStore
 
 VALID_SECONDS = 600
@@ -32,7 +33,8 @@ def _check_password(password: str) -> None:
 class ActionService:
     def __init__(self, writer: ProxmoxWriter, store: ProposalStore, now: Callable[[], float] = time.time,
                  access: GuestAccess | None = None, site: ActionSite | None = None,
-                 announce: Callable[[Proposal], None] | None = None) -> None:
+                 announce: Callable[[Proposal], None] | None = None, reach: Reach = Reach()) -> None:
+        self.reach = reach
         self._announce = announce
         self.writer = writer
         self.site = site
@@ -127,7 +129,7 @@ class ActionService:
         vmid = None
         try:
             vmid = await proposal.action.target(self.writer, name)
-            outcome = await proposal.action.run(Backend(self.writer, self.access, self.made), vmid, name, answers)
+            outcome = await proposal.action.run(Backend(self.writer, self.access, self.made, self.reach), vmid, name, answers)
         except Exception as error:  # Whatever goes wrong must end up on the screen, not vanish with the task.
             return Result(name=name, vmid=vmid, ok=False, message=str(error), output=getattr(error, "output", ""))
         return Result(name=name, vmid=vmid, ok=True, message=" ".join(outcome.warnings), output=outcome.output)

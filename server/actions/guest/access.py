@@ -1,14 +1,18 @@
-"""Works inside a container that was just created: a user, a script. Proxmox cannot do this itself, so the
-monitor logs in once over SSH with a key that only exists for this one machine and removes it afterwards."""
+"""Works inside a container: a user, a script. Proxmox cannot do this itself, so the monitor logs in over
+SSH. For a new container with a key that only exists for that machine and is removed afterwards; for an
+existing one with the key a person put there."""
 
 import asyncio
 import shlex
+from typing import Callable
 
 import asyncssh
 
 from actions.guest.work import GuestWork
 
 ATTEMPTS = 45
+# A machine that already runs answers at once or not at all.
+EXISTING_ATTEMPTS = 3
 PAUSE_SECONDS = 2
 CONNECT_TIMEOUT_SECONDS = 5
 SCRIPT_TIMEOUT_SECONDS = 900
@@ -41,6 +45,17 @@ class GuestAccess:
                 own = key.export_public_key().decode().split()[1]
                 await connection.run(f"sed -i '\\|{own}|d' /root/.ssh/authorized_keys", check=True)
 
+    async def run_in(self, address: str, key: asyncssh.SSHKey, script: str, trusts: Callable[[str], bool]) -> str:
+        """Runs a script in a machine that exists, but only when it is still the same machine that answers."""
+        try:
+            connection = await self._connect(address, key, EXISTING_ATTEMPTS)
+        except (OSError, asyncssh.Error, TimeoutError) as error:
+            raise GuestError(f"Inloggen in de container lukte niet: staat SSH aan en de sleutel erin? ({error})") from error
+        async with connection:
+            if not trusts(connection.get_server_host_key().get_fingerprint()):
+                raise GuestError("De container antwoordt met een andere sleutel dan de vorige keer. Er is niets uitgevoerd.")
+            return await self._run_script(connection, script)
+
     async def _add_user(self, connection: asyncssh.SSHClientConnection, work: GuestWork) -> None:
         await connection.run(f"useradd --create-home --shell /bin/bash {shlex.quote(work.username)}", check=True)
         # Over the input and not in the command, where other processes could read it.
@@ -56,14 +71,14 @@ class GuestAccess:
             raise GuestError(f"Het script stopte met een fout (code {result.exit_status}).", output)
         return output
 
-    async def _connect(self, address: str, key: asyncssh.SSHKey) -> asyncssh.SSHClientConnection:
+    async def _connect(self, address: str, key: asyncssh.SSHKey, attempts: int = ATTEMPTS) -> asyncssh.SSHClientConnection:
         """A new machine needs a moment before it listens."""
-        for attempt in range(ATTEMPTS):
+        for attempt in range(attempts):
             try:
                 # Its host key cannot be known yet: Proxmox does not tell it.
                 return await asyncssh.connect(address, username="root", client_keys=[key], known_hosts=None,
                                               config=None, agent_path=None, connect_timeout=CONNECT_TIMEOUT_SECONDS)
             except (OSError, asyncssh.Error, TimeoutError):
-                if attempt == ATTEMPTS - 1:
+                if attempt == attempts - 1:
                     raise
                 await asyncio.sleep(PAUSE_SECONDS)

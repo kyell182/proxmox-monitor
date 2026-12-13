@@ -1,6 +1,9 @@
 """How the proposing tools are described to the model of the assistant."""
 
+from typing import get_args
+
 from actions import limits
+from attention.model import Reason
 
 TEXT, NUMBER, SWITCH = {"type": "string"}, {"type": "integer"}, {"type": "boolean"}
 MACHINES = {"type": "array", "items": TEXT, "description": "Namen of nummers"}
@@ -44,4 +47,22 @@ ACTION_DEFINITIONS = [
     _tool("stel_momentopname_voor", "Stelt voor om een momentopname (snapshot) van machines te maken, bijvoorbeeld voor een "
           "wijziging. Doet niets.", {"machines": MACHINES, "naam": {**TEXT, "description": "Mag leeg blijven"}}, ["machines"]),
     _tool("stel_backup_voor", "Stelt voor om nu een back-up van machines te maken. Doet niets.", {"machines": MACHINES}, ["machines"]),
+    _tool("momentopnames", "De momentopnames (snapshots) van een machine.", {"machine": TEXT}, ["machine"]),
+    _tool("stel_schijf_voor", "Stelt voor om de schijf van een machine groter te maken. Doet niets.",
+          {"machine": TEXT, "grootte_gb": {**NUMBER, "description": "De nieuwe totale grootte in GB"}}, ["machine", "grootte_gb"]),
+    _tool("stel_terugzetten_voor", "Stelt voor om een machine terug te zetten naar een momentopname. Doet niets.",
+          {"machine": TEXT, "momentopname": TEXT}, ["machine", "momentopname"]),
+    _tool("stel_script_voor", "Stelt voor om een bash-script te draaien in een bestaande container met de tag ai-scripts. "
+          "Niet interactief; op Debian eerst apt-get update. Doet niets.",
+          {"machine": TEXT, "script": TEXT, "uitleg": {**TEXT, "description": "In gewone taal wat het doet."}},
+          ["machine", "script"]),
+    _tool("meldregels", "De meldregels en grenzen van de monitor.", {}, []),
+    _tool("stel_meldregel_voor", "Stelt een meldregel voor; bestaat de naam al, dan wordt die regel aangepast. E-mailadressen "
+          "kies je niet: die komen uit de bestaande regels. Doet niets.",
+          {"naam": TEXT, "soorten": {"type": "array", "items": {**TEXT, "enum": list(get_args(Reason))}},
+           "locaties": {"type": "array", "items": TEXT}, "tags": {"type": "array", "items": TEXT},
+           "na_minuten": NUMBER, "ook_opgelost": SWITCH, "mail": SWITCH, "webhook": SWITCH, "aan": SWITCH},
+          ["naam", "soorten"]),
+    _tool("stel_grenzen_voor", "Stelt voor vanaf welk percentage geheugen of opslag als vol gemeld wordt. Doet niets.",
+          {"geheugen_procent": NUMBER, "opslag_procent": NUMBER}, []),
 ]

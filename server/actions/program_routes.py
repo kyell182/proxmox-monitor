@@ -10,9 +10,14 @@ from actions.kinds.change import ChangeWish, plan_change
 from actions.kinds.clone import CloneWish, plan_clone
 from actions.kinds.container import ContainerWish, plan_container
 from actions.kinds.delete import DeleteWish
+from actions.kinds.disk import DiskWish, plan_disk
+from actions.kinds.existing_script import ExistingScriptWish
 from actions.kinds.power import PowerWish, plan_power
+from actions.kinds.rollback import RollbackWish, plan_rollback
 from actions.kinds.snapshot import SnapshotWish, plan_snapshot
 from actions.kinds.tags import TagsWish, plan_tags
+from actions.monitor.alert_rule import RuleWish
+from actions.monitor.thresholds import ThresholdWish
 from actions.planning import Refusal
 from auth.dependencies import require_program
 
@@ -83,3 +88,38 @@ async def snapshot(wish: SnapshotWish, actions: AiActions = Depends(_actions)) -
 @router.post("/backup", status_code=201)
 async def backup(wish: BackupWish, actions: AiActions = Depends(_actions)) -> dict:
     return await _answer(actions.propose(wish, plan_backup))
+
+
+@router.get("/snapshots/{machine}")
+async def snapshots(machine: str, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.snapshots(machine))
+
+
+@router.post("/disk", status_code=201)
+async def disk(wish: DiskWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.propose(wish, plan_disk))
+
+
+@router.post("/rollback", status_code=201)
+async def rollback(wish: RollbackWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.propose(wish, plan_rollback))
+
+
+@router.post("/script", status_code=201)
+async def script(wish: ExistingScriptWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.propose(wish, actions.plan_script))
+
+
+@router.get("/rules")
+async def rules(actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.monitor.overview())
+
+
+@router.post("/rule", status_code=201)
+async def rule(wish: RuleWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.monitor.propose(wish))
+
+
+@router.post("/thresholds", status_code=201)
+async def thresholds(wish: ThresholdWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.monitor.propose(wish))

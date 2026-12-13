@@ -68,6 +68,13 @@ class Toolbox:
             "stel_tags_voor": actions.propose_tags,
             "stel_momentopname_voor": actions.propose_snapshot,
             "stel_backup_voor": actions.propose_backup,
+            "momentopnames": actions.snapshots,
+            "stel_schijf_voor": actions.propose_disk,
+            "stel_terugzetten_voor": actions.propose_rollback,
+            "stel_script_voor": actions.propose_script,
+            "meldregels": actions.monitor.overview,
+            "stel_meldregel_voor": actions.monitor.propose_rule,
+            "stel_grenzen_voor": actions.monitor.propose_thresholds,
         } if self._may_propose else {}
 
     def narrowed(self, site_id: str | None, may_propose: bool, note: str) -> "Toolbox":

@@ -9,10 +9,14 @@ from actions.kinds.change import ChangeWish, plan_change
 from actions.kinds.clone import CloneWish, plan_clone, templates_in
 from actions.kinds.container import ContainerWish, plan_container
 from actions.kinds.delete import DeleteWish, plan_delete
+from actions.kinds.disk import DiskWish, plan_disk
+from actions.kinds.existing_script import ExistingScriptWish, plan_existing_script
 from actions.kinds.power import PowerWish, plan_power
+from actions.kinds.rollback import RollbackWish, moment, plan_rollback, snapshots_of
 from actions.kinds.snapshot import SnapshotWish, plan_snapshot
 from actions.kinds.tags import TagsWish, current_tags, plan_tags
-from actions.machines import manageable
+from actions.machines import find_machine, manageable
+from actions.monitor.ai_monitor import AiMonitor
 from actions.planning import BYTES_PER_MB, Refusal
 from actions.service import ActionService
 
@@ -26,7 +30,9 @@ STATES = {"waiting": "wacht op goedkeuring, nog niets gebeurd", "running": "goed
           "done": "goedgekeurd en uitgevoerd", "failed": "goedgekeurd maar mislukt", "rejected": "afgewezen",
           "expired": "verlopen, niet uitgevoerd"}
 KINDS = {"container": "nieuwe container", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
-         "tags": "tags", "snapshot": "momentopname", "backup": "back-up"}
+         "tags": "tags", "snapshot": "momentopname", "backup": "back-up",
+         "disk": "schijf vergroten", "rollback": "momentopname terugzetten", "script": "script",
+         "rule": "meldregel", "thresholds": "grenzen"}
 PROPOSALS_TOLD = 8
 
 
@@ -34,6 +40,7 @@ class AiActions:
     def __init__(self, service: ActionService, asked_by: str) -> None:
         self._service = service
         self._asked_by = asked_by
+        self.monitor = AiMonitor(service, asked_by)
 
     async def templates(self) -> dict:
         writer = self._service.writer
@@ -93,6 +100,26 @@ class AiActions:
 
     async def propose_backup(self, machines: list[str]) -> dict:
         return await self._propose(BackupWish, plan_backup, {"machines": machines})
+
+    async def snapshots(self, machine: str) -> dict:
+        writer = self._service.writer
+        found, _ = await find_machine(writer, await writer.resources(), machine, ("VM.Snapshot",))
+        return {"momentopnames": [{"naam": name, "gemaakt": moment(item.get("snaptime", 0)),
+                                   "omschrijving": item.get("description", "").strip()}
+                                  for name, item in (await snapshots_of(writer, found)).items()]}
+
+    async def propose_disk(self, machine: str, grootte_gb: int) -> dict:
+        return await self._propose(DiskWish, plan_disk, {"machine": machine, "size_gb": grootte_gb})
+
+    async def propose_rollback(self, machine: str, momentopname: str) -> dict:
+        return await self._propose(RollbackWish, plan_rollback, {"machine": machine, "snapshot": momentopname})
+
+    async def propose_script(self, machine: str, script: str, uitleg: str = "") -> dict:
+        wish = {"machine": machine, "script": script, "explanation": uitleg}
+        return await self._propose(ExistingScriptWish, self.plan_script, wish)
+
+    async def plan_script(self, wish: ExistingScriptWish, writer) -> dict:
+        return await plan_existing_script(wish, writer, self._service.reach.script_key)
 
     async def state(self, voorstel_id: str) -> dict:
         # Without what scripts printed: that is for the person who approved.
