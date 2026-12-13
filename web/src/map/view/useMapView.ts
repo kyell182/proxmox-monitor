@@ -13,8 +13,8 @@ function load(site: Site): MapView {
 }
 
 /** How the person wants the map of a location shown, remembered for next time. */
-export function useMapView(site: Site) {
-  const [view, setView] = useState(() => load(site))
+export function useMapView(site: Site, isFixed = false) {
+  const [view, setView] = useState(() => (isFixed ? defaultView(site) : load(site)))
   const change = (wanted: Partial<MapView>) => {
     const next = { ...view, ...wanted }
     localStorage.setItem(KEY_PREFIX + site.id, JSON.stringify(next))

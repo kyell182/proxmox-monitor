@@ -28,12 +28,14 @@ const MINIMAP_FROM_BOXES = 12
 interface Props {
   site: Site
   view: MapView
+  only?: string[]
+  isFixed?: boolean
   onViewChange: (wanted: Partial<MapView>) => void
 }
 
 /** The map itself. What was searched for, or else the box under the mouse, stays bright. */
-export function MapCanvas({ site, view, onViewChange }: Props) {
-  const layout = useMapLayout(site, view)
+export function MapCanvas({ site, view, only, isFixed, onViewChange }: Props) {
+  const layout = useMapLayout(site, view, { only, isFixed })
   const card = useBoxCard()
   const [query, setQuery] = useState('')
   const matches = findMatches(layout.nodes, query)

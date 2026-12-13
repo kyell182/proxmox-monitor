@@ -4,20 +4,22 @@ import { ConfirmButton } from '../ConfirmButton'
 import { useLoaded } from '../useLoaded'
 import { ScreenForm } from './ScreenForm'
 import { ScreenLinkNotice } from './ScreenLinkNotice'
-import { deleteScreen, issueScreenLink, listLocations, listScreens } from './screensApi'
+import { deleteScreen, issueScreenLink, listLocations, listScreens, readScreenLink } from './screensApi'
 
 interface ScreenRowProps {
   screen: Screen
   onEdit: () => void
   onLink: () => void
+  onCopy: () => void
   onDelete: () => void
 }
 
-function ScreenRow({ screen, onEdit, onLink, onDelete }: ScreenRowProps) {
+function ScreenRow({ screen, onEdit, onLink, onCopy, onDelete }: ScreenRowProps) {
   return (
     <li className="list-row">
       <strong>{screen.name}</strong>
       <span className="settings__row-end">
+        {screen.canCopyLink && <button type="button" className="small" onClick={onCopy}>Link kopiëren</button>}
         <ConfirmButton label="Nieuwe link" question="De oude link stopt dan. Doorgaan?" onConfirm={onLink} />
         <button type="button" className="small" onClick={onEdit}>Wijzigen</button>
         <ConfirmButton label="Verwijderen" question="Verwijderen?" onConfirm={onDelete} />
@@ -31,10 +33,17 @@ export function ScreensSection() {
   const { items, error, reload } = useLoaded(listScreens)
   const { items: locations } = useLoaded(listLocations)
   const [editing, setEditing] = useState<Screen | 'new' | null>(null)
-  const [issued, setIssued] = useState<{ name: string; link: string } | null>(null)
-  const link = async ({ id, name }: Screen) => {
-    const { token } = await issueScreenLink(id)
-    setIssued({ name, link: screenLink(window.location.origin, token) })
+  const [shown, setShown] = useState<{ name: string; link: string } | null>(null)
+  const [failure, setFailure] = useState<string | null>(null)
+  const show = async ({ id, name }: Screen, ask: typeof readScreenLink) => {
+    try {
+      const { token } = await ask(id)
+      setShown({ name, link: screenLink(window.location.origin, token) })
+      setFailure(null)
+      await reload()
+    } catch (refused) {
+      setFailure((refused as Error).message)
+    }
   }
   const saved = () => {
     setEditing(null)
@@ -44,13 +53,13 @@ export function ScreensSection() {
     <section className="card">
       <h2>Schermen</h2>
       <p className="muted">Een tv of monitor die alleen toont. Geef elk scherm zijn eigen onderdelen en open op elk zijn eigen link.</p>
-      {error && <p className="alert">{error}</p>}
+      {(error ?? failure) && <p className="alert">{error ?? failure}</p>}
       <ul>
         {items?.map((screen) => (
-          <ScreenRow key={screen.id} screen={screen} onEdit={() => setEditing(screen)} onLink={() => void link(screen)} onDelete={() => void deleteScreen(screen.id).then(reload)} />
+          <ScreenRow key={screen.id} screen={screen} onEdit={() => setEditing(screen)} onLink={() => void show(screen, issueScreenLink)} onCopy={() => void show(screen, readScreenLink)} onDelete={() => void deleteScreen(screen.id).then(reload)} />
         ))}
       </ul>
-      {issued && <ScreenLinkNotice key={issued.link} name={issued.name} link={issued.link} onDone={() => setIssued(null)} />}
+      {shown && <ScreenLinkNotice key={shown.link} name={shown.name} link={shown.link} onDone={() => setShown(null)} />}
       {editing === null ? (
         <div className="actions"><button className="small" onClick={() => setEditing('new')}>Scherm toevoegen</button></div>
       ) : (

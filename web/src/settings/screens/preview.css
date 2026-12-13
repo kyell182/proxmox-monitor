@@ -1,0 +1,32 @@
+.screen-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.screen-preview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* As wide as the form, with the proportions of a tv; the window inside is full size and scaled down. */
+.screen-preview__box {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.screen-preview__box iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1920px;
+  height: 1080px;
+  border: 0;
+  transform-origin: top left;
+}

@@ -305,14 +305,23 @@ internet naar buiten nodig. Alleen een beheerder kan een toestel aanmelden.
 
 ```mermaid
 flowchart LR
-    B["Beheerder maakt<br/>een scherm"] --> L["Link<br/>(één keer te zien)"]
+    B["Beheerder maakt<br/>een scherm"] --> L["Link<br/>(altijd te kopiëren)"]
     L --> TV["Tv opent de link,<br/>druk op F11"]
     N["Nieuwe link"] -. "de oude stopt" .-> TV
 ```
 
 **Instellingen → Schermen → Scherm toevoegen**: kies de onderdelen, de locaties, het wisselen, de grootte,
-licht of donker en een **kleurthema**. Kopieer de link en open hem op de tv. Een scherm kan alleen kijken, naar
-de gekozen locaties, zonder login. Behandel de link daarom als een wachtwoord.
+licht of donker en een **kleurthema**. Onder het formulier staat een **voorbeeld** zoals een tv het toont; het
+echte scherm verandert pas na **Opslaan**. Met **Nieuwe link** of **Link kopiëren** haal je de link op en open je
+hem op de tv. Een scherm kan alleen kijken, naar de gekozen locaties, zonder login. Behandel de link daarom als een
+wachtwoord.
+
+Bij **wisselen** wordt verdeeld wat niet op één scherm past: elke grafiek krijgt een eigen pagina, een lange lijst
+machines loopt over meerdere pagina's en de kaart toont 16 machines per keer. Bij **alles tegelijk** staat alles
+onder elkaar, wat vooral op een gewone monitor met een muis zin heeft.
+
+De monitor bewaart de link versleuteld, zodat een beheerder hem opnieuw kan kopiëren. Een link die vóór deze
+mogelijkheid gemaakt is, blijft werken maar is niet te kopiëren; maak daarvoor één keer een nieuwe.
 
 ## 13. Andere locaties met een agent
 

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { Screen, ScreenSettings } from '../../screens/screen'
 import { ScreenFields } from './ScreenFields'
+import { ScreenPreview } from './ScreenPreview'
 import { saveScreen } from './screensApi'
 
 const NEW_SCREEN: ScreenSettings = { name: '', panels: ['attention', 'locations'], siteIds: [], rotateSeconds: 0, zoomPercent: 125, theme: 'dark', palette: 'default' }
@@ -29,6 +30,7 @@ export function ScreenForm({ screen, locations, onSaved, onCancel }: ScreenFormP
     <form className="form settings__form" onSubmit={submit}>
       <h3>{screen ? `${screen.name} wijzigen` : 'Nieuw scherm'}</h3>
       <ScreenFields fields={fields} locations={locations} onChange={(changes) => setFields((current) => ({ ...current, ...changes }))} />
+      <ScreenPreview screen={fields} />
       {error && <p className="alert">{error}</p>}
       <div className="actions">
         <button type="submit" className="primary small">Opslaan</button>

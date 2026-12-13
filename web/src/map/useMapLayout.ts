@@ -16,15 +16,21 @@ function placeNodes(fresh: MapNode[], current: MapNode[], remembered: Positions)
   })
 }
 
+interface LayoutOptions {
+  only?: string[]
+  isFixed?: boolean
+}
+
 /** The boxes and lines of a site, where the person left them. */
-export function useMapLayout(site: Site, view: MapView) {
-  const graph = useMemo(() => buildMap(site, view), [site, view])
+export function useMapLayout(site: Site, view: MapView, { only, isFixed = false }: LayoutOptions = {}) {
+  const graph = useMemo(() => buildMap(site, view, only), [site, view, only])
   const key = layoutKey(site.id, view.groupBy)
-  const [nodes, setNodes, onNodesChange] = useNodesState<MapNode>(placeNodes(graph.nodes, [], loadPositions(key)))
+  const remembered = useCallback(() => (isFixed ? {} : loadPositions(key)), [isFixed, key])
+  const [nodes, setNodes, onNodesChange] = useNodesState<MapNode>(placeNodes(graph.nodes, [], remembered()))
 
   useEffect(() => {
-    setNodes((current) => placeNodes(graph.nodes, current, loadPositions(key)))
-  }, [graph, key, setNodes])
+    setNodes((current) => placeNodes(graph.nodes, current, remembered()))
+  }, [graph, remembered, setNodes])
 
   const remember = useCallback(() => {
     const moved = Object.fromEntries(nodes.filter((node) => !node.parentId).map((node) => [node.id, node.position]))

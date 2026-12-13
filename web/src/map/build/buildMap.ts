@@ -32,11 +32,16 @@ function guestColumn(site: Site, guests: Guest[], groupBy: GroupBy, problems: Pr
   return { nodes, lines: groupEdges(groups), heights }
 }
 
-/** Turns a site into the boxes (servers, bridges, guests) and lines of the map. */
-export function buildMap(site: Site, view: MapView = PLAIN_VIEW): MapGraph {
+/**
+ * Turns a site into the boxes (servers, bridges, guests) and lines of the map. With `only`, just
+ * those guests are drawn; the servers and bridges still count all of them.
+ */
+export function buildMap(site: Site, view: MapView = PLAIN_VIEW, only?: string[]): MapGraph {
   const problems = findProblems(site)
   // A guest with a problem stays on the map, or hiding the guests that are off would hide the problem.
-  const guests = orderedGuests(site).filter((guest) => !view.hideStopped || guest.status === 'running' || problems.guest(guest.id))
+  const guests = orderedGuests(site)
+    .filter((guest) => !only || only.includes(guest.id))
+    .filter((guest) => !view.hideStopped || guest.status === 'running' || problems.guest(guest.id))
   const column = guestColumn(site, guests, view.groupBy, problems)
   const bridges = bridgeNodes(site, column.heights, column.lines)
   return {

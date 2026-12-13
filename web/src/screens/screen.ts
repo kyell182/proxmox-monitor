@@ -29,6 +29,8 @@ export interface ScreenSettings {
 
 export interface Screen extends ScreenSettings {
   id: string
+  /** False for a link made before the server kept it readable. */
+  canCopyLink?: boolean
 }
 
 export interface ScreenData {

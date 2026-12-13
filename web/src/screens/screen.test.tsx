@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_SITES } from '../sites/sampleSites'
-import { buildPages } from './buildPages'
+import { buildPages } from './pages/buildPages'
 import { screenLink, screenTokenFrom, type Screen } from './screen'
 import { INVALID_LINK } from './screenApi'
 import { ScreenView } from './ScreenView'
@@ -24,6 +24,13 @@ describe('buildPages', () => {
   it('shows an overview once and other panels once per location', () => {
     const titles = buildPages({ screen: gang, sites: SAMPLE_SITES.slice(0, 2) }).map((page) => page.title)
     expect(titles).toEqual(['Aandachtspunten', 'Homelab · Opslag', 'School: mechatronica · Opslag'])
+  })
+
+  it('spreads the charts and a long list over pages when the screen turns', () => {
+    const turning: Screen = { ...gang, panels: ['guests', 'history'], rotateSeconds: 10 }
+    const titles = buildPages({ screen: turning, sites: [SAMPLE_SITES[0]] }, 420).map((page) => page.title)
+    expect(titles).toContain('Homelab · Grafieken: Geheugen')
+    expect(titles[0]).toMatch(/^Homelab · VM's en containers \(1 van \d+\)$/)
   })
 })
 

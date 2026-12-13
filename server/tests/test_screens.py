@@ -9,7 +9,11 @@ from fastapi.testclient import TestClient
 from auth.dependencies import current_user
 from auth.user import SessionUser
 from main import create_app
-from screens.model import Palette
+from screens.model import Palette, ScreenInput
+from screens.store import ScreenStore
+from shared.database import Database
+from shared.secret_cipher import SecretCipher
+from shared.tokens import hash_token
 from shared.settings import load_settings
 from sites.demo_source import DemoSource
 
@@ -65,6 +69,27 @@ def test_changing_a_screen_keeps_its_link(app):
     screen_id, headers = linked_screen(client)
     assert client.put(f"/api/settings/screens/{screen_id}", json={**WANTED, "name": "Lokaal"}).status_code == 200
     assert client.get("/api/screen", headers=headers).json()["screen"]["name"] == "Lokaal"
+
+
+def test_an_admin_can_copy_the_link_again(app):
+    client = TestClient(app)
+    screen_id, headers = linked_screen(client)
+    token = client.get(f"/api/settings/screens/{screen_id}/link").json()["token"]
+    assert headers["Authorization"] == f"Bearer {token}"
+    assert client.get("/api/settings/screens").json()[0]["canCopyLink"] is True
+    app.dependency_overrides[current_user] = lambda: SessionUser(username="v", name="V", role="viewer")
+    assert client.get(f"/api/settings/screens/{screen_id}/link").status_code == 403
+
+
+def test_a_link_from_before_keeps_working_but_cannot_be_copied(tmp_path):
+    database = Database(tmp_path / "old.db")
+    config = ScreenInput(name="Gang", panels=["attention"]).model_dump_json()
+    with database.connect() as connection:
+        connection.execute("CREATE TABLE screens (id TEXT PRIMARY KEY, config TEXT NOT NULL, token_hash TEXT UNIQUE)")
+        connection.execute("INSERT INTO screens VALUES ('a', ?, ?)", (config, hash_token("old")))
+    store = ScreenStore(database, SecretCipher("k" * 40))
+    assert store.by_token("old").name == "Gang" and store.current_link("a") is None
+    assert store.all()[0].can_copy_link is False
 
 
 def test_a_viewer_cannot_make_screen_links(app):

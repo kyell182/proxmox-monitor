@@ -4,7 +4,7 @@ import type { ChartRange } from './chart/chartGeometry'
 import { ChartSync } from './chart/ChartSync'
 import { HistoryHeader } from './HistoryHeader'
 import { describeCapacity } from './lines/subjects'
-import { METRICS, type Metric } from './metrics'
+import { METRICS, type Metric, type MetricKey } from './metrics'
 import { CustomPeriod } from './period/CustomPeriod'
 import { describeStep, resolve, within } from './period/period'
 import { PeriodBar } from './period/PeriodBar'
@@ -24,17 +24,25 @@ function useShownHistory(siteId: string) {
   const shown = resolve(period.choice, Math.floor(Date.now() / 1000))
   const { points, hasFailed } = useHistory(siteId, shown.timeframe)
   const totals = within(points ?? [], shown.range)
-  return { period, shown, totals, hasFailed, isChoosing, setIsChoosing }
+  return { period, shown, totals, hasFailed, isLoading: points === null, isChoosing, setIsChoosing }
 }
 
-function emptyText(hasFailed: boolean): string {
-  return hasFailed ? 'Geschiedenis kon niet worden opgehaald.' : 'Proxmox heeft hier nog geen metingen van in deze periode.'
+function emptyText(hasFailed: boolean, isLoading: boolean): string {
+  if (hasFailed) return 'Geschiedenis kon niet worden opgehaald.'
+  return isLoading ? 'Laden…' : 'Proxmox heeft hier nog geen metingen van in deze periode.'
 }
 
-export function HistoryChart({ site, isFixed = false }: { site: Site; isFixed?: boolean }) {
-  const [metric, setMetric] = useState<Metric>(METRICS[0])
+interface HistoryChartProps {
+  site: Site
+  /** For a screen, which nobody operates. */
+  isFixed?: boolean
+  metricKey?: MetricKey
+}
+
+export function HistoryChart({ site, isFixed = false, metricKey }: HistoryChartProps) {
+  const [metric, setMetric] = useState<Metric>(METRICS.find((entry) => entry.key === metricKey) ?? METRICS[0])
   const [layout, setLayout] = useLayout(isFixed)
-  const { period, shown, totals, hasFailed, isChoosing, setIsChoosing } = useShownHistory(site.id)
+  const { period, shown, totals, hasFailed, isLoading, isChoosing, setIsChoosing } = useShownHistory(site.id)
   const Figures = layout === 'separate' ? SeparateFigures : HistoryFigure
   const capacity = describeCapacity(site, metric.key)
   const preset = 'preset' in period.choice && !isChoosing ? period.choice.preset : null
@@ -52,7 +60,7 @@ export function HistoryChart({ site, isFixed = false }: { site: Site; isFixed?: 
         {capacity && <p className="muted history-chart__capacity">{capacity}</p>}
       </div>
       <ChartSync onZoom={isFixed ? undefined : zoom}>
-        {totals.length >= 2 ? <Figures key={`${site.id}:${metric.key}`} site={site} metric={metric} shown={shown} totals={totals} isFixed={isFixed} /> : <p className="muted">{emptyText(hasFailed)}</p>}
+        {totals.length >= 2 ? <Figures key={`${site.id}:${metric.key}`} site={site} metric={metric} shown={shown} totals={totals} isFixed={isFixed} /> : <p className="muted">{emptyText(hasFailed, isLoading)}</p>}
       </ChartSync>
     </section>
   )

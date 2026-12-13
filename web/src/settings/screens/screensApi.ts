@@ -12,6 +12,8 @@ export const deleteScreen = (id: string) => request<void>(`${BASE}/${id}`, 'DELE
 
 export const issueScreenLink = (id: string) => request<{ token: string }>(`${BASE}/${id}/link`, 'POST')
 
+export const readScreenLink = (id: string) => request<{ token: string }>(`${BASE}/${id}/link`)
+
 export interface Location {
   id: string
   name: string

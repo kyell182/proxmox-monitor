@@ -26,6 +26,7 @@ class ScreenInput(ApiModel):
 
 class ScreenView(ScreenInput):
     id: str
+    can_copy_link: bool = False
 
 
 class ScreenData(ApiModel):

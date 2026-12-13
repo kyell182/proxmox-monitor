@@ -94,7 +94,7 @@ def add_management(app: FastAPI, settings: Settings) -> tuple[ConnectionsSource,
     app.state.connection_service = service
     app.state.environment_connections = environment
     app.state.token_store = tokens
-    app.state.screen_store = ScreenStore(database)
+    app.state.screen_store = ScreenStore(database, cipher)
     app.state.agent_source = agents
     app.state.ai_store = AiStore(database, cipher)
     _add_alerts(app, database, cipher, settings.oidc.public_url if settings.oidc else "")

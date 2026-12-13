@@ -7,6 +7,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { followAddress } from './screens/followAddress'
+import { PREVIEW_HASH } from './screens/preview/messages'
+import { PreviewScreen } from './screens/preview/PreviewScreen'
 import { screenTokenFrom } from './screens/screen'
 import { ScreenView } from './screens/ScreenView'
 import './styles/theme.css'
@@ -19,6 +21,10 @@ import './styles/floating.css'
 const screenToken = screenTokenFrom(window.location.hash)
 followAddress(screenToken, () => window.location.reload())
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>{screenToken ? <ScreenView token={screenToken} /> : <App />}</StrictMode>,
-)
+// The preview on the settings page is this same program in a window of its own.
+function content() {
+  if (window.location.hash === PREVIEW_HASH) return <PreviewScreen />
+  return screenToken ? <ScreenView token={screenToken} /> : <App />
+}
+
+createRoot(document.getElementById('root')!).render(<StrictMode>{content()}</StrictMode>)
