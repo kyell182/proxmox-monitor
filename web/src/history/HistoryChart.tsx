@@ -47,8 +47,10 @@ export function HistoryChart({ site, isFixed = false }: { site: Site; isFixed?: 
       <HistoryHeader metric={metric} onMetric={setMetric} layout={layout} onLayout={setLayout} isFixed={isFixed} preset={preset}
         onPreset={(value) => { setIsChoosing(value === null); if (value) period.choose({ preset: value }) }} />
       {isChoosing && <CustomPeriod initial={shown.range} onChoose={(custom) => { period.choose({ custom }); setIsChoosing(false) }} />}
-      {!isFixed && <PeriodBar shown={shown} step={describeStep(totals)} canGoBack={period.canGoBack} onBack={period.back} onZoom={zoom} />}
-      {capacity && <p className="muted history-chart__note">{capacity}</p>}
+      <div className="history-chart__bar">
+        {!isFixed && <PeriodBar shown={shown} step={describeStep(totals)} canGoBack={period.canGoBack} onBack={period.back} onZoom={zoom} />}
+        {capacity && <p className="muted history-chart__capacity">{capacity}</p>}
+      </div>
       <ChartSync onZoom={isFixed ? undefined : zoom}>
         {totals.length >= 2 ? <Figures key={`${site.id}:${metric.key}`} site={site} metric={metric} shown={shown} totals={totals} isFixed={isFixed} /> : <p className="muted">{emptyText(hasFailed)}</p>}
       </ChartSync>

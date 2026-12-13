@@ -102,6 +102,32 @@
   overflow: auto;
 }
 
+/* Every row is a pane of glass in the colour of its line. */
+.line-list table {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+}
+
+.line-list__row td {
+  --edge: color-mix(in srgb, var(--series) 45%, transparent);
+  border-block: 1px solid var(--edge);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 7%, transparent), transparent 55%),
+    linear-gradient(90deg, color-mix(in srgb, var(--series) 30%, transparent), color-mix(in srgb, var(--series) 9%, transparent));
+  background-attachment: scroll, fixed;
+}
+
+.line-list__row td:first-child {
+  border-left: 1px solid var(--edge);
+  border-radius: 12px 0 0 12px;
+  box-shadow: inset 3px 0 0 var(--series);
+}
+
+.line-list__row td:last-child {
+  border-right: 1px solid var(--edge);
+  border-radius: 0 12px 12px 0;
+}
+
 .line-list .history-stat__more {
   margin-left: 10px;
 }

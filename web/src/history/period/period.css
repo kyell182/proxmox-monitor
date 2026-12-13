@@ -14,10 +14,6 @@
   width: 220px;
 }
 
-/* A screen on the wall has nobody to drag or click. */
-.screen .period-bar__hint {
-  display: none;
-}
 
 .history-chart__plot--zoomable svg {
   cursor: crosshair;

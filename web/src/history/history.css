@@ -33,6 +33,21 @@
   margin-right: auto;
 }
 
+/* The period on the left, what the location has on the right; they wrap on a narrow card. */
+.history-chart__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin: 12px 0;
+}
+
+.history-chart__capacity {
+  margin-left: auto;
+  font-size: 13px;
+}
+
 .tone--busy {
   color: var(--warn-text);
 }
@@ -263,6 +278,10 @@
   .history-chart__head h2 {
     flex-basis: 100%;
   }
+}
+
+.history-chart__help {
+  margin: 8px 0 10px;
 }
 
 .history-chart__grid-of-small {

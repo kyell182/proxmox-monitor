@@ -2,6 +2,7 @@ import type { Site } from '../../sites/site'
 import { Plot, scaleMax } from '../chart/Plot'
 import { DownloadButton } from '../export/DownloadButton'
 import type { HistoryPoint } from '../history'
+import { FigureHelp } from './FigureHelp'
 import { buildLines } from '../lines/buildLines'
 import { LineSummary } from '../lines/summary/LineSummary'
 import { LineToggles } from '../lines/pick/LineToggles'
@@ -35,8 +36,10 @@ export function HistoryFigure({ site, metric, shown, totals, isFixed }: HistoryF
       {hasFailed && <p className="muted">De lijnen per server of machine konden niet worden opgehaald.</p>}
       <LineSummary lines={drawn} metric={metric} isLoading={isLoading} />
       {metric.note && <p className="muted history-chart__note">{metric.note}</p>}
-      {drawn.some((line) => line.share) && <p className="muted history-chart__note">Een lijn van een server, machine of opslag is zijn deel van het totaal van deze locatie, dus nooit hoger dan Totaal.</p>}
-      {metric.extra && drawn.some((line) => line.key.startsWith(`${EXTRA}:`)) && <p className="muted history-chart__note">{metric.extra.help}</p>}
+      <FigureHelp texts={[
+        drawn.some((line) => line.share) && 'Een lijn van een server, machine of opslag is zijn deel van het totaal van deze locatie, dus nooit hoger dan Totaal.',
+        drawn.some((line) => line.key.startsWith(`${EXTRA}:`)) && metric.extra?.help,
+      ]} />
       <Plot metric={metric} lines={drawn} shown={shown} max={scaleMax(metric, drawn)} label={`${metric.label}, ${shown.name}`} />
       {!isFixed && <DownloadButton siteName={site.name} metric={metric} lines={drawn} />}
     </>

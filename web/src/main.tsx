@@ -13,6 +13,7 @@ import './styles/theme.css'
 import './styles/base.css'
 import './styles/palettes.css'
 import './styles/glass.css'
+import './styles/floating.css'
 
 // A link with a screen key opens the screen itself, without login or menu.
 const screenToken = screenTokenFrom(window.location.hash)

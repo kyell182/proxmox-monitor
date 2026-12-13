@@ -1,0 +1,13 @@
+/*
+ * Everything that floats over the page is a pane of glass, in every theme. A blur would trap anything
+ * `position: fixed` inside it, so only add panels that hold nothing of the kind.
+ */
+:root :is(.info-tip__panel, .history-chart__tooltip, .map-card, .header-menu__panel) {
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 7%, transparent), transparent 45%),
+    color-mix(in srgb, var(--panel) 78%, transparent);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent), 0 16px 40px -18px rgba(0, 0, 0, 0.55);
+}

@@ -1,3 +1,4 @@
+import { InfoTip } from '../../shared/InfoTip'
 import type { ChartRange } from '../chart/chartGeometry'
 import { formatMoment } from '../chart/chartTicks'
 import { zoomOut, type Shown } from './period'
@@ -14,14 +15,15 @@ interface PeriodBarProps {
 export function PeriodBar({ shown, step, canGoBack, onBack, onZoom }: PeriodBarProps) {
   const wider = zoomOut(shown.range, Math.floor(Date.now() / 1000))
   return (
-    <div className="period-bar">
+    <div className="period-bar info-tip-area">
       {canGoBack && <button type="button" className="small outline-accent" onClick={onBack}>← Terug</button>}
       <button type="button" className="small" disabled={!wider} onClick={() => wider && onZoom(wider)}>Uitzoomen</button>
-      <p className="muted">
-        {formatMoment(shown.range.start)} tot {formatMoment(shown.range.end)}
-        {step && ` · ${step}`}
-        <span className="period-bar__hint"> · sleep in een grafiek om in te zoomen, dubbelklik om uit te zoomen</span>
-      </p>
+      <p className="muted">{formatMoment(shown.range.start)} tot {formatMoment(shown.range.end)}</p>
+      <InfoTip>
+        {step && <span>Hier staat {step}.</span>}
+        <span>Sleep in een grafiek om in te zoomen.</span>
+        <span>Dubbelklik om uit te zoomen.</span>
+      </InfoTip>
     </div>
   )
 }

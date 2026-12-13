@@ -3,6 +3,7 @@ import { Plot, scaleMax } from '../chart/Plot'
 import type { ChartLine } from '../chart/chartLine'
 import { compareRow, nextSorting, sortRows, type Sorting } from '../compare/compareRows'
 import { CompareTable } from '../compare/CompareTable'
+import { FigureHelp } from './FigureHelp'
 import type { HistoryFigureProps } from './HistoryFigure'
 import { buildLines } from '../lines/buildLines'
 import { CROWD, matching } from '../lines/pick/crowd'
@@ -54,7 +55,6 @@ export function SeparateFigures({ site, metric, shown, totals }: HistoryFigurePr
   return (
     <>
       {metric.note && <p className="muted history-chart__note">{metric.note}</p>}
-      {total.some((line) => line.bytes || line.units) && <p className="muted history-chart__note">Elke kleine grafiek toont hoe druk of vol dat onderdeel zelf is, daarom kan er een hoger staan dan het totaal.</p>}
       {hasFailed && <p className="muted">De grafieken per server of machine konden niet worden opgehaald.</p>}
       <SmallFigure name="Totaal" metric={metric} shown={shown} lines={total} max={scaleMax(metric, total)} isLoading={false} />
       {all.length > CROWD && (
@@ -64,6 +64,7 @@ export function SeparateFigures({ site, metric, shown, totals }: HistoryFigurePr
         </div>
       )}
       {rows.length > 1 && <CompareTable rows={rows} metric={metric} sorting={sorting} onSort={(column) => setSorting(nextSorting(sorting, column))} />}
+      <FigureHelp texts={[total.some((line) => line.bytes || line.units) && 'Elke kleine grafiek toont het onderdeel zelf, niet zijn deel van het totaal. Daardoor kan er een hoger staan dan het totaal.', rows.length > 1 && 'Klik op een kolomnaam om te sorteren; nog eens klikken draait de volgorde om.']} />
       <div className="history-chart__grid-of-small">
         {rows.map((row) => (
           <SmallFigure key={row.id} name={row.name} metric={metric} shown={shown} lines={linesOf(row.id)} max={sharedMax} isLoading={isLoading} />

@@ -85,11 +85,16 @@ export function buildSubjects(site: Site, metric: Metric, totals: HistoryPoint[]
   return [...whole, ...metric.groups.flatMap((group) => PER_GROUP[group](site, metric.key))]
 }
 
+/** `Intel(R) Core(TM) i7-3770K CPU @ 3.50GHz` is read as `Intel Core i7-3770K`. */
+function shortModel(model: string): string {
+  return model.replace(/\((R|TM)\)/gi, '').replace(/\s+CPU\b|\s*@.*$/g, '').trim()
+}
+
 /** One sentence with what the site has in total, or null when there is nothing to say. */
 export function describeCapacity(site: Site, metric: MetricKey): string | null {
   const { units, bytes } = totalCapacity(site, metric)
   if (units) {
-    const models = [...new Set(site.hardware?.nodes.map((node) => node.cpuModel) ?? [])]
+    const models = [...new Set(site.hardware?.nodes.map((node) => shortModel(node.cpuModel)) ?? [])]
     return `In totaal ${units}${models.length ? ` (${models.join(', ')})` : ''}`
   }
   if (!bytes) return null

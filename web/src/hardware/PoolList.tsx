@@ -1,5 +1,6 @@
 import { Meter } from '../guests/Meter'
 import { formatBytes } from '../shared/formatFigures'
+import { Tip } from '../shared/Tip'
 import type { Pool } from './hardware'
 
 function PoolRow({ pool }: { pool: Pool }) {
@@ -8,7 +9,9 @@ function PoolRow({ pool }: { pool: Pool }) {
       <strong>{pool.name}</strong>
       <span className={pool.health === 'ONLINE' ? 'chip chip--accent' : 'chip chip--danger'}>{pool.health}</span>
       {pool.dataErrors > 0 && <span className="chip chip--danger">{pool.dataErrors} datafouten</span>}
-      {!pool.hasRedundancy && <span className="chip chip--warn" title="Valt een schijf uit, dan is de pool weg">geen spiegeling</span>}
+      {!pool.hasRedundancy && (
+        <Tip text="Valt een schijf uit, dan is de pool weg."><span className="chip chip--warn">geen spiegeling</span></Tip>
+      )}
       <span className="muted hardware__line">{formatBytes(pool.usedBytes)} van {formatBytes(pool.sizeBytes)} · server {pool.node}</span>
       <div className="hardware__line"><Meter label={`Pool ${pool.name}`} fraction={pool.sizeBytes ? pool.usedBytes / pool.sizeBytes : 0} /></div>
       {pool.message && <span className="muted hardware__line">{pool.message}</span>}

@@ -14,7 +14,7 @@ function Row({ line, metric, isLoading }: { line: ChartLine; metric: Metric; isL
   const stats = summarize(line.samples)
   const tone = loadTone(metric, (stats?.latest ?? 0) / (line.share ?? 1))
   return (
-    <tr>
+    <tr className={lineClass('line-list__row', line)} style={seriesStyle(line.slot)}>
       <td>
         <strong className={lineClass('history-chart__key', line)} style={seriesStyle(line.slot)}>{line.name}</strong>
         <span className="history-stat__more">{stats ? about(line, stats.latest, metric.format) : emptyText(isLoading)}</span>

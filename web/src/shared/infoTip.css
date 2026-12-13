@@ -1,0 +1,60 @@
+.info-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: help;
+}
+
+.info-tip__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.info-tip:hover .info-tip__mark,
+.info-tip:focus-visible .info-tip__mark {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The panel hangs under the nearest `.info-tip-area`, so it stays inside a narrow card. */
+.info-tip-area {
+  position: relative;
+}
+
+.info-tip__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  width: max-content;
+  max-width: min(360px, 100%);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  line-height: 1.5;
+}
+
+/* Around a chip or label the panel is not held to the width of what it explains. */
+.info-tip--wrap .info-tip__panel {
+  max-width: 260px;
+  color: var(--text);
+  font-weight: 400;
+  text-transform: none;
+}
+
+.info-tip:hover .info-tip__panel,
+.info-tip:focus .info-tip__panel {
+  display: flex;
+}
