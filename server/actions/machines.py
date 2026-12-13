@@ -5,6 +5,7 @@ from typing import Literal
 
 from actions.planning import Refusal
 from actions.proxmox_writer import ProxmoxWriter
+from proxmox.translator import is_followed
 from shared.api_model import ApiModel
 
 PROTECTED_TAG = "ai-protected"
@@ -29,7 +30,7 @@ def tags_of(resource: dict) -> list[str]:
 
 
 def guests_in(resources: list[dict]) -> list[dict]:
-    return [item for item in resources if item.get("type") in GUEST_KINDS and not item.get("template")]
+    return [item for item in resources if item.get("type") in GUEST_KINDS and not item.get("template") and is_followed(item)]
 
 
 def _machine(resource: dict) -> Machine:

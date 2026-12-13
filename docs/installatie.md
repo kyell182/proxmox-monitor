@@ -246,6 +246,14 @@ Zet ze in Proxmox bij een VM of container. De monitor leest ze alleen.
 | `always-on` | Moet altijd draaien; staat hij uit, dan is dat ernstig |
 | `no-alerts` | Geeft nooit een melding |
 | `no-backup` | Hoeft niet in een back-upjob |
+| `maintenance` | Tijdelijk geen meldingen; het label blijft zichtbaar |
+| `important` | Elk probleem telt als fout en wordt zonder wachttijd gemaild |
+| `internet` | Van buitenaf bereikbaar: een ontbrekende back-up is een fout |
+| `backup-daily` | Waarschuwt na twee dagen zonder gelukte back-up |
+| `no-optimize` | Een AI stelt geen ander geheugen of andere cores voor |
+| `until-2027-01-31` | Na die dag meldt de monitor dat de gast weg mag |
+| `owner-jan` | Toont van wie de gast is |
+| `no-monitor` | De monitor en de AI slaan de gast helemaal over; server en opslag tellen hem wel mee |
 | `ai-protected` | Een AI kan er niet aan |
 | `ai-template` | Sjabloon dat een AI mag kopiëren |
 | `ai-scripts` | Staat open voor scripts, zie [18](#18-scripts-in-containers) |

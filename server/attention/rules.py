@@ -6,6 +6,7 @@ from attention.backup_rules import backup_findings
 from attention.finding import Finding
 from attention.hardware_rules import hardware_findings
 from attention.model import AttentionItem, Reason, Severity
+from attention.tag_rules import tag_findings, weighed
 from attention.tags import is_muted
 from attention.texts import words_for
 from attention.thresholds import Thresholds
@@ -45,6 +46,7 @@ def _findings(site: Site, thresholds: Thresholds, now: float) -> list[Finding]:
         *(finding for guest in site.guests for finding in _guest_findings(guest, thresholds)),
         *(hardware_findings(site.hardware, now) if site.hardware else []),
         *backup_findings(site),
+        *tag_findings(site, now),
     ]
 
 
@@ -59,7 +61,7 @@ def _item(site: Site, finding: Finding) -> AttentionItem:
 def find_attention(site: Site, thresholds: Thresholds, now: float | None = None) -> list[AttentionItem]:
     """The problems of one site, errors first."""
     moment = time.time() if now is None else now
-    items = [_item(site, finding) for finding in _findings(site, thresholds, moment)]
+    items = [_item(site, weighed(finding)) for finding in _findings(site, thresholds, moment)]
     return sorted(items, key=lambda item: item.severity != "error")
 
 

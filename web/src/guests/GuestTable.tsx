@@ -1,5 +1,6 @@
 import { formatRate } from '../shared/formatFigures'
 import type { Guest } from '../sites/site'
+import { TagChips } from '../tags/TagChips'
 import { CoresNote, DiskNote, MemoryNote } from './GuestCapacity'
 import { Meter } from './Meter'
 
@@ -11,6 +12,7 @@ function GuestRow({ guest }: { guest: Guest }) {
         <strong>{guest.name}</strong>
         <span className="muted"> {guest.kind === 'vm' ? 'VM' : 'container'} · {guest.node}</span>
         {guest.alwaysOn && <span className="muted guest-table__always-on">altijd aan</span>}
+        <TagChips tags={guest.tags} />
       </td>
       <td>
         <span className={`status status--${guest.status}`}>{isRunning ? 'Aan' : 'Uit'}</span>

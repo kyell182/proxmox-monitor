@@ -10,6 +10,8 @@ export type AttentionReason = 'agent_offline' | 'node_offline' | 'always_on_stop
   | 'backup_job_off'
   | 'guest_not_backed_up'
   | 'certificate_expiring'
+  | 'guest_expired'
+  | 'backup_old'
   /** Only for e-mail rules; the page does not list every guest that is off. */
   | 'guest_stopped'
 

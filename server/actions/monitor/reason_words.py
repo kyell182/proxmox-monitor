@@ -14,4 +14,6 @@ REASON_WORDS = {
     "backup_job_off": "Back-upjob uit",
     "guest_not_backed_up": "Zonder back-up",
     "certificate_expiring": "Certificaat verloopt",
+    "guest_expired": "Machine mag weg (tag until-)",
+    "backup_old": "Dagelijkse back-up ontbreekt (tag backup-daily)",
 }

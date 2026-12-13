@@ -183,6 +183,14 @@ De monitor leest deze tags; je zet ze in Proxmox zelf.
 | `always-on` | Deze gast moet altijd draaien; staat hij uit, dan is dat ernstig. |
 | `no-alerts` | Deze gast geeft nooit een melding. |
 | `no-backup` | Deze gast hoeft niet in een back-upjob. |
+| `maintenance` | Tijdelijk geen meldingen; het label blijft zichtbaar. |
+| `important` | Elk probleem telt als fout en wordt zonder wachttijd gemaild. |
+| `internet` | Van buitenaf bereikbaar: een ontbrekende back-up is een fout. |
+| `backup-daily` | Waarschuwt na twee dagen zonder gelukte back-up. |
+| `no-optimize` | Een AI stelt geen ander geheugen of andere cores voor. |
+| `until-2027-01-31` | Na die dag meldt de monitor dat de gast weg mag. |
+| `owner-jan` | Toont van wie de gast is. |
+| `no-monitor` | De monitor en de AI slaan de gast helemaal over; server en opslag tellen hem wel mee. |
 | een andere, zoals `klas-3a` | Een regel kan beperkt worden tot gasten met die tag. |
 
 Een regel kan ook **elke** gast mailen die uitgaat. Wat al uit stond, wordt niet gemaild.

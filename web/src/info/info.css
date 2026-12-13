@@ -1,0 +1,48 @@
+.info-tags {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-tags li,
+.info-facts > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 190px) 2fr 1fr;
+  gap: 4px 20px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.info-facts > div {
+  grid-template-columns: minmax(150px, 190px) 1fr;
+}
+
+/* Tags in use stand out, the others step back without becoming unreadable. */
+.info-tags--used code {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.info-tags--unused {
+  opacity: 0.45;
+}
+
+.info-facts dt {
+  font-weight: 600;
+}
+
+.info-facts dd {
+  margin: 0;
+}
+
+.info-tags__machines {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .info-tags li,
+  .info-facts > div {
+    grid-template-columns: 1fr;
+  }
+}

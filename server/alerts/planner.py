@@ -7,13 +7,14 @@ from alerts.model import AlertRule
 from alerts.tracked import Tracked
 from attention.model import AttentionItem
 from attention.rules import find_stopped
+from attention.tags import IMPORTANT
 from sites.model import Site
 
 # A problem that flickers must stay away this long before it counts as solved.
 SOLVED_AFTER_SECONDS = 300
 HARDWARE_REASONS = (
     "disk_failing", "disk_watch", "pool_degraded", "pool_errors",
-    "backup_job_off", "guest_not_backed_up", "certificate_expiring",
+    "backup_job_off", "guest_not_backed_up", "certificate_expiring", "backup_old",
 )
 STOPPED = "guest_stopped"
 
@@ -79,10 +80,16 @@ def _watched(rule: AlertRule, memory: RuleMemory, sites: list[Site]) -> set[str]
     return memory.watched | {site.id for site in sites if site.agent_online}
 
 
+def _is_due(entry: Tracked, rule: AlertRule, now: float) -> bool:
+    # A problem with an important machine does not wait.
+    wait = 0 if IMPORTANT in entry.tags else rule.delay_minutes * 60
+    return not entry.is_mailed and now - entry.first_seen >= wait
+
+
 def plan_rule(rule: AlertRule, memory: RuleMemory, sites: list[Site], now: float) -> Plan:
     by_id = {site.id: site for site in sites}
     state = _present(rule, memory, sites, now)
-    new = [entry for entry in state.values() if not entry.is_mailed and now - entry.first_seen >= rule.delay_minutes * 60]
+    new = [entry for entry in state.values() if _is_due(entry, rule, now)]
     solved = []
     for key, entry in memory.entries.items():
         if key in state or not _wanted(rule, entry):

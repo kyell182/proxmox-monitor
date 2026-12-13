@@ -79,4 +79,6 @@ class Hardware(ApiModel):
     without_backup: list[str] = []
     # The same, but left out on purpose with the tag `no-backup`.
     skipped_backup: list[str] = []
+    # Ids of guests with the tag `backup-daily` without a recent back-up.
+    stale_backups: list[str] = []
     failed_tasks: list[FailedTask] = []

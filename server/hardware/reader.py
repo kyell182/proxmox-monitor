@@ -3,12 +3,14 @@ import time
 from typing import Callable
 
 from hardware.backup_retries import BackupRetries
+from hardware.daily_backups import stale_backups
 from hardware.model import Disk, FailedTask, Hardware, NodeInfo, Pool
 from hardware.server_facts import parse_job, parse_node, parse_task, split_without_backup
 from hardware.smart import parse_disk
 from hardware.tolerant import or_nothing
 from hardware.zfs import parse_pool
 from proxmox.client import ProxmoxClient
+from proxmox.translator import is_followed
 
 # Disks change slowly and asking them wakes them up.
 CACHE_SECONDS = 600
@@ -50,7 +52,8 @@ class HardwareReader:
             backup_jobs=[parse_job(job) for job in jobs],
             without_backup=without_backup,
             skipped_backup=skipped_backup,
-            failed_tasks=await self._failed_tasks(nodes),
+            stale_backups=await stale_backups(self._client, nodes, resources, self._now()),
+            failed_tasks=await self._failed_tasks(nodes, {str(r.get('vmid')) for r in resources if not is_followed(r)}),
         )
 
     async def _node(self, node: str) -> NodeInfo:
@@ -75,12 +78,13 @@ class HardwareReader:
             pools.append(parse_pool(node, entry, detail or {}))
         return pools
 
-    async def _failed_tasks(self, nodes: list[str]) -> list[FailedTask]:
+    async def _failed_tasks(self, nodes: list[str], hidden: set[str]) -> list[FailedTask]:
         since = self._now() - FAILED_TASK_DAYS * SECONDS_PER_DAY
         found = []
         for node in nodes:
             tasks = await or_nothing(self._client.failed_tasks(node), [], f"the tasks of {node}")
-            found += [await self._failed_task(node, task) for task in tasks if task.get("starttime", 0) >= since]
+            found += [await self._failed_task(node, task) for task in tasks
+                      if task.get("starttime", 0) >= since and str(task.get("id", "")) not in hidden]
         return sorted(found, key=lambda task: task.started_at, reverse=True)[:SHOWN_FAILED_TASKS]
 
     async def _failed_task(self, node: str, task: dict) -> FailedTask:

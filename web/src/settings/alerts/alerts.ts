@@ -14,6 +14,8 @@ export const REASONS: { key: AttentionReason; label: string }[] = [
   { key: 'backup_job_off', label: 'Back-upjob uit' },
   { key: 'guest_not_backed_up', label: 'Zonder back-up' },
   { key: 'certificate_expiring', label: 'Certificaat verloopt' },
+  { key: 'guest_expired', label: 'Machine mag weg (tag until-)' },
+  { key: 'backup_old', label: 'Dagelijkse back-up ontbreekt (tag backup-daily)' },
 ]
 
 export const DELAYS = [

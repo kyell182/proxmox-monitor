@@ -1,5 +1,6 @@
 from proxmox.rates import Rates
 from proxmox.topology import Topology
+from attention.tags import NO_MONITOR
 from sites.model import ClusterNode, Guest, Nic, Site, Storage
 
 GUEST_TYPES = {"qemu": "vm", "lxc": "container"}
@@ -7,6 +8,10 @@ GUEST_TYPES = {"qemu": "vm", "lxc": "container"}
 
 def _fraction(used: float, total: float) -> float:
     return used / total if total else 0.0
+
+
+def is_followed(resource: dict) -> bool:
+    return NO_MONITOR not in {tag.lower() for tag in resource_tags(resource)}
 
 
 def resource_tags(resource: dict) -> set[str]:
@@ -73,7 +78,7 @@ def translate(
     resources: list[dict], rates: Rates, site_id: str, site_name: str, always_on_tag: str, topology: Topology | None = None
 ) -> Site:
     topology = topology or Topology()
-    guests = [r for r in resources if r.get("type") in GUEST_TYPES and not r.get("template")]
+    guests = [r for r in resources if r.get("type") in GUEST_TYPES and not r.get("template") and is_followed(r)]
     return Site(
         id=site_id,
         name=site_name,

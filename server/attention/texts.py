@@ -16,6 +16,8 @@ TEXTS: dict[Reason, tuple[str, str]] = {
     "pool_errors": ("Pool {name}: {detail} datafouten", "Er zijn beschadigde bestanden. Zet ze terug uit een back-up; zpool status -v toont welke."),
     "backup_job_off": ("Back-upjob naar {name} staat uit", "Zet hem in Proxmox aan onder Datacenter, Backup, als dat niet bewust is."),
     "guest_not_backed_up": ("Zonder back-up: {name}", "Voeg ze toe aan een back-upjob in Proxmox."),
+    "guest_expired": ("{name} mag weg (tot {detail})", "De datum in de tag until- is voorbij. Verwijder de machine in Proxmox of geef haar een latere datum."),
+    "backup_old": ("{name}: geen back-up in de laatste twee dagen", "De tag backup-daily vraagt elke dag een back-up. Kijk in Proxmox of de back-upjob loopt."),
     "certificate_expiring": ("Certificaat van {name} verloopt over {detail} dagen", "Vernieuw het certificaat van de Proxmox-server."),
 }
 

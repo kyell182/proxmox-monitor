@@ -38,7 +38,7 @@ export const TEMPLATES: RuleTemplate[] = [
     description: 'Alle problemen die de pagina toont, na een kwartier.',
     rule: {
       name: 'Alles',
-      reasons: [...SERIOUS.rule.reasons, 'disk_watch', 'memory_high', 'storage_high', 'backup_job_off', 'guest_not_backed_up', 'certificate_expiring'],
+      reasons: [...SERIOUS.rule.reasons, 'disk_watch', 'memory_high', 'storage_high', 'backup_job_off', 'guest_not_backed_up', 'certificate_expiring', 'guest_expired', 'backup_old'],
       delayMinutes: 15,
       sendResolved: true,
     },

@@ -1,5 +1,6 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { GuestChips } from './GuestChips'
+import { tagLabel } from '../../tags/readTags'
 import type { GuestData } from '../mapTypes'
 import { NodeIcon } from './NodeIcon'
 import { ProblemBadge } from './ProblemBadge'
@@ -10,7 +11,7 @@ function GuestTags({ guest }: { guest: GuestData }) {
     <span className="map-node__tags">
       {guest.vlans && <span className="map-tag map-tag--vlan">{guest.vlans}</span>}
       {guest.alwaysOn && <span className="map-tag map-tag--locked">🔒 altijd aan</span>}
-      {guest.tags.map((tag) => <span key={tag} className="map-tag">{tag}</span>)}
+      {guest.tags.map((tag) => <span key={tag} className="map-tag">{tagLabel(tag).text}</span>)}
     </span>
   )
 }

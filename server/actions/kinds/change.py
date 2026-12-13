@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from actions import limits
-from actions.machines import Machine, find_again, find_machine
+from actions.machines import Machine, find_again, find_machine, tags_of
 from actions.answers import Answers
 from actions.backend import Backend
 from actions.outcome import Outcome
@@ -15,6 +15,8 @@ from shared.api_model import ApiModel
 
 PRIVILEGES = {"memory": "VM.Config.Memory", "cores": "VM.Config.CPU"}
 LABELS = {"memory": ("Geheugen", " MB"), "cores": ("Processorkernen", "")}
+# The owner sized this machine on purpose; an AI leaves it alone.
+FIXED_SIZE_TAG = "no-optimize"
 # What Proxmox uses when the configuration says nothing.
 DEFAULT_MEMORY_MB = 512
 
@@ -90,6 +92,8 @@ async def plan_change(wish: ChangeWish, writer: ProxmoxWriter) -> dict:
     new = {key: value for key, value in (("memory", wish.memory_mb), ("cores", wish.cores)) if value}
     resources = await writer.resources()
     machine, resource = await find_machine(writer, resources, wish.machine, tuple(PRIVILEGES[key] for key in new))
+    if FIXED_SIZE_TAG in tags_of(resource):
+        raise Refusal(f"'{machine.name}' heeft de tag {FIXED_SIZE_TAG}: geheugen en cores blijven zoals ze zijn.")
     old = current_settings(await writer.config(machine.node, machine.guest_kind, machine.vmid), new)
     if old == new:
         raise Refusal(f"'{machine.name}' heeft deze instellingen al.")

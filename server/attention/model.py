@@ -4,7 +4,7 @@ from shared.api_model import ApiModel
 
 Reason = Literal[
     "agent_offline", "node_offline", "always_on_stopped", "memory_high", "storage_high", "disk_failing", "disk_watch",
-    "pool_degraded", "pool_errors", "backup_job_off", "guest_not_backed_up", "certificate_expiring",
+    "pool_degraded", "pool_errors", "backup_job_off", "guest_not_backed_up", "certificate_expiring", "guest_expired", "backup_old",
     # Only for e-mail rules: the page would be full of guests that are simply off.
     "guest_stopped",
 ]

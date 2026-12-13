@@ -135,3 +135,7 @@
     display: block;
   }
 }
+
+.guest-table .tag-chip {
+  margin-left: 8px;
+}
