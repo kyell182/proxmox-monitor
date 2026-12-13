@@ -54,9 +54,10 @@ class FakeProxmox:
         return httpx.Response(200, json={"data": answers.get(path, {"status": "stopped", "exitstatus": self.exit_status})})
 
 
-def service_with(proxmox: FakeProxmox, tmp_path, clock=time.time, settings: ActionSettings = PROXMOX) -> ActionService:
+def service_with(proxmox: FakeProxmox, tmp_path, clock=time.time, settings: ActionSettings = PROXMOX,
+                 announce=None) -> ActionService:
     writer = ProxmoxWriter(settings, httpx.MockTransport(proxmox))
-    return ActionService(writer, ProposalStore(Database(tmp_path / "test.db")), clock)
+    return ActionService(writer, ProposalStore(Database(tmp_path / "test.db")), clock, announce=announce)
 
 
 async def proposed(service: ActionService, coroutine_name: str = "propose_containers", **values) -> str:
@@ -236,3 +237,16 @@ def test_reads_the_settings():
     env = {"ACTIONS_TOKEN_ID": "a@pve!b", "ACTIONS_TOKEN_SECRET": "s", "PROXMOX_URL": "https://pve:8006/,https://two"}
     actions = load_settings(env).actions
     assert (actions.url, actions.pool, actions.storage) == ("https://pve:8006", "ai", "local-lvm")
+
+
+def test_a_program_proposes_with_the_key_and_cannot_approve():
+    with app_client(FakeProxmox()) as client:
+        bearer = {"Authorization": f"Bearer {KEY}"}
+        wish = {"osTemplate": "debian-13", "count": 1, "name": "web"}
+        assert client.post("/api/propose/containers", json=wish).status_code == 401
+        made = client.post("/api/propose/containers", json=wish, headers=bearer)
+        assert made.status_code == 201
+        proposal_id = made.json()["voorstel"]["id"]
+        assert client.get(f"/api/propose/status/{proposal_id}", headers=bearer).json()["state"] == "waiting"
+        assert client.post(f"/api/proposals/{proposal_id}/approve", json={}, headers={**bearer, **OURS}).status_code == 401
+        assert client.post("/api/propose/containers", json={**wish, "count": 500}, headers=bearer).status_code == 422

@@ -158,7 +158,7 @@ def _load_read_key(env: Mapping[str, str]) -> str | None:
     return key or None
 
 
-def _is_private_host(host: str) -> bool:
+def is_private_host(host: str) -> bool:
     if host == "localhost" or host.endswith(".localhost"):
         return True
     try:
@@ -176,7 +176,7 @@ def _load_assistant(env: Mapping[str, str]) -> AssistantSettings | None:
     if not model:
         raise ValueError("AI_MODEL is required when AI_URL is set")
     parsed = urlparse(url)
-    if parsed.scheme != "https" and not (parsed.scheme == "http" and _is_private_host(parsed.hostname or "")):
+    if parsed.scheme != "https" and not (parsed.scheme == "http" and is_private_host(parsed.hostname or "")):
         raise ValueError("AI_URL must start with https:// (http is only allowed inside the own network)")
     return AssistantSettings(url, model, env.get("AI_KEY", "").strip())
 

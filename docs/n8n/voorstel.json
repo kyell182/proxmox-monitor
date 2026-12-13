@@ -1,0 +1,84 @@
+{
+  "name": "Proxmox Monitor - machine starten voorstellen",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Handmatig starten",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://monitor.voorbeeld.be/api/propose/power",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"machines\": [\n    \"naam-van-de-machine\"\n  ],\n  \"command\": \"starten\"\n}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Voorstellen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bericht",
+              "name": "bericht",
+              "value": "=Keur het voorstel goed of af in de monitor: https://monitor.voorbeeld.be (voorstel {{ $json.voorstel.id }})",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Bericht",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        520,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Handmatig starten": {
+      "main": [
+        [
+          {
+            "node": "Voorstellen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voorstellen": {
+      "main": [
+        [
+          {
+            "node": "Bericht",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

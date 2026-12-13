@@ -4,6 +4,7 @@ import { RulesSection } from './alerts/RulesSection'
 import { ThresholdsSection } from './alerts/ThresholdsSection'
 import { ConnectionsSection } from './connections/ConnectionsSection'
 import { ScreensSection } from './screens/ScreensSection'
+import { WebhookSection } from './webhook/WebhookSection'
 import './settings.css'
 
 export function SettingsPage({ onBack }: { onBack: () => void }) {
@@ -15,6 +16,7 @@ export function SettingsPage({ onBack }: { onBack: () => void }) {
       <AgentsSection />
       <ScreensSection />
       <MailSection />
+      <WebhookSection />
       <RulesSection />
       <ThresholdsSection />
     </div>

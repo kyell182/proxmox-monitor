@@ -21,7 +21,7 @@ De sleutel gaat mee in de header `Authorization: Bearer <sleutel>`:
 curl -H "Authorization: Bearer $PROXMOX_MONITOR_KEY" https://monitor.example/api/sites
 ```
 
-Met deze sleutel kan niets veranderd worden. Hij toont wel alles van alle locaties, ook IP-adressen en
+Met deze sleutel kan niets veranderd worden, hooguit iets voorgesteld. Hij toont wel alles van alle locaties, ook IP-adressen en
 serienummers van schijven: bewaar hem als een wachtwoord.
 
 ### In n8n
@@ -66,6 +66,16 @@ Bij `history/lines` herhaal je `subject`, hoogstens 8 keer per vraag: het `id` v
 antwoord de eerste keer leeg: de agent stuurt de cijfers pas nadat erom gevraagd is. Vraag na enkele seconden
 opnieuw.
 
+## Iets voorstellen
+
+Met dezelfde sleutel kan een programma onder `/api/propose/…` iets voorstellen, als de AI-opdrachten aanstaan.
+Er verandert niets voordat een beheerder het goedkeurt. De adressen staan in [n8n.md](n8n.md#iets-voorstellen).
+
+## De monitor laten melden (webhook)
+
+In plaats van te blijven vragen kan de monitor zelf een adres aanroepen bij een probleem of een wachtend
+voorstel: [n8n.md](n8n.md#meldingen-ontvangen-webhook).
+
 ## Andere adressen
 
 Deze zijn er voor de webpagina, de agents en de tv-schermen. Ze kunnen bij een nieuwe versie veranderen.
@@ -79,5 +89,5 @@ Deze zijn er voor de webpagina, de agents en de tv-schermen. Ze kunnen bij een n
 | `/api/agent/report`, `/flows`, `/history/…`, `/lines/…` | Agents melden zich | Token van de agent |
 | `/api/screen…` | Tv-weergave, alleen kijken | Token uit de schermlink |
 
-Een programma kan met de leessleutel dus alleen lezen en geen voorstel goedkeuren. Goedkeuren kan alleen een mens,
-met de knop in de webpagina.
+Een programma kan met de leessleutel dus lezen en voorstellen, maar geen voorstel goedkeuren. Goedkeuren kan
+alleen een mens, met de knop in de webpagina.

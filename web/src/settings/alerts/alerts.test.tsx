@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { splitList, type Rule } from './alerts'
 import { RulesSection } from './RulesSection'
 
-const starter: Rule = { id: 'r1', name: 'Ernstige problemen', reasons: ['node_offline'], siteIds: [], tags: [], recipients: [], delayMinutes: 5, sendResolved: true, isEnabled: true }
+const starter: Rule = { id: 'r1', name: 'Ernstige problemen', reasons: ['node_offline'], siteIds: [], tags: [], recipients: [], delayMinutes: 5, sendResolved: true, useWebhook: false, isEnabled: true }
 
 afterEach(() => {
   cleanup()
@@ -25,7 +25,7 @@ describe('alert rules', () => {
     await userEvent.type(screen.getByLabelText(/Naar wie/), 'a@x.be')
     await userEvent.click(screen.getByRole('button', { name: 'Opslaan' }))
 
-    const body = JSON.stringify({ name: 'Back-ups', reasons: ['backup_job_off', 'guest_not_backed_up'], siteIds: [], tags: [], recipients: ['a@x.be'], delayMinutes: 1440, sendResolved: false, isEnabled: true })
+    const body = JSON.stringify({ name: 'Back-ups', reasons: ['backup_job_off', 'guest_not_backed_up'], siteIds: [], tags: [], recipients: ['a@x.be'], delayMinutes: 1440, sendResolved: false, useWebhook: false, isEnabled: true })
     await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/settings/alerts/rules', expect.objectContaining({ method: 'POST', body })))
   })
 

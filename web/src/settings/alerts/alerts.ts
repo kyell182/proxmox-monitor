@@ -34,6 +34,8 @@ export interface RuleSettings {
   recipients: string[]
   delayMinutes: number
   sendResolved: boolean
+  /** Also tell the webhook, next to or instead of the e-mail. */
+  useWebhook: boolean
   isEnabled: boolean
 }
 

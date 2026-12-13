@@ -3,6 +3,7 @@ import asyncio
 import pytest
 from fastapi.testclient import TestClient
 
+from alerts.mail_channel import MailChannel
 from alerts.mail_store import MailStore
 from alerts.mailer import Mailer
 from alerts.model import AlertRuleInput, MailServerInput
@@ -36,7 +37,7 @@ class Setup:
             rules.delete(starter.id)
         wanted = {"name": "Alles", "reasons": ["always_on_stopped", "agent_offline"], "recipients": ["a@example.org"], **rule}
         rules.add(AlertRuleInput(**wanted))
-        self.watcher = AlertWatcher(rules, TrackedStore(database), Mailer(store, self._send), lambda: self.now)
+        self.watcher = AlertWatcher(rules, TrackedStore(database), [MailChannel(Mailer(store, self._send))], lambda: self.now)
 
     def _send(self, server, message):
         if self.failing:

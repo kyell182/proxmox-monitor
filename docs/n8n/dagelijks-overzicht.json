@@ -1,0 +1,100 @@
+{
+  "name": "Proxmox Monitor - dagelijks overzicht",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Elke ochtend",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://monitor.voorbeeld.be/api/sites",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "Locaties lezen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const locaties = $input.all().map((item) => item.json);\nconst regels = locaties.map((locatie) => {\n  if (!locatie.agentOnline) return `${locatie.name}: geen meting meer`;\n  if (locatie.attention.length === 0) return `${locatie.name}: alles in orde`;\n  return `${locatie.name}: ${locatie.attention.map((punt) => punt.title).join(', ')}`;\n});\nreturn [{ json: { bericht: regels.join('\\n') } }];\n"
+      },
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "Overzicht schrijven",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Vervang door Telegram, Teams of mail",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        780,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Elke ochtend": {
+      "main": [
+        [
+          {
+            "node": "Locaties lezen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Locaties lezen": {
+      "main": [
+        [
+          {
+            "node": "Overzicht schrijven",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Overzicht schrijven": {
+      "main": [
+        [
+          {
+            "node": "Vervang door Telegram, Teams of mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {}
+}

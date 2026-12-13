@@ -29,6 +29,12 @@ def require_reader(request: Request) -> None:
         current_user(request)
 
 
+def require_program(request: Request) -> None:
+    """A program with the key. A login does not count, so another website cannot propose through a browser."""
+    if not is_read_key(request.headers.get("Authorization"), request.app.state.read_key):
+        raise HTTPException(status_code=401, detail="Alleen met de leessleutel")
+
+
 def require_admin(user: SessionUser = Depends(current_user)) -> SessionUser:
     if user.role != "admin":
         raise HTTPException(status_code=403, detail="Alleen voor beheerders")

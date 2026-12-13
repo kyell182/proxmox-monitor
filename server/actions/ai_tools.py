@@ -88,6 +88,10 @@ class AiActions:
             wish = wish_type(**values)
         except ValidationError as error:
             raise Refusal(INVALID) from error
+        return await self.propose(wish, plan)
+
+    async def propose(self, wish, plan) -> dict:
+        """Plans a checked wish and keeps it until a person decides."""
         planned = await plan(wish, self._service.writer)
         site = await self._service.site.find() if self._service.site else None
         proposal = self._service.add(planned, self._asked_by, site.name if site else "")

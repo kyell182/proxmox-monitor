@@ -39,6 +39,7 @@ passen of (alleen eigen containers) te verwijderen. Die functie staat standaard 
   eventueel wie met wie praat.
 - **Hardware**: schijven met hun SMART-gegevens, ZFS-pools, back-upjobs en mislukte taken.
 - **E-mailmeldingen** met regels die je zelf maakt of uit een sjabloon kiest.
+- **Koppelen met n8n**: een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)).
 - **Schermen** voor een tv of tweede monitor, elk met een eigen link en eigen onderdelen.
 - **Inloggen** via Authentik (of een andere OpenID Connect-provider), met een beheerder en een kijker.
 
@@ -185,6 +186,8 @@ De monitor leest deze tags; je zet ze in Proxmox zelf.
 
 Een regel kan ook **elke** gast mailen die uitgaat. Wat al uit stond, wordt niet gemaild.
 
+Een regel kan naast of in plaats van een mail ook een webhook aanroepen, bijvoorbeeld van n8n ([docs/n8n.md](docs/n8n.md)).
+
 ## Uitproberen
 
 De demo werkt met verzonnen gegevens en zonder inloggen.
@@ -252,7 +255,8 @@ npm run dev          # http://localhost:5174
 | [docs/beheerder.md](docs/beheerder.md) | De beheerder van een bestaande Traefik en Authentik |
 | [docs/agent.md](docs/agent.md) | Een locatie in een ander netwerk koppelen, en de teller voor wie met wie praat |
 | [docs/mcp.md](docs/mcp.md) | Claude vragen laten beantwoorden over de locaties (MCP) |
-| [docs/api.md](docs/api.md) | De adressen voor andere programma's, zoals n8n |
+| [docs/api.md](docs/api.md) | De adressen voor andere programma's |
+| [docs/n8n.md](docs/n8n.md) | Koppelen met n8n: webhook, gegevens lezen en iets voorstellen |
 | [docs/assistent.md](docs/assistent.md) | De knop Assistent, met een eigen AI-model |
 | [docs/opdrachten.md](docs/opdrachten.md) | Machines laten aanmaken of beheren: de AI stelt voor, een beheerder keurt goed |
 | [docs/voorstel-oefeningen.md](docs/voorstel-oefeningen.md) | Voorstel: oefeningen klaarzetten met AI, altijd met toestemming |
@@ -279,7 +283,8 @@ npm run dev          # http://localhost:5174
 | [server/proxmox/](server/proxmox/) | Proxmox uitlezen |
 | [server/sites/](server/sites/) | Het model van een locatie en de live stand |
 | [server/attention/](server/attention/) | De regels die bepalen wat een probleem is |
-| [server/alerts/](server/alerts/) | E-mailmeldingen |
+| [server/alerts/](server/alerts/) | Meldregels en e-mail |
+| [server/webhook/](server/webhook/) | Meldingen naar n8n |
 | [server/hardware/](server/hardware/) | Schijven, ZFS-pools en back-ups |
 | [server/history/](server/history/) | Cijfers van het verleden voor de grafieken |
 | [server/connections/](server/connections/) | Proxmox-verbindingen die je in de browser toevoegt |

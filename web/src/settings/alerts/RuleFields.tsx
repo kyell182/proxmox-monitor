@@ -20,7 +20,7 @@ function When({ fields, onChange }: Pick<RuleFieldsProps, 'fields' | 'onChange'>
           {DELAYS.map(({ minutes, label }) => <option key={minutes} value={minutes}>{label}</option>)}
         </select>
       </label>
-      <label className="inline"><input type="checkbox" checked={fields.sendResolved} onChange={(event) => onChange({ sendResolved: event.target.checked })} />Ook mailen als het opgelost is</label>
+      <label className="inline"><input type="checkbox" checked={fields.sendResolved} onChange={(event) => onChange({ sendResolved: event.target.checked })} />Ook melden als het opgelost is</label>
       <label className="inline"><input type="checkbox" checked={fields.isEnabled} onChange={(event) => onChange({ isEnabled: event.target.checked })} />Regel staat aan</label>
     </>
   )
@@ -50,6 +50,7 @@ export function RuleFields({ fields, typed, locations, onChange, onTyped }: Rule
       />
       <TagField value={typed.tags} locations={locations} onChange={onTyped.tags} />
       <label>Naar wie (meerdere met een komma ertussen)<input value={typed.recipients} placeholder="jij@voorbeeld.be" onChange={(event) => onTyped.recipients(event.target.value)} /></label>
+      <label className="inline"><input type="checkbox" checked={fields.useWebhook} onChange={(event) => onChange({ useWebhook: event.target.checked })} />Ook naar de webhook (n8n)</label>
       <When fields={fields} onChange={onChange} />
     </>
   )

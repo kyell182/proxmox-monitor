@@ -38,7 +38,8 @@
 }
 
 .settings__checks input,
-.settings__form input[type='checkbox'] {
+.settings__form input[type='checkbox'],
+.form label.inline input[type='checkbox'] {
   width: auto;
   min-height: 0;
 }

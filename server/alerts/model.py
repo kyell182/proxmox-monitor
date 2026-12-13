@@ -22,7 +22,7 @@ Tag = Annotated[str, AfterValidator(lambda tag: tag.strip().lower())]
 
 
 class AlertRuleInput(ApiModel):
-    """What gets mailed, to whom and after how long."""
+    """What gets told, to whom and after how long."""
 
     name: str = Field(min_length=1, max_length=60)
     reasons: list[Reason] = Field(min_length=1, max_length=20)
@@ -33,6 +33,8 @@ class AlertRuleInput(ApiModel):
     recipients: list[EmailAddress] = Field(default=[], max_length=20)
     delay_minutes: int = Field(default=5, ge=0, le=MAX_DELAY_MINUTES)
     send_resolved: bool = True
+    # Also tell the webhook, next to or instead of the e-mail.
+    use_webhook: bool = False
     is_enabled: bool = True
 
 

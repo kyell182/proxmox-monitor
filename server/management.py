@@ -4,6 +4,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from alerts.mail_channel import MailChannel
 from alerts.mail_store import MailStore
 from alerts.mailer import Mailer
 from alerts.routes import router as alerts_router
@@ -27,6 +28,11 @@ from screens.view_routes import router as screen_view_router
 from shared.database import Database
 from shared.secret_cipher import SecretCipher, load_or_create_key
 from shared.settings import ProxmoxSettings, Settings
+from webhook.alert_channel import WebhookChannel
+from webhook.proposal_notice import ProposalNotice
+from webhook.routes import router as webhook_router
+from webhook.sender import WebhookSender
+from webhook.store import WebhookStore
 
 DATABASE_FILE = "monitor.db"
 
@@ -39,12 +45,22 @@ def _environment_view(proxmox: ProxmoxSettings) -> ConnectionView:
     )
 
 
+def _add_webhook(app: FastAPI, database: Database, cipher: SecretCipher, link: str) -> WebhookChannel:
+    store = WebhookStore(database, cipher)
+    sender = WebhookSender(store, link=link)
+    app.state.webhook_store, app.state.webhook_sender = store, sender
+    app.state.proposal_notice = ProposalNotice(store, sender)
+    app.include_router(webhook_router)
+    return WebhookChannel(store, sender)
+
+
 def _add_alerts(app: FastAPI, database: Database, cipher: SecretCipher, link: str) -> None:
     app.state.threshold_store = ThresholdStore(database)
     app.state.rule_store = RuleStore(database)
     app.state.mail_store = MailStore(database, cipher)
     app.state.mailer = Mailer(app.state.mail_store, link=link)
-    app.state.alert_watcher = AlertWatcher(app.state.rule_store, TrackedStore(database), app.state.mailer)
+    channels = [MailChannel(app.state.mailer), _add_webhook(app, database, cipher, link)]
+    app.state.alert_watcher = AlertWatcher(app.state.rule_store, TrackedStore(database), channels)
     app.include_router(alerts_router)
     app.include_router(thresholds_router)
 

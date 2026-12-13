@@ -31,7 +31,9 @@ def _check_password(password: str) -> None:
 
 class ActionService:
     def __init__(self, writer: ProxmoxWriter, store: ProposalStore, now: Callable[[], float] = time.time,
-                 access: GuestAccess | None = None, site: ActionSite | None = None) -> None:
+                 access: GuestAccess | None = None, site: ActionSite | None = None,
+                 announce: Callable[[Proposal], None] | None = None) -> None:
+        self._announce = announce
         self.writer = writer
         self.site = site
         self.access = access or GuestAccess()
@@ -48,6 +50,8 @@ class ActionService:
                             needs_password=planned["action"].needs_password,
                             allows_username=planned["action"].allows_username, **planned)
         self._store.add(proposal)
+        if self._announce:
+            self._announce(proposal)
         return proposal
 
     def recent(self) -> list[Proposal]:

@@ -4,6 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from actions.location import ActionSite
+from actions.program_routes import router as program_router
 from actions.proxmox_writer import ProxmoxWriter
 from actions.routes import router
 from actions.service import ActionService
@@ -24,6 +25,10 @@ def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> Act
         return None
     store = ProposalStore(Database(Path(settings.data_dir or "data") / DATABASE_FILE))
     writer = ProxmoxWriter(settings.actions)
-    app.state.actions = ActionService(writer, store, site=ActionSite(snapshot, writer, settings.actions.site_id))
+    site = ActionSite(snapshot, writer, settings.actions.site_id)
+    app.state.actions = ActionService(writer, store, site=site, announce=getattr(app.state, "proposal_notice", None))
     app.include_router(router)
+    # Without a key no program can propose, as there is no /mcp then either.
+    if settings.read_key:
+        app.include_router(program_router)
     return app.state.actions

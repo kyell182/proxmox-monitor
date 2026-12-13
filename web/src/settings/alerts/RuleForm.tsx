@@ -14,6 +14,7 @@ const NEW_RULE: RuleSettings = {
   recipients: [],
   delayMinutes: 5,
   sendResolved: true,
+  useWebhook: false,
   isEnabled: true,
 }
 
