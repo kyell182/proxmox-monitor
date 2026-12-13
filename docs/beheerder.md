@@ -50,6 +50,64 @@ Het is een gewone router met `Host(...)`, https en een certificaat van die resol
 `/api/agent` wordt gebruikt door agents op andere locaties, en die kunnen niet via een browser inloggen: zij
 lopen met een eigen token per locatie (zie `docs/agent.md`).
 
+## Traefik op een andere machine
+
+De labels hierboven werken alleen als Traefik op dezelfde Docker-host draait. Staat hij op een andere machine,
+dan krijgt hij een los routebestand en houdt de monitor zijn eigen Traefik uit
+[installatie.md](installatie.md). Voorbeeld: Traefik op `192.168.0.10`, de monitor op `192.168.0.20`.
+
+**Volgorde:** zet eerst de login aan en voeg dan pas de route toe. Zonder login is iedereen die de pagina kan
+openen beheerder.
+
+**Op de monitor**, in `.env`:
+
+```ini
+MONITOR_HOST=monitor.voorbeeld.nl
+PUBLIC_URL=https://monitor.voorbeeld.nl
+OIDC_ISSUER=https://authentik.voorbeeld.nl/application/o/proxmox-monitor/
+COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml:docker-compose.lan.yml
+```
+
+In `server/.env`: `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` en `SESSION_SECRET`.
+
+Maak naast die bestanden `docker-compose.lan.yml`. Hij zet de monitor open op het netwerk, alleen voor de
+machine met Traefik:
+
+```yaml
+services:
+  traefik:
+    ports:
+      - "192.168.0.20:80:80"
+  monitor:
+    labels:
+      - traefik.http.middlewares.alleenproxy.ipallowlist.sourcerange=192.168.0.10/32
+      - traefik.http.routers.monitor.middlewares=alleenproxy
+```
+
+Start met `docker compose up -d --build`, **zonder** `-f`-opties: `COMPOSE_FILE` noemt de bestanden al. Zo werk
+je later ook bij, na `git pull`.
+
+**Op Traefik**, een bestand in de map van de *file provider*:
+
+```yaml
+http:
+  routers:
+    monitor:
+      rule: "Host(`monitor.voorbeeld.nl`)"
+      entryPoints: [websecure]
+      service: monitor
+      tls:
+        certResolver: letsencrypt
+  services:
+    monitor:
+      loadBalancer:
+        servers:
+          - url: http://192.168.0.20:80
+```
+
+Heeft het entrypoint al een standaard certificaat-resolver, dan mag het blok `tls` weg. Het verkeer tussen de
+twee machines is gewoon http: doe dit alleen op een netwerk dat je vertrouwt.
+
 ## 3. Netwerktoegang van de container
 
 De container moet uitgaand kunnen bereiken:

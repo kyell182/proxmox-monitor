@@ -28,8 +28,17 @@ Gebruik je een **LXC**, zet dan vóór het starten onder **Options → Features*
 
 Log in op de machine als `root`. Alle commando's hieronder voer je daar uit, tenzij er iets anders staat.
 
-Je logt straks met SSH in vanaf je pc. In een LXC kan `root` dat standaard alleen met een sleutel. Voeg de
-jouwe toe bij het aanmaken van de container, of maak een gewone gebruiker: `adduser beheer`.
+Het wachtwoord bij het aanmaken is dat van `root` in de nieuwe machine. Kies een nieuw wachtwoord, niet dat
+van je Proxmox.
+
+Geef de machine een **vast IP-adres** (bij een LXC onder **Network**: *Static*, bijvoorbeeld
+`192.168.0.20/24`, met het adres van je router als gateway). Kies een adres buiten het DHCP-bereik van je
+router, anders kan ook een gsm of ander toestel het krijgen. Het containernummer bepaalt het adres niet.
+
+Zet bij **Options → Start at boot** het vinkje aan, anders blijft de monitor uit na een herstart van Proxmox.
+
+Je logt straks met SSH in vanaf je pc. In een LXC kan `root` dat standaard niet met een wachtwoord. Maak daarom
+in de machine een gewone gebruiker: `adduser beheer`.
 
 ## 2. Docker installeren
 
@@ -86,7 +95,14 @@ Bij `monitor` hoort na ongeveer een halve minuut `healthy` te staan.
 Zoek het adres van de machine met `ip -4 addr`. Open op **je eigen pc** een terminal en laat deze openstaan:
 
 ```sh
-ssh -L 8080:localhost:80 root@<adres-van-de-machine>
+ssh -L 8080:localhost:80 beheer@<adres-van-de-machine>
+```
+
+Bij de eerste keer vraagt SSH of je de vingerafdruk vertrouwt. Vergelijk die met de uitvoer van dit commando in
+de machine zelf:
+
+```sh
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
 ```
 
 Ga in je browser naar **<http://monitor.localhost:8080>**. Je ziet een lege monitor met rechtsboven de knop
@@ -97,13 +113,14 @@ Ga in je browser naar **<http://monitor.localhost:8080>**. Je ziet een lege moni
 In de webinterface van de Proxmox die je wil volgen:
 
 1. **Datacenter → Permissions → Users → Add**: gebruiker `monitor`, realm *Proxmox VE authentication server*.
-   Kies een willekeurig lang wachtwoord; je gebruikt het verder niet.
+   Typ alleen `monitor`, zonder `@pve`, en kies niet de realm *Linux PAM*. Kies een willekeurig lang
+   wachtwoord; je gebruikt het verder niet.
 2. **Datacenter → Permissions → Add → User Permission**: path `/`, user `monitor@pve`, role **PVEAuditor**.
 3. **Datacenter → Permissions → API Tokens → Add**: user `monitor@pve`, token id `web`, en **vink
    *Privilege Separation* uit**.
 4. Kopieer het **secret** meteen. Proxmox toont het maar één keer.
-5. Haal het certificaat op. Voer dit uit in de shell van de Proxmox-server en kopieer de hele uitvoer, met de
-   regels `BEGIN` en `END`:
+5. Haal het certificaat op. Voer dit uit in de shell van de Proxmox-server zelf (klik links op de node, niet op
+   de monitor-machine) en kopieer de hele uitvoer, met de regels `BEGIN` en `END`:
 
    ```sh
    cat /etc/pve/pve-root-ca.pem
@@ -118,7 +135,7 @@ In de monitor: **Instellingen → Proxmox-verbindingen → Verbinding toevoegen*
 | Naam | bijvoorbeeld `Thuis` |
 | Token-id | `monitor@pve!web` |
 | Token-geheim | het secret uit stap 6 |
-| Adres | `https://<adres-van-proxmox>:8006` (bij een cluster elke node op een eigen regel) |
+| Adres | `https://<adres-van-proxmox>:8006`: het adres van **Proxmox**, niet van de monitor (bij een cluster elke node op een eigen regel) |
 | Certificaat van Proxmox | de uitvoer uit stap 6 |
 
 Klik op **Verbinding testen** en daarna op **Opslaan**. Na enkele seconden staat de locatie op de startpagina.
@@ -130,8 +147,9 @@ Klaar. De rest is optioneel.
 
 | Wat | Waar |
 |---|---|
+| Back-up van de machine | **Datacenter → Backup**: neem de machine op in een back-upjob. Zie ook [Onderhoud](#onderhoud). |
 | VM's die altijd moeten draaien | Geef ze in Proxmox de tag `always-on`. Andere tags: zie de [README](../README.md#tags-in-proxmox). |
-| E-mailmeldingen | **Instellingen → E-mail** (mailserver, dan *testmail*) en **Meldregels** (ontvanger invullen, of een nieuwe regel uit een sjabloon). |
+| E-mailmeldingen | **Instellingen → E-mail** (mailserver, bij Gmail `smtp.gmail.com` met een app-wachtwoord; dan *testmail*) en **Meldregels** (ontvanger invullen, of een nieuwe regel uit een sjabloon). |
 | Een tv of tweede scherm | **Instellingen → Schermen**. |
 | Een locatie in een ander netwerk | [agent.md](agent.md). De monitor moet dan via https bereikbaar zijn, zie hieronder. |
 | Wie met wie praat, op de kaart | De teller in [agent.md](agent.md#verkeer-tussen-vms-en-containers-optioneel). |
@@ -147,7 +165,9 @@ De opstelling hierboven is om te testen en voor jezelf. Voor anderen heb je nodi
 
 Die twee installeren valt buiten deze handleiding, zie de documentatie van
 [Traefik](https://doc.traefik.io/traefik/) en [Authentik](https://docs.goauthentik.io/). Draaien ze al, volg
-dan [beheerder.md](beheerder.md) voor wat er in Authentik en Traefik moet staan, en pas dit aan:
+dan [beheerder.md](beheerder.md) voor wat er in Authentik en Traefik moet staan. Draait Traefik op een andere
+machine, volg dan [Traefik op een andere machine](beheerder.md#traefik-op-een-andere-machine). Op dezelfde
+machine pas je dit aan:
 
 In `.env`:
 
@@ -205,6 +225,8 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml start monitor
 |---|---|
 | `docker run` geeft in een LXC een foutmelding over rechten | Zet **nesting** en **keyctl** aan en herstart de container. |
 | De browser toont niets op `monitor.localhost:8080` | Staat de SSH-tunnel van stap 5 nog open? Gebruik precies dit adres, niet `localhost`. |
+| SSH meldt *REMOTE HOST IDENTIFICATION HAS CHANGED* | Vergelijk de vingerafdruk (stap 5). Klopt die met je machine, wis dan de oude met `ssh-keygen -R <adres>`. Klopt ze niet, dan gebruikt een ander toestel hetzelfde adres. |
+| Op je gsm of een andere pc opent het adres van de machine niets | Zo bedoeld: zonder login is de monitor alleen via de SSH-tunnel te bereiken. Zie [In gebruik nemen met login](#in-gebruik-nemen-met-login). |
 | *404 page not found* | De monitor start nog. Wacht een halve minuut. |
 | *Verbinding testen* meldt een certificaatfout | Plak het hele CA-bestand, en gebruik als adres de naam of het IP van de Proxmox zelf. |
 | De locatie is leeg of toont weinig | Staat de rol **PVEAuditor** op `/`, en is *Privilege Separation* uit? |
