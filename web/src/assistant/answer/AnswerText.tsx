@@ -1,6 +1,6 @@
 import { parseAnswer, parseInline, type Block, type Level, type Line } from './parseAnswer'
 
-const LABELS: Record<Level, string> = { error: 'Fout', warning: 'Let op', ok: 'Goed' }
+const LABELS: Record<Level, string> = { error: 'Fout', warning: 'Let op', ok: 'Goed', advice: 'Advies' }
 
 // Built from elements, never from HTML: the text comes from a model.
 function Inline({ text }: { text: string }) {

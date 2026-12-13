@@ -1,4 +1,4 @@
-/* Calm on purpose: no box around a line. A dot and one coloured word carry a verdict. */
+/* Calm on purpose: no box around a line. A dot and one coloured word above the text carry a verdict. */
 .answer {
   display: flex;
   flex-direction: column;
@@ -45,12 +45,9 @@
 }
 
 .answer__label {
-  margin-right: 6px;
+  display: block;
+  margin-bottom: 2px;
   font-weight: 600;
-}
-
-.answer__label::after {
-  content: ':';
 }
 
 .answer__label--error {
@@ -63,4 +60,8 @@
 
 .answer__label--ok {
   color: var(--ok);
+}
+
+.answer__label--advice {
+  color: var(--accent);
 }

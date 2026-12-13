@@ -1,7 +1,7 @@
 import { breakUp } from './breakUp'
 
 /** The little markup the model is asked to use, turned into blocks. Anything else stays plain text. */
-export type Level = 'error' | 'warning' | 'ok'
+export type Level = 'error' | 'warning' | 'ok' | 'advice'
 
 export interface Line {
   level: Level | null
@@ -18,16 +18,16 @@ export interface Piece {
   text: string
 }
 
-const LEVELS: Record<string, Level> = { fout: 'error', 'let op': 'warning', goed: 'ok' }
+const LEVELS: Record<string, Level> = { fout: 'error', 'let op': 'warning', goed: 'ok', advies: 'advice' }
 const TITLE = /^#{1,4}\s+(.*)$/
 const LIST_ITEM = /^(?:[-*•]|\d+[.)])\s+(.*)$/
-// The mark may be wrapped in bold, which models like to do.
-const MARK = /^(?:\*\*)?\[(fout|let op|goed)\](?:\*\*)?\s*:?\s*/i
+// The mark may be wrapped in bold, which models like to do. `Advies:` is written without brackets.
+const MARK = /^(?:\*\*)?(?:\[(fout|let op|goed)\](?:\*\*)?\s*:?|(advies)(?:\*\*)?:(?:\*\*)?)\s*/i
 const INLINE = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/
 
 function toLine(text: string): Line {
   const mark = MARK.exec(text)
-  return mark ? { level: LEVELS[mark[1].toLowerCase()], text: text.slice(mark[0].length) } : { level: null, text }
+  return mark ? { level: LEVELS[(mark[1] ?? mark[2]).toLowerCase()], text: text.slice(mark[0].length) } : { level: null, text }
 }
 
 function addListItem(blocks: Block[], line: Line): void {

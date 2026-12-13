@@ -28,6 +28,14 @@ describe('parseAnswer', () => {
     expect(blocks.at(-1)).toMatchObject({ line: { text: 'Zal ik iets klaarzetten?' } })
   })
 
+  it('gives a verdict or advice halfway a line its own block', () => {
+    expect(parseAnswer('Het zit ruim. Advies: naar 2 GB. [let op] Pas dit zelf aan.')).toEqual([
+      { kind: 'paragraph', line: { level: null, text: 'Het zit ruim.' } },
+      { kind: 'paragraph', line: { level: 'advice', text: 'naar 2 GB.' } },
+      { kind: 'paragraph', line: { level: 'warning', text: 'Pas dit zelf aan.' } },
+    ])
+  })
+
   it('leaves a range and a short line alone', () => {
     expect(parseAnswer('Tussen 29 - 33 graden. Alles goed.')).toHaveLength(1)
   })

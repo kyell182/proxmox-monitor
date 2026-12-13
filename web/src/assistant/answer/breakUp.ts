@@ -2,7 +2,9 @@
 // A dash that starts an item: after the end of a sentence and before a capital, so `1 - 2` stays.
 const INLINE_ITEM = /(?<=[.:!?)])\s+[-•]\s+(?=[A-Z*[])/
 const SENTENCE_END = /(?<=[.!?])\s+(?=[A-Z*[])/
-const MARKUP = /^\s*(?:#|[-*•]\s|\d+[.)]\s)/
+const MARKUP = /^\s*(?:#|[-*•]\s|\d+[.)]\s|(?:\*\*)?(?:\[|Advies))/
+// A verdict or an advice halfway a line gets a line of its own.
+const VERDICT = /(?<=[.!?:])\s+(?=(?:\*\*)?(?:\[(?:fout|let op|goed)\]|Advies(?:\*\*)?:))/i
 const LONG_LINE = 200
 const SENTENCES_TOGETHER = 2
 
@@ -19,10 +21,14 @@ function paragraphs(text: string): string[] {
 }
 
 export function breakUp(line: string): string[] {
+  return line.split(VERDICT).flatMap(breakUpStretch)
+}
+
+function breakUpStretch(line: string): string[] {
   const [lead, ...items] = line.split(INLINE_ITEM)
   if (items.length === 0) return MARKUP.test(line) ? [line] : paragraphs(line)
   // What follows the first sentence of the last item is the rest of the story, not part of the list.
   const [last, ...after] = items[items.length - 1].split(SENTENCE_END)
   const list = [...items.slice(0, -1), last].map((item) => `- ${item}`)
-  return [...breakUp(lead), ...list, ...paragraphs(after.join(' '))]
+  return [...breakUpStretch(lead), ...list, ...paragraphs(after.join(' '))]
 }
