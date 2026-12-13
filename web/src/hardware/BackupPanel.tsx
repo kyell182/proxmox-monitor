@@ -1,7 +1,7 @@
 import type { Hardware } from './hardware'
 
 export function BackupPanel({ hardware }: { hardware: Hardware }) {
-  const { backupJobs, withoutBackup } = hardware
+  const { backupJobs, withoutBackup, skippedBackup } = hardware
   return (
     <section className="card">
       <h2>Back-ups</h2>
@@ -16,8 +16,9 @@ export function BackupPanel({ hardware }: { hardware: Hardware }) {
         ))}
       </ul>
       <p className={withoutBackup.length > 0 ? 'hardware__reasons' : 'muted'}>
-        {withoutBackup.length > 0 ? `In geen enkele job: ${withoutBackup.join(', ')}` : 'Elke VM en container zit in een job.'}
+        {withoutBackup.length > 0 ? `In geen enkele job: ${withoutBackup.join(', ')}` : 'Alles wat een back-up moet hebben, zit in een job.'}
       </p>
+      {skippedBackup.length > 0 && <p className="muted">Bewust zonder back-up (tag no-backup): {skippedBackup.join(', ')}</p>}
     </section>
   )
 }

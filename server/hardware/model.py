@@ -66,6 +66,8 @@ class FailedTask(ApiModel):
     target: str
     started_at: int
     message: str
+    # For a failed back-up: when its guests were backed up after all.
+    redone_at: int | None = None
 
 
 class Hardware(ApiModel):
@@ -75,4 +77,6 @@ class Hardware(ApiModel):
     backup_jobs: list[BackupJob] = []
     # Names of guests that are in no backup job at all.
     without_backup: list[str] = []
+    # The same, but left out on purpose with the tag `no-backup`.
+    skipped_backup: list[str] = []
     failed_tasks: list[FailedTask] = []

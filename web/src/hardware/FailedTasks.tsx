@@ -10,6 +10,7 @@ export function FailedTasks({ tasks }: { tasks: FailedTask[] }) {
           <li key={`${task.node}-${task.kind}-${task.target}-${task.startedAt}`} className="list-row">
             <strong>{task.kind}{task.target && ` ${task.target}`}</strong>
             <span className="muted">{new Date(task.startedAt * 1000).toLocaleString('nl-BE')}</span>
+            {task.redoneAt && <span className="chip chip--accent">daarna gelukt op {new Date(task.redoneAt * 1000).toLocaleString('nl-BE')}</span>}
             <span className="hardware__line">{task.message}</span>
           </li>
         ))}

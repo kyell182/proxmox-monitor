@@ -1,6 +1,8 @@
 """Turns the node, task and backup answers of Proxmox into the models of the hardware page."""
 
+from attention.tags import NO_BACKUP
 from hardware.model import BackupJob, FailedTask, NodeInfo
+from proxmox.translator import resource_tags
 
 
 def _used(figures: dict) -> float:
@@ -32,6 +34,13 @@ def parse_task(node: str, task: dict) -> FailedTask:
         node=node, kind=task.get("type", ""), target=str(task.get("id", "")),
         started_at=task.get("starttime", 0), message=task.get("status", ""),
     )
+
+
+def split_without_backup(missing: list[dict], resources: list[dict]) -> tuple[list[str], list[str]]:
+    """The names of the guests that miss a back-up, and of those that are meant to have none."""
+    tagged = {entry.get("vmid") for entry in resources if NO_BACKUP in {tag.lower() for tag in resource_tags(entry)}}
+    names = [(str(guest.get("name") or guest.get("vmid")), guest.get("vmid") in tagged) for guest in missing]
+    return [name for name, skipped in names if not skipped], [name for name, skipped in names if skipped]
 
 
 def parse_job(job: dict) -> BackupJob:

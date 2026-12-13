@@ -70,6 +70,13 @@ class ProxmoxClient:
     async def failed_tasks(self, node: str) -> list[dict]:
         return await self._get(f"/nodes/{node}/tasks", {"errors": 1, "limit": 20})
 
+    async def backup_tasks(self, node: str) -> list[dict]:
+        return await self._get(f"/nodes/{node}/tasks", {"typefilter": "vzdump", "limit": 50})
+
+    async def task_log(self, node: str, upid: str) -> list[dict]:
+        # Proxmox gives only the first 50 lines unless asked for more.
+        return await self._get(f"/nodes/{node}/tasks/{upid}/log", {"limit": 5000})
+
     async def backup_jobs(self) -> list[dict]:
         return await self._get("/cluster/backup")
 

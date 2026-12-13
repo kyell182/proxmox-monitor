@@ -49,7 +49,8 @@ def create_server(snapshot: SiteSnapshot, actions: ActionService | None = None,
 
     @server.tool(name="hardware", annotations=READ_ONLY)
     def show_hardware(locatie: str | None = None) -> list[dict]:
-        """Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken per locatie."""
+        """Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken per locatie. skippedBackup is bewust
+        zonder back-up (tag no-backup); een mislukte taak met redoneAt is daarna alsnog gelukt."""
         return answer(summaries.hardware, locatie)
 
     if trends:

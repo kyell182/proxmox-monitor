@@ -64,6 +64,7 @@ export interface FailedTask {
   target: string
   startedAt: number
   message: string
+  redoneAt: number | null
 }
 
 export interface Hardware {
@@ -72,5 +73,6 @@ export interface Hardware {
   pools: Pool[]
   backupJobs: BackupJob[]
   withoutBackup: string[]
+  skippedBackup: string[]
   failedTasks: FailedTask[]
 }

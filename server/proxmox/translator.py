@@ -9,7 +9,7 @@ def _fraction(used: float, total: float) -> float:
     return used / total if total else 0.0
 
 
-def _tags(resource: dict) -> set[str]:
+def resource_tags(resource: dict) -> set[str]:
     """Proxmox can answer with a lone space when a guest has no tags."""
     parts = resource.get("tags", "").replace(",", ";").split(";")
     return {tag.strip() for tag in parts if tag.strip()}
@@ -41,10 +41,10 @@ def _guest(resource: dict, rates: Rates, always_on_tag: str, nics: list[Nic]) ->
         disk=_fraction(resource.get("disk", 0), resource.get("maxdisk", 0)),
         download_bits_per_second=down if is_running else 0.0,
         upload_bits_per_second=up if is_running else 0.0,
-        always_on=always_on_tag in _tags(resource),
+        always_on=always_on_tag in resource_tags(resource),
         nics=nics,
         uptime_seconds=int(resource.get("uptime", 0)) if is_running else 0,
-        tags=sorted(_tags(resource) - {always_on_tag}),
+        tags=sorted(resource_tags(resource) - {always_on_tag}),
         cores=int(resource.get("maxcpu", 0)),
         memory_bytes=resource.get("maxmem", 0),
         disk_bytes=resource.get("maxdisk", 0),
