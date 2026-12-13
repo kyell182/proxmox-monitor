@@ -1,14 +1,20 @@
-import { TOTAL } from '../subjects'
+import { EXTRA, TOTAL } from '../subjects'
 
 /** Per colour the chosen subject, so a line keeps its colour while others come and go. */
 export type Slots = (string | null)[]
 
 export const DEFAULT_SLOTS: Slots = [TOTAL]
 
+/** The total and the figure next to it always have the same colour; the rest starts after them. */
+const OWN_SLOT: Record<string, number> = { [TOTAL]: 0, [EXTRA]: 1 }
+const FIRST_FREE_SLOT = 2
+
 export function toggleSlot(slots: Slots, id: string): Slots {
   if (slots.includes(id)) return slots.map((chosen) => (chosen === id ? null : chosen))
-  const free = slots.indexOf(null)
-  return free < 0 ? [...slots, id] : slots.map((chosen, index) => (index === free ? id : chosen))
+  const next = Array.from({ length: Math.max(slots.length, FIRST_FREE_SLOT) }, (_, index) => slots[index] ?? null)
+  const free = next.indexOf(null, FIRST_FREE_SLOT)
+  next[OWN_SLOT[id] ?? (free < 0 ? next.length : free)] = id
+  return next
 }
 
 /** Switches all of these on or off; what already is that way keeps its colour. */

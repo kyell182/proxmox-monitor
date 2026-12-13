@@ -10,7 +10,7 @@ interface Selection {
 /** What was switched on, remembered in this browser per location and tab. A screen shows the total only. */
 export function useSelection(key: string, known: string[], isFixed: boolean): Selection {
   const [changed, setChanged] = useState<Record<string, Slots>>({})
-  const storageKey = `history-lines:${key}`
+  const storageKey = `history-lines-2:${key}`
   const saved = changed[storageKey] ?? parseSlots(localStorage.getItem(storageKey))
   const slots = isFixed ? DEFAULT_SLOTS : keepKnown(saved, known)
 

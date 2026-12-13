@@ -15,7 +15,7 @@ import { linesWithin } from '../period/period'
 
 /** Every server, guest or storage that gets a chart of its own; one server is the same as the total. */
 function partsOf(subjects: Subject[], serverCount: number): Subject[] {
-  return subjects.filter((subject) => subject.group !== 'total' && (subject.group !== 'node' || serverCount > 1))
+  return subjects.filter((subject) => subject.group !== 'total' && subject.group !== 'extra' && (subject.group !== 'node' || serverCount > 1))
 }
 
 type SmallProps = Pick<HistoryFigureProps, 'metric' | 'shown'> & {

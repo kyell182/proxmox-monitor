@@ -17,7 +17,7 @@ export interface Metric {
   /** One line per chosen subject, or two for traffic: the second is drawn dashed. */
   quantities: { key: Quantity; label: string }[]
   /** A figure Proxmox only has for a whole server, offered next to the total. */
-  extra?: { label: string; quantity: Quantity }
+  extra?: { label: string; quantity: Quantity; help: string }
   groups: SubjectGroup[]
   /** Set for figures that say how full or busy something is, where high is worth a colour. */
   isLoad?: boolean
@@ -26,8 +26,8 @@ export interface Metric {
 }
 
 export const METRICS: Metric[] = [
-  { key: 'cpu', isLoad: true, label: 'Processor', fixedMax: null, minMax: 0.04, format: formatPercentPrecise, quantities: [{ key: 'cpu', label: 'Processor' }], extra: { label: 'Wachten op schijf', quantity: 'ioWait' }, groups: ['node', 'guest'] },
-  { key: 'memory', isLoad: true, label: 'Geheugen', fixedMax: 1, minMax: 1, format: formatPercent, quantities: [{ key: 'memory', label: 'Geheugen' }], extra: { label: 'Swap', quantity: 'swap' }, groups: ['node', 'guest'] },
+  { key: 'cpu', isLoad: true, label: 'Processor', fixedMax: null, minMax: 0.04, format: formatPercentPrecise, quantities: [{ key: 'cpu', label: 'Processor' }], extra: { label: 'Wachten op schijf', quantity: 'ioWait', help: 'Wachten op schijf (streepjeslijn) is de tijd dat de processor niets kan doen omdat de schijf niet volgt. Het telt niet mee in Totaal.' }, groups: ['node', 'guest'] },
+  { key: 'memory', isLoad: true, label: 'Geheugen', fixedMax: 1, minMax: 1, format: formatPercent, quantities: [{ key: 'memory', label: 'Geheugen' }], extra: { label: 'Swap', quantity: 'swap', help: 'Swap (streepjeslijn) is geheugen dat tijdelijk op de schijf staat. Het telt niet mee in Totaal.' }, groups: ['node', 'guest'] },
   { key: 'storage', isLoad: true, label: 'Opslag', fixedMax: 1, minMax: 1, format: formatPercent, quantities: [{ key: 'storage', label: 'Opslag' }], groups: ['storage'] },
   {
     key: 'traffic',

@@ -4,6 +4,7 @@ import type { Slots } from './selection'
 
 export const GROUPS: { group: Subject['group']; label: string }[] = [
   { group: 'total', label: 'Alles samen' },
+  { group: 'extra', label: 'Ook tonen' },
   { group: 'node', label: 'Servers' },
   { group: 'guest', label: "VM's en containers" },
   { group: 'storage', label: 'Opslag' },

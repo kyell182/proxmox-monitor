@@ -10,7 +10,7 @@ export const EXTRA = 'extra'
 export interface Subject {
   id: string
   label: string
-  group: 'total' | SubjectGroup
+  group: 'total' | 'extra' | SubjectGroup
   bytes?: number
   units?: string
   /** Which part of the whole location this is, from 0 to 1; only where lines can be added up. */
@@ -80,7 +80,7 @@ export function buildSubjects(site: Site, metric: Metric, totals: HistoryPoint[]
   const whole: Subject[] = [{ id: TOTAL, label: 'Totaal', group: 'total', ...totalCapacity(site, metric.key) }]
   const extra = metric.extra
   if (extra && totals.some((point) => point[extra.quantity as keyof HistoryPoint] != null)) {
-    whole.push({ id: EXTRA, label: extra.label, group: 'total' })
+    whole.push({ id: EXTRA, label: extra.label, group: 'extra' })
   }
   return [...whole, ...metric.groups.flatMap((group) => PER_GROUP[group](site, metric.key))]
 }

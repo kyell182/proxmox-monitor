@@ -31,7 +31,8 @@ function linesOfSubject(subject: Subject, slot: number, metric: Metric, measured
     key: `${subject.id}:${quantity.key}`,
     name: quantities.length > 1 ? `${subject.label} ${quantity.label}` : subject.label,
     slot,
-    isDashed: index > 0,
+    // What is shown next to the total is another kind of figure, not a part of it.
+    isDashed: index > 0 || subject.id === EXTRA,
     samples: samplesOf(points, quantity.key, share ?? 1),
     share,
     bytes: subject.bytes,
