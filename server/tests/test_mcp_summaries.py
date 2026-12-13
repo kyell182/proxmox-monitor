@@ -35,3 +35,9 @@ def test_guests_can_be_filtered_on_status():
 def test_an_unknown_site_names_the_known_ones():
     with pytest.raises(summaries.UnknownSite, match="Thuis"):
         summaries.hardware([site("Thuis")], "kantoor")
+
+
+def test_the_always_on_tag_is_shown_with_the_other_tags():
+    guest = {"name": "web", "status": "running", "alwaysOn": True, "tags": ["klas-3a"]}
+    site = {"id": "home", "name": "Home", "agentOnline": True, "guests": [guest]}
+    assert summaries.guests([site])[0]["guests"][0]["tags"] == ["always-on", "klas-3a"]

@@ -47,7 +47,7 @@ export function CompareTable({ rows, metric, sorting, onSort }: CompareTableProp
               return (
                 <th key={value} aria-sort={direction}>
                   <button type="button" className="quiet small" title="Sorteren; nog eens klikken draait de volgorde om" onClick={() => onSort(value)}>
-                    {label} {direction ? (direction === 'ascending' ? '▲' : '▼') : '↕'}
+                    {label}{direction && (direction === 'ascending' ? ' ▲' : ' ▼')}
                   </button>
                 </th>
               )

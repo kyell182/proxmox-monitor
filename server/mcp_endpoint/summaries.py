@@ -1,5 +1,7 @@
 """Turns the sites of the monitor into short answers. Pure: no network, no files."""
 
+from shared.settings import DEFAULT_ALWAYS_ON_TAG
+
 
 class UnknownSite(Exception):
     pass
@@ -48,9 +50,17 @@ def problems(sites: list[dict], location: str | None = None) -> list[dict]:
     ]
 
 
+def _with_all_tags(guest: dict) -> dict:
+    """The monitor keeps the always-on tag apart. An AI that does not see it says there are no tags."""
+    if not guest.get("alwaysOn"):
+        return guest
+    return {**guest, "tags": [DEFAULT_ALWAYS_ON_TAG, *guest.get("tags", [])]}
+
+
 def guests(sites: list[dict], location: str | None = None, status: str | None = None) -> list[dict]:
     return [
-        {**_header(site), "guests": [guest for guest in site["guests"] if not status or guest["status"] == status]}
+        {**_header(site),
+         "guests": [_with_all_tags(guest) for guest in site["guests"] if not status or guest["status"] == status]}
         for site in _select(sites, location)
     ]
 
