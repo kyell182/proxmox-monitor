@@ -9,6 +9,7 @@ import { ConnectionsSection } from './connections/ConnectionsSection'
 import { OverviewSection } from './overview/OverviewSection'
 import { ScreensSection } from './screens/ScreensSection'
 import { ScriptKeySection } from './scripts/ScriptKeySection'
+import { PushSection } from './push/PushSection'
 import { WebhookSection } from './webhook/WebhookSection'
 
 type TabId = 'overview' | 'connections' | 'alerts' | 'channels' | 'ai' | 'screens'
@@ -17,7 +18,7 @@ const TABS: { id: TabId; label: string; content: ReactNode }[] = [
   { id: 'overview', label: 'Overzicht', content: <OverviewSection /> },
   { id: 'connections', label: 'Verbindingen', content: <><ConnectionsSection /><AgentsSection /><ScriptKeySection /></> },
   { id: 'alerts', label: 'Meldingen', content: <><RulesSection /><ThresholdsSection /></> },
-  { id: 'channels', label: 'E-mail en webhook', content: <><MailSection /><WebhookSection /></> },
+  { id: 'channels', label: 'E-mail en webhook', content: <><MailSection /><WebhookSection /><PushSection /></> },
   { id: 'ai', label: 'AI', content: <AiSection /> },
   { id: 'screens', label: 'Schermen', content: <ScreensSection /> },
 ]

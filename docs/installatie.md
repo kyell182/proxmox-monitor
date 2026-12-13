@@ -289,6 +289,18 @@ Start een workflow bij een probleem of bij een voorstel dat wacht.
 
 `http://` mag alleen binnen het eigen netwerk. Klaargemaakte workflows en de berichten: [n8n.md](n8n.md).
 
+### Pushmeldingen op telefoon of pc
+
+Pushmeldingen staan standaard uit. Ze werken alleen als de monitor via **https** bereikbaar is.
+
+1. Zet ze aan onder **Instellingen → E-mail en webhook → Pushmeldingen**.
+2. Klik op elk toestel dat meldingen moet krijgen op **Meldingen op dit toestel** en sta ze toe. Op een iPhone zet je de
+   monitor eerst op het beginscherm en open je hem van daaruit.
+3. Vink bij een meldregel **Ook als pushmelding** aan.
+
+Een melding loopt versleuteld via de pushdienst van de browser (Google, Apple of Mozilla). De monitor heeft daarvoor
+internet naar buiten nodig. Alleen een beheerder kan een toestel aanmelden.
+
 ## 12. Schermen voor een tv
 
 ```mermaid

@@ -7,3 +7,4 @@ itsdangerous>=2.2
 cryptography>=42
 mcp>=2.3,<3
 asyncssh>=2.21
+pywebpush>=2.0

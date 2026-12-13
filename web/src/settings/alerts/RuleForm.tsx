@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
+import { readPush } from '../push/pushApi'
 import type { Location } from '../screens/screensApi'
+import { useValue } from '../useValue'
 import { splitList, type Rule, type RuleSettings } from './alerts'
 import { saveRule } from './alertsApi'
 import { RuleFields } from './RuleFields'
@@ -15,6 +17,7 @@ const NEW_RULE: RuleSettings = {
   delayMinutes: 5,
   sendResolved: true,
   useWebhook: false,
+  usePush: false,
   isEnabled: true,
 }
 
@@ -26,6 +29,7 @@ interface RuleFormProps {
 }
 
 export function RuleForm({ rule, locations, onSaved, onCancel }: RuleFormProps) {
+  const { value: push } = useValue(readPush)
   const [fields, setFields] = useState<RuleSettings>(rule ?? NEW_RULE)
   const [recipients, setRecipients] = useState(() => (rule?.recipients ?? []).join(', '))
   const [tags, setTags] = useState(() => (rule?.tags ?? []).join(', '))
@@ -48,6 +52,7 @@ export function RuleForm({ rule, locations, onSaved, onCancel }: RuleFormProps) 
         fields={fields}
         typed={{ tags, recipients }}
         locations={locations}
+        hasPush={push?.isEnabled ?? false}
         onTyped={{ tags: setTags, recipients: setRecipients }}
         onChange={(changes) => setFields((current) => ({ ...current, ...changes }))}
       />

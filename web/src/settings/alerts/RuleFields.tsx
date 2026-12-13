@@ -7,6 +7,8 @@ interface RuleFieldsProps {
   /** The fields that are typed as one line of text. */
   typed: { tags: string; recipients: string }
   locations: Location[]
+  /** Whether push notifications are switched on at all. */
+  hasPush: boolean
   onChange: (changes: Partial<RuleSettings>) => void
   onTyped: { tags: (text: string) => void; recipients: (text: string) => void }
 }
@@ -37,7 +39,7 @@ function TagField({ value, locations, onChange }: { value: string; locations: Lo
   )
 }
 
-export function RuleFields({ fields, typed, locations, onChange, onTyped }: RuleFieldsProps) {
+export function RuleFields({ fields, typed, locations, hasPush, onChange, onTyped }: RuleFieldsProps) {
   return (
     <>
       <label>Naam<input required maxLength={60} value={fields.name} placeholder="Schijven en pools" onChange={(event) => onChange({ name: event.target.value })} /></label>
@@ -51,6 +53,7 @@ export function RuleFields({ fields, typed, locations, onChange, onTyped }: Rule
       <TagField value={typed.tags} locations={locations} onChange={onTyped.tags} />
       <label>Naar wie (meerdere met een komma ertussen)<input value={typed.recipients} placeholder="jij@voorbeeld.be" onChange={(event) => onTyped.recipients(event.target.value)} /></label>
       <label className="inline"><input type="checkbox" checked={fields.useWebhook} onChange={(event) => onChange({ useWebhook: event.target.checked })} />Ook naar de webhook (n8n)</label>
+      {hasPush && <label className="inline"><input type="checkbox" checked={fields.usePush} onChange={(event) => onChange({ usePush: event.target.checked })} />Ook als pushmelding</label>}
       <When fields={fields} onChange={onChange} />
     </>
   )

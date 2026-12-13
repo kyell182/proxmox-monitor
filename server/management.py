@@ -20,6 +20,10 @@ from connections.routes import router as connections_router
 from connections.service import ConnectionService
 from connections.source import ConnectionsSource
 from overview.routes import router as overview_router
+from push.channel import PushChannel
+from push.routes import router as push_router
+from push.sender import PushSender
+from push.store import PushStore
 from reports.agent_source import AgentSource
 from reports.routes import router as agent_router
 from reports.token_routes import router as token_router
@@ -56,12 +60,21 @@ def _add_webhook(app: FastAPI, database: Database, cipher: SecretCipher, link: s
     return WebhookChannel(store, sender)
 
 
+def _add_push(app: FastAPI, database: Database, cipher: SecretCipher, link: str) -> PushChannel:
+    store = PushStore(database, cipher)
+    sender = PushSender(store, link=link)
+    app.state.push_store, app.state.push_sender = store, sender
+    app.include_router(push_router)
+    return PushChannel(store, sender)
+
+
 def _add_alerts(app: FastAPI, database: Database, cipher: SecretCipher, link: str) -> None:
     app.state.threshold_store = ThresholdStore(database)
     app.state.rule_store = RuleStore(database)
     app.state.mail_store = MailStore(database, cipher)
     app.state.mailer = Mailer(app.state.mail_store, link=link)
-    channels = [MailChannel(app.state.mailer), _add_webhook(app, database, cipher, link)]
+    channels = [MailChannel(app.state.mailer), _add_webhook(app, database, cipher, link),
+                _add_push(app, database, cipher, link)]
     app.state.alert_watcher = AlertWatcher(app.state.rule_store, TrackedStore(database), channels)
     app.include_router(alerts_router)
     app.include_router(thresholds_router)

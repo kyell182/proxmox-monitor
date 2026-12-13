@@ -41,4 +41,6 @@ def features_of(state: State) -> list[Feature]:
                  "Vul op het tabblad E-mail en webhook de mailserver in."),
         _feature("Webhook (n8n)", state.webhook_store.view() is not None, "Meldregels en voorstellen kunnen n8n aanroepen.",
                  "Vul op het tabblad E-mail en webhook het adres in."),
+        _feature("Pushmeldingen", state.push_store.is_enabled(), "Meldregels kunnen een melding op telefoon of pc geven.",
+                 "Zet ze op het tabblad E-mail en webhook aan."),
     ]

@@ -35,6 +35,8 @@ class AlertRuleInput(ApiModel):
     send_resolved: bool = True
     # Also tell the webhook, next to or instead of the e-mail.
     use_webhook: bool = False
+    # Also a notification on the devices that asked for them.
+    use_push: bool = False
     is_enabled: bool = True
 
 

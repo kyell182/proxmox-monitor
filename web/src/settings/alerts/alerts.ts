@@ -38,6 +38,8 @@ export interface RuleSettings {
   sendResolved: boolean
   /** Also tell the webhook, next to or instead of the e-mail. */
   useWebhook: boolean
+  /** Also a notification on the subscribed devices. */
+  usePush: boolean
   isEnabled: boolean
 }
 
