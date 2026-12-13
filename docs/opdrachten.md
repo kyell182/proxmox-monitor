@@ -25,6 +25,9 @@ Voorbeelden:
 | Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
 | Containers verwijderen | alleen containers die de monitor zelf maakte en die uit staan |
+| Tags van bestaande machines | toevoegen en weghalen, behalve tags die met `ai-` beginnen |
+| Momentopname (snapshot) | welke machines en de naam; terugzetten en verwijderen niet |
+| Nu een back-up maken | welke machines; de opslag komt uit de instellingen, oudere back-ups blijven staan |
 
 Grenzen: hoogstens 20 machines per keer, 128 tot 8192 MB geheugen, 4 processors en 64 GB schijf per machine.
 De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
@@ -44,8 +47,8 @@ De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
   één container zijn naam, bij meer `verwijder` met het aantal (bijvoorbeeld `verwijder 12`). Dit kan niet
   ongedaan gemaakt worden; back-ups blijven bestaan. De monitor herkent zijn eigen containers aan de netwerkkaart,
   zodat een andere machine die later hetzelfde nummer krijgt blijft staan.
-- Bij **hard uitzetten**, en bij het uitzetten van een machine met de tag `always-on`, typt de beheerder eerst
-  de naam van de machine.
+- Bij **hard uitzetten**, bij het uitzetten van een machine met de tag `always-on`, en bij het weghalen van die
+  tag, typt de beheerder eerst de naam van de machine.
 - Een machine met de tag `ai-protected` blijft altijd buiten bereik.
 - Is er tussen voorstel en goedkeuring iets veranderd aan de machine, dan wordt er niets uitgevoerd.
 - De voorstellen blijven bewaard, met wie ze goedkeurde.
@@ -96,7 +99,7 @@ met de besturingssystemen en `vmbr0` door de netwerkbrug.
 
 ```sh
 pveum pool add ai
-pveum role add AiMachines --privs "VM.Allocate VM.Clone VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Disk VM.Config.Network VM.Config.Options Pool.Audit"
+pveum role add AiMachines --privs "VM.Allocate VM.Clone VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Disk VM.Config.Network VM.Config.Options VM.Snapshot VM.Backup Pool.Audit"
 pveum user add ai-actions@pve
 pveum acl modify /pool/ai --users ai-actions@pve --roles AiMachines
 pveum acl modify /storage/local-lvm --users ai-actions@pve --roles PVEDatastoreUser
@@ -121,8 +124,11 @@ Wat in de pool `ai` staat, kan de AI al voorstellen te beheren. Voor een andere 
 Maak eerst één keer de rol, zonder recht om te verwijderen:
 
 ```sh
-pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory"
+pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Options VM.Snapshot VM.Backup"
 ```
+
+`VM.Config.Options` is voor tags, `VM.Snapshot` voor momentopnames en `VM.Backup` voor back-ups. Laat weg wat de
+AI niet mag voorstellen.
 
 Daarna per machine, met het nummer ervan:
 
@@ -134,6 +140,25 @@ Weer intrekken:
 
 ```sh
 pveum acl delete /vms/103 --users ai-actions@pve --roles AiOperate
+```
+
+### Back-ups laten starten (mag, hoeft niet)
+
+Kies de opslag voor de back-ups, bijvoorbeeld `nas-backup`, geef het token daar recht op en zet hem in
+`server/.env` als `ACTIONS_BACKUP_STORAGE`:
+
+```sh
+pveum acl modify /storage/nas-backup --users ai-actions@pve --roles PVEDatastoreUser
+```
+
+### Een bestaande installatie bijwerken
+
+Zijn de rollen al eerder gemaakt, dan krijgen ze de nieuwe rechten zo (de tweede regel alleen als `AiOperate`
+bestaat):
+
+```sh
+pveum role modify AiMachines --privs "VM.Snapshot VM.Backup" --append
+pveum role modify AiOperate --privs "VM.Config.Options VM.Snapshot VM.Backup" --append
 ```
 
 ## 2. Een eigen sjabloon (mag, hoeft niet)
@@ -154,6 +179,7 @@ ACTIONS_POOL=ai
 ACTIONS_STORAGE=local-lvm
 ACTIONS_TEMPLATE_STORAGE=local
 ACTIONS_BRIDGE=vmbr0
+ACTIONS_BACKUP_STORAGE=
 ```
 
 Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan die er niet, vul dan
@@ -173,5 +199,6 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 - Iets inrichten in een bestaande machine of in een VM.
 - Nieuwe VM's vanaf nul (een kopie van een VM-sjabloon kan wel).
 - Schijven of netwerk van een bestaande machine aanpassen.
+- Een momentopname terugzetten of verwijderen, en een back-up terugzetten.
 - VM's verwijderen, en machines die niet door de monitor zijn aangemaakt: dat gebeurt met de hand in Proxmox.
 - Locaties die via een agent gekoppeld zijn. Voorstellen werken op één Proxmox die de monitor rechtstreeks bereikt.

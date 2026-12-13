@@ -8,6 +8,9 @@ from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
 
 PROTECTED_TAG = "ai-protected"
+# What a right in Proxmox lets the AI propose, in words.
+ABILITIES = {"VM.PowerMgmt": "aan en uit", "VM.Config.Memory": "geheugen", "VM.Config.CPU": "processors",
+             "VM.Config.Options": "tags", "VM.Snapshot": "momentopname", "VM.Backup": "back-up"}
 GUEST_KINDS = ("qemu", "lxc")
 
 
@@ -51,11 +54,23 @@ async def find_machine(writer: ProxmoxWriter, resources: list[dict], wanted: str
     return _machine(resource), resource
 
 
-async def manageable(writer: ProxmoxWriter, resources: list[dict]) -> list[dict]:
-    return [
-        item for item in guests_in(resources)
-        if PROTECTED_TAG not in tags_of(item) and "VM.PowerMgmt" in await writer.privileges(item["vmid"])
-    ]
+async def find_machines(writer: ProxmoxWriter, resources: list[dict], wanted: list[str],
+                        privileges: tuple[str, ...]) -> list[tuple[Machine, dict]]:
+    return [await find_machine(writer, resources, name, privileges) for name in dict.fromkeys(wanted)]
+
+
+def _abilities(writer: ProxmoxWriter, privileges: set[str]) -> list[str]:
+    return [words for right, words in ABILITIES.items()
+            if right in privileges and (right != "VM.Backup" or writer.backup_storage)]
+
+
+async def manageable(writer: ProxmoxWriter, resources: list[dict]) -> list[tuple[dict, list[str]]]:
+    """Every machine the AI may propose something for, with what exactly."""
+    found = []
+    for item in guests_in(resources):
+        if PROTECTED_TAG not in tags_of(item) and (abilities := _abilities(writer, await writer.privileges(item["vmid"]))):
+            found.append((item, abilities))
+    return found
 
 
 async def find_again(writer: ProxmoxWriter, machine: Machine, privileges: tuple[str, ...]) -> dict:

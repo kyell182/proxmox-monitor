@@ -36,3 +36,21 @@ def add_manage_tools(server: MCPServer, service: ActionService) -> None:
         """Stelt voor om containers te verwijderen. Kan alleen bij containers die de monitor zelf maakte en
         die uit staan. Doet niets: een beheerder keurt het eerst goed."""
         return await answer(actions.propose_delete(machines))
+
+    @server.tool(name="stel_tags_voor", annotations=PROPOSES)
+    async def propose_tags(machines: list[str], toevoegen: list[str] | None = None,
+                           weghalen: list[str] | None = None) -> dict:
+        """Stelt voor om tags van bestaande machines toe te voegen of weg te halen (niet die met ai-). Doet
+        niets: een beheerder keurt het eerst goed."""
+        return await answer(actions.propose_tags(machines, toevoegen, weghalen))
+
+    @server.tool(name="stel_momentopname_voor", annotations=PROPOSES)
+    async def propose_snapshot(machines: list[str], naam: str = "") -> dict:
+        """Stelt voor om een momentopname (snapshot) van machines te maken, bijvoorbeeld voor een wijziging.
+        Doet niets: een beheerder keurt het eerst goed."""
+        return await answer(actions.propose_snapshot(machines, naam))
+
+    @server.tool(name="stel_backup_voor", annotations=PROPOSES)
+    async def propose_backup(machines: list[str]) -> dict:
+        """Stelt voor om nu een back-up van machines te maken. Doet niets: een beheerder keurt het eerst goed."""
+        return await answer(actions.propose_backup(machines))

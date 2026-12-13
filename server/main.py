@@ -17,6 +17,7 @@ from auth.routes import router as auth_router
 from connections.reader import ConnectionReader
 from connections.single_source import SingleSource
 from history.routes import router as history_router
+from insights.trends import Trends
 from management import add_management
 from mcp_endpoint.endpoint import add_mcp
 from proxmox.client import ProxmoxClient
@@ -119,9 +120,10 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     app.include_router(sites_router)
     app.include_router(history_router)
     actions = add_actions(app, settings, snapshot)
-    chat_client = add_assistant(app, snapshot, settings.assistant, actions) if settings.assistant else None
+    trends = Trends(built_source)
+    chat_client = add_assistant(app, snapshot, settings.assistant, actions, trends) if settings.assistant else None
     # Without a read key there is no /mcp at all.
-    mcp_running = add_mcp(app, snapshot, settings.read_key, actions) if settings.read_key else nullcontext
+    mcp_running = add_mcp(app, snapshot, settings.read_key, actions, trends) if settings.read_key else nullcontext
     if WEB_BUILD.is_dir():
         app.mount("/", StaticFiles(directory=WEB_BUILD, html=True), name="web")
     return app

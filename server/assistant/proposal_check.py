@@ -7,7 +7,7 @@ import re
 PROPOSING_PREFIX = "stel_"
 # An answer or question like this can make someone believe that something was prepared or done.
 ABOUT_CHANGES = re.compile(r"voorstel|\b(klaargezet|verwijderd|aangemaakt|afgesloten|herstart|gewijzigd|uitgevoerd)\b", re.IGNORECASE)
-ASKS_FOR_CHANGE = re.compile(r"^\s*(verwijder|maak|sluit|start|stop|stel|zet|geef|herstart|installeer)\b", re.IGNORECASE)
+ASKS_FOR_CHANGE = re.compile(r"^\s*(verwijder|maak|sluit|start|stop|stel|zet|geef|herstart|installeer|voeg|haal|neem|back-?up)\b", re.IGNORECASE)
 # Only the monitor writes this; a model that saw it under an earlier answer may copy it.
 OWN_NOTE = "[Controle van de monitor"
 CORRECTION = (f"{OWN_NOTE}] Je hebt geen gereedschap om iets voor te stellen aangeroepen, dus er is "

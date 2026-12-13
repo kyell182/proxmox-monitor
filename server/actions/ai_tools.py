@@ -4,11 +4,14 @@ that approves or carries out a proposal."""
 from pydantic import ValidationError
 
 from actions import limits
+from actions.kinds.backup import BackupWish, plan_backup
 from actions.kinds.change import ChangeWish, plan_change
 from actions.kinds.clone import CloneWish, plan_clone, templates_in
 from actions.kinds.container import ContainerWish, plan_container
 from actions.kinds.delete import DeleteWish, plan_delete
 from actions.kinds.power import PowerWish, plan_power
+from actions.kinds.snapshot import SnapshotWish, plan_snapshot
+from actions.kinds.tags import TagsWish, current_tags, plan_tags
 from actions.machines import manageable
 from actions.planning import BYTES_PER_MB, Refusal
 from actions.service import ActionService
@@ -22,7 +25,8 @@ INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine le
 STATES = {"waiting": "wacht op goedkeuring, nog niets gebeurd", "running": "goedgekeurd, bezig",
           "done": "goedgekeurd en uitgevoerd", "failed": "goedgekeurd maar mislukt", "rejected": "afgewezen",
           "expired": "verlopen, niet uitgevoerd"}
-KINDS = {"container": "nieuwe container", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen"}
+KINDS = {"container": "nieuwe container", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
+         "tags": "tags", "snapshot": "momentopname", "backup": "back-up"}
 PROPOSALS_TOLD = 8
 
 
@@ -62,8 +66,9 @@ class AiActions:
         writer = self._service.writer
         found = await manageable(writer, await writer.resources())
         return {"beheerbaar": [{"naam": item.get("name"), "nummer": item["vmid"], "status": item.get("status"),
-                                "geheugenMb": item.get("maxmem", 0) // BYTES_PER_MB, "processors": item.get("maxcpu")}
-                               for item in found]}
+                                "geheugenMb": item.get("maxmem", 0) // BYTES_PER_MB, "processors": item.get("maxcpu"),
+                                "tags": current_tags(item), "mag": abilities}
+                               for item, abilities in found]}
 
     async def propose_power(self, machines: list[str], actie: str) -> dict:
         return await self._propose(PowerWish, plan_power, {"machines": machines, "command": actie})
@@ -77,6 +82,17 @@ class AiActions:
             return plan_delete(wish, writer, self._service.made)
 
         return await self._propose(DeleteWish, plan, {"machines": machines})
+
+    async def propose_tags(self, machines: list[str], toevoegen: list[str] | None = None,
+                           weghalen: list[str] | None = None) -> dict:
+        wish = {"machines": machines, "add": toevoegen or [], "remove": weghalen or []}
+        return await self._propose(TagsWish, plan_tags, wish)
+
+    async def propose_snapshot(self, machines: list[str], naam: str = "") -> dict:
+        return await self._propose(SnapshotWish, plan_snapshot, {"machines": machines, "name": naam})
+
+    async def propose_backup(self, machines: list[str]) -> dict:
+        return await self._propose(BackupWish, plan_backup, {"machines": machines})
 
     async def state(self, voorstel_id: str) -> dict:
         # Without what scripts printed: that is for the person who approved.

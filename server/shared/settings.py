@@ -71,6 +71,8 @@ class ActionSettings:
     scripts: bool = False
     # Which location the token belongs to, when the monitor cannot tell from the server names.
     site_id: str | None = None
+    # Where a backup that is asked for goes. Empty means none can be asked for.
+    backup_storage: str = ""
 
 
 @dataclass(frozen=True)
@@ -200,6 +202,7 @@ def _load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         always_on_tag=env.get("PROXMOX_ALWAYS_ON_TAG", "").strip() or "always-on",
         scripts=env.get("ACTIONS_SCRIPTS", "").strip().lower() == "on",
         site_id=env.get("ACTIONS_SITE_ID", "").strip() or None,
+        backup_storage=env.get("ACTIONS_BACKUP_STORAGE", "").strip(),
     )
 
 

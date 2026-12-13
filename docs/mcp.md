@@ -12,6 +12,9 @@ nieuwe machines of een wijziging **voorstellen**; uitvoeren kan alleen een behee
 | `problemen` | Wat vraagt nu aandacht, met advies |
 | `gasten` | De VM's en containers, te filteren op locatie en op aan of uit |
 | `hardware` | Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken |
+| `verloop` | Gemiddelde en hoogste belasting over een periode, en wanneer de opslag vol is |
+| `ranglijst` | Welke machines in een periode het drukst waren |
+| `verkeer_tussen_machines` | Welke machines nu met elkaar praten |
 
 Met [AI-opdrachten](opdrachten.md) aan komen er deze bij. Geen ervan voert iets uit.
 
@@ -20,6 +23,7 @@ Met [AI-opdrachten](opdrachten.md) aan komen er deze bij. Geen ervan voert iets 
 | `sjablonen`, `beheerbare_machines` | Tonen wat er gekopieerd of beheerd kan worden |
 | `stel_containers_voor`, `stel_kopieen_voor` | Stellen nieuwe machines voor |
 | `stel_aan_uit_voor`, `stel_wijziging_voor`, `stel_verwijderen_voor` | Stellen een wijziging aan bestaande machines voor |
+| `stel_tags_voor`, `stel_momentopname_voor`, `stel_backup_voor` | Stellen tags, een momentopname of een back-up voor |
 | `voorstel_status` | Zegt wat er van een voorstel geworden is |
 
 ## 1. Aanzetten met een sleutel

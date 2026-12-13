@@ -11,6 +11,8 @@ from shared.settings import ActionSettings
 TIMEOUT_SECONDS = 30.0
 TASK_POLL_SECONDS = 1.0
 TASK_MAX_POLLS = 600
+# A backup of a big machine takes hours.
+BACKUP_MAX_POLLS = 4 * 3600
 TASK_LOG_LINES = 200
 ADDRESS_POLLS = 60
 # Proxmox also offers templates for other processors; those do not start on an ordinary server.
@@ -22,6 +24,7 @@ class ProxmoxWriter:
         self.pool, self.storage, self.bridge = settings.pool, settings.storage, settings.bridge
         self.always_on_tag = settings.always_on_tag
         self.allows_scripts = settings.scripts
+        self.backup_storage = settings.backup_storage
         self._template_storage = settings.template_storage
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",
@@ -69,6 +72,15 @@ class ProxmoxWriter:
     async def configure(self, node: str, kind: str, vmid: int, changes: dict) -> None:
         await self._call("PUT", f"/nodes/{node}/{kind}/{vmid}/config", changes)
 
+    async def snapshot(self, node: str, kind: str, vmid: int, name: str, description: str) -> list[str]:
+        data = {"snapname": name, "description": description}
+        return await self._finish(node, await self._call("POST", f"/nodes/{node}/{kind}/{vmid}/snapshot", data))
+
+    async def backup(self, node: str, vmid: int, storage: str) -> list[str]:
+        # Without `remove` Proxmox would prune older backups by the rules of the storage.
+        data = {"vmid": vmid, "storage": storage, "mode": "snapshot", "compress": "zstd", "remove": 0}
+        return await self._finish(node, await self._call("POST", f"/nodes/{node}/vzdump", data), BACKUP_MAX_POLLS)
+
     async def start(self, node: str, kind: str, vmid: int) -> list[str]:
         return await self.power(node, kind, vmid, "start")
 
@@ -87,9 +99,9 @@ class ProxmoxWriter:
     async def close(self) -> None:
         await self._http.aclose()
 
-    async def _finish(self, node: str, task: str) -> list[str]:
+    async def _finish(self, node: str, task: str, max_polls: int = TASK_MAX_POLLS) -> list[str]:
         """Proxmox answers at once with a task; this waits until it is done and returns its warnings."""
-        for _ in range(TASK_MAX_POLLS):
+        for _ in range(max_polls):
             status = await self._call("GET", f"/nodes/{node}/tasks/{task}/status")
             if status["status"] == "stopped":
                 exit_status = status.get("exitstatus", "")
@@ -100,7 +112,7 @@ class ProxmoxWriter:
                     raise RuntimeError(f"Proxmox: {exit_status}")
                 return []
             await asyncio.sleep(TASK_POLL_SECONDS)
-        raise RuntimeError("Proxmox is na tien minuten nog niet klaar.")
+        raise RuntimeError("Proxmox is nog niet klaar. Kijk in Proxmox onder Tasks.")
 
     async def _warnings(self, node: str, task: str) -> list[str]:
         lines = await self._call("GET", f"/nodes/{node}/tasks/{task}/log?limit={TASK_LOG_LINES}")

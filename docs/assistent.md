@@ -3,7 +3,9 @@
 Met de knop **Assistent** bovenaan, tabblad **Vragen**, stel je vragen in gewone taal, zoals "is er iets mis?" of "welke VM's staan
 uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een AI-cluster van school.
 
-- Hij **leest alleen**. Er wordt niets uitgevoerd in de monitor of in Proxmox.
+- Uit zichzelf **leest hij alleen**. Er verandert niets in Proxmox zonder dat een beheerder een voorstel goedkeurt.
+- Hij kan ook terugkijken: "welke machine was deze week het drukst?", "wanneer is mijn opslag vol?", "wie praat
+  met wie?" of "wat kan er beter?".
 - Alleen beheerders zien de knop, en op een tv-scherm staat hij niet.
 - Bovenaan staat over welke **locatie** je vraagt: die waar je op de pagina naar kijkt, of **Alle locaties** op het
   overzicht. Je kan er ook een andere kiezen. De assistent ziet dan alleen die locatie.
@@ -46,7 +48,7 @@ en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of kl
 Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook **voorstellen** om machines aan te
 maken, aan of uit te zetten, meer of minder geheugen te geven, of eigen containers weer te verwijderen. Er gebeurt
 pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster onder het tabblad
-**Voorstellen**.
+**Voorstellen**. Ook tags, momentopnames en back-ups van bestaande machines kunnen zo voorgesteld worden.
 
 Een AI-model kan beweren dat het iets heeft klaargezet of gedaan terwijl dat niet zo is. Daarom schrijft de
 monitor zelf onder zo'n antwoord wat er echt klaarstaat, in een gestippeld kader dat begint met **Monitor:**.

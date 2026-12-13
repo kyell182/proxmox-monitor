@@ -7,21 +7,26 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from actions.service import ActionService
+from insights.trends import Trends
 from mcp_endpoint import summaries
 from mcp_endpoint.action_tools import add_action_tools
+from mcp_endpoint.insight_tools import add_insight_tools
 from mcp_endpoint.manage_tools import add_manage_tools
 from sites.snapshot import SiteSnapshot
 
 READ_ONLY = ToolAnnotations(read_only_hint=True)
 
 
-def create_server(snapshot: SiteSnapshot, actions: ActionService | None = None) -> MCPServer:
+def create_server(snapshot: SiteSnapshot, actions: ActionService | None = None,
+                  trends: Trends | None = None) -> MCPServer:
     server = MCPServer("proxmox-monitor")
 
+    def current_sites() -> list[dict]:
+        return [site.model_dump(by_alias=True, mode="json") for site in snapshot.sites()]
+
     def answer(summarize: Callable[..., list[dict]], *filters: str | None) -> list[dict]:
-        sites = [site.model_dump(by_alias=True, mode="json") for site in snapshot.sites()]
         try:
-            return summarize(sites, *filters)
+            return summarize(current_sites(), *filters)
         except summaries.UnknownSite as error:
             raise ToolError(str(error)) from error
 
@@ -46,6 +51,8 @@ def create_server(snapshot: SiteSnapshot, actions: ActionService | None = None) 
         """Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken per locatie."""
         return answer(summaries.hardware, locatie)
 
+    if trends:
+        add_insight_tools(server, trends, current_sites)
     if actions:
         add_action_tools(server, actions)
         add_manage_tools(server, actions)

@@ -19,10 +19,11 @@ def ask(client: TestClient, method: str, params: dict, headers: dict = HEADERS):
     return client.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, headers=headers)
 
 
-def test_offers_the_four_tools():
+def test_offers_only_tools_that_read():
     with client_with(KEY) as client:
         tools = ask(client, "tools/list", {}).json()["result"]["tools"]
-    assert [tool["name"] for tool in tools] == ["locaties", "problemen", "gasten", "hardware"]
+    assert [tool["name"] for tool in tools] == ["locaties", "problemen", "gasten", "hardware",
+                                             "verloop", "ranglijst", "verkeer_tussen_machines"]
 
 
 def test_answers_from_the_snapshot():

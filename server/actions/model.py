@@ -2,15 +2,21 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from actions.kinds.backup import BackupAction
 from actions.kinds.change import ChangeAction
 from actions.kinds.clone import CloneAction
 from actions.kinds.container import ContainerAction
 from actions.kinds.delete import DeleteAction
 from actions.kinds.power import PowerAction
+from actions.kinds.snapshot import SnapshotAction
+from actions.kinds.tags import TagsAction
 from shared.api_model import ApiModel
 
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired"]
-Action = Annotated[CloneAction | ContainerAction | PowerAction | ChangeAction | DeleteAction, Field(discriminator="kind")]
+Action = Annotated[
+    CloneAction | ContainerAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction,
+    Field(discriminator="kind"),
+]
 
 
 class Result(ApiModel):

@@ -6,7 +6,7 @@ import pytest
 from actions.ai_tools import AiActions
 from actions.answers import Answers
 from actions.planning import Refusal
-from tests.test_actions import FakeProxmox, service_with
+from tests.test_actions import PROXMOX, FakeProxmox, service_with
 
 ALL_RIGHTS = {"VM.PowerMgmt": 1, "VM.Config.Memory": 1, "VM.Config.CPU": 1}
 
@@ -36,9 +36,9 @@ class Machines(FakeProxmox):
         return super().__call__(request)
 
 
-def propose(proxmox, tmp_path, method: str, *arguments):
+def propose(proxmox, tmp_path, method: str, *arguments, settings=PROXMOX):
     async def run():
-        service = service_with(proxmox, tmp_path)
+        service = service_with(proxmox, tmp_path, settings=settings)
         answer = await getattr(AiActions(service, "test"), method)(*arguments)
         return service, service.get(answer["voorstel"]["id"])
 

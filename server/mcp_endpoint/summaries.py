@@ -7,7 +7,7 @@ class UnknownSite(Exception):
     pass
 
 
-def _select(sites: list[dict], wanted: str | None) -> list[dict]:
+def select_sites(sites: list[dict], wanted: str | None) -> list[dict]:
     if not wanted:
         return sites
     name = wanted.strip().lower()
@@ -46,7 +46,7 @@ def problems(sites: list[dict], location: str | None = None) -> list[dict]:
     keys = ("severity", "title", "advice")
     return [
         {**_header(site), "problems": [{key: item[key] for key in keys} for item in site["attention"]]}
-        for site in _select(sites, location)
+        for site in select_sites(sites, location)
     ]
 
 
@@ -61,10 +61,10 @@ def guests(sites: list[dict], location: str | None = None, status: str | None = 
     return [
         {**_header(site),
          "guests": [_with_all_tags(guest) for guest in site["guests"] if not status or guest["status"] == status]}
-        for site in _select(sites, location)
+        for site in select_sites(sites, location)
     ]
 
 
 def hardware(sites: list[dict], location: str | None = None) -> list[dict]:
     """`hardware` is None when the monitor has not read it yet or may not see it."""
-    return [{**_header(site), "hardware": site["hardware"]} for site in _select(sites, location)]
+    return [{**_header(site), "hardware": site["hardware"]} for site in select_sites(sites, location)]

@@ -5,11 +5,14 @@ from typing import Any, Awaitable
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from actions.ai_tools import AiActions
+from actions.kinds.backup import BackupWish, plan_backup
 from actions.kinds.change import ChangeWish, plan_change
 from actions.kinds.clone import CloneWish, plan_clone
 from actions.kinds.container import ContainerWish, plan_container
 from actions.kinds.delete import DeleteWish
 from actions.kinds.power import PowerWish, plan_power
+from actions.kinds.snapshot import SnapshotWish, plan_snapshot
+from actions.kinds.tags import TagsWish, plan_tags
 from actions.planning import Refusal
 from auth.dependencies import require_program
 
@@ -65,3 +68,18 @@ async def change(wish: ChangeWish, actions: AiActions = Depends(_actions)) -> di
 @router.post("/delete", status_code=201)
 async def delete(wish: DeleteWish, actions: AiActions = Depends(_actions)) -> dict:
     return await _answer(actions.propose_delete(wish.machines))
+
+
+@router.post("/tags", status_code=201)
+async def tags(wish: TagsWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.propose(wish, plan_tags))
+
+
+@router.post("/snapshot", status_code=201)
+async def snapshot(wish: SnapshotWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.propose(wish, plan_snapshot))
+
+
+@router.post("/backup", status_code=201)
+async def backup(wish: BackupWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.propose(wish, plan_backup))
