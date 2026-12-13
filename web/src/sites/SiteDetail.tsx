@@ -43,10 +43,12 @@ export function SiteDetail({ site, attention, onBack }: SiteDetailProps) {
   const summary = summarizeSite(site)
   return (
     <div className="page">
-      <button className="quiet small" onClick={onBack}>← Alle locaties</button>
-      <h1>{site.name}</h1>
-      <p className="muted">{site.nodes.length} {site.nodes.length === 1 ? 'server' : 'servers'} · {summary.running} aan · {summary.stopped} uit</p>
-      <ViewSwitch view={view} onChange={setView} />
+      <div className="site-head">
+        <button className="quiet small" onClick={onBack}>← Alle locaties</button>
+        <h1>{site.name}</h1>
+        <p className="muted">{site.nodes.length} {site.nodes.length === 1 ? 'server' : 'servers'} · {summary.running} aan · {summary.stopped} uit</p>
+        <ViewSwitch view={view} onChange={setView} />
+      </div>
       <AttentionList items={attention} showSite={false} />
       {view === 'hardware' && <HardwareView hardware={site.hardware} />}
       {view === 'map' && (

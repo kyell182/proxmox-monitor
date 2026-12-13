@@ -1,5 +1,6 @@
 .traffic-map__canvas {
-  height: 560px;
+  /* Fills the window below the header and the title, so the boxes are drawn as large as possible. */
+  height: max(420px, calc(100vh - 250px));
   border: 1px solid var(--line);
   border-radius: 10px;
   overflow: hidden;

@@ -86,7 +86,7 @@
   background-attachment: fixed;
 }
 
-:root[data-palette^='glass'] :is(.ai-panel.card, .map-card, .map-legend section, .map-toolbar label, .history-chart__tooltip) {
+:root[data-palette^='glass'] :is(.ai-panel.card, .map-card, .map-legend section, .map-toolbar label, .history-chart__tooltip, .header-menu__panel) {
   background: var(--overlay);
   backdrop-filter: blur(22px) saturate(150%);
 }

@@ -4,9 +4,9 @@ const ROLE_LABELS = { admin: 'beheerder', viewer: 'kijker' }
 
 export function UserMenu({ user, onLogOut }: { user: CurrentUser; onLogOut: () => void }) {
   return (
-    <span className="user-menu">
-      <span className="muted">{user.name} · {ROLE_LABELS[user.role]}</span>
-      <button className="small" onClick={onLogOut}>Uitloggen</button>
-    </span>
+    <div className="user-menu">
+      <span><strong>{user.name}</strong><span className="muted">{ROLE_LABELS[user.role]}</span></span>
+      <button className="quiet small" onClick={onLogOut}>Uitloggen</button>
+    </div>
   )
 }

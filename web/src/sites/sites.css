@@ -97,3 +97,15 @@
 .page > button.quiet {
   align-self: flex-start;
 }
+
+/* One row, so that the map and the figures start high up. */
+.site-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.site-head .actions {
+  margin-left: auto;
+}

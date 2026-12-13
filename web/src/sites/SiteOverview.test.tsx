@@ -51,8 +51,11 @@ describe('the overview', () => {
 
   it('shows who is logged in', async () => {
     render(<App loadHistory={noHistory} loadUser={loadUser} openStream={streamSampleSites} />)
-    expect(await screen.findByText(/Kyell · beheerder/)).toBeTruthy()
+    expect(await screen.findByText(/beheerder/)).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Uitloggen' })).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
     expect(screen.getByRole('button', { name: 'Uitloggen' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Instellingen' })).toBeTruthy()
   })
 
   it('sends a visitor without login to the login page', async () => {

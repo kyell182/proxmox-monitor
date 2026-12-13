@@ -7,8 +7,7 @@ import { fetchHistory, type HistoryLoader } from './history/history'
 import { HistoryProvider } from './history/HistoryContext'
 import { ConnectionNotice } from './shell/ConnectionNotice'
 import { fetchCurrentUser, goToLogin, logOut, type CurrentUser, type UserLoader } from './shell/currentUser'
-import { ThemeToggle } from './shell/ThemeToggle'
-import { UserMenu } from './shell/UserMenu'
+import { HeaderMenu } from './shell/HeaderMenu'
 import { useCurrentUser } from './shell/useCurrentUser'
 import type { Site } from './sites/site'
 import { SiteDetail } from './sites/SiteDetail'
@@ -88,9 +87,7 @@ function Header({ user, viewedSiteId, onLogOut, onOpenSettings }: HeaderProps) {
       <strong>Proxmox Monitor</strong>
       <span className="app-header__actions">
         {user?.role === 'admin' && <AiPanel viewedSiteId={viewedSiteId} />}
-        {user?.role === 'admin' && <button className="small" onClick={onOpenSettings}>Instellingen</button>}
-        {user && <UserMenu user={user} onLogOut={onLogOut} />}
-        <ThemeToggle />
+        <HeaderMenu user={user} onLogOut={onLogOut} onOpenSettings={onOpenSettings} />
       </span>
     </header>
   )
