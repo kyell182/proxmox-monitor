@@ -32,6 +32,15 @@ describe('findPath', () => {
   })
 })
 
+describe('applyFocus', () => {
+  it('marks the lines being looked at and fades the others', () => {
+    const { edges } = applyFocus(graph, findPath(graph, [lab4]))
+    const own = edges.filter((edge) => edge.target === lab4)
+    expect(own.every((edge) => edge.data?.isPointed && !edge.data.isFaded)).toBe(true)
+    expect(edges.some((edge) => edge.data?.isFaded && !edge.data.isPointed)).toBe(true)
+  })
+})
+
 describe('findMatches', () => {
   it('finds boxes by part of a name or by tag, whatever the case', () => {
     expect(findMatches(graph.nodes, 'LAB-04')).toEqual([lab4])

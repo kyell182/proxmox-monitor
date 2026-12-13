@@ -2,7 +2,7 @@ import type { Problems } from '../boxes/boxProblems'
 import type { MapNode } from '../mapTypes'
 import { groupedGuest } from './guestNodes'
 import type { GuestGroup } from './groups'
-import { COLUMN_X, totalTraffic } from './mapIds'
+import { COLUMN_X, trafficOf } from './mapIds'
 import { ROW_GAP } from './spread'
 
 const GUEST_WIDTH = 220
@@ -20,13 +20,12 @@ function sizeOf(count: number) {
 
 function groupBox(group: GuestGroup, y: number, problems: Problems): MapNode[] {
   const { columns, width, height } = sizeOf(group.guests.length)
-  const bitsPerSecond = group.guests.reduce((sum, guest) => sum + totalTraffic(guest), 0)
   const box: MapNode = {
     id: group.id,
     type: 'guestGroup',
     position: { x: COLUMN_X.guest, y },
     style: { width, height },
-    data: { title: group.title, color: group.color, guestCount: group.guests.length, bitsPerSecond },
+    data: { title: group.title, color: group.color, guestCount: group.guests.length, traffic: trafficOf(group.guests) },
   }
   const members = group.guests.map((guest, index) => {
     const position = { x: PADDING + (index % columns) * (GUEST_WIDTH + PADDING), y: HEADER + Math.floor(index / columns) * ROW_GAP }

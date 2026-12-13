@@ -1,7 +1,7 @@
 import type { Guest } from '../../sites/site'
 import type { Problems } from '../boxes/boxProblems'
 import type { GuestData, MapNode } from '../mapTypes'
-import { COLUMN_X, guestId, totalTraffic } from './mapIds'
+import { COLUMN_X, guestId, trafficOf } from './mapIds'
 import { ROW_GAP } from './spread'
 import { vlanBadge } from './vlans'
 
@@ -33,6 +33,6 @@ export function looseGuests(guests: Guest[], problems: Problems): MapNode[] {
 
 /** A guest inside a group: it has no line of its own, so the box tells its traffic. */
 export function groupedGuest(guest: Guest, problems: Problems, parentId: string, position: { x: number; y: number }): MapNode {
-  const traffic = guest.status === 'running' ? totalTraffic(guest) : null
+  const traffic = guest.status === 'running' ? trafficOf([guest]) : null
   return { id: guestId(guest), type: 'guest', parentId, position, draggable: false, data: { ...guestData(guest, problems), traffic } }
 }

@@ -45,7 +45,7 @@ export function MapLegend() {
         <section aria-label="Legenda">
           <Items items={LINES} />
           <Items items={BOXES} />
-          <p className="muted">Hoe dikker de lijn en hoe sneller de stippen, hoe meer verkeer. Wijs een blok aan: de rest vervaagt.</p>
+          <p className="muted">Hoe dikker de lijn en hoe sneller de stippen, hoe meer verkeer. ⇅ is download en upload samen. Wijs een blok of lijn aan voor ↓ download en ↑ upload apart.</p>
         </section>
       )}
     </Panel>

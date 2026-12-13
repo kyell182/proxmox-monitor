@@ -27,6 +27,25 @@ export function formatRate(bitsPerSecond: number): string {
   return `${(kilobits / KILOBITS_PER_MEGABIT).toFixed(1)} Mbps`
 }
 
+/** In bits per second; download is what comes in. */
+export interface Rates {
+  download: number
+  upload: number
+}
+
+export function formatDownload({ download }: Rates): string {
+  return `↓ ${formatRate(download)}`
+}
+
+export function formatUpload({ upload }: Rates): string {
+  return `↑ ${formatRate(upload)}`
+}
+
+/** Both directions together, marked so it is not taken for one of them. */
+export function formatTotal({ download, upload }: Rates): string {
+  return `⇅ ${formatRate(download + upload)}`
+}
+
 export function formatAge(seconds: number): string {
   const minutes = Math.floor(seconds / SECONDS_PER_MINUTE)
   if (minutes < 1) return 'zojuist'

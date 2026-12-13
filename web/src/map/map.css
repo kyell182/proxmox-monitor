@@ -27,11 +27,19 @@
   position: absolute;
   padding: 1px 6px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--panel);
   color: var(--text-2);
   font-size: 11px;
   pointer-events: none;
+}
+
+/* Under each other, so the label stays narrow enough to sit beside its box. */
+.map-edge__rates {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  white-space: nowrap;
 }
 
 .map-edge__label:empty {

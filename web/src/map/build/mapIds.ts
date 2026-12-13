@@ -1,3 +1,4 @@
+import type { Rates } from '../../shared/formatFigures'
 import type { Bridge, Guest, Nic, Site } from '../../sites/site'
 
 export const COLUMN_X = { host: 0, bridge: 350, guest: 800 }
@@ -10,6 +11,10 @@ export function findBridge(site: Site, guest: Guest, nic: Nic | undefined): Brid
   return site.bridges.find((bridge) => bridge.node === guest.node && bridge.name === nic?.bridge)
 }
 
-export function totalTraffic(guest: Guest): number {
-  return guest.downloadBitsPerSecond + guest.uploadBitsPerSecond
+export function addRates(rates: Rates[]): Rates {
+  return rates.reduce((sum, one) => ({ download: sum.download + one.download, upload: sum.upload + one.upload }), { download: 0, upload: 0 })
+}
+
+export function trafficOf(guests: Guest[]): Rates {
+  return addRates(guests.map((guest) => ({ download: guest.downloadBitsPerSecond, upload: guest.uploadBitsPerSecond })))
 }

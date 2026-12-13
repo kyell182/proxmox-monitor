@@ -1,12 +1,14 @@
+import type { Rates } from '../../shared/formatFigures'
 import type { Guest, Site } from '../../sites/site'
 import type { MapEdge } from '../mapTypes'
 import type { GuestGroup } from './groups'
-import { bridgeId, findBridge, guestId, hostId, totalTraffic } from './mapIds'
+import { addRates, bridgeId, findBridge, guestId, hostId, trafficOf } from './mapIds'
 
 type Carries = { vlan: number | null; isTrunk?: boolean }
 
-function line(source: string, target: string, id: string, bitsPerSecond: number | null, { vlan, isTrunk }: Carries): MapEdge {
-  return { id, source, target, type: 'traffic', data: { bitsPerSecond, vlan, isTrunk, isActive: (bitsPerSecond ?? 0) > 0 } }
+function line(source: string, target: string, id: string, rates: Rates | null, { vlan, isTrunk }: Carries): MapEdge {
+  const bitsPerSecond = rates && rates.download + rates.upload
+  return { id, source, target, type: 'traffic', data: { bitsPerSecond, rates, vlan, isTrunk, isActive: (bitsPerSecond ?? 0) > 0 } }
 }
 
 export function guestEdges(site: Site, guest: Guest): MapEdge[] {
@@ -14,23 +16,22 @@ export function guestEdges(site: Site, guest: Guest): MapEdge[] {
     const bridge = findBridge(site, guest, nic)
     if (!bridge) return []
     // Only the total of a guest is known, so it goes on its first card.
-    const bitsPerSecond = index === 0 ? totalTraffic(guest) : null
+    const rates = index === 0 ? trafficOf([guest]) : null
     const id = `${guestId(guest)}>${bridgeId(bridge)}#${index}`
-    return [line(bridgeId(bridge), guestId(guest), id, bitsPerSecond, { vlan: nic.vlan, isTrunk: Boolean(nic.trunks) })]
+    return [line(bridgeId(bridge), guestId(guest), id, rates, { vlan: nic.vlan, isTrunk: Boolean(nic.trunks) })]
   })
 }
 
 export function groupEdges(groups: GuestGroup[]): MapEdge[] {
   return groups.flatMap((group) => {
     if (!group.bridge) return []
-    const sum = group.guests.reduce((total, guest) => total + totalTraffic(guest), 0)
-    return [line(bridgeId(group.bridge), group.id, `${group.id}>line`, sum, group)]
+    return [line(bridgeId(group.bridge), group.id, `${group.id}>line`, trafficOf(group.guests), group)]
   })
 }
 
 export function uplinkEdges(site: Site, lines: MapEdge[]): MapEdge[] {
   return site.bridges.map((bridge) => {
-    const load = lines.filter((edge) => edge.source === bridgeId(bridge)).reduce((sum, edge) => sum + (edge.data?.bitsPerSecond ?? 0), 0)
+    const load = addRates(lines.filter((edge) => edge.source === bridgeId(bridge)).flatMap((edge) => edge.data?.rates ?? []))
     return line(hostId(bridge.node), bridgeId(bridge), `${hostId(bridge.node)}>${bridgeId(bridge)}`, load, { vlan: null })
   })
 }

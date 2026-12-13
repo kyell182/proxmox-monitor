@@ -30,6 +30,7 @@ describe('buildMap', () => {
     const jellyfin = homelab.guests.find((guest) => guest.name === 'jellyfin') as Guest
     const line = edges.find((edge) => edge.target === `guest:${jellyfin.id}`)
     expect(line?.data?.bitsPerSecond).toBe(jellyfin.downloadBitsPerSecond + jellyfin.uploadBitsPerSecond)
+    expect(line?.data?.rates).toEqual({ download: jellyfin.downloadBitsPerSecond, upload: jellyfin.uploadBitsPerSecond })
     const uplink = edges.find((edge) => edge.source === 'node:pve1')
     const sum = homelab.guests.reduce((total, guest) => total + guest.downloadBitsPerSecond + guest.uploadBitsPerSecond, 0)
     expect(uplink?.data?.bitsPerSecond).toBe(sum)

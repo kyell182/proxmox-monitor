@@ -73,7 +73,7 @@ dat netwerk nooit. Zie [docs/agent.md](docs/agent.md).
 
 ![Kaart van een school met twee servers, VLAN's en verkeer tussen gasten](docs/screenshots/map.png)
 
-Wijs een blok aan voor de details; wat er niet bij hoort, vervaagt. Een lijn toont het VLAN en het verkeer:
+Wijs een blok aan voor de details; wat er niet bij hoort, vervaagt. Een lijn toont het VLAN en het verkeer (⇅, download en upload samen; aangewezen ↓ en ↑ apart):
 hoe drukker, hoe dikker de lijn en hoe sneller de stippen. Je kan zoeken op naam, tag of adres, gasten
 groeperen per VLAN of tag en uitgeschakelde verbergen. Een gast op meerdere VLAN's toont ze allemaal; een kaart met
 `trunks=` in Proxmox heet **Trunk**. De paarse bogen tonen welke gasten met
