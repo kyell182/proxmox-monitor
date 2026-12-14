@@ -68,6 +68,8 @@ export interface ScreenSettings {
   canvas?: CanvasKey
   /** "2 van 3" in a corner and under a long list; missing means shown. */
   showPageNumber?: boolean
+  /** Kept free around the picture, for a tv that cuts off its edges. */
+  marginPercent?: number
 }
 
 export interface Screen extends ScreenSettings {

@@ -25,14 +25,14 @@ export function ScreenStage({ data, error, turning }: { data: ScreenData | null;
     return (
       <main className={`screen screen--grid ${numbering}`}>
         {error && <p className="alert screen__error">{error}</p>}
-        <ScaledCanvas size={canvasSize(data.screen.canvas)}>
+        <ScaledCanvas size={canvasSize(data.screen.canvas)} margin={data.screen.marginPercent}>
           <GridPages data={data} turning={turning} />
         </ScaledCanvas>
       </main>
     )
   }
   return (
-    <main className={`screen ${numbering}`} style={{ zoom: (data?.screen.zoomPercent ?? 100) / 100 }}>
+    <main className={`screen ${numbering}`} style={{ zoom: (data?.screen.zoomPercent ?? 100) / 100, padding: data?.screen.marginPercent ? `${data.screen.marginPercent}vmin` : undefined }}>
       {error && <p className="alert">{error}</p>}
       {data ? <ScreenPages data={data} turning={turning} /> : !error && <p className="muted">Gegevens laden…</p>}
     </main>

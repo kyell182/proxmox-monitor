@@ -30,6 +30,8 @@ class ScreenInput(ApiModel):
     canvas: Canvas = "1920x1080"
     # "2 van 3" in a corner and under a long list.
     show_page_number: bool = True
+    # Kept free around the picture, for a tv that cuts off its edges.
+    margin_percent: int = Field(default=0, ge=0, le=10)
     palette: Palette = "default"
     # How far back the graphs go; nobody can choose that on the screen itself.
     history_period: Timeframe = "day"

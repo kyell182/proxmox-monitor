@@ -15,7 +15,7 @@ export function newBlock(kind: BlockKind, place: Pick<Block, 'x' | 'y' | 'w' | '
 
 export const emptyPage = (): ScreenPage => ({ columns: GRID.columns, blocks: [] })
 
-const overlaps = (a: Pick<Block, 'x' | 'y' | 'w' | 'h'>, b: Block) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+export const overlaps = (a: Pick<Block, 'x' | 'y' | 'w' | 'h'>, b: Block) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
 
 /** Where a new block fits on a page, or null when the page is full. */
 export function freeSpot(blocks: Block[]) {

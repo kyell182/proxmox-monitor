@@ -2,19 +2,27 @@ import type { Site } from '../../sites/site'
 import type { Block, BlockKind } from '../screen'
 import { BlockContent } from './BlockContent'
 import { GRID, needsSite } from './blocks'
-import type { Size } from './canvas'
-import { Fit } from './Fit'
+import { Fit, type FitRule } from './Fit'
 
-/** The sizes at which the blocks that stretch to any room look right; the others are measured. */
-const DESIGNS: Partial<Record<BlockKind, Size>> = {
-  history: { width: 620, height: 340 },
-  guests: { width: 700, height: 300 },
-  clock: { width: 300, height: 170 },
+/** The blocks that stretch to any room, with the size at which they look right; the others are measured. */
+const RULES: Partial<Record<BlockKind, FitRule>> = {
+  history: { design: { width: 620, height: 340 } },
+  guests: { design: { width: 700, height: 300 }, isPaged: true },
+  clock: { design: { width: 300, height: 170 } },
 }
+const MEASURED: FitRule = {}
 
 const percent = (cells: number, of: number) => `${(cells / of) * 100}%`
 
-export function Tile({ block, sites, round }: { block: Block; sites: Site[]; round: number }) {
+interface TileProps {
+  block: Block
+  sites: Site[]
+  round: number
+  /** Lies over another block, so it may not be seen through. */
+  isOnTop: boolean
+}
+
+export function Tile({ block, sites, round, isOnTop }: TileProps) {
   const own = block.siteId ? sites.filter((site) => site.id === block.siteId) : needsSite(block.kind) ? sites.slice(0, 1) : sites
   const place = { left: percent(block.x, GRID.columns), top: percent(block.y, GRID.rows), width: percent(block.w, GRID.columns), height: percent(block.h, GRID.rows) }
   const isNamed = needsSite(block.kind) && own.length > 0 && sites.length > 1
@@ -27,9 +35,9 @@ export function Tile({ block, sites, round }: { block: Block; sites: Site[]; rou
     </>
   )
   return (
-    <section className={`screen-tile screen-tile--${block.kind}`} style={place}>
+    <section className={`screen-tile screen-tile--${block.kind} ${isOnTop ? 'screen-tile--over' : ''}`} style={place}>
       {/* The map zooms itself to its block, and draws its lines wrongly inside a scaled box of its own. */}
-      {block.kind === 'map' ? <div className="screen-fit screen-fit--plain">{content}</div> : <Fit design={DESIGNS[block.kind]} chosen={block.scale / 100}>{content}</Fit>}
+      {block.kind === 'map' ? <div className="screen-fit screen-fit--plain">{content}</div> : <Fit rule={RULES[block.kind] ?? MEASURED} chosen={block.scale / 100}>{content}</Fit>}
     </section>
   )
 }

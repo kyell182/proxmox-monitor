@@ -12,6 +12,7 @@ const ROTATIONS = [
   { seconds: 60, label: 'Om de minuut' },
 ]
 const ZOOMS = [100, 125, 150, 200]
+const MARGINS = [0, 2, 3, 5, 8]
 
 interface ScreenFieldsProps {
   fields: ScreenSettings
@@ -76,6 +77,18 @@ function Canvas({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
   )
 }
 
+function Margin({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
+  return (
+    <label>
+      Rand vrijhouden
+      {/* For a tv that cuts off the edges of its picture. */}
+      <select value={fields.marginPercent ?? 0} onChange={(event) => onChange({ marginPercent: Number(event.target.value) })}>
+        {MARGINS.map((margin) => <option key={margin} value={margin}>{margin ? `${margin}%` : 'Geen'}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function Display({ fields, onChange, isArranged }: Omit<ScreenFieldsProps, 'locations'>) {
   return (
     <div className="form-grid">
@@ -89,6 +102,7 @@ function Display({ fields, onChange, isArranged }: Omit<ScreenFieldsProps, 'loca
       {isArranged ? <Canvas fields={fields} onChange={onChange} /> : <Zoom fields={fields} onChange={onChange} />}
       {!isArranged && fields.panels.includes('history') && <Period fields={fields} onChange={onChange} />}
       <Colours fields={fields} onChange={onChange} />
+      <Margin fields={fields} onChange={onChange} />
     </div>
   )
 }

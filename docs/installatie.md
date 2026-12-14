@@ -351,6 +351,9 @@ op het voorbeeld:
 - **Kaart:** zoom in op het deel dat de tv moet tonen; dat wordt onthouden.
 - **Meer pagina's:** met **+ Pagina**. De tv wisselt ze af.
 
+Vallen de randen van het beeld buiten de tv, zet dan bij de tv het beeldformaat op **Just Scan** of **Origineel**.
+Kan dat niet, kies dan bij het scherm **Rand vrijhouden**.
+
 Met **Paginanummer tonen** uit verdwijnt de "2 van 3" van het scherm.
 
 De gewone kaart van een locatie onthoudt ook waar je ingezoomd had. **Indeling herstellen** zet alles terug.

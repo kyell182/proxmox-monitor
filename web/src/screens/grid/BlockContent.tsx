@@ -31,6 +31,8 @@ function attention({ sites }: Shown) {
 const ofOne = (draw: (site: Site, shown: Shown) => ReactNode) => (shown: Shown) =>
   shown.sites[0] ? draw(shown.sites[0], shown) : <p className="card muted">Deze locatie is er niet.</p>
 
+const NO_HARDWARE = <p className="card muted">Nog geen gegevens over de hardware.</p>
+
 const CONTENT: Record<BlockKind, (shown: Shown) => ReactNode> = {
   attention,
   locations: ({ sites }) => (
@@ -47,8 +49,8 @@ const CONTENT: Record<BlockKind, (shown: Shown) => ReactNode> = {
       <TrafficMap site={site} only={chosenGuests(site, block).map((guest) => guest.id)} region={block.region} isFixed />
     </Suspense>
   )),
-  disks: ofOne((site) => site.hardware && <><DiskList disks={site.hardware.disks} /><PoolList pools={site.hardware.pools} /></>),
-  backups: ofOne((site) => site.hardware && <BackupPanel hardware={site.hardware} />),
+  disks: ofOne((site) => (site.hardware ? <><DiskList disks={site.hardware.disks} /><PoolList pools={site.hardware.pools} /></> : NO_HARDWARE)),
+  backups: ofOne((site) => (site.hardware ? <BackupPanel hardware={site.hardware} /> : NO_HARDWARE)),
   text: ({ block }) => <p className="screen-tile-text">{block.text}</p>,
   clock: () => <ClockBlock />,
 }

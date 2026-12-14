@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useTurn } from '../pages/useRotation'
 import type { Turning } from '../pages/ScreenPages'
 import type { ScreenData } from '../screen'
+import { overlaps } from './arrange'
 import { Tile } from './Tile'
 import './grid.css'
 
@@ -21,8 +22,8 @@ export function GridPages({ data: { screen, sites }, turning }: { data: ScreenDa
   return (
     <div className="screen-grid">
       {pages.length > 1 && <span className="screen__turn muted">{current + 1} van {pages.length}</span>}
-      {pages[current]?.blocks.map((block) => (
-        <Tile key={`${current}-${block.id}`} block={block} sites={sites} round={round} />
+      {pages[current]?.blocks.map((block, index, blocks) => (
+        <Tile key={`${current}-${block.id}`} block={block} sites={sites} round={round} isOnTop={blocks.slice(0, index).some((under) => overlaps(block, under))} />
       ))}
     </div>
   )

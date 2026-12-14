@@ -21,3 +21,12 @@ export function largestFit(fits: (scale: number) => boolean, most = LARGEST): nu
 export function designScale(room: Size, design: Size): number {
   return Math.min(LARGEST, Math.max(SMALLEST, Math.min(room.width / design.width, room.height / design.height)))
 }
+
+const isWider = (node: Element) => node.scrollWidth > node.clientWidth + 1
+
+/** Whether something inside is cut off sideways, such as a table that scrolls in its own box. */
+export function isCutOffSideways(content: Element): boolean {
+  return [content, ...content.querySelectorAll('*')].some(
+    (node) => !(node instanceof SVGElement) && isWider(node) && getComputedStyle(node).overflowX !== 'visible',
+  )
+}

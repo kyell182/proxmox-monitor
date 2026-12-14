@@ -13,14 +13,17 @@
   overflow: hidden;
 }
 
-/* Opaque, since blocks may lie on top of each other; the padding is the space between them. */
+/* See-through, so the background of the theme stays; the padding is the space between blocks. */
 .screen-tile {
   position: absolute;
   box-sizing: border-box;
   padding: 6px;
   overflow: hidden;
-  background: var(--bg);
   pointer-events: none;
+}
+
+.screen-tile--over .card {
+  background: var(--panel-solid, var(--panel));
 }
 
 .screen-fit {
@@ -156,4 +159,13 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 2px 12px;
+}
+
+/* A chart shrinks into what is left under the name of its location. */
+.screen-tile--history .screen-tile__content > .card {
+  min-height: 0;
+}
+
+.screen-tile-chart__head h2 {
+  white-space: nowrap;
 }
