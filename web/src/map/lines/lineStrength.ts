@@ -21,7 +21,7 @@ export function level(bitsPerSecond: number, reference: number): number {
 
 /** The movement is drawn under the lines, so a line that moves has to let it through. */
 export function lineOpacity({ isVlan, isActive, isMoving }: { isVlan: boolean; isActive: boolean; isMoving: boolean }): number {
-  if (isVlan) return isMoving ? 0.4 : 0.9
+  if (isVlan) return isMoving ? 0.7 : 0.9
   if (!isActive) return 0.35
   return isMoving ? 0.3 : 0.6
 }

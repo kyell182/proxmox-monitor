@@ -34,8 +34,7 @@ function TrafficLabel({ traffic, x, y }: { traffic: TrafficData; x: number; y: n
 function useTraffic(id: string, traffic: TrafficData, path: string, into: Box | null): void {
   const { style } = useContext(LineStyleContext)
   const reference = useContext(TrafficReference)
-  const own = traffic.isTrunk ? TRUNK_COLOR : traffic.vlan === null ? null : vlanColor(traffic.vlan)
-  const streams = traffic.rates ? lineStreams({ rates: traffic.rates, color: own, reference }, style) : []
+  const streams = traffic.rates ? lineStreams({ rates: traffic.rates, reference }, style) : []
   useTrack(id, traffic.isActive ? { path, streams, into, isFaded: Boolean(traffic.isFaded) } : null)
 }
 
