@@ -2,7 +2,7 @@ import { BaseEdge, EdgeLabelRenderer, getBezierPath, type EdgeProps } from '@xyf
 import { useContext, useState } from 'react'
 import { formatDownload, formatTotal, formatUpload, type Rates } from '../../shared/formatFigures'
 import type { TrafficData } from '../mapTypes'
-import { dotSeconds, lineWidth } from './lineStrength'
+import { lineWidth } from './lineStrength'
 import { ArrivalGlow } from './motions/ArrivalGlow'
 import { LineMotion } from './motions/LineMotion'
 import { lineStreams } from './motions/streams'
@@ -46,7 +46,7 @@ function Traffic({ traffic, path, color, into }: { traffic: TrafficData; path: s
   return (
     <>
       <LineMotion motion={style.motion} path={path} streams={streams} />
-      {style.arrival && into && streams[0] && <ArrivalGlow box={into} color={streams[0].color} tripSeconds={dotSeconds(streams[0].bitsPerSecond)} />}
+      {style.arrival && into && streams[0] && <ArrivalGlow box={into} color={streams[0].color} bitsPerSecond={streams[0].bitsPerSecond} />}
     </>
   )
 }

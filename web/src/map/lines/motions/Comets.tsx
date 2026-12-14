@@ -1,4 +1,4 @@
-import { dotSeconds } from '../lineStrength'
+import { carriers, dotSeconds } from '../lineStrength'
 import { direction, starts, type MotionProps, type Stream } from './motion'
 
 const TAIL = Array.from({ length: 8 }, (_, step) => step)
@@ -16,5 +16,5 @@ function Comet({ path, stream, begin }: { path: string; stream: Stream; begin: n
 }
 
 export function Comets({ path, streams }: MotionProps) {
-  return streams.map((stream) => starts(stream, 2).map((begin) => <Comet key={`${stream.isBack}${begin}`} path={path} stream={stream} begin={begin} />))
+  return streams.map((stream) => starts(stream, carriers(stream.bitsPerSecond)).map((begin) => <Comet key={`${stream.isBack}${begin}`} path={path} stream={stream} begin={begin} />))
 }

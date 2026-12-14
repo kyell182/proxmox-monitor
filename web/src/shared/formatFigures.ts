@@ -1,5 +1,6 @@
 const BITS_PER_KILOBIT = 1_000
 const KILOBITS_PER_MEGABIT = 1_000
+const MEGABITS_PER_GIGABIT = 1_000
 const SMALLEST_SHOWN_PERCENT = 1
 const SECONDS_PER_MINUTE = 60
 const MINUTES_PER_HOUR = 60
@@ -24,7 +25,9 @@ export function formatRate(bitsPerSecond: number): string {
   if (bitsPerSecond < BITS_PER_KILOBIT) return `${Math.round(bitsPerSecond)} bps`
   const kilobits = bitsPerSecond / BITS_PER_KILOBIT
   if (kilobits < KILOBITS_PER_MEGABIT) return `${Math.round(kilobits)} kbps`
-  return `${(kilobits / KILOBITS_PER_MEGABIT).toFixed(1).replace('.', ',')} Mbps`
+  const megabits = kilobits / KILOBITS_PER_MEGABIT
+  if (megabits < MEGABITS_PER_GIGABIT) return `${megabits.toFixed(1).replace('.', ',')} Mbps`
+  return `${(megabits / MEGABITS_PER_GIGABIT).toFixed(1).replace('.', ',')} Gbps`
 }
 
 /** In bits per second; download is what comes in. */
