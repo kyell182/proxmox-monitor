@@ -305,58 +305,86 @@ internet naar buiten nodig. Alleen een beheerder kan een toestel aanmelden.
 
 ```mermaid
 flowchart LR
-    B["Beheerder maakt<br/>een scherm"] --> L["Link<br/>(altijd te kopiëren)"]
-    L --> TV["Tv opent de link,<br/>druk op F11"]
-    N["Nieuwe link"] -. "de oude stopt" .-> TV
+    B["Beheerder maakt<br/>een scherm"] --> K["Tv opent /tv<br/>en toont een code"]
+    K --> C["Beheerder typt de code<br/>bij Tv koppelen"]
+    B --> L["Of: link kopiëren<br/>en in een browser openen"]
+    N["Nieuwe link"] -. "de oude stopt" .-> C
+    N -. "de oude stopt" .-> L
 ```
 
-**Instellingen → Schermen → Scherm toevoegen**: kies de onderdelen, de locaties, het wisselen, de grootte,
-licht of donker, een **kleurthema** en bij grafieken **hoe ver ze
-terugkijken** (uur tot jaar). Onder het formulier staat een **voorbeeld** zoals een tv het toont; het
-echte scherm verandert pas na **Opslaan**. Met **Nieuwe link** of **Link kopiëren** haal je de link op en open je
-hem op de tv. Een scherm kan alleen kijken, naar de gekozen locaties, zonder login. Behandel de link daarom als een
-wachtwoord.
+Een scherm kan alleen kijken, naar de gekozen locaties, zonder login en zonder knoppen.
 
-Bij **wisselen** wordt verdeeld wat niet op één scherm past: elke grafiek krijgt een eigen pagina, een lange lijst
-machines loopt over meerdere pagina's en de kaart toont 16 machines per keer. Bij **alles tegelijk** staat alles
+### Een scherm maken
+
+**Instellingen → Schermen → Scherm toevoegen**. Onder het formulier staat een **voorbeeld** zoals een tv het
+toont; het echte scherm verandert pas na **Opslaan**.
+
+| Instelling | Wat het doet |
+|---|---|
+| **Indeling** | **Automatisch**: de monitor schikt de onderdelen. **Zelf indelen**: je plaatst elk blok zelf. |
+| **Wisselen na (seconden)** | Hoe lang een pagina blijft staan, zelf te kiezen van 5 tot 600. Bij automatisch kan ook **Alles tegelijk**. |
+| **Grootte** | Alleen bij automatisch: hoe groot alles getekend wordt. |
+| **Voor welk scherm** | Alleen bij zelf indelen: Full HD, 4K, monitor, breedbeeld of staand. |
+| **Licht of donker**, **Kleurthema** | Elk scherm kiest zijn eigen uiterlijk. |
+| **Rand vrijhouden** | Voor een tv die de randen van het beeld afsnijdt. |
+| **Paginanummer tonen** | De "2 van 3" op het scherm. |
+
+Bij **automatisch** kies je daarnaast de onderdelen, de locaties en hoe ver de grafieken terugkijken (uur tot jaar).
+Wisselt het scherm, dan wordt verdeeld wat niet op één pagina past: elke grafiek krijgt een eigen pagina, een lange
+lijst machines loopt over meerdere pagina's en de kaart toont 16 machines per keer. **Alles tegelijk** zet alles
 onder elkaar, wat vooral op een gewone monitor met een muis zin heeft.
 
-### Een tv koppelen zonder de link te typen
+### Zelf indelen
+
+Je begint met wat er automatisch stond en werkt op het voorbeeld. De tv toont precies dat voorbeeld, ook als zijn
+browser een andere schermmaat meldt.
+
+- **Verplaatsen en vergroten:** sleep een blok waar je wilt en trek aan een rand of hoek, zoals een venster. Blokken
+  mogen over elkaar; wat je het laatst aanklikt ligt bovenop. Het kruisje haalt een blok weg.
+- **Toevoegen:** kies bij **Blok toevoegen** wat erbij moet, ook een klok of een eigen tekst.
+- **Instellen:** klik op een blok. Boven het voorbeeld kies je de locatie, bij grafieken wat en hoe ver terug, en
+  de tekstgrootte.
+- **Grootte van de inhoud:** met **Past in het kader** wordt alles zo groot als het blok. Een percentage is de
+  grootste maat; wat dan niet past, wordt verkleind. Een lange lijst machines gaat over meerdere pagina's.
+- **Welke machines:** bij de lijst met VM's en containers, de kaart en de grafieken vink je machines of tags aan.
+  Niets aangevinkt is alles. Een grafiek toont dan het totaal, en met machines aangevinkt een lijn per machine
+  (hooguit 8).
+- **Kaart:** zoom in op het deel dat de tv moet tonen; dat wordt onthouden. De gewone kaart van een locatie onthoudt
+  ook waar je ingezoomd had; **Indeling herstellen** zet alles terug.
+- **Meer pagina's:** met **+ Pagina**. De tv wisselt ze af.
+
+### Een tv koppelen met een code
 
 1. Open op de tv in de browser het adres van de monitor met `/tv` erachter, bijvoorbeeld
    `monitor.voorbeeld.be/tv`. De tv toont een code van 6 cijfers.
 2. Ga op je pc of telefoon naar **Instellingen → Schermen**, klik bij het juiste scherm op **Tv koppelen** en typ de code.
-3. De tv toont het scherm en onthoudt het, ook na uitzetten. Zet `/tv` eventueel als bladwijzer of startpagina.
+3. De tv toont het scherm en onthoudt het, ook na uitzetten. Zet `/tv` als bladwijzer of startpagina.
 
 Een code werkt één keer, tien minuten lang, en alleen een beheerder kan hem koppelen. Het aantal tv's is niet
 begrensd; er kunnen wel maar 200 codes tegelijk wachten. Met **Nieuwe link** ontkoppel je alle tv's van een scherm:
 ze tonen dan weer een code. Moet één tv een ander scherm tonen, open daar dan `/tv?nieuw`.
 
-De monitor bewaart de link versleuteld, zodat een beheerder hem opnieuw kan kopiëren. Een link die vóór deze
-mogelijkheid gemaakt is, blijft werken maar is niet te kopiëren; maak daarvoor één keer een nieuwe.
+### De link gebruiken
 
-Met **Indeling → Zelf indelen** bepaal je het scherm helemaal zelf. Kies eerst **Voor welk scherm** (Full HD, 4K,
-monitor, breedbeeld of staand): de tv toont precies het voorbeeld, ook als zijn browser een andere maat meldt. Je begint met wat er automatisch stond en werkt
-op het voorbeeld:
+Op een pc of monitor kan het ook zonder code: **Link kopiëren**, openen in de browser en op F11 drukken. Wie de link
+heeft, kan de gegevens van de gekozen locaties zien. Behandel hem daarom als een wachtwoord. De monitor bewaart hem
+versleuteld, zodat een beheerder hem opnieuw kan kopiëren. Een link van vóór die mogelijkheid blijft werken maar is
+niet te kopiëren; maak daarvoor één keer een nieuwe.
 
-- **Verplaatsen en vergroten:** sleep een blok waar je wilt en trek aan een rand of hoek, zoals een venster. Blokken
-  mogen over elkaar; wat je het laatst aanklikt ligt bovenop. Het kruisje haalt een blok weg. De inhoud wordt
-  vanzelf zo groot als het kader.
-- **Toevoegen:** kies bij **Blok toevoegen** wat erbij moet, ook een klok of een eigen tekst.
-- **Instellen:** klik op een blok en kies de locatie, bij grafieken wat en hoe ver terug, en eventueel een vaste
-  tekstgrootte in plaats van **Past in het kader**.
-- **Welke machines:** bij een lijst met VM's en containers, de kaart en de grafieken vink je machines of tags aan.
-  Niets aangevinkt is alles; een grafiek toont dan het totaal, en met machines aangevinkt een lijn per machine
-  (hooguit 8).
-- **Kaart:** zoom in op het deel dat de tv moet tonen; dat wordt onthouden.
-- **Meer pagina's:** met **+ Pagina**. De tv wisselt ze af.
+### Welke browser op de tv
 
-Vallen de randen van het beeld buiten de tv, zet dan bij de tv het beeldformaat op **Just Scan** of **Origineel**.
-Kan dat niet, kies dan bij het scherm **Rand vrijhouden**.
+| Toestel | Wat je gebruikt |
+|---|---|
+| Smart-tv van Samsung of LG | De ingebouwde internetbrowser. |
+| Android TV, Google TV, Chromecast met afstandsbediening | **TV Bro** uit de Play Store. |
+| Chromecast zonder afstandsbediening | Op een pc de link in Chrome openen en het tabblad **casten**. De pc blijft aan. |
 
-Met **Paginanummer tonen** uit verdwijnt de "2 van 3" van het scherm.
-
-De gewone kaart van een locatie onthoudt ook waar je ingezoomd had. **Indeling herstellen** zet alles terug.
+- Zet de browser op **desktopmodus** of automatisch. In tabletmodus is alles te groot en lijkt de tv te klein.
+- Zet bij de tv het beeldformaat op **Just Scan** of **Origineel** als de randen wegvallen.
+- Zet de schermbeveiliging en de slaapstand uit, anders verdwijnt het scherm na een tijdje.
+- Voor een scherm dat altijd aan moet staan kan **Fully Kiosk Browser** vanzelf starten en het scherm aan houden
+  (betalend zonder watermerk). Niet met de monitor getest.
+- Na een update van de monitor herlaad je de pagina op de tv één keer.
 
 ## 13. Andere locaties met een agent
 
@@ -573,4 +601,6 @@ Kijk eerst in het logboek: `docker compose logs monitor`.
 | De locatie is leeg of toont weinig | Staat **PVEAuditor** op `/`, en is *Privilege Separation* uit? |
 | Na inloggen "geen toegang" | Zit de gebruiker in `monitor-admin` of `monitor-viewer`? |
 | Geen knop **Assistent** of **Voorstellen** | Kijk op **Instellingen → Overzicht** wat uit staat, en of je beheerder bent. Na het instellen van een model: herlaad de pagina |
+| Op de tv is alles te groot of valt het buiten beeld | Zet de browser op desktopmodus, zie [12](#welke-browser-op-de-tv) |
+| De tv toont weer een code | Er is een nieuwe link gemaakt of het scherm is verwijderd. Koppel opnieuw |
 | Er komt geen mail | **Instellingen → E-mail en webhook** toont de laatste fout |

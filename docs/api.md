@@ -88,6 +88,7 @@ Deze zijn er voor de webpagina, de agents en de tv-schermen. Ze kunnen bij een n
 | `/api/assistant`, `/api/proposals…` | Assistent en voorstellen | Ingelogde beheerder |
 | `/api/agent/report`, `/flows`, `/history/…`, `/lines/…` | Agents melden zich | Token van de agent |
 | `/api/screen…` | Tv-weergave, alleen kijken | Token uit de schermlink |
+| `/api/pair` | Een tv die op een code wacht | Geen; een beheerder typt de code |
 
 Een programma kan met de leessleutel dus lezen en voorstellen, maar geen voorstel goedkeuren. Goedkeuren kan
 alleen een mens, met de knop in de webpagina.

@@ -40,7 +40,8 @@ passen of (alleen eigen containers) te verwijderen. Die functie staat standaard 
 - **Hardware**: schijven met hun SMART-gegevens, ZFS-pools, back-upjobs en mislukte taken.
 - **E-mailmeldingen** met regels die je zelf maakt of uit een sjabloon kiest.
 - **Koppelen met n8n**: een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)).
-- **Schermen** voor een tv of tweede monitor, elk met een eigen link en eigen onderdelen.
+- **Schermen** voor een tv of tweede monitor: zelf in te delen, per machine te kiezen en op de tv te koppelen met
+  een code.
 - **Inloggen** via Authentik (of een andere OpenID Connect-provider), met een beheerder en een kijker.
 
 ## Hoe het in elkaar zit
@@ -103,8 +104,10 @@ Een schijf wordt strenger beoordeeld dan haar eigen SMART-oordeel: onleesbare bl
 
 ### Schermen
 
-Elk scherm krijgt een eigen link en toont alleen wat je ervoor koos, zonder inloggen, menu of knoppen. Een
-nieuwe link maakt de oude ongeldig.
+Elk scherm toont alleen wat je ervoor koos, zonder inloggen, menu of knoppen. Laat de monitor de onderdelen
+schikken, of plaats elk blok zelf: verslepen en vergroten zoals een venster, voor het formaat van jouw tv. Een tv
+koppel je door `/tv` te openen en de code over te typen; op een pc werkt ook de link. Een nieuwe link maakt de oude
+ongeldig. Uitleg in [docs/installatie.md](docs/installatie.md#12-schermen-voor-een-tv).
 
 ![Een tv-scherm met de locaties en hun servers](docs/screenshots/tv-screen.png)
 
