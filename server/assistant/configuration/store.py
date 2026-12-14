@@ -4,11 +4,12 @@ from urllib.parse import urlparse
 
 from assistant.configuration.model import AiInput, AiView
 from shared.database import Database
-from shared.secret_cipher import SecretCipher
+from shared.secret_cipher import SecretCipher, UnreadableSecretError
 from shared.settings import AssistantSettings
 
 SCHEMA = "CREATE TABLE IF NOT EXISTS ai_model (id INTEGER PRIMARY KEY CHECK (id = 1), config TEXT NOT NULL)"
 KEY_AGAIN = "Vul de sleutel in: de bewaarde gaat niet naar een ander adres"
+KEY_UNREADABLE = "De bewaarde sleutel is niet meer te lezen. Vul hem opnieuw in"
 
 
 class AiRejected(Exception):
@@ -39,13 +40,16 @@ class AiStore:
             return None
         try:
             return AssistantSettings(stored["url"], stored["model"], self._decrypted(stored["encrypted_key"]))
-        except ValueError:
+        except UnreadableSecretError:
             logging.getLogger(__name__).warning("The stored AI key was encrypted with another key file")
             return None
 
     def resolve(self, wanted: AiInput) -> AssistantSettings:
         """What `wanted` would use, with the stored key when none was typed."""
-        key = wanted.key or self._decrypted(self._kept_key(wanted))
+        try:
+            key = wanted.key or self._decrypted(self._kept_key(wanted))
+        except UnreadableSecretError as error:
+            raise AiRejected(KEY_UNREADABLE) from error
         return AssistantSettings(wanted.url, wanted.model, key)
 
     def save(self, wanted: AiInput) -> None:

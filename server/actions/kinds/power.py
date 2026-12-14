@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.several_machines import SeveralMachinesAction
-from actions.cluster.machines import Machine, find_again, find_machine, tags_of
+from actions.cluster.machines import Machine, find_again, find_machines, tags_of
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
@@ -53,7 +53,7 @@ def _check_state(command: Command, resource: dict) -> None:
 
 async def plan_power(wish: PowerWish, writer: ProxmoxWriter) -> dict:
     resources = await writer.resources()
-    found = [await find_machine(writer, resources, wanted, NEEDED) for wanted in dict.fromkeys(wish.machines)]
+    found = await find_machines(writer, resources, wish.machines, NEEDED)
     for _, resource in found:
         _check_state(wish.command, resource)
     dangerous = [machine for machine, resource in found if _must_be_typed(wish.command, resource, writer.always_on_tag)]

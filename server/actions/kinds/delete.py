@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.several_machines import SeveralMachinesAction
-from actions.cluster.machines import Machine, find_again, find_machine
+from actions.cluster.machines import Machine, find_again, find_machines
 from actions.cluster.made_machines import MadeMachines, mac_in
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.proposal.answers import Answers
@@ -47,7 +47,7 @@ class DeleteAction(SeveralMachinesAction):
 
 async def plan_delete(wish: DeleteWish, writer: ProxmoxWriter, made: MadeMachines) -> dict:
     resources = await writer.resources()
-    found = [await find_machine(writer, resources, wanted, NEEDED) for wanted in dict.fromkeys(wish.machines)]
+    found = await find_machines(writer, resources, wish.machines, NEEDED)
     for machine, resource in found:
         await _check_may_go(writer, made, machine, resource)
     machines = [machine for machine, _ in found]

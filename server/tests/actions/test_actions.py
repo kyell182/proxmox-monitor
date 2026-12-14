@@ -3,6 +3,8 @@ import json
 import time
 
 import httpx
+from dataclasses import replace
+
 import pytest
 from fastapi.responses import RedirectResponse
 from fastapi.testclient import TestClient
@@ -90,7 +92,7 @@ def test_refuses_what_is_outside_the_borders(tmp_path, values):
 
 def test_a_new_container_is_made_as_shown_and_unprivileged(tmp_path):
     async def run():
-        service = service_with(proxmox, tmp_path)
+        service = service_with(proxmox, tmp_path, settings=replace(PROXMOX, vlans=frozenset({20})))
         proposal_id = await proposed(service, geheugen_mb=2048, vlan=20)
         with pytest.raises(Refusal, match="wachtwoord"):
             service.approve(proposal_id, "beheer", Answers(password="kort"))

@@ -25,7 +25,7 @@ class ThresholdAction(PlainAction):
     old: Thresholds
     new: Thresholds
 
-    async def target(self, writer: ProxmoxWriter, name: str) -> None:
+    async def target(self, writer: ProxmoxWriter, position: int) -> None:
         return None
 
     async def run(self, backend: Backend, vmid: None, name: str, answers: Answers) -> Outcome:

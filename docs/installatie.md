@@ -260,6 +260,8 @@ Zet ze in Proxmox bij een VM of container. De monitor leest ze alleen.
 | `ai-scripts` | Staat open voor scripts, zie [18](#18-scripts-in-containers) |
 | een eigen tag, zoals `klas-3a` | Filteren op de kaart en in meldregels |
 
+Bij tags maken hoofdletters niet uit: `AI-Protected` werkt als `ai-protected`. De monitor toont ze in kleine letters.
+
 ## 10. Meldingen per e-mail
 
 ```mermaid

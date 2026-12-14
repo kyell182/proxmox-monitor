@@ -152,3 +152,15 @@ def test_an_agent_only_changes_something_with_a_token_for_it():
     assert load_agent_settings(env).actions is None
     with_token = load_agent_settings({**env, "ACTIONS_TOKEN_ID": "ai@pve!a", "ACTIONS_TOKEN_SECRET": "s"})
     assert with_token.actions.pool == "ai" and not with_token.actions.scripts
+
+
+def test_an_ai_reads_no_proposal_of_another_location(tmp_path):
+    async def run():
+        async with Location(tmp_path) as school:
+            proposed = (await school.ai.propose_power(machines=["web"], actie="afsluiten"))["voorstel"]
+            elsewhere = RemoteAiActions(school.remote, site(id="thuis", name="Thuis"), "test")
+            with pytest.raises(Refusal, match="bestaat niet"):
+                await elsewhere.state(proposed["id"])
+            return await school.ai.state(proposed["id"])
+
+    assert asyncio.run(run())["location"] == "School"

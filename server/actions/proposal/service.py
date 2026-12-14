@@ -4,6 +4,7 @@ import asyncio
 import re
 import secrets
 import time
+from contextlib import nullcontext
 from typing import Callable
 
 from actions.cluster.location import ActionSite
@@ -20,6 +21,9 @@ from actions.rules.planning import Refusal
 
 VALID_SECONDS = 600
 MAX_WAITING = 20
+INTERRUPTED = "De monitor is herstart terwijl dit liep. Kijk in Proxmox wat er al gebeurd is."
+# Proxmox only hands out the next free number once the machine before it exists.
+MAKES_MACHINES = ("clone", "container")
 
 
 def _check_password(password: str) -> None:
@@ -49,6 +53,16 @@ class ActionService:
         self.made = MadeMachines(store.database)
         self._now = now
         self._running: set[asyncio.Task] = set()
+        self._new_numbers = asyncio.Lock()
+        self._close_interrupted()
+
+    def _close_interrupted(self) -> None:
+        """A proposal that was being carried out when the monitor stopped, is never finished any more."""
+        for proposal in self._store.running():
+            unfinished = proposal.names[len(proposal.results):][:1]
+            proposal.results += [Result(name=name, ok=False, message=INTERRUPTED) for name in unfinished]
+            proposal.state = "failed"
+            self._store.save(proposal)
 
     def add(self, planned: dict, asked_by: str, location: str = "") -> Proposal:
         """Keeps what was planned until a person decides. Changes nothing in Proxmox."""
@@ -121,18 +135,19 @@ class ActionService:
 
     async def _make(self, proposal: Proposal, answers: Answers) -> None:
         # One after the other: Proxmox hands out the next free number only when the last one exists.
-        for name in proposal.names:
-            proposal.results.append(await self._make_one(proposal, name, answers))
+        for position, name in enumerate(proposal.names):
+            async with self._new_numbers if proposal.action.kind in MAKES_MACHINES else nullcontext():
+                proposal.results.append(await self._make_one(proposal, position, answers))
             self._store.save(proposal)
             if not proposal.results[-1].ok:
                 break
         proposal.state = "done" if all(result.ok for result in proposal.results) else "failed"
         self._store.save(proposal)
 
-    async def _make_one(self, proposal: Proposal, name: str, answers: Answers) -> Result:
-        vmid = None
+    async def _make_one(self, proposal: Proposal, position: int, answers: Answers) -> Result:
+        name, vmid = proposal.names[position], None
         try:
-            vmid = await proposal.action.target(self.writer, name)
+            vmid = await proposal.action.target(self.writer, position)
             outcome = await proposal.action.run(Backend(self.writer, self.access, self.made, self.reach), vmid, name, answers)
         except Exception as error:  # Whatever goes wrong must end up on the screen, not vanish with the task.
             return Result(name=name, vmid=vmid, ok=False, message=str(error), output=getattr(error, "output", ""))

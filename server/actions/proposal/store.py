@@ -40,6 +40,11 @@ class ProposalStore:
             row = connection.execute(f"SELECT state, content FROM {self._table} WHERE id = ?", (proposal_id,)).fetchone()
         return _read(row) if row else None
 
+    def running(self) -> list[Proposal]:
+        with self.database.connect() as connection:
+            rows = connection.execute(f"SELECT state, content FROM {self._table} WHERE state = 'running'").fetchall()
+        return [_read(row) for row in rows]
+
     def recent(self) -> list[Proposal]:
         with self.database.connect() as connection:
             rows = connection.execute(

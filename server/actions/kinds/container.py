@@ -58,7 +58,7 @@ class ContainerAction(ApiModel):
         memory = count * self.memory_mb if self.start else 0
         return Demand(self.node, memory, self.storage, count * self.disk_gb)
 
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
+    async def target(self, writer: ProxmoxWriter, position: int) -> int:
         return await writer.next_id()
 
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
@@ -171,8 +171,8 @@ async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
     script = _checked_script(wish, writer)
     check_size(writer.limits, wish.memory_mb, wish.cores, wish.disk_gb)
     # A new machine gets no other VLAN than an existing one could be moved to.
-    if wish.vlan and writer.vlans and wish.vlan not in writer.vlans:
-        raise Refusal(f"VLAN {wish.vlan} is niet toegelaten.")
+    if wish.vlan and wish.vlan not in writer.vlans:
+        raise Refusal(f"VLAN {wish.vlan} is niet toegelaten. Een beheerder kiest de VLAN's onder Instellingen → AI.")
     resources = await writer.resources()
     volume, node = _find(await writer.os_templates(resources), wish.os_template)
     action = ContainerAction(node=node, os_template=volume, storage=writer.storage, bridge=writer.bridge, memory_mb=wish.memory_mb,

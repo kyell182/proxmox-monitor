@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.plain import PlainAction
+from actions.cluster.machines import tags_of
 from actions.cluster.made_machines import mac_in
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.proposal.answers import Answers
@@ -24,6 +25,7 @@ class Template(ApiModel):
     node: str
     guest_kind: Literal["qemu", "lxc"]
     memory_mb: int
+    cores: int = 0
 
 
 class CloneWish(ApiModel):
@@ -47,7 +49,7 @@ class CloneAction(PlainAction):
         memory = self.memory_mb or self.template.memory_mb
         return Demand(self.template.node, count * memory if self.start else 0)
 
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
+    async def target(self, writer: ProxmoxWriter, position: int) -> int:
         return await writer.next_id()
 
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
@@ -69,10 +71,11 @@ def templates_in(resources: list[dict], pool: str) -> list[Template]:
     """Only templates with the tag, inside the pool of the AI."""
     return [
         Template(vmid=item["vmid"], name=item.get("name", str(item["vmid"])), node=item["node"], guest_kind=item["type"],
-                 memory_mb=item.get("maxmem", 0) // BYTES_PER_MB)
+                 memory_mb=item.get("maxmem", 0) // BYTES_PER_MB,
+                 cores=int(item.get("maxcpu", 0)))
         for item in resources
         if item.get("type") in ("qemu", "lxc") and item.get("template") and item.get("pool") == pool
-        and TEMPLATE_TAG in item.get("tags", "").split(";")
+        and TEMPLATE_TAG in tags_of(item)
     ]
 
 
@@ -98,9 +101,9 @@ def _changes(action: CloneAction, names: list[str]) -> list[tuple[str, str]]:
 
 
 async def plan_clone(wish: CloneWish, writer: ProxmoxWriter) -> dict:
-    check_size(writer.limits, wish.memory_mb, wish.cores)
     resources = await writer.resources()
     template = _find(templates_in(resources, writer.pool), wish.template)
+    check_size(writer.limits, wish.memory_mb or template.memory_mb, wish.cores or template.cores)
     action = CloneAction(template=template, memory_mb=wish.memory_mb, cores=wish.cores, start=wish.start)
     names = numbered_names(wish.name, wish.count, resources)
     demand = action.demand(wish.count)

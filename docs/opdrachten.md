@@ -60,6 +60,9 @@ opnieuw vóór elke machine:
 - **Schijf** (nieuwe containers): de schijven samen moeten passen op de opslag, met 10% over.
 - Krijgen alle machines samen meer geheugen dan de server heeft, dan staat er een waarschuwing op de kaart.
 
+Een kopie waarbij de AI geen geheugen of processors noemt, telt met die van het sjabloon: ook dat moet binnen de
+grenzen blijven.
+
 Past het niet, dan komt er geen voorstel. Raakt de server tijdens het aanmaken vol, dan stopt de reeks. Dit werkt
 alleen als het token het geheugen van de server mag zien (de regel met `/nodes` in [1](#1-in-proxmox)). De
 processorbelasting wordt niet gecontroleerd.
@@ -87,11 +90,12 @@ Dit gaat over de Proxmox die de monitor zelf bereikt. Voor een locatie met een a
   zodat een andere machine die later hetzelfde nummer krijgt blijft staan.
 - Bij **hard uitzetten**, bij het uitzetten van een machine met de tag `always-on`, en bij het weghalen van die
   tag, typt de beheerder eerst de naam van de machine.
-- Een machine met de tag `ai-protected` blijft altijd buiten bereik.
+- Een machine met de tag `ai-protected` blijft altijd buiten bereik. Bij tags maken hoofdletters niet uit.
 - Een VLAN wijzigen kan alleen naar de [toegelaten VLAN's](#vlans-laten-wijzigen-mag-hoeft-niet), nooit bij de tag
   `ai-no-vlan`, en de beheerder typt eerst de naam van de machine.
 - Is er tussen voorstel en goedkeuring iets veranderd aan de machine, dan wordt er niets uitgevoerd.
-- De voorstellen blijven bewaard, met wie ze goedkeurde.
+- De voorstellen blijven bewaard, met wie ze goedkeurde. Wordt de monitor herstart terwijl er een wordt uitgevoerd,
+  dan staat dat daarna op mislukt: kijk in Proxmox wat er al gebeurd is.
 
 Een AI die zelf een token of wachtwoord van Proxmox heeft, of via SSH op een server werkt, gaat buiten de
 monitor om. Geef een AI dat niet.
@@ -158,7 +162,8 @@ Vraag bijvoorbeeld "mail me als gezinsbord uitvalt" of "meld opslag pas vanaf 95
 meldregel of nieuwe grenzen voor; er verandert pas iets na goedkeuring. Een regel met dezelfde
 naam als een bestaande wijzigt die.
 
-De AI ziet en kiest **geen e-mailadressen**. Een gewijzigde regel houdt zijn ontvangers. Een nieuwe regel gaat
+De AI ziet en kiest **geen e-mailadressen**. Een gewijzigde regel houdt zijn ontvangers en zijn pushmeldingen; push
+aanzetten doe je zelf. Een nieuwe regel gaat
 naar iedereen die al bij een andere regel staat; de kaart toont hoeveel adressen dat zijn. Staat er nog nergens
 een adres, dan vul je het zelf in onder **Instellingen**. Verwijderen kan een AI niet.
 
@@ -237,8 +242,8 @@ Dat werkt meteen. Wil je de lijst vastzetten, zet haar dan in `server/.env`; de 
 ACTIONS_VLANS=0,10
 ```
 
-Leeg betekent dat geen enkel VLAN gewijzigd kan worden. Ook nieuwe containers krijgen dan geen ander VLAN dan uit
-deze lijst. Geef een machine de tag `ai-no-vlan` om haar netwerk met rust te laten; de AI kan die tag zelf niet
+Een nieuwe container kan alleen in een VLAN uit deze lijst, of in geen VLAN. Is de lijst leeg, dan kan de AI geen
+enkel VLAN wijzigen en komt een nieuwe container in geen VLAN. Geef een machine de tag `ai-no-vlan` om haar netwerk met rust te laten; de AI kan die tag zelf niet
 zetten of weghalen.
 
 - Bij het goedkeuren typ je de naam van de machine, want ze kan hierdoor onbereikbaar worden. Denk ook aan de
@@ -248,6 +253,8 @@ zetten of weghalen.
 - Een vast IP-adres in de machine verandert niet mee.
 - Een netwerkkaart met een trunk wordt niet aangeraakt.
 - De kaart toont het nieuwe VLAN binnen een minuut.
+- Bij een nieuwe container in een VLAN komt het adres via DHCP. Deelt niemand in dat VLAN adressen uit, dan lukt het
+  inrichten (gebruiker of script) niet. Het voorstel waarschuwt daarvoor, en ook als de brug niet op **VLAN aware** staat.
 
 De rol moet `VM.Config.Network` hebben (zie hierboven) en het token `PVESDNUser` op `/sdn/zones/localnetwork`,
 zoals in de eerste opdrachten.
@@ -294,7 +301,8 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
    knop **Voorstellen**.
 3. Kies bij nieuwe containers een wachtwoord van minstens 8 tekens, en als je wilt een gebruikersnaam.
 4. Klik op **Goedkeuren en uitvoeren** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
-   waarschuwingen van Proxmox. Na een fout stopt de reeks.
+   waarschuwingen van Proxmox. Na een fout stopt de reeks; de kaart noemt welke machines niet meer zijn uitgevoerd.
+   Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt.
 
 ## Nog niet mogelijk
 

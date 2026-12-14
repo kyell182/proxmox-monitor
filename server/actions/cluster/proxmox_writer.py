@@ -23,7 +23,7 @@ FOREIGN_ARCHITECTURE = "_arm64"
 class ProxmoxWriter:
     def __init__(self, settings: ActionSettings, transport: httpx.AsyncBaseTransport | None = None) -> None:
         self.pool, self.storage, self.bridge = settings.pool, settings.storage, settings.bridge
-        self.always_on_tag = settings.always_on_tag
+        self.always_on_tag = settings.always_on_tag.lower()
         self.allows_scripts = settings.scripts
         self.backup_storage = settings.backup_storage
         self.vlans = settings.vlans

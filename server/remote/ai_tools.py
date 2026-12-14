@@ -45,7 +45,10 @@ class RemoteAiActions:
 
     async def state(self, voorstel_id: str) -> dict:
         hidden = {"results": {"__all__": {"output"}}}
-        return self._proposals.get(voorstel_id).model_dump(by_alias=True, exclude=hidden)
+        proposal = self._proposals.get(voorstel_id)
+        if proposal.location != self._site.name:
+            raise Refusal("Dit voorstel bestaat niet.")
+        return proposal.model_dump(by_alias=True, exclude=hidden)
 
     def overview(self) -> str:
         own = [proposal for proposal in self._proposals.recent() if proposal.location == self._site.name]

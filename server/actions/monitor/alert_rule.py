@@ -41,7 +41,7 @@ class RuleAction(PlainAction):
     wanted: AlertRuleInput
     mail: bool
 
-    async def target(self, writer: ProxmoxWriter, name: str) -> None:
+    async def target(self, writer: ProxmoxWriter, position: int) -> None:
         return None
 
     async def run(self, backend: Backend, vmid: None, name: str, answers: Answers) -> Outcome:
@@ -56,8 +56,10 @@ class RuleAction(PlainAction):
 
 
 def _fingerprint(rule: AlertRule) -> str:
-    """Tells whether the rule changed, without keeping its addresses in the proposal."""
-    return hashlib.sha256(rule.model_dump_json().encode()).hexdigest()
+    """Tells whether the rule changed. The AI gets to see this, so the addresses stay out: a hash of them
+    would let a guessed address be checked."""
+    content = rule.model_dump_json(exclude={"recipients"}) + str(len(rule.recipients))
+    return hashlib.sha256(content.encode()).hexdigest()
 
 
 def _recipients(rules: list[AlertRule], current: AlertRule | None) -> list[str]:
@@ -84,6 +86,7 @@ def _rows(wish: RuleWish, current: AlertRule | None, addresses: int) -> list[tup
         ("Na", f"{wish.delay_minutes} minuten"),
         ("Per mail", mail),
         ("Naar de webhook", "ja" if wish.webhook else "nee"),
+        ("Als pushmelding", "ja" if current and current.use_push else "nee"),
         ("Aan", "ja" if wish.enabled else "nee"),
     ]
 
@@ -94,6 +97,8 @@ async def plan_rule_change(wish: RuleWish, monitor: MonitorSettings) -> dict:
     wanted = AlertRuleInput(
         name=wish.name, reasons=wish.reasons, site_ids=_site_ids(monitor, wish.locations), tags=wish.tags,
         delay_minutes=wish.delay_minutes, send_resolved=wish.send_resolved, use_webhook=wish.webhook, is_enabled=wish.enabled,
+        # An AI cannot ask for push messages; what the rule had stays.
+        use_push=bool(current and current.use_push),
     )
     action = RuleAction(before=_fingerprint(current) if current else None, rule_id=current.id if current else None,
                         wanted=wanted, mail=wish.mail)

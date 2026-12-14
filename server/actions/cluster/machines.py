@@ -5,7 +5,7 @@ from typing import Literal
 
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.rules.planning import Refusal
-from proxmox.translator import is_followed
+from proxmox.translator import is_followed, resource_tags
 from shared.api_model import ApiModel
 
 PROTECTED_TAG = "ai-protected"
@@ -28,7 +28,7 @@ class Machine(ApiModel):
 
 
 def tags_of(resource: dict) -> list[str]:
-    return resource.get("tags", "").split(";")
+    return list(resource_tags(resource))
 
 
 def guests_in(resources: list[dict]) -> list[dict]:
@@ -62,7 +62,9 @@ async def find_machine(writer: ProxmoxWriter, resources: list[dict], wanted: str
 
 async def find_machines(writer: ProxmoxWriter, resources: list[dict], wanted: list[str],
                         privileges: tuple[str, ...]) -> list[tuple[Machine, dict]]:
-    return [await find_machine(writer, resources, name, privileges) for name in dict.fromkeys(wanted)]
+    found = [await find_machine(writer, resources, name, privileges) for name in dict.fromkeys(wanted)]
+    # Asked for by name and by number, it is still one machine.
+    return list({machine.vmid: (machine, resource) for machine, resource in found}.values())
 
 
 def _takes_scripts(writer: ProxmoxWriter, resource: dict, privileges: set[str]) -> bool:

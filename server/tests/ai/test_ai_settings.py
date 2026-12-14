@@ -94,3 +94,16 @@ def test_says_what_is_on_and_how_to_turn_on_the_rest(tmp_path):
     assert features["Login"]["isOn"] is False and "OIDC_ISSUER" in features["Login"]["note"]
     assert features["AI-opdrachten"]["isOn"] is False
     assert "sk-geheim" not in json.dumps(features)
+
+
+def test_a_key_that_cannot_be_read_any_more_is_no_server_error(tmp_path):
+    client, _ = app_with(tmp_path)
+    with client:
+        client.put("/api/settings/ai", json=WANTED)
+    # A new key file, as after losing its volume.
+    (tmp_path / "key").unlink()
+    client, _ = app_with(tmp_path)
+    with client:
+        assert client.get("/api/assistant").status_code == 404
+        assert client.get("/api/settings/overview").status_code == 200
+        assert client.post("/api/settings/ai/test", json={**WANTED, "key": ""}).status_code == 422

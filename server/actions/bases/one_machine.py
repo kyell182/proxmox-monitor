@@ -8,5 +8,5 @@ class OneMachineAction(PlainAction):
 
     machine: Machine
 
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
+    async def target(self, writer: ProxmoxWriter, position: int) -> int:
         return self.machine.vmid

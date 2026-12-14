@@ -13,5 +13,6 @@ class SeveralMachinesAction(PlainAction):
     def entry(self, vmid: int):
         return next(entry for entry in self.machines if _machine_in(entry).vmid == vmid)
 
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return next(_machine_in(entry).vmid for entry in self.machines if _machine_in(entry).name == name)
+    async def target(self, writer: ProxmoxWriter, position: int) -> int:
+        """By place and not by name: two machines can be called the same."""
+        return _machine_in(self.machines[position]).vmid

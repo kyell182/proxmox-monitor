@@ -1,6 +1,8 @@
+from dataclasses import replace
+
 import httpx
 
-from tests.actions.test_actions import FakeProxmox, service_with
+from tests.actions.test_actions import PROXMOX, FakeProxmox, service_with
 from tests.actions.test_limits import containers
 
 
@@ -16,7 +18,7 @@ class Bridged(FakeProxmox):
 
 
 def warnings_for(tmp_path, vlan_aware: int, **values) -> str:
-    service = service_with(Bridged(vlan_aware), tmp_path)
+    service = service_with(Bridged(vlan_aware), tmp_path, settings=replace(PROXMOX, vlans=frozenset({10})))
     return " ".join(containers(service, 1, **values)["voorstel"]["warnings"])
 
 
