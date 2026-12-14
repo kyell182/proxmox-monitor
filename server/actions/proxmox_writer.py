@@ -6,6 +6,7 @@ import httpx
 
 from proxmox.client import build_ssl_context
 from proxmox.topology import static_ip
+from shared.action_limits import ActionLimits
 from shared.settings import ActionSettings
 
 TIMEOUT_SECONDS = 30.0
@@ -26,6 +27,7 @@ class ProxmoxWriter:
         self.allows_scripts = settings.scripts
         self.backup_storage = settings.backup_storage
         self.vlans = settings.vlans
+        self.limits = settings.limits or ActionLimits()
         self._template_storage = settings.template_storage
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",

@@ -14,8 +14,6 @@ from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
 
 NEEDED = ("VM.Config.Disk",)
-# One proposal cannot fill a whole storage.
-MAX_GROWTH_GB = 64
 VM_DISKS = ("scsi0", "virtio0", "sata0", "ide0")
 GB_PER_UNIT = {"M": 1 / 1024, "G": 1, "T": 1024}
 BYTES_PER_GB = 1024**3
@@ -87,8 +85,10 @@ async def plan_disk(wish: DiskWish, writer: ProxmoxWriter) -> dict:
     config = await writer.config(machine.node, machine.guest_kind, machine.vmid)
     disk = _main_disk(machine, config)
     old = size_of(config[disk])
-    if not old < wish.size_gb <= old + MAX_GROWTH_GB:
-        raise Refusal(f"De schijf van '{machine.name}' is {old:g} GB. Kies meer dan dat en hoogstens {old + MAX_GROWTH_GB:g} GB.")
+    # One proposal cannot fill a whole storage.
+    growth = writer.limits.disk_gb
+    if not old < wish.size_gb <= old + growth:
+        raise Refusal(f"De schijf van '{machine.name}' is {old:g} GB. Kies meer dan dat en hoogstens {old + growth:g} GB.")
     warnings = [FINAL, *([INSIDE_VM] if machine.guest_kind == "qemu" else []),
                 *_space_warnings(resources, machine.node, config[disk], wish.size_gb - old)]
     return {"action": DiskAction(machine=machine, disk=disk, old_gb=old, new_gb=wish.size_gb), "names": [machine.name],

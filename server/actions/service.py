@@ -52,6 +52,9 @@ class ActionService:
 
     def add(self, planned: dict, asked_by: str, location: str = "") -> Proposal:
         """Keeps what was planned until a person decides. Changes nothing in Proxmox."""
+        most = self.writer.limits.machines
+        if len(planned["names"]) > most:
+            raise Refusal(f"Hoogstens {most} machines per voorstel. Een beheerder stelt dit in onder Instellingen → AI.")
         if sum(proposal.state == "waiting" for proposal in self.recent()) >= MAX_WAITING:
             raise Refusal("Er wachten al te veel voorstellen. Keur ze eerst goed of af.")
         proposal = Proposal(id=secrets.token_urlsafe(9), asked_by=asked_by, location=location, created_at=int(self._now()),

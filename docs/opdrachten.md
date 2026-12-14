@@ -31,13 +31,38 @@ Voorbeelden:
 | Momentopname (snapshot) | welke machines en de naam; verwijderen niet |
 | Terugzetten naar een momentopname | de machine en een momentopname die er al is |
 | Nu een back-up maken | welke machines; de opslag komt uit de instellingen, oudere back-ups blijven staan |
-| Grotere schijf | de machine en de nieuwe grootte (alleen de systeemschijf, hoogstens 64 GB erbij) |
+| Grotere schijf | de machine en de nieuwe grootte (alleen de systeemschijf, hoogstens de [schijfgrens](#grenzen-en-controle-op-ruimte) erbij) |
 | [Script in een bestaande container](#een-script-in-een-bestaande-container) | het script, voor één container die jij hebt opengezet |
 | [Meldregel toevoegen of wijzigen](#meldregels-en-grenzen) | naam, soorten problemen, locaties, tags, wachttijd, mail en webhook |
 | Grenzen voor meldingen | vanaf welk percentage geheugen en opslag "vol" zijn |
 
-Grenzen: hoogstens 20 machines per keer, 128 tot 8192 MB geheugen, 4 processors en 64 GB schijf per machine.
 De opslag en de netwerkbrug komen uit de instellingen, niet van de AI.
+
+## Grenzen en controle op ruimte
+
+Hoeveel in één voorstel kan, stelt een beheerder in onder **Instellingen → AI**:
+
+| Grens | Standaard | Hoogst instelbaar |
+|---|---|---|
+| Machines per voorstel | 20 | 200 |
+| Geheugen per machine | 8 GB (minstens 128 MB) | 1024 GB |
+| Processors per machine | 4 | 128 |
+| Schijf per machine, ook hoeveel een schijf in één keer groeit | 64 GB | 4096 GB |
+
+Vastzetten kan in `server/.env` met `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES` en
+`ACTIONS_MAX_DISK_GB`; de app toont ze dan alleen nog. Een AI kan de grenzen niet veranderen.
+
+Los daarvan controleert de monitor bij nieuwe containers en kopieën of het past. Hij doet dat bij het voorstel en
+opnieuw vóór elke machine:
+
+- **Geheugen:** machines die starten moeten passen in het vrije geheugen van de server, met 10% over voor de
+  server zelf.
+- **Schijf** (nieuwe containers): de schijven samen moeten passen op de opslag, met 10% over.
+- Krijgen alle machines samen meer geheugen dan de server heeft, dan staat er een waarschuwing op de kaart.
+
+Past het niet, dan komt er geen voorstel. Raakt de server tijdens het aanmaken vol, dan stopt de reeks. Dit werkt
+alleen als het token het geheugen van de server mag zien (de regel met `/nodes` in [1](#1-in-proxmox)). De
+processorbelasting wordt niet gecontroleerd.
 
 Dit gaat over de Proxmox die de monitor zelf bereikt. Voor een locatie met een agent staat het in
 [agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel).

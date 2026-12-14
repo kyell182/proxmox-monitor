@@ -2,13 +2,12 @@
 
 from typing import get_args
 
-from actions import limits
 from attention.model import Reason
 
 TEXT, NUMBER, SWITCH = {"type": "string"}, {"type": "integer"}, {"type": "boolean"}
 MACHINES = {"type": "array", "items": TEXT, "description": "Namen of nummers"}
 SHARED = {
-    "aantal": {**NUMBER, "description": f"1 tot {limits.MAX_MACHINES}"},
+    "aantal": {**NUMBER, "description": "Hoeveel machines; de grens staat bij sjablonen"},
     "naam": {**TEXT, "description": "Kleine letters, cijfers en streepjes; de machines heten naam-01, naam-02, ..."},
     "geheugen_mb": NUMBER,
     "processors": NUMBER,

@@ -599,6 +599,7 @@ docker compose up -d
 | `ACTIONS_PROXMOX_URL`, `ACTIONS_CA_FILE` | Alleen als ze afwijken van de `PROXMOX_`-waarden | |
 | `ACTIONS_POOL`, `ACTIONS_STORAGE`, `ACTIONS_TEMPLATE_STORAGE`, `ACTIONS_BRIDGE` | Waar nieuwe machines komen | `ai`, `local-lvm`, `local`, `vmbr0` |
 | `ACTIONS_BACKUP_STORAGE` | Opslag voor voorgestelde back-ups | geen back-ups |
+| `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`, `ACTIONS_MAX_DISK_GB` | [Grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) per voorstel en machine; gaan voor op de browser | 20, 8, 4, 64 |
 | `ACTIONS_VLANS` | VLAN's die een AI mag kiezen, `0` voor geen VLAN; gaat voor op de browser | leeg |
 | `ACTIONS_SCRIPTS` | `on` laat scripts voorstellen | uit |
 | `ACTIONS_SITE_ID` | Alleen als meer locaties dezelfde servernamen hebben | |

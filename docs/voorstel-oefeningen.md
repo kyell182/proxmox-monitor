@@ -62,7 +62,8 @@ Ook na toestemming is de ruimte beperkt:
 
 - Een **apart token** dat alleen mag werken in een eigen pool. Het token waarmee de monitor uitleest,
   blijft alleen-lezen.
-- Alleen sjablonen met de tag `ai-template` kunnen gekloond worden, hoogstens 20 machines per keer.
+- Alleen sjablonen met de tag `ai-template` kunnen gekloond worden, standaard hoogstens 20 machines per keer
+  ([grenzen](opdrachten.md#grenzen-en-controle-op-ruimte)).
 - De oefenmachines staan bij voorkeur op een eigen VLAN, los van de rest van het netwerk.
 
 ## Bouwen in twee stappen

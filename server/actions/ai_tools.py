@@ -43,10 +43,16 @@ class AiActions:
         self._asked_by = asked_by
         self.monitor = AiMonitor(service, asked_by)
 
+    def _limits_told(self) -> dict:
+        allowed = self._service.writer.limits
+        return {"machinesPerVoorstel": allowed.machines, "geheugenMbPerMachine": allowed.memory_gb * 1024,
+                "processorsPerMachine": allowed.cores, "schijfGbPerMachine": allowed.disk_gb}
+
     async def templates(self) -> dict:
         writer = self._service.writer
         resources = await writer.resources()
         return {
+            "grenzen": self._limits_told(),
             "klaarSjablonen": [template.model_dump(by_alias=True) for template in templates_in(resources, writer.pool)],
             "besturingssystemen": sorted(volume.rsplit("/", 1)[-1] for volume in await writer.os_templates(resources)),
         }

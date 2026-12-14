@@ -7,11 +7,12 @@ from pydantic import Field
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
+from actions.capacity import Demand, capacity_warnings, require_room
 from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
 from actions.made_machines import mac_in
 from actions.outcome import Outcome
-from actions.planning import Refusal, memory_warnings, numbered_names
+from actions.planning import Refusal, check_size, numbered_names
 from actions.proxmox_writer import ProxmoxWriter
 from actions.script import clean_explanation, clean_script
 from shared.api_model import ApiModel
@@ -52,6 +53,10 @@ class ContainerAction(ApiModel):
     def allows_username(self) -> bool:
         return self.start
 
+    def demand(self, count: int) -> Demand:
+        memory = count * self.memory_mb if self.start else 0
+        return Demand(self.node, memory, self.storage, count * self.disk_gb)
+
     async def target(self, writer: ProxmoxWriter, name: str) -> int:
         return await writer.next_id()
 
@@ -59,6 +64,8 @@ class ContainerAction(ApiModel):
         writer = backend.writer
         if self.script and not writer.allows_scripts:
             raise Refusal("Scripts staan intussen uit.")
+        # Again for every machine: the server may have filled up since the proposal.
+        require_room(await writer.resources(), self.demand(1))
         # For a user or a script the machine also gets a key of the monitor.
         key = backend.access.new_key() if answers.username or self.script else None
         login = self._login(answers, key)
@@ -151,6 +158,7 @@ def _script_rows(script: str, explanation: str) -> list[tuple[str, str]]:
 
 async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
     script = _checked_script(wish, writer)
+    check_size(writer.limits, wish.memory_mb, wish.cores, wish.disk_gb)
     # A new machine gets no other VLAN than an existing one could be moved to.
     if wish.vlan and writer.vlans and wish.vlan not in writer.vlans:
         raise Refusal(f"VLAN {wish.vlan} is niet toegelaten.")
@@ -159,7 +167,9 @@ async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
     action = ContainerAction(node=node, os_template=volume, storage=writer.storage, bridge=writer.bridge, memory_mb=wish.memory_mb,
                              cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, start=wish.start, script=script)
     names = numbered_names(wish.name, wish.count, resources)
+    demand = action.demand(wish.count)
+    require_room(resources, demand)
     changes = _changes(action, names) + _script_rows(script, clean_explanation(wish.explanation))
     # Something that runs inside a machine is confirmed by typing its name.
     return {"action": action, "names": names, "changes": changes, "script": script, "confirm_name": names[0] if script else None,
-            "warnings": memory_warnings(resources, node, wish.count * wish.memory_mb)}
+            "warnings": capacity_warnings(resources, demand)}

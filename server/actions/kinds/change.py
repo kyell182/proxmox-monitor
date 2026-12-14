@@ -9,7 +9,7 @@ from actions.machines import Machine, find_again, find_machine, tags_of
 from actions.answers import Answers
 from actions.backend import Backend
 from actions.outcome import Outcome
-from actions.planning import BYTES_PER_MB, Refusal, memory_warnings
+from actions.planning import BYTES_PER_MB, Refusal, check_size, memory_warnings
 from actions.proxmox_writer import ProxmoxWriter
 from shared.api_model import ApiModel
 
@@ -90,6 +90,7 @@ def _warnings(action: ChangeAction, resources: list[dict], resource: dict) -> li
 
 async def plan_change(wish: ChangeWish, writer: ProxmoxWriter) -> dict:
     new = {key: value for key, value in (("memory", wish.memory_mb), ("cores", wish.cores)) if value}
+    check_size(writer.limits, wish.memory_mb, wish.cores)
     resources = await writer.resources()
     machine, resource = await find_machine(writer, resources, wish.machine, tuple(PRIVILEGES[key] for key in new))
     if FIXED_SIZE_TAG in tags_of(resource):

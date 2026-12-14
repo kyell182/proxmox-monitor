@@ -6,6 +6,8 @@ from fastapi import FastAPI
 from actions.guest.known_hosts import KnownHosts
 from actions.guest.script_key import ScriptKey
 from actions.key_routes import router as key_router
+from actions.limit_setting.routes import router as limit_router
+from actions.limit_setting.setting import LimitSetting
 from actions.location import ActionSite
 from actions.monitor.settings import MonitorSettings
 from actions.program_routes import router as program_router
@@ -37,6 +39,7 @@ def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> Act
     """Only with a token for it and with login: without login anyone, an AI too, could approve."""
     # Always there, so the settings page can tell that the actions are off.
     app.include_router(vlan_router)
+    app.include_router(limit_router)
     if settings.actions is None:
         return None
     if settings.oidc is None:
@@ -46,6 +49,7 @@ def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> Act
     store = ProposalStore(database)
     writer = ProxmoxWriter(settings.actions)
     app.state.vlan_setting = VlanSetting(database, writer)
+    app.state.limit_setting = LimitSetting(database, writer, settings.actions.limits is not None)
     site = ActionSite(snapshot, writer, settings.actions.site_id)
     app.state.actions = ActionService(writer, store, site=site, announce=getattr(app.state, "proposal_notice", None),
                                       reach=_reach(app, settings, database, snapshot))

@@ -1,10 +1,22 @@
 """What every kind of proposal shares. Pure: no network, no database."""
 
+from shared.action_limits import ActionLimits
+
 BYTES_PER_MB = 1024 * 1024
 
 
 class Refusal(Exception):
     """Why something cannot be proposed or done, in words for the user."""
+
+
+def check_size(allowed: ActionLimits, memory_mb: int | None = None, cores: int | None = None, disk_gb: int | None = None) -> None:
+    """One machine within what the administrator set."""
+    wanted = [("geheugen", memory_mb, allowed.memory_gb * 1024, "MB"), ("processors", cores, allowed.cores, "processors"),
+              ("schijf", disk_gb, allowed.disk_gb, "GB")]
+    for what, value, highest, unit in wanted:
+        if value and value > highest:
+            raise Refusal(f"Te veel {what} per machine: hoogstens {highest} {unit}. Een beheerder stelt dit in onder "
+                          "Instellingen → AI.")
 
 
 def numbered_names(name: str, count: int, resources: list[dict]) -> list[str]:

@@ -127,6 +127,8 @@ kan je op die locatie iets laten klaarzetten.
   komt daar niet buiten. Wie de monitor beheerst, kan **binnen** de pool wel doen wat hierboven staat; zet er
   dus niet meer in dan nodig.
 - Er wordt uitgevoerd wat de agent zelf gepland had, één keer, binnen 10 minuten.
+- Geheugen en processors gaan hier standaard tot 8 GB en 4. Hoger kan met `ACTIONS_MAX_MEMORY_GB` en
+  `ACTIONS_MAX_CORES` in `agent.env`; de grenzen die in de monitor zelf zijn ingesteld, gelden niet op de locatie.
 - Weer uitzetten: haal `ACTIONS_TOKEN_ID` uit `agent.env` en start de agent opnieuw, of verwijder het token in
   Proxmox.
 

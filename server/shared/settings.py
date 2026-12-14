@@ -1,7 +1,9 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from ipaddress import ip_address
 from pathlib import Path
 from typing import Mapping
+
+from shared.action_limits import HIGHEST, ActionLimits
 from urllib.parse import urlparse
 
 SOURCE_DEMO = "demo"
@@ -76,6 +78,8 @@ class ActionSettings:
     backup_storage: str = ""
     # The VLANs that may be chosen for a machine, 0 for none. Empty means none can be changed.
     vlans: frozenset[int] = frozenset()
+    # How much one proposal may ask for. None when .env says nothing: the settings page does then.
+    limits: ActionLimits | None = None
 
 
 @dataclass(frozen=True)
@@ -200,6 +204,21 @@ def _load_vlans(env: Mapping[str, str]) -> frozenset[int]:
     return frozenset(int(word) for word in words)
 
 
+def _load_limits(env: Mapping[str, str]) -> ActionLimits | None:
+    """ACTIONS_MAX_MACHINES and the others; what is left out keeps its default."""
+    given = {}
+    for field in fields(ActionLimits):
+        key = f"ACTIONS_MAX_{field.name.upper()}"
+        word = env.get(key, "").strip()
+        if not word:
+            continue
+        highest = getattr(HIGHEST, field.name)
+        if not (word.isdigit() and 1 <= int(word) <= highest):
+            raise ValueError(f"{key} must be a number from 1 to {highest}")
+        given[field.name] = int(word)
+    return ActionLimits(**given) if given else None
+
+
 def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
     token_id = env.get("ACTIONS_TOKEN_ID", "").strip()
     if not token_id:
@@ -221,6 +240,7 @@ def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         site_id=env.get("ACTIONS_SITE_ID", "").strip() or None,
         backup_storage=env.get("ACTIONS_BACKUP_STORAGE", "").strip(),
         vlans=_load_vlans(env),
+        limits=_load_limits(env),
     )
 
 
