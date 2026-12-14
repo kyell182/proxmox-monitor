@@ -384,7 +384,7 @@ niet te kopiëren; maak daarvoor één keer een nieuwe.
 - Zet de schermbeveiliging en de slaapstand uit, anders verdwijnt het scherm na een tijdje.
 - Voor een scherm dat altijd aan moet staan kan **Fully Kiosk Browser** vanzelf starten en het scherm aan houden
   (betalend zonder watermerk). Niet met de monitor getest.
-- Na een update van de monitor herlaad je de pagina op de tv één keer.
+- Na een update van de monitor herlaadt een scherm zichzelf, binnen een minuut nadat de monitor weer draait.
 
 ## 13. Andere locaties met een agent
 

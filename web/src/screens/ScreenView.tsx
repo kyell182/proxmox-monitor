@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { HistoryProvider } from '../history/HistoryContext'
 import { INVALID_LINK, screenHistory, screenLines } from './screenApi'
 import { ScreenStage } from './ScreenStage'
+import { useReloadOnNewVersion } from './update/useReloadOnNewVersion'
 import { useScreenData } from './useScreenData'
 
 /** A monitor or tv: only looking, no buttons, and no login but the key in its link. */
@@ -10,6 +11,7 @@ export function ScreenView({ token, onRevoked }: { token: string; onRevoked?: ()
   const loadHistory = useMemo(() => screenHistory(token), [token])
   const loadLines = useMemo(() => screenLines(token), [token])
   const name = data?.screen.name
+  useReloadOnNewVersion()
   useEffect(() => {
     document.title = name ? `${name} · Proxmox Monitor` : 'Proxmox Monitor'
   }, [name])
