@@ -52,7 +52,7 @@ lopen met een eigen token per locatie (zie `docs/agent.md`).
 
 ## Traefik op een andere machine
 
-De labels hierboven werken alleen als Traefik op dezelfde Docker-host draait. Staat hij op een andere machine,
+De labels uit `docker-compose.traefik.yml` werken alleen als Traefik op dezelfde Docker-host draait. Staat hij op een andere machine,
 dan krijgt hij een los routebestand en houdt de monitor zijn eigen Traefik uit
 [installatie.md](installatie.md). Voorbeeld: Traefik op `192.168.0.10`, de monitor op `192.168.0.20`.
 
@@ -118,6 +118,8 @@ De container moet uitgaand kunnen bereiken:
 - **De mailserver** voor de meldingen (meestal poort 587 of 465), als je e-mail wil gebruiken. Je vult hem in op de
   pagina Instellingen.
 - **De AI-server**, alleen als de [assistent](assistent.md) aan staat.
+- **n8n**, alleen als de [webhook](n8n.md) gebruikt wordt.
+- **De pushdiensten van de browsers** (Google, Apple, Mozilla) via https, alleen als pushmeldingen aan staan.
 
 Er komt niets binnen behalve via Traefik.
 
@@ -152,6 +154,8 @@ verschijnt er geen melding als ze uit staan, tenzij een meldregel elke VM volgt 
   - `/api/agent/*`: een token per locatie, dat alleen voor die ene locatie kan melden. Je trekt het in door zijn
     regel te verwijderen.
   - `/api/screen`: het token in de link van een tv-scherm, alleen kijken.
+  - `/api/pair`: een tv die op een code wacht; er gebeurt pas iets als een beheerder de code koppelt.
+  - `/api/propose/…`: de `READ_KEY`; alleen voorstellen, niets goedkeuren.
   - `/mcp`, `/api/sites` en de grafieken eronder: de `READ_KEY`, alleen als die ingesteld is (zie [mcp.md](mcp.md)).
 - De sessie zit in een ondertekende cookie (HttpOnly, SameSite=Lax, Secure bij https, 8 uur).
 - Het token om uit te lezen kan niets wijzigen. Alleen met [AI-opdrachten](opdrachten.md) kan de monitor iets

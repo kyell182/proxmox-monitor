@@ -38,7 +38,9 @@ passen of (alleen eigen containers) te verwijderen. Die functie staat standaard 
 - **Kaart** van elke locatie: welke gast aan welke brug en welk VLAN hangt, hoeveel verkeer er is, en
   eventueel wie met wie praat.
 - **Hardware**: schijven met hun SMART-gegevens, ZFS-pools, back-upjobs en mislukte taken.
-- **E-mailmeldingen** met regels die je zelf maakt of uit een sjabloon kiest.
+- **Meldingen per e-mail of als pushmelding**, met regels die je zelf maakt of uit een sjabloon kiest.
+- **AI, als je dat wil**: vragen stellen in de webpagina of via Claude, en wijzigingen laten klaarzetten die een
+  beheerder goedkeurt.
 - **Koppelen met n8n**: een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)).
 - **Schermen** voor een tv of tweede monitor: zelf in te delen, per machine te kiezen en op de tv te koppelen met
   een code.
@@ -78,7 +80,8 @@ dat netwerk nooit. Wil je dat, dan voert de agent daar ook de voorstellen uit di
 
 Wijs een blok aan voor de details; wat er niet bij hoort, vervaagt. Een lijn toont het VLAN en het verkeer (⇅, download en upload samen; aangewezen ↓ en ↑ apart):
 hoe drukker, hoe dikker de lijn en hoe sneller de beweging erop (stippen, kometen, datapakketjes, lichtbuis of puls, met eigen kleuren). Je kan zoeken op naam, tag of adres, gasten
-groeperen per VLAN of tag en uitgeschakelde verbergen. Een gast op meerdere VLAN's toont ze allemaal; een kaart met
+groeperen per VLAN of tag en uitgeschakelde verbergen.
+Blokken kan je verslepen; de browser onthoudt de indeling. Een gast op meerdere VLAN's toont ze allemaal; een kaart met
 `trunks=` in Proxmox heet **Trunk**. De paarse bogen tonen welke gasten met
 elkaar praten; daarvoor is de optionele [teller](docs/agent.md) op de Proxmox-host nodig.
 
@@ -196,6 +199,9 @@ De monitor leest deze tags; je zet ze in Proxmox zelf.
 | `no-monitor` | De monitor en de AI slaan de gast helemaal over; server en opslag tellen hem wel mee. |
 | een andere, zoals `klas-3a` | Een regel kan beperkt worden tot gasten met die tag. |
 
+De tags waarmee je regelt wat een AI mag (`ai-protected`, `ai-no-vlan`, `ai-template` en `ai-scripts`) staan in
+[docs/installatie.md](docs/installatie.md#9-tags-in-proxmox).
+
 Een regel kan ook **elke** gast mailen die uitgaat. Wat al uit stond, wordt niet gemaild.
 
 Een regel kan naast of in plaats van een mail ook een webhook aanroepen, bijvoorbeeld van n8n ([docs/n8n.md](docs/n8n.md)).
@@ -297,6 +303,7 @@ npm run dev          # http://localhost:5174
 | [server/attention/](server/attention/) | De regels die bepalen wat een probleem is |
 | [server/alerts/](server/alerts/) | Meldregels en e-mail |
 | [server/webhook/](server/webhook/) | Meldingen naar n8n |
+| [server/push/](server/push/) | Pushmeldingen op telefoon of pc |
 | [server/hardware/](server/hardware/) | Schijven, ZFS-pools en back-ups |
 | [server/history/](server/history/) | Cijfers van het verleden voor de grafieken |
 | [server/connections/](server/connections/) | Proxmox-verbindingen die je in de browser toevoegt |

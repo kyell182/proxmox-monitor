@@ -255,6 +255,7 @@ Zet ze in Proxmox bij een VM of container. De monitor leest ze alleen.
 | `owner-jan` | Toont van wie de gast is |
 | `no-monitor` | De monitor en de AI slaan de gast helemaal over; server en opslag tellen hem wel mee |
 | `ai-protected` | Een AI kan er niet aan |
+| `ai-no-vlan` | Een AI wijzigt het VLAN niet |
 | `ai-template` | Sjabloon dat een AI mag kopiëren |
 | `ai-scripts` | Staat open voor scripts, zie [18](#18-scripts-in-containers) |
 | een eigen tag, zoals `klas-3a` | Filteren op de kaart en in meldregels |
@@ -483,8 +484,9 @@ flowchart LR
     C -- "Afwijzen" --> N["niets"]
 ```
 
-Wat kan: containers aanmaken, sjablonen kopiëren, aan en uit, geheugen en processors, grotere schijf, tags,
-momentopname maken en terugzetten, back-up, eigen containers verwijderen, scripts, meldregels en grenzen.
+Wat kan: containers aanmaken, sjablonen kopiëren, aan en uit, geheugen en processors, grotere schijf, een ander
+VLAN, tags, momentopname maken en terugzetten, back-up, eigen containers verwijderen, scripts, meldregels en
+grenzen.
 
 1. **Proxmox:** maak de pool, de rol en het tweede token: [opdrachten.md](opdrachten.md#1-in-proxmox).
 2. **Certificaat:** zet `pve-root-ca.pem` van die Proxmox in `server/certs/`.
@@ -499,7 +501,11 @@ ACTIONS_STORAGE=local-lvm
 ACTIONS_TEMPLATE_STORAGE=local
 ACTIONS_BRIDGE=vmbr0
 ACTIONS_BACKUP_STORAGE=
+ACTIONS_VLANS=
 ```
+
+Welke VLAN's de AI mag kiezen, vul je in bij `ACTIONS_VLANS` of onder **Instellingen → AI**
+([uitleg](opdrachten.md#vlans-laten-wijzigen-mag-hoeft-niet)).
 
 4. `docker compose up -d`, en vraag in de assistent bijvoorbeeld "maak een container met Debian 13".
 
@@ -538,6 +544,10 @@ Voer deze commando's uit in `/opt/proxmox-monitor`.
 git pull
 docker compose up -d --build
 ```
+
+Heb je locaties met een **agent**, werk die dan ook bij: dezelfde `git pull` op de machine van de agent, gevolgd door
+`docker compose -f docker-compose.agent.yml up -d --build`. Een oudere agent blijft melden, maar nieuwe mogelijkheden
+ontbreken dan op die locatie, zoals de tijdzone en het wijzigen van een VLAN.
 
 Een **geïnstalleerde app** op een telefoon of pc hoef je niet opnieuw te installeren: sluit hem helemaal en open hem
 weer. Alleen als het icoon of de naam veranderd is, kan het een dag duren. Op een iPhone of iPad verwijder je de app
@@ -589,6 +599,7 @@ docker compose up -d
 | `ACTIONS_PROXMOX_URL`, `ACTIONS_CA_FILE` | Alleen als ze afwijken van de `PROXMOX_`-waarden | |
 | `ACTIONS_POOL`, `ACTIONS_STORAGE`, `ACTIONS_TEMPLATE_STORAGE`, `ACTIONS_BRIDGE` | Waar nieuwe machines komen | `ai`, `local-lvm`, `local`, `vmbr0` |
 | `ACTIONS_BACKUP_STORAGE` | Opslag voor voorgestelde back-ups | geen back-ups |
+| `ACTIONS_VLANS` | VLAN's die een AI mag kiezen, `0` voor geen VLAN; gaat voor op de browser | leeg |
 | `ACTIONS_SCRIPTS` | `on` laat scripts voorstellen | uit |
 | `ACTIONS_SITE_ID` | Alleen als meer locaties dezelfde servernamen hebben | |
 

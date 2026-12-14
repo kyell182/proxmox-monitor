@@ -6,6 +6,7 @@ uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een
 - Uit zichzelf **leest hij alleen**. Er verandert niets in Proxmox zonder dat een beheerder een voorstel goedkeurt.
 - Hij kan ook terugkijken: "welke machine was deze week het drukst?", "wanneer is mijn opslag vol?", "wie praat
   met wie?" of "wat kan er beter?".
+- Hij kent de datum en het uur, van je eigen toestel en van elke locatie, ook als die in een andere tijdzone ligt.
 - Alleen beheerders zien de knop, en op een tv-scherm staat hij niet.
 - Bovenaan staat over welke **locatie** je vraagt: die waar je op de pagina naar kijkt, of **Alle locaties** op het
   overzicht. Je kan er ook een andere kiezen. De assistent ziet dan alleen die locatie.

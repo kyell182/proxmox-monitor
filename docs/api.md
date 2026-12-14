@@ -41,7 +41,9 @@ Een lijst met per locatie onder meer:
 | `id`, `name` | De locatie |
 | `agentOnline`, `secondsSinceReport` | Of de cijfers vers zijn |
 | `nodes` | Servers: `name`, `isOnline`, `cpu`, `memory`, `uptimeSeconds` |
-| `guests` | VM's en containers: `name`, `kind`, `status`, `cpu`, `memory`, `downloadBitsPerSecond`, `uploadBitsPerSecond`, `tags` |
+| `guests` | VM's en containers: `name`, `kind`, `status`, `cpu`, `memory`, `downloadBitsPerSecond`, `uploadBitsPerSecond`, `tags`, `nics` (brug, VLAN, IP-adres) |
+| `bridges`, `flows` | Netwerkbruggen, en wie met wie praat als de teller draait |
+| `timeZone`, `utcOffsetMinutes` | Tijdzone van de Proxmox; `null` als die niet gelezen kan worden |
 | `storage` | `name`, `usedBytes`, `totalBytes` |
 | `hardware` | Schijven, pools, back-ups en mislukte taken; `null` zolang niet gelezen |
 | `attention` | Wat nu aandacht vraagt; leeg is goed nieuws |
@@ -86,7 +88,7 @@ Deze zijn er voor de webpagina, de agents en de tv-schermen. Ze kunnen bij een n
 | `/api/stream` | De webpagina: live cijfers | Ingelogd |
 | `/api/settings/…` | Pagina Instellingen | Ingelogde beheerder |
 | `/api/assistant`, `/api/proposals…` | Assistent en voorstellen | Ingelogde beheerder |
-| `/api/agent/report`, `/flows`, `/history/…`, `/lines/…` | Agents melden zich | Token van de agent |
+| `/api/agent/report`, `/flows`, `/history/…`, `/lines/…`, `/commands`, `/proposals` | Agents melden zich | Token van de agent |
 | `/api/screen…` | Tv-weergave, alleen kijken | Token uit de schermlink |
 | `/api/pair` | Een tv die op een code wacht | Geen; een beheerder typt de code |
 

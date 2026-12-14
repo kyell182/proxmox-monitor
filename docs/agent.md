@@ -22,8 +22,8 @@ De monitor maakt zelf nooit verbinding met de locatie. Standaard leest de agent 
 voorstellen daar ook uitgevoerd worden, zie [Voorstellen uitvoeren](#voorstellen-uitvoeren-op-de-locatie-optioneel).
 
 ## 1. Op de monitor: een token voor de locatie
-Log in als beheerder, open **Instellingen**, vul bij **Agents** een locatie-id in (bijvoorbeeld `school`) en
-klik op **Token maken**.
+Log in als beheerder, open **Instellingen → Verbindingen → Agents**, vul een locatie-id in (bijvoorbeeld `school`)
+en klik op **Token maken**.
 
 - Het **token** wordt één keer getoond, samen met de regels voor `agent.env`. Kopieer ze meteen.
 - De server bewaart alleen een hash, dus een gelekte database kan niet gebruikt worden om te melden.
@@ -60,6 +60,18 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
   erom in zijn antwoord op een melding. De eerste keer duurt dat een paar seconden.
 - Is de monitor niet bereikbaar, dan probeert hij het opnieuw met oplopende wachttijd (tot 60 seconden).
 - Meldt hij 60 seconden niets, dan toont de monitor de locatie als **stil** met de laatste cijfers.
+
+## De agent bijwerken
+
+Werk de agent bij wanneer je de monitor bijwerkt, in de map van de agent:
+
+```sh
+git pull
+docker compose -f docker-compose.agent.yml up -d --build
+```
+
+Een oudere agent blijft melden, maar nieuwe mogelijkheden ontbreken dan op die locatie, zoals de tijdzone en het
+wijzigen van een VLAN.
 
 ## Voorstellen uitvoeren op de locatie (optioneel)
 

@@ -12,6 +12,7 @@ Voorbeelden:
 - "Maak 2 containers met Debian 13 en installeer nginx." (met scripts aan)
 - "Zet test-01 aan."
 - "Geef web 2 GB geheugen."
+- "Zet test-01 op VLAN 10."
 - "Verwijder test-01 en test-02."
 
 > Nog maar weinig getest op een echte Proxmox. Probeer het eerst met één kleine machine.
@@ -25,6 +26,7 @@ Voorbeelden:
 | Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
 | Containers verwijderen | alleen containers die de monitor zelf maakte en die uit staan |
+| [VLAN van bestaande machines](#vlans-laten-wijzigen-mag-hoeft-niet) | de machines en een VLAN uit de toegelaten lijst, of geen VLAN |
 | Tags van bestaande machines | toevoegen en weghalen, behalve tags die met `ai-` beginnen |
 | Momentopname (snapshot) | welke machines en de naam; verwijderen niet |
 | Terugzetten naar een momentopname | de machine en een momentopname die er al is |
@@ -273,8 +275,10 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 
 - Iets inrichten in een VM.
 - Nieuwe VM's vanaf nul (een kopie van een VM-sjabloon kan wel).
-- Een schijf verkleinen of toevoegen, en het netwerk van een bestaande machine aanpassen.
+- Een schijf verkleinen of toevoegen.
+- Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.
 - Een momentopname verwijderen, en een back-up terugzetten.
 - Meldregels verwijderen, en de mailserver, ontvangers of verbindingen instellen.
 - VM's verwijderen, en machines die niet door de monitor zijn aangemaakt: dat gebeurt met de hand in Proxmox.
-- Locaties die via een agent gekoppeld zijn. Voorstellen werken op één Proxmox die de monitor rechtstreeks bereikt.
+- Op een locatie met een agent: machines maken of verwijderen, schijven, tags en scripts. De rest kan daar wel, zie
+  [agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel).
