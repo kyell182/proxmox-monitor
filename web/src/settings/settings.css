@@ -75,3 +75,12 @@ label.inline input[type='checkbox'] {
   flex: 1;
   min-width: 160px;
 }
+
+/* On a line of its own under the screen it belongs to. */
+.settings__pair {
+  flex-basis: 100%;
+}
+
+.settings__pair input {
+  max-width: 320px;
+}

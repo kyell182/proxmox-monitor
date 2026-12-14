@@ -321,6 +321,17 @@ Bij **wisselen** wordt verdeeld wat niet op één scherm past: elke grafiek krij
 machines loopt over meerdere pagina's en de kaart toont 16 machines per keer. Bij **alles tegelijk** staat alles
 onder elkaar, wat vooral op een gewone monitor met een muis zin heeft.
 
+### Een tv koppelen zonder de link te typen
+
+1. Open op de tv in de browser het adres van de monitor met `/tv` erachter, bijvoorbeeld
+   `monitor.voorbeeld.be/tv`. De tv toont een code van 6 cijfers.
+2. Ga op je pc of telefoon naar **Instellingen → Schermen**, klik bij het juiste scherm op **Tv koppelen** en typ de code.
+3. De tv toont het scherm en onthoudt het, ook na uitzetten. Zet `/tv` eventueel als bladwijzer of startpagina.
+
+Een code werkt één keer, tien minuten lang, en alleen een beheerder kan hem koppelen. Het aantal tv's is niet
+begrensd; er kunnen wel maar 200 codes tegelijk wachten. Met **Nieuwe link** ontkoppel je alle tv's van een scherm:
+ze tonen dan weer een code. Moet één tv een ander scherm tonen, open daar dan `/tv?nieuw`.
+
 De monitor bewaart de link versleuteld, zodat een beheerder hem opnieuw kan kopiëren. Een link die vóór deze
 mogelijkheid gemaakt is, blijft werken maar is niet te kopiëren; maak daarvoor één keer een nieuwe.
 

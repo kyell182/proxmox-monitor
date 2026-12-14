@@ -55,3 +55,9 @@ class ScreenData(ApiModel):
 
 class ScreenLink(ApiModel):
     token: str
+
+
+class ShownCode(ApiModel):
+    """The code a tv shows, typed in by an administrator."""
+
+    code: str = Field(pattern=r"^[0-9]{6}$")

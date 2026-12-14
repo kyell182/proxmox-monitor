@@ -13,4 +13,5 @@ def test_the_page_is_asked_again_and_the_built_files_are_not(tmp_path):
     client = TestClient(app)
 
     assert client.get("/").headers["cache-control"] == "no-cache"
+    assert client.get("/tv").text == "<html></html>"
     assert "cache-control" not in client.get("/assets/app-1a2b.js").headers

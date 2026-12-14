@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { screenLink, type Screen } from '../../screens/screen'
 import { ConfirmButton } from '../ConfirmButton'
+import { PairTv } from './PairTv'
 import { useLoaded } from '../useLoaded'
 import { ScreenForm } from './ScreenForm'
 import { ScreenLinkNotice } from './ScreenLinkNotice'
@@ -15,15 +16,18 @@ interface ScreenRowProps {
 }
 
 function ScreenRow({ screen, onEdit, onLink, onCopy, onDelete }: ScreenRowProps) {
+  const [isPairing, setIsPairing] = useState(false)
   return (
     <li className="list-row">
       <strong>{screen.name}</strong>
       <span className="settings__row-end">
+        {screen.canCopyLink && <button type="button" className="small" onClick={() => setIsPairing(!isPairing)}>Tv koppelen</button>}
         {screen.canCopyLink && <button type="button" className="small" onClick={onCopy}>Link kopiëren</button>}
         <ConfirmButton label="Nieuwe link" question="De oude link stopt dan. Doorgaan?" onConfirm={onLink} />
         <button type="button" className="small" onClick={onEdit}>Wijzigen</button>
         <ConfirmButton label="Verwijderen" question="Verwijderen?" onConfirm={onDelete} />
       </span>
+      {isPairing && <PairTv screenId={screen.id} />}
     </li>
   )
 }
@@ -56,6 +60,7 @@ export function ScreensSection() {
     <section className="card">
       <h2>Schermen</h2>
       <p className="muted">Een tv of monitor die alleen toont. Geef elk scherm zijn eigen onderdelen en open op elk zijn eigen link.</p>
+      <p className="muted">Een tv koppelen: open op de tv <code>{window.location.host}/tv</code>, klik bij het scherm op <strong>Tv koppelen</strong> en typ de code die de tv toont.</p>
       {(error ?? failure) && <p className="alert">{error ?? failure}</p>}
       <ul>
         {items?.map((screen) => (

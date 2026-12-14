@@ -7,6 +7,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { followAddress } from './screens/followAddress'
+import { TV_PATH } from './screens/pairing/tvPath'
+import { TvScreen } from './screens/pairing/TvScreen'
 import { PREVIEW_HASH } from './screens/preview/messages'
 import { PreviewScreen } from './screens/preview/PreviewScreen'
 import { screenTokenFrom } from './screens/screen'
@@ -24,6 +26,7 @@ followAddress(screenToken, () => window.location.reload())
 // The preview on the settings page is this same program in a window of its own.
 function content() {
   if (window.location.hash === PREVIEW_HASH) return <PreviewScreen />
+  if (window.location.pathname.replace(/\/$/, '') === TV_PATH) return <TvScreen />
   return screenToken ? <ScreenView token={screenToken} /> : <App />
 }
 

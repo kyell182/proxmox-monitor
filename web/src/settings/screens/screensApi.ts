@@ -14,6 +14,8 @@ export const issueScreenLink = (id: string) => request<{ token: string }>(`${BAS
 
 export const readScreenLink = (id: string) => request<{ token: string }>(`${BASE}/${id}/link`)
 
+export const pairTv = (id: string, code: string) => request<void>(`${BASE}/${id}/pair`, 'POST', { code })
+
 export interface Location {
   id: string
   name: string
