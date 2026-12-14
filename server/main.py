@@ -5,7 +5,6 @@ from contextlib import asynccontextmanager, nullcontext
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
 from actions.setup import add_actions
@@ -25,6 +24,7 @@ from proxmox.proxmox_source import ProxmoxSource
 from reports.flow_source import FlowSource
 from remote.setup import add_proposals
 from reports.flow_store import FlowStore
+from shared.web_files import WebFiles
 from shared.settings import SOURCE_DEMO, SOURCE_PROXMOX, Settings, load_settings, read_env_file
 from sites.combined_source import CombinedSource
 from sites.demo_source import DemoSource
@@ -128,7 +128,7 @@ def create_app(settings: Settings, source: SiteSource | None = None, login: Oidc
     # Without a read key there is no /mcp at all.
     mcp_running = add_mcp(app, snapshot, settings.read_key, actions, trends) if settings.read_key else nullcontext
     if WEB_BUILD.is_dir():
-        app.mount("/", StaticFiles(directory=WEB_BUILD, html=True), name="web")
+        app.mount("/", WebFiles(directory=WEB_BUILD, html=True), name="web")
     return app
 
 
