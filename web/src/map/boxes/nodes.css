@@ -123,6 +123,8 @@
 }
 
 .map-tag--vlan {
+  /* As much edge as a tag badge has, or its text sits higher than that of its neighbours. */
+  border: 1px solid transparent;
   color: #fff;
   font-weight: 700;
 }
