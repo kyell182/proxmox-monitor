@@ -49,7 +49,7 @@ export async function askAssistant({ model, location }: AskOptions, messages: Me
   const response = await fetch('/api/assistant', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, location: location || null, messages: messages.slice(-MAX_MESSAGES).map(shorten) }),
+    body: JSON.stringify({ model, location: location || null, utcOffsetMinutes: -new Date().getTimezoneOffset(), messages: messages.slice(-MAX_MESSAGES).map(shorten) }),
   })
   if (!response.ok || !response.body) {
     const detail = (await response.json().catch(() => null))?.detail

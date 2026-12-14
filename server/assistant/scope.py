@@ -38,7 +38,7 @@ class LocationScope:
                          can_propose=bool(target and site.id == target.id) or self._has_listening_agent(site.id))
                 for site in self._snapshot.sites()]
 
-    async def conversation(self, client: ChatClient, wanted: str | None) -> Conversation:
+    async def conversation(self, client: ChatClient, wanted: str | None, utc_offset: int = 0) -> Conversation:
         sites = self._snapshot.sites()
         chosen = next((site for site in sites if site.id == wanted), None)
         if wanted and not chosen:
@@ -55,7 +55,7 @@ class LocationScope:
             note += AT_A_DISTANCE
         elif self._site and not is_own:
             note += self._why_not(chosen, target)
-        toolbox = self._toolbox.narrowed(chosen.id if chosen else None, is_own or agent is not None, note, agent)
+        toolbox = self._toolbox.narrowed(chosen.id if chosen else None, is_own or agent is not None, note, agent, utc_offset)
         return Conversation(client, toolbox)
 
     def _has_listening_agent(self, site_id: str) -> bool:

@@ -142,7 +142,7 @@ def test_offers_only_what_works_at_a_distance(tmp_path):
     app = monitor(tmp_path)
     ai = RemoteAiActions(app.state.remote_proposals, SCHOOL, "test")
     toolbox = Toolbox(None, ai)
-    offered = {tool["function"]["name"] for tool in toolbox.definitions} - {"locaties", "problemen", "gasten", "hardware"}
+    offered = {tool["function"]["name"] for tool in toolbox.definitions} - {"locaties", "problemen", "gasten", "hardware", "klok"}
     assert offered == TOOLS
 
 

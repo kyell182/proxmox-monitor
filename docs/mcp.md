@@ -12,6 +12,7 @@ nieuwe machines of een wijziging **voorstellen**; uitvoeren kan alleen een behee
 | `problemen` | Wat vraagt nu aandacht, met advies |
 | `gasten` | De VM's en containers, te filteren op locatie en op aan of uit |
 | `hardware` | Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken |
+| `klok` | De datum en het uur, in UTC en op elke locatie (volgens de tijdzone van haar Proxmox) |
 | `verloop` | Gemiddelde en hoogste belasting over een periode, en wanneer de opslag vol is |
 | `ranglijst` | Welke machines in een periode het drukst waren |
 | `verkeer_tussen_machines` | Welke machines nu met elkaar praten |

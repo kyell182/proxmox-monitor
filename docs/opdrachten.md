@@ -220,7 +220,7 @@ zetten of weghalen.
   de switch niet aan.
 - Een vast IP-adres in de machine verandert niet mee.
 - Een netwerkkaart met een trunk wordt niet aangeraakt.
-- De kaart toont het nieuwe VLAN binnen vijf minuten.
+- De kaart toont het nieuwe VLAN binnen een minuut.
 
 De rol moet `VM.Config.Network` hebben (zie hierboven) en het token `PVESDNUser` op `/sdn/zones/localnetwork`,
 zoals in de eerste opdrachten.

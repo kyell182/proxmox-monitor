@@ -9,7 +9,8 @@ from sites.model import Bridge, Nic
 
 logger = logging.getLogger(__name__)
 
-CACHE_SECONDS = 300
+# Every card of every guest is one question to Proxmox, so this is not asked with every refresh.
+CACHE_SECONDS = 60
 GUEST_KINDS = ("qemu", "lxc")
 NIC_KEY = re.compile(r"net\d+")
 

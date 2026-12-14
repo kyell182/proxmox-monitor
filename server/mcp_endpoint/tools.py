@@ -7,6 +7,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from actions.service import ActionService
+from assistant.clock import location_clocks, read_clock
 from insights.trends import Trends
 from mcp_endpoint import summaries
 from mcp_endpoint.action_tools import add_action_tools
@@ -52,6 +53,11 @@ def create_server(snapshot: SiteSnapshot, actions: ActionService | None = None,
         """Schijven, ZFS-pools, back-ups, servergegevens en mislukte taken per locatie. skippedBackup is bewust
         zonder back-up (tag no-backup); een mislukte taak met redoneAt is daarna alsnog gelukt."""
         return answer(summaries.hardware, locatie)
+
+    @server.tool(name="klok", annotations=READ_ONLY)
+    def show_clock() -> dict:
+        """De datum, de weekdag en het uur van dit moment: in UTC en op elke locatie."""
+        return {"utc": read_clock(0), "locaties": location_clocks(snapshot.sites())}
 
     if trends:
         add_insight_tools(server, trends, current_sites)

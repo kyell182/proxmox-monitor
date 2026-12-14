@@ -37,6 +37,9 @@ class ProxmoxClient:
         """Proxmox's own history (what its web interface draws) for a node, storage or guest."""
         return await self._get(f"{path}/rrddata", {"timeframe": timeframe})
 
+    async def node_time(self, node: str) -> dict:
+        return await self._get(f"/nodes/{node}/time")
+
     async def node_network(self, node: str) -> list[dict]:
         return await self._get(f"/nodes/{node}/network")
 

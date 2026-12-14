@@ -79,5 +79,8 @@ class Site(ApiModel):
     flows: list[Flow] = []
     # None until it has been read once, or when the token may not see it.
     hardware: Hardware | None = None
+    # As its Proxmox says; None from an older agent or when the token may not ask.
+    time_zone: str | None = None
+    utc_offset_minutes: int | None = None
     # Filled in by the server that shows the site, not by an agent.
     attention: list[AttentionItem] = []

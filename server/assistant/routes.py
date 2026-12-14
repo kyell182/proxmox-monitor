@@ -47,7 +47,7 @@ async def ask(question: Question, request: Request, client: ChatClient = Depends
     if not request.app.state.question_limit.take():
         raise HTTPException(status_code=429, detail="Te veel vragen dit uur. Probeer het later opnieuw.")
     try:
-        conversation = await request.app.state.scope.conversation(client, question.location)
+        conversation = await request.app.state.scope.conversation(client, question.location, question.utc_offset_minutes)
     except UnknownLocation as error:
         raise HTTPException(status_code=422, detail="Deze locatie bestaat niet (meer). Ververs de pagina.") from error
     events = conversation.answer(model, question.messages)

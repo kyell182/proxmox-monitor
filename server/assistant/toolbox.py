@@ -7,6 +7,7 @@ import httpx
 
 from actions.ai_tools import AiActions
 from actions.planning import Refusal
+from assistant import clock
 from assistant.action_definitions import ACTION_DEFINITIONS
 from insights import tools as insight_tools
 from insights.trends import InsightRefused, Trends
@@ -77,7 +78,8 @@ def _without_hidden(value):
 
 class Toolbox:
     def __init__(self, snapshot: SiteSnapshot, actions: AiActions | None = None, site_id: str | None = None,
-                 may_propose: bool = True, note: str = "", trends: Trends | None = None) -> None:
+                 may_propose: bool = True, note: str = "", trends: Trends | None = None, utc_offset: int = 0) -> None:
+        self._utc_offset = utc_offset
         self._trends = trends
         self._snapshot = snapshot
         self._ai_actions = actions
@@ -86,12 +88,12 @@ class Toolbox:
         self._may_propose = may_propose and actions is not None
         self._note = note
         self._actions = _handlers(actions) if self._may_propose else {}
-        reading = DEFINITIONS + (insight_tools.DEFINITIONS if trends else [])
+        reading = DEFINITIONS + [clock.DEFINITION] + (insight_tools.DEFINITIONS if trends else [])
         self.definitions = reading + [tool for tool in ACTION_DEFINITIONS if tool["function"]["name"] in self._actions]
 
-    def narrowed(self, site_id: str | None, may_propose: bool, note: str, actions=None) -> "Toolbox":
+    def narrowed(self, site_id: str | None, may_propose: bool, note: str, actions=None, utc_offset: int = 0) -> "Toolbox":
         """The same tools for one question, about one location; `actions` when that location has its own."""
-        return Toolbox(self._snapshot, actions or self._ai_actions, site_id, may_propose, note, self._trends)
+        return Toolbox(self._snapshot, actions or self._ai_actions, site_id, may_propose, note, self._trends, utc_offset)
 
     @property
     def proposes(self) -> bool:
@@ -106,6 +108,8 @@ class Toolbox:
         """The answer as text. A mistake of the model is answered too, so that it can try again."""
         if name in self._actions:
             return await self._act(name, arguments)
+        if name == clock.NAME:
+            return self._tell_time()
         if self._trends and name in insight_tools.NAMES:
             return await self._look_back(name, arguments)
         if name not in _HANDLERS:
@@ -119,6 +123,11 @@ class Toolbox:
         except summaries.UnknownSite as error:
             return str(error)
         return json.dumps(_without_hidden(answer), ensure_ascii=False)
+
+    def _tell_time(self) -> str:
+        sites = [site for site in self._snapshot.sites() if self._site_id in (None, site.id)]
+        told = {"gebruiker": clock.read_clock(self._utc_offset), "locaties": clock.location_clocks(sites)}
+        return json.dumps(told, ensure_ascii=False)
 
     def _asked(self, arguments: str) -> tuple[dict, list[dict]]:
         """What the model asked for and the sites it may look at."""

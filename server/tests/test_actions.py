@@ -209,7 +209,7 @@ def test_mcp_can_propose_but_has_no_tool_to_approve():
     with app_client(proxmox) as client:
         names = [tool["name"] for tool in ask_mcp(client, "tools/list", {})["tools"]]
         propose_over_mcp(client)
-    assert names[7:] == ["sjablonen", "stel_kopieen_voor", "stel_containers_voor", "voorstel_status",
+    assert names[8:] == ["sjablonen", "stel_kopieen_voor", "stel_containers_voor", "voorstel_status",
                          "beheerbare_machines", "stel_aan_uit_voor", "stel_wijziging_voor", "stel_verwijderen_voor",
                          "stel_tags_voor", "stel_vlan_voor", "stel_momentopname_voor", "stel_backup_voor",
                          "momentopnames", "stel_schijf_voor", "stel_terugzetten_voor", "stel_script_voor",
@@ -232,7 +232,7 @@ def test_only_the_button_of_a_logged_in_administrator_approves():
 def test_without_login_nothing_can_be_proposed():
     with app_client(FakeProxmox(), oidc=None) as client:
         assert client.get("/api/proposals").status_code == 404
-        assert len(ask_mcp(client, "tools/list", {})["tools"]) == 7
+        assert len(ask_mcp(client, "tools/list", {})["tools"]) == 8
 
 
 def test_reads_the_settings():

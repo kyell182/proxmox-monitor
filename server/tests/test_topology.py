@@ -69,9 +69,9 @@ def test_reader_caches_until_the_time_is_up():
 
     async def run() -> None:
         await reader.read(RESOURCES)
-        clock.now = 100
+        clock.now = 30
         await reader.read(RESOURCES)
-        clock.now = 400
+        clock.now = 90
         await reader.read(RESOURCES)
 
     asyncio.run(run())

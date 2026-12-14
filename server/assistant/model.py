@@ -23,6 +23,8 @@ class Question(ApiModel):
     model: str | None = None
     # The location the person looks at; None is all of them.
     location: str | None = None
+    # How far the clock of the browser is ahead of UTC, for the time the model can ask.
+    utc_offset_minutes: int = Field(default=0, ge=-14 * 60, le=14 * 60)
 
 
 class Location(ApiModel):

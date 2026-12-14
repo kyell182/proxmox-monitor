@@ -22,7 +22,7 @@ def ask(client: TestClient, method: str, params: dict, headers: dict = HEADERS):
 def test_offers_only_tools_that_read():
     with client_with(KEY) as client:
         tools = ask(client, "tools/list", {}).json()["result"]["tools"]
-    assert [tool["name"] for tool in tools] == ["locaties", "problemen", "gasten", "hardware",
+    assert [tool["name"] for tool in tools] == ["locaties", "problemen", "gasten", "hardware", "klok",
                                              "verloop", "ranglijst", "verkeer_tussen_machines"]
 
 
