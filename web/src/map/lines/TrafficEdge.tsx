@@ -4,9 +4,10 @@ import { formatDownload, formatTotal, formatUpload, type Rates } from '../../sha
 import type { TrafficData } from '../mapTypes'
 import { lineWidth } from './lineStrength'
 import { MovingDots } from './MovingDots'
+import { labelSpot } from './shortestEnds'
+import { useShortestEnds } from './useShortestEnds'
 import { TRUNK_COLOR, vlanColor } from './vlanColor'
 
-const LABEL_DISTANCE = 80
 // A VLAN's line is drawn stronger, or its colour is lost against the background.
 const VLAN_OPACITY = 0.9
 
@@ -33,22 +34,22 @@ function TrafficLabel({ traffic, x, y, isDetailed }: { traffic: TrafficData; x: 
   )
 }
 
-export function TrafficEdge({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps) {
+export function TrafficEdge({ source, target, data, ...given }: EdgeProps) {
   const traffic = data as TrafficData
+  const ends = useShortestEnds(source, target, given)
   const [isHovered, setIsHovered] = useState(false)
-  const [path] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })
+  const [path] = getBezierPath(ends)
   const bits = traffic.bitsPerSecond ?? 0
   const plainOpacity = traffic.isActive ? 0.6 : 0.35
   const color = traffic.isTrunk ? TRUNK_COLOR : vlanColor(traffic.vlan)
-  // Close to the box it points at, so the labels of one bridge do not pile up; never past halfway.
-  const labelX = targetX - Math.min(LABEL_DISTANCE, Math.abs(targetX - sourceX) / 2)
+  const label = labelSpot(ends)
   return (
     <>
       <g className={traffic.isFaded ? 'map-faded' : ''} onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)}>
         <BaseEdge path={path} style={{ stroke: color, strokeWidth: lineWidth(bits), opacity: traffic.vlan === null ? plainOpacity : VLAN_OPACITY }} />
         {traffic.isActive && <MovingDots path={path} color={color} bitsPerSecond={bits} />}
       </g>
-      <TrafficLabel traffic={traffic} x={labelX} y={targetY} isDetailed={isHovered || Boolean(traffic.isPointed)} />
+      <TrafficLabel traffic={traffic} x={label.x} y={label.y} isDetailed={isHovered || Boolean(traffic.isPointed)} />
     </>
   )
 }

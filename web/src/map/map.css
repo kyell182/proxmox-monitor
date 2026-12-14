@@ -130,8 +130,8 @@
   fill: currentColor;
 }
 
-/* The points where the lines between guests start and end need no dot of their own. */
-.map-node__flow {
+/* Lines meet whichever side of a box is nearest, so the fixed points they hang on are not drawn. */
+.react-flow__node .react-flow__handle {
   opacity: 0;
   pointer-events: none;
 }
