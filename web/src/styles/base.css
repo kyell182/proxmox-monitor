@@ -302,12 +302,3 @@ details > summary {
   gap: 8px;
 }
 
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.danger-zone {
-  border-color: var(--danger);
-}

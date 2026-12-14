@@ -2,9 +2,9 @@ from dataclasses import dataclass, fields
 from ipaddress import ip_address
 from pathlib import Path
 from typing import Mapping
+from urllib.parse import urlparse
 
 from shared.action_limits import HIGHEST, ActionLimits
-from urllib.parse import urlparse
 
 SOURCE_DEMO = "demo"
 SOURCE_PROXMOX = "proxmox"

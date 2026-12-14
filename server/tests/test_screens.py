@@ -15,7 +15,6 @@ from shared.database import Database
 from shared.secret_cipher import SecretCipher
 from shared.tokens import hash_token
 from shared.settings import load_settings
-from sites.demo_source import DemoSource
 
 WANTED = {"name": "Gang", "panels": ["attention", "map"], "siteIds": [], "rotateSeconds": 20}
 

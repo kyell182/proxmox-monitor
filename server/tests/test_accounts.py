@@ -5,7 +5,6 @@ import pytest
 
 from actions.ai_tools import AiActions
 from actions.answers import Answers
-from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
 from actions.planning import Refusal
 from tests.test_actions import PROXMOX, FakeProxmox, service_with

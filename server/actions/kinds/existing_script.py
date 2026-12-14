@@ -7,7 +7,6 @@ from pydantic import Field
 
 from actions.answers import Answers
 from actions.backend import Backend
-from actions.guest.access import GuestError
 from actions.guest.script_key import ScriptKey
 from actions.machines import SCRIPT_TAG, Machine, find_again, find_machine, tags_of
 from actions.made_machines import mac_in
