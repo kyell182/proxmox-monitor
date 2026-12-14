@@ -1,12 +1,14 @@
 import { TIMEFRAMES, type Timeframe } from '../../../history/history'
 import { METRICS, type MetricKey } from '../../../history/metrics'
 import { BLOCK_KINDS, choosesGuests, needsSite } from '../../../screens/grid/blocks'
+import { MOST_MACHINE_LINES } from '../../../screens/grid/MachineChart'
 import type { Block, BlockKind } from '../../../screens/screen'
 import type { Site } from '../../../sites/site'
 import { GuestChooser } from './GuestChooser'
 import { MapFraming } from './MapFraming'
 
 const SCALES = [60, 80, 100, 125, 150, 200]
+const CHART_OF_ALL = `Het totaal van de locatie. Vink machines aan voor een lijn per machine (hooguit ${MOST_MACHINE_LINES}).`
 
 interface BlockPanelProps {
   block: Block
@@ -55,7 +57,7 @@ export function BlockPanel({ block, sites, onChange }: BlockPanelProps) {
     <fieldset className="block-panel">
       <legend>Gekozen blok</legend>
       <Basics block={block} sites={sites} onChange={onChange} />
-      {site && choosesGuests(block.kind) && <GuestChooser guests={site.guests} guestIds={block.guestIds} guestTags={block.guestTags} onChange={onChange} />}
+      {site && choosesGuests(block) && <GuestChooser guests={site.guests} guestIds={block.guestIds} guestTags={block.guestTags} emptyText={block.kind === 'history' ? CHART_OF_ALL : undefined} onChange={onChange} />}
       {site && block.kind === 'map' && <MapFraming site={site} block={block} onChange={onChange} />}
     </fieldset>
   )

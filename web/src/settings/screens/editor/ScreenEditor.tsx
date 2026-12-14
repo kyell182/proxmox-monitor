@@ -29,12 +29,12 @@ export function ScreenEditor({ screen, onPages }: { screen: ScreenSettings; onPa
       </label>
       {isFull && <p className="alert">Deze pagina is vol: maak een blok kleiner, haal er een weg of voeg een pagina toe.</p>}
       <p className="muted">Sleep een blok om het te verplaatsen, trek aan de hoek rechtsonder om het groter of kleiner te maken en klik erop om in te stellen wat erin staat.</p>
+      {edited.block && <BlockPanel key={edited.block.id} block={edited.block} sites={sites} onChange={edited.change} />}
       <ScreenPreview
         screen={screen}
         page={edited.page}
         overlay={(width) => <EditorOverlay width={width} blocks={edited.blocks} selected={edited.selected} onSelect={edited.select} onRemove={edited.remove} onBlocks={edited.setBlocks} />}
       />
-      {edited.block && <BlockPanel key={edited.block.id} block={edited.block} sites={sites} onChange={edited.change} />}
     </div>
   )
 }

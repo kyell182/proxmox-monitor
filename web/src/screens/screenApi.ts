@@ -1,4 +1,4 @@
-import type { HistoryLoader } from '../history/history'
+import type { HistoryLoader, LinesLoader } from '../history/history'
 import type { ScreenData } from './screen'
 
 export const INVALID_LINK = 'Deze schermlink is niet (meer) geldig. Maak op de pagina Instellingen een nieuwe.'
@@ -14,4 +14,11 @@ export const fetchScreen = (token: string): Promise<ScreenData> => read('/api/sc
 
 export function screenHistory(token: string): HistoryLoader {
   return async (siteId, timeframe) => (await read(`/api/screen/history/${encodeURIComponent(siteId)}?timeframe=${timeframe}`, token)).points
+}
+
+export function screenLines(token: string): LinesLoader {
+  return async (siteId, timeframe, subjects) => {
+    const query = new URLSearchParams([['timeframe', timeframe], ...subjects.map((subject) => ['subject', subject])])
+    return (await read(`/api/screen/history/${encodeURIComponent(siteId)}/lines?${query}`, token)).lines
+  }
 }

@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 
-from history.routes import SiteHistory, Timeframe
+from history.routes import MAX_LINES, SiteHistory, SiteLines, Timeframe
 from screens.model import ScreenData, ScreenView
 from shared.tokens import bearer_token
 
@@ -31,3 +31,18 @@ async def screen_history(
     if points is None:
         raise HTTPException(status_code=404, detail="Onbekende locatie")
     return SiteHistory(site_id=site_id, timeframe=timeframe, points=points)
+
+
+@router.get("/history/{site_id}/lines", response_model=SiteLines)
+async def screen_lines(
+    request: Request,
+    site_id: str,
+    timeframe: Timeframe = Query("day"),
+    subject: list[str] = Query(..., max_length=MAX_LINES),
+    screen: ScreenView = Depends(current_screen),
+) -> SiteLines:
+    source = request.app.state.history_source
+    lines = await source.lines(site_id, timeframe, subject) if screen.may_see(site_id) else None
+    if lines is None:
+        raise HTTPException(status_code=404, detail="Onbekende locatie")
+    return SiteLines(site_id=site_id, timeframe=timeframe, lines=lines)

@@ -128,3 +128,10 @@
     display: none;
   }
 }
+
+.screen-tile-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 12px;
+}

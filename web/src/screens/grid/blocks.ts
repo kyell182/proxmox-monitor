@@ -1,3 +1,4 @@
+import { METRICS } from '../../history/metrics'
 import type { Guest, Site } from '../../sites/site'
 import { PANELS, type Block, type BlockKind, type ScreenSettings } from '../screen'
 
@@ -11,10 +12,16 @@ export const labelOf = (kind: BlockKind) => BLOCK_KINDS.find((entry) => entry.ke
 /** Blocks about one location; the others can show all of them. */
 export const needsSite = (kind: BlockKind) => !['attention', 'locations', 'text', 'clock'].includes(kind)
 
-export const choosesGuests = (kind: BlockKind) => kind === 'guests' || kind === 'map'
+/** Blocks in which machines can be picked: the list, the map and the charts that have them. */
+export function choosesGuests({ kind, metric }: Pick<Block, 'kind' | 'metric'>): boolean {
+  if (kind !== 'history') return kind === 'guests' || kind === 'map'
+  return METRICS.find((entry) => entry.key === metric)!.groups.includes('guest')
+}
+
+export const hasPicked = ({ guestIds, guestTags }: Pick<Block, 'guestIds' | 'guestTags'>) => guestIds.length + guestTags.length > 0
 
 export function chosenGuests(site: Site, { guestIds, guestTags }: Pick<Block, 'guestIds' | 'guestTags'>): Guest[] {
-  if (guestIds.length === 0 && guestTags.length === 0) return site.guests
+  if (!hasPicked({ guestIds, guestTags })) return site.guests
   return site.guests.filter((guest) => guestIds.includes(guest.id) || guest.tags.some((tag) => guestTags.includes(tag)))
 }
 

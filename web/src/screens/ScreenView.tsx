@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { HistoryProvider } from '../history/HistoryContext'
-import { INVALID_LINK, screenHistory } from './screenApi'
+import { INVALID_LINK, screenHistory, screenLines } from './screenApi'
 import { ScreenStage } from './ScreenStage'
 import { useScreenData } from './useScreenData'
 
@@ -8,6 +8,7 @@ import { useScreenData } from './useScreenData'
 export function ScreenView({ token, onRevoked }: { token: string; onRevoked?: () => void }) {
   const { data, error } = useScreenData(token)
   const loadHistory = useMemo(() => screenHistory(token), [token])
+  const loadLines = useMemo(() => screenLines(token), [token])
   const name = data?.screen.name
   useEffect(() => {
     document.title = name ? `${name} · Proxmox Monitor` : 'Proxmox Monitor'
@@ -17,7 +18,7 @@ export function ScreenView({ token, onRevoked }: { token: string; onRevoked?: ()
   }, [error, onRevoked])
 
   return (
-    <HistoryProvider loader={loadHistory}>
+    <HistoryProvider loader={loadHistory} linesLoader={loadLines}>
       <ScreenStage data={data} error={error} />
     </HistoryProvider>
   )

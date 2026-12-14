@@ -44,8 +44,10 @@ export function EditorOverlay({ width, blocks, selected, onSelect, onRemove, onB
       gridConfig={config}
       compactor={STAY_PUT}
       dragConfig={{ cancel: '.editor-block__remove' }}
-      onDragStart={(_layout, _before, item) => item && onSelect(item.i)}
-      onDragStop={place}
+      onDragStop={(layout, _before, item) => {
+        place(layout)
+        if (item) onSelect(item.i)
+      }}
       onResizeStop={place}
     >
       {blocks.map((block) => (

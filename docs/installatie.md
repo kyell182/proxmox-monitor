@@ -341,7 +341,9 @@ op het voorbeeld:
 - **Verplaatsen en vergroten:** sleep een blok, of trek aan de hoek rechtsonder. Het kruisje haalt het weg.
 - **Toevoegen:** kies bij **Blok toevoegen** wat erbij moet, ook een klok of een eigen tekst.
 - **Instellen:** klik op een blok en kies de locatie, de tekstgrootte en bij grafieken wat en hoe ver terug.
-- **Welke machines:** bij een lijst met VM's en containers vink je machines of tags aan. Niets aangevinkt is alles.
+- **Welke machines:** bij een lijst met VM's en containers, de kaart en de grafieken vink je machines of tags aan.
+  Niets aangevinkt is alles; een grafiek toont dan het totaal, en met machines aangevinkt een lijn per machine
+  (hooguit 8).
 - **Kaart:** zoom in op het deel dat de tv moet tonen; dat wordt onthouden.
 - **Meer pagina's:** met **+ Pagina**. De tv wisselt ze af.
 

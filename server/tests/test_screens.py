@@ -47,6 +47,7 @@ def test_a_screen_only_sees_its_own_locations(app):
     asyncio.run(app.state.snapshot.refresh())
     assert client.get("/api/screen", headers=headers).json()["sites"] == []
     assert client.get("/api/screen/history/demo", headers=headers).status_code == 404
+    assert client.get("/api/screen/history/demo/lines?subject=lxc/100", headers=headers).status_code == 404
 
 
 def test_without_a_valid_link_there_is_nothing(app):

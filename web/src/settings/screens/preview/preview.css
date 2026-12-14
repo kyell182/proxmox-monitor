@@ -16,6 +16,8 @@
 .screen-preview__box {
   position: relative;
   aspect-ratio: 16 / 9;
+  /* Small enough to see all of it, with the settings above it. */
+  max-width: calc(62vh * 16 / 9);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 10px;

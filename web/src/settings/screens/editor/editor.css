@@ -76,7 +76,7 @@
 }
 
 .guest-chooser__list {
-  max-height: 180px;
+  max-height: 120px;
   overflow: auto;
 }
 
