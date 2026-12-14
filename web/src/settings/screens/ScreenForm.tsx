@@ -4,12 +4,12 @@ import { ScreenFields } from './ScreenFields'
 import { ScreenPreview } from './ScreenPreview'
 import { saveScreen } from './screensApi'
 
-const NEW_SCREEN: ScreenSettings = { name: '', panels: ['attention', 'locations'], siteIds: [], rotateSeconds: 0, zoomPercent: 125, theme: 'dark', palette: 'default' }
+const NEW_SCREEN: ScreenSettings = { name: '', panels: ['attention', 'locations'], siteIds: [], rotateSeconds: 0, zoomPercent: 125, theme: 'dark', palette: 'default', historyPeriod: 'day' }
 
 interface ScreenFormProps {
   screen: Screen | null
   locations: { id: string; name: string }[]
-  onSaved: () => void
+  onSaved: (saved: Screen) => void
   onCancel: () => void
 }
 
@@ -20,8 +20,7 @@ export function ScreenForm({ screen, locations, onSaved, onCancel }: ScreenFormP
     event.preventDefault()
     if (fields.panels.length === 0) return setError('Kies minstens één onderdeel')
     try {
-      await saveScreen(fields, screen?.id ?? null)
-      onSaved()
+      onSaved(await saveScreen(fields, screen?.id ?? null))
     } catch (failure) {
       setError((failure as Error).message)
     }

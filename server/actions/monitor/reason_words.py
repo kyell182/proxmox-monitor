@@ -3,8 +3,8 @@
 REASON_WORDS = {
     "agent_offline": "Geen meting meer",
     "node_offline": "Server onbereikbaar",
-    "always_on_stopped": "Altijd-aan-VM uit",
-    "guest_stopped": "VM gaat uit (ook zonder tag)",
+    "always_on_stopped": "Altijd-aan-machine uit",
+    "guest_stopped": "Machine gaat uit (ook zonder tag)",
     "disk_failing": "Schijf vervangen",
     "disk_watch": "Schijf in de gaten houden",
     "pool_degraded": "Pool niet in orde",

@@ -3,7 +3,7 @@ import './answer/answer.css'
 import type { Message } from './assistantApi'
 import { useFollowBottom } from './useFollowBottom'
 
-const EXAMPLES = ['Is er iets mis?', "Welke VM's staan uit?", 'Hoe gaat het met de schijven?']
+const EXAMPLES = ['Is er iets mis?', 'Welke machines staan uit?', 'Hoe gaat het met de schijven?']
 
 interface Props {
   messages: Message[]

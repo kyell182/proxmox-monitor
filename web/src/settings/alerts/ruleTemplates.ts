@@ -7,7 +7,7 @@ export interface RuleTemplate {
 }
 
 export const SERIOUS: RuleTemplate = {
-  description: 'Wat meteen iemand nodig heeft: een server of meting valt weg, een altijd-aan-VM staat uit, een schijf of pool gaat stuk.',
+  description: 'Wat meteen iemand nodig heeft: een server of meting valt weg, een altijd-aan-machine staat uit, een schijf of pool gaat stuk.',
   rule: {
     name: 'Ernstige problemen',
     reasons: ['agent_offline', 'node_offline', 'always_on_stopped', 'disk_failing', 'pool_degraded', 'pool_errors'],
@@ -23,7 +23,7 @@ export const TEMPLATES: RuleTemplate[] = [
     rule: { name: 'Schijven en pools', reasons: ['disk_failing', 'disk_watch', 'pool_degraded', 'pool_errors'], delayMinutes: 0, sendResolved: true },
   },
   {
-    description: "Een back-upjob die uit staat of VM's zonder back-up. Pas na een dag, zodat een nieuwe VM eerst in een job kan.",
+    description: "Een back-upjob die uit staat of machines zonder back-up. Pas na een dag, zodat een nieuwe machine eerst in een job kan.",
     rule: { name: 'Back-ups', reasons: ['backup_job_off', 'guest_not_backed_up'], delayMinutes: 1440, sendResolved: false },
   },
   {
@@ -31,8 +31,8 @@ export const TEMPLATES: RuleTemplate[] = [
     rule: { name: 'Raakt vol', reasons: ['memory_high', 'storage_high'], delayMinutes: 60, sendResolved: true },
   },
   {
-    description: "Elke VM die uitgaat. Vul hieronder een tag in (bv. van een klas), anders komt er een mail voor iedere VM.",
-    rule: { name: 'VM gaat uit', reasons: ['guest_stopped'], delayMinutes: 5, sendResolved: true },
+    description: "Elke VM of container die uitgaat. Kies hieronder een tag (bv. van een klas), anders komt er een mail voor iedere machine.",
+    rule: { name: 'Machine gaat uit', reasons: ['guest_stopped'], delayMinutes: 5, sendResolved: true },
   },
   {
     description: 'Alle problemen die de pagina toont, na een kwartier.',

@@ -57,3 +57,21 @@ label.inline input[type='checkbox'] {
 .settings__token > button {
   align-self: flex-start;
 }
+
+.tag-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tag-picker__other,
+.tag-picker__chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag-picker__other input {
+  flex: 1;
+  min-width: 160px;
+}

@@ -9,6 +9,7 @@ import { CustomPeriod } from './period/CustomPeriod'
 import { describeStep, resolve, within } from './period/period'
 import { PeriodBar } from './period/PeriodBar'
 import { usePeriod } from './period/usePeriod'
+import type { Timeframe } from './history'
 import { useHistory } from './useHistory'
 import { HistoryFigure } from './views/HistoryFigure'
 import { SeparateFigures } from './views/SeparateFigures'
@@ -18,8 +19,8 @@ import './controls.css'
 import './period/period.css'
 
 /** The period, its measurements and whether the form for an own period is open. */
-function useShownHistory(siteId: string) {
-  const period = usePeriod()
+function useShownHistory(siteId: string, startPeriod?: Timeframe) {
+  const period = usePeriod(startPeriod)
   const [isChoosing, setIsChoosing] = useState(false)
   const shown = resolve(period.choice, Math.floor(Date.now() / 1000))
   const { points, hasFailed } = useHistory(siteId, shown.timeframe)
@@ -37,12 +38,14 @@ interface HistoryChartProps {
   /** For a screen, which nobody operates. */
   isFixed?: boolean
   metricKey?: MetricKey
+  /** The period it starts with; a screen has no other. */
+  startPeriod?: Timeframe
 }
 
-export function HistoryChart({ site, isFixed = false, metricKey }: HistoryChartProps) {
+export function HistoryChart({ site, isFixed = false, metricKey, startPeriod }: HistoryChartProps) {
   const [metric, setMetric] = useState<Metric>(METRICS.find((entry) => entry.key === metricKey) ?? METRICS[0])
   const [layout, setLayout] = useLayout(isFixed)
-  const { period, shown, totals, hasFailed, isLoading, isChoosing, setIsChoosing } = useShownHistory(site.id)
+  const { period, shown, totals, hasFailed, isLoading, isChoosing, setIsChoosing } = useShownHistory(site.id, startPeriod)
   const Figures = layout === 'separate' ? SeparateFigures : HistoryFigure
   const capacity = describeCapacity(site, metric.key)
   const preset = 'preset' in period.choice && !isChoosing ? period.choice.preset : null

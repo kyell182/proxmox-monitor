@@ -1,21 +1,21 @@
 import type { AttentionReason } from '../../attention/attention'
 
-export const REASONS: { key: AttentionReason; label: string }[] = [
-  { key: 'agent_offline', label: 'Geen meting meer' },
-  { key: 'node_offline', label: 'Server onbereikbaar' },
-  { key: 'always_on_stopped', label: 'Altijd-aan-VM uit' },
-  { key: 'guest_stopped', label: 'VM gaat uit (ook zonder tag)' },
-  { key: 'disk_failing', label: 'Schijf vervangen' },
-  { key: 'disk_watch', label: 'Schijf in de gaten houden' },
-  { key: 'pool_degraded', label: 'Pool niet in orde' },
-  { key: 'pool_errors', label: 'Pool met datafouten' },
-  { key: 'memory_high', label: 'Geheugen vol' },
-  { key: 'storage_high', label: 'Opslag vol' },
-  { key: 'backup_job_off', label: 'Back-upjob uit' },
-  { key: 'guest_not_backed_up', label: 'Zonder back-up' },
-  { key: 'certificate_expiring', label: 'Certificaat verloopt' },
-  { key: 'guest_expired', label: 'Machine mag weg (tag until-)' },
-  { key: 'backup_old', label: 'Dagelijkse back-up ontbreekt (tag backup-daily)' },
+export const REASONS: { key: AttentionReason; label: string; help: string }[] = [
+  { key: 'agent_offline', label: 'Geen meting meer', help: 'Van een locatie komen geen cijfers meer binnen.' },
+  { key: 'node_offline', label: 'Server onbereikbaar', help: 'Een Proxmox-server antwoordt niet.' },
+  { key: 'always_on_stopped', label: 'Altijd-aan-machine uit', help: 'Een VM of container met de tag always-on staat uit.' },
+  { key: 'guest_stopped', label: 'Machine gaat uit (ook zonder tag)', help: 'Elke VM of container die uitgaat. Dit staat niet bij de problemen op de pagina, het is alleen een melding.' },
+  { key: 'disk_failing', label: 'Schijf vervangen', help: 'Een schijf is kapot aan het gaan.' },
+  { key: 'disk_watch', label: 'Schijf in de gaten houden', help: 'Een schijf werkt nog, maar haar meetwaarden gaan achteruit.' },
+  { key: 'pool_degraded', label: 'Pool niet in orde', help: 'Een ZFS-pool mist een schijf of werkt niet volledig.' },
+  { key: 'pool_errors', label: 'Pool met datafouten', help: 'Een ZFS-pool heeft beschadigde gegevens gevonden.' },
+  { key: 'memory_high', label: 'Geheugen vol', help: 'Een draaiende VM of container zit boven de geheugengrens van het blok Grenzen.' },
+  { key: 'storage_high', label: 'Opslag vol', help: 'Een opslag zit boven de grens van het blok Grenzen.' },
+  { key: 'backup_job_off', label: 'Back-upjob uit', help: 'Een back-upjob in Proxmox is uitgeschakeld.' },
+  { key: 'guest_not_backed_up', label: 'Zonder back-up', help: 'Een VM of container zit in geen enkele back-upjob.' },
+  { key: 'certificate_expiring', label: 'Certificaat verloopt', help: 'Het certificaat van een server verloopt binnen 30 dagen.' },
+  { key: 'guest_expired', label: 'Machine mag weg (tag until-)', help: 'De datum in de tag until-JJJJ-MM-DD is voorbij.' },
+  { key: 'backup_old', label: 'Dagelijkse back-up ontbreekt (tag backup-daily)', help: 'Een machine met de tag backup-daily had twee dagen geen gelukte back-up.' },
 ]
 
 export const DELAYS = [

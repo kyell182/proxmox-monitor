@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import Field
 
 from shared.api_model import ApiModel
+from history.routes import Timeframe
 from sites.model import Site
 
 Panel = Literal["attention", "locations", "servers", "storage", "guests", "history", "map", "disks", "backups"]
@@ -22,6 +23,8 @@ class ScreenInput(ApiModel):
     zoom_percent: int = Field(default=125, ge=80, le=250)
     theme: Literal["dark", "light"] = "dark"
     palette: Palette = "default"
+    # How far back the graphs go; nobody can choose that on the screen itself.
+    history_period: Timeframe = "day"
 
 
 class ScreenView(ScreenInput):

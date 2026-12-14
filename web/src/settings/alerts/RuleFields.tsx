@@ -1,16 +1,17 @@
 import { CheckList } from '../CheckList'
 import type { Location } from '../screens/screensApi'
 import { DELAYS, REASONS, type RuleSettings } from './alerts'
+import { TagPicker } from './TagPicker'
 
 interface RuleFieldsProps {
-  fields: Omit<RuleSettings, 'recipients' | 'tags'>
-  /** The fields that are typed as one line of text. */
-  typed: { tags: string; recipients: string }
+  fields: Omit<RuleSettings, 'recipients'>
+  /** Typed as one line of text. */
+  recipients: string
   locations: Location[]
   /** Whether push notifications are switched on at all. */
   hasPush: boolean
   onChange: (changes: Partial<RuleSettings>) => void
-  onTyped: { tags: (text: string) => void; recipients: (text: string) => void }
+  onRecipients: (text: string) => void
 }
 
 function When({ fields, onChange }: Pick<RuleFieldsProps, 'fields' | 'onChange'>) {
@@ -28,18 +29,9 @@ function When({ fields, onChange }: Pick<RuleFieldsProps, 'fields' | 'onChange'>
   )
 }
 
-function TagField({ value, locations, onChange }: { value: string; locations: Location[]; onChange: (text: string) => void }) {
-  const known = [...new Set(locations.flatMap((location) => location.guests ?? []).flatMap((guest) => guest.tags))].sort()
-  return (
-    <label>
-      Alleen VM's met tag (leeg = alles)
-      <input value={value} placeholder={known.length > 0 ? `Bekend: ${known.join(', ')}` : 'klas-3a'} onChange={(event) => onChange(event.target.value)} />
-      {value.trim() && <span className="muted">Problemen van servers, schijven en pools vallen dan buiten deze regel.</span>}
-    </label>
-  )
-}
-
-export function RuleFields({ fields, typed, locations, hasPush, onChange, onTyped }: RuleFieldsProps) {
+export function RuleFields({ fields, recipients, locations, hasPush, onChange, onRecipients }: RuleFieldsProps) {
+  const guests = locations.flatMap((location) => location.guests ?? [])
+  const known = [...new Set(guests.flatMap((guest) => guest.tags))].sort()
   return (
     <>
       <label>Naam<input required maxLength={60} value={fields.name} placeholder="Schijven en pools" onChange={(event) => onChange({ name: event.target.value })} /></label>
@@ -50,8 +42,8 @@ export function RuleFields({ fields, typed, locations, hasPush, onChange, onType
         chosen={fields.siteIds}
         onChange={(siteIds) => onChange({ siteIds })}
       />
-      <TagField value={typed.tags} locations={locations} onChange={onTyped.tags} />
-      <label>Naar wie (meerdere met een komma ertussen)<input value={typed.recipients} placeholder="jij@voorbeeld.be" onChange={(event) => onTyped.recipients(event.target.value)} /></label>
+      <TagPicker chosen={fields.tags} known={known} onChange={(tags) => onChange({ tags })} />
+      <label>Naar wie (meerdere met een komma ertussen)<input value={recipients} placeholder="jij@voorbeeld.be" onChange={(event) => onRecipients(event.target.value)} /></label>
       <label className="inline"><input type="checkbox" checked={fields.useWebhook} onChange={(event) => onChange({ useWebhook: event.target.checked })} />Ook naar de webhook (n8n)</label>
       {hasPush && <label className="inline"><input type="checkbox" checked={fields.usePush} onChange={(event) => onChange({ usePush: event.target.checked })} />Ook als pushmelding</label>}
       <When fields={fields} onChange={onChange} />

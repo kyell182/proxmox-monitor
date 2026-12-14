@@ -1,3 +1,4 @@
+import { TIMEFRAMES, type Timeframe } from '../../history/history'
 import { PANELS, type ScreenSettings } from '../../screens/screen'
 import { PALETTES } from '../../shell/palettes'
 import { CheckList } from '../CheckList'
@@ -36,6 +37,17 @@ function Colours({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
   )
 }
 
+function Period({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
+  return (
+    <label>
+      Grafieken over
+      <select value={fields.historyPeriod ?? 'day'} onChange={(event) => onChange({ historyPeriod: event.target.value as Timeframe })}>
+        {TIMEFRAMES.map(({ value, label }) => <option key={value} value={value}>Laatste {label.toLowerCase()}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function Display({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
   return (
     <div className="form-grid">
@@ -51,6 +63,7 @@ function Display({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
           {ZOOMS.map((zoom) => <option key={zoom} value={zoom}>{zoom}%</option>)}
         </select>
       </label>
+      {fields.panels.includes('history') && <Period fields={fields} onChange={onChange} />}
       <Colours fields={fields} onChange={onChange} />
     </div>
   )

@@ -27,9 +27,10 @@ function isOverview(panel: PanelKey): panel is OverviewPanel {
 
 /** The chosen panels in order: those over all locations once, the others once per location. */
 export function buildPages({ screen, sites }: ScreenData, height = window.innerHeight): Part[] {
-  const paging = screen.rotateSeconds > 0 ? { rows: rowsPerScreen(height, screen.zoomPercent) } : null
+  const rows = screen.rotateSeconds > 0 ? rowsPerScreen(height, screen.zoomPercent) : null
+  const layout = { rows, period: screen.historyPeriod }
   return PANELS.filter(({ key }) => screen.panels.includes(key)).flatMap<Part>(({ key, label }) => {
     if (isOverview(key)) return [{ key, title: label, content: OVERVIEW[key](sites) }]
-    return sites.flatMap((site) => sitePages(key, label, site, paging))
+    return sites.flatMap((site) => sitePages(key, label, site, layout))
   })
 }

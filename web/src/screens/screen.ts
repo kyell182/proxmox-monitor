@@ -1,3 +1,4 @@
+import type { Timeframe } from '../history/history'
 import type { Palette } from '../shell/palettes'
 import type { Site } from '../sites/site'
 
@@ -25,6 +26,8 @@ export interface ScreenSettings {
   zoomPercent: number
   theme: 'dark' | 'light'
   palette: Palette
+  /** How far back the graphs go; nobody can choose that on the screen itself. */
+  historyPeriod?: Timeframe
 }
 
 export interface Screen extends ScreenSettings {

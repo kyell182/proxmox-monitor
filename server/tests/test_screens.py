@@ -92,6 +92,13 @@ def test_a_link_from_before_keeps_working_but_cannot_be_copied(tmp_path):
     assert store.all()[0].can_copy_link is False
 
 
+def test_a_screen_keeps_how_far_back_its_graphs_go(app):
+    client = TestClient(app)
+    _, headers = linked_screen(client, historyPeriod="week")
+    assert client.get("/api/screen", headers=headers).json()["screen"]["historyPeriod"] == "week"
+    assert client.post("/api/settings/screens", json={**WANTED, "historyPeriod": "decade"}).status_code == 422
+
+
 def test_a_viewer_cannot_make_screen_links(app):
     app.dependency_overrides[current_user] = lambda: SessionUser(username="v", name="V", role="viewer")
     assert TestClient(app).post("/api/settings/screens", json=WANTED).status_code == 403

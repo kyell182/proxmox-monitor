@@ -45,9 +45,12 @@ export function ScreensSection() {
       setFailure((refused as Error).message)
     }
   }
-  const saved = () => {
+  const saved = (screen: Screen) => {
+    const isNew = editing === 'new'
     setEditing(null)
-    void reload()
+    // A new screen is of no use without its link, so that is made and shown right away.
+    if (isNew) void show(screen, issueScreenLink)
+    else void reload()
   }
   return (
     <section className="card">

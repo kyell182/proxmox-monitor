@@ -311,7 +311,8 @@ flowchart LR
 ```
 
 **Instellingen → Schermen → Scherm toevoegen**: kies de onderdelen, de locaties, het wisselen, de grootte,
-licht of donker en een **kleurthema**. Onder het formulier staat een **voorbeeld** zoals een tv het toont; het
+licht of donker, een **kleurthema** en bij grafieken **hoe ver ze
+terugkijken** (uur tot jaar). Onder het formulier staat een **voorbeeld** zoals een tv het toont; het
 echte scherm verandert pas na **Opslaan**. Met **Nieuwe link** of **Link kopiëren** haal je de link op en open je
 hem op de tv. Een scherm kan alleen kijken, naar de gekozen locaties, zonder login. Behandel de link daarom als een
 wachtwoord.

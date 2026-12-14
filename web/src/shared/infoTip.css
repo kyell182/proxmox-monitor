@@ -55,6 +55,7 @@
 }
 
 .info-tip:hover .info-tip__panel,
-.info-tip:focus .info-tip__panel {
+.info-tip:focus .info-tip__panel,
+.info-tip:has(:focus-visible) .info-tip__panel {
   display: flex;
 }

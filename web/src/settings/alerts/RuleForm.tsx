@@ -32,13 +32,12 @@ export function RuleForm({ rule, locations, onSaved, onCancel }: RuleFormProps) 
   const { value: push } = useValue(readPush)
   const [fields, setFields] = useState<RuleSettings>(rule ?? NEW_RULE)
   const [recipients, setRecipients] = useState(() => (rule?.recipients ?? []).join(', '))
-  const [tags, setTags] = useState(() => (rule?.tags ?? []).join(', '))
   const [error, setError] = useState<string | null>(null)
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (fields.reasons.length === 0) return setError('Kies minstens één soort probleem')
     try {
-      await saveRule({ ...fields, tags: splitList(tags), recipients: splitList(recipients) }, rule?.id ?? null)
+      await saveRule({ ...fields, recipients: splitList(recipients) }, rule?.id ?? null)
       onSaved()
     } catch (failure) {
       setError((failure as Error).message)
@@ -50,10 +49,10 @@ export function RuleForm({ rule, locations, onSaved, onCancel }: RuleFormProps) 
       {!rule && <TemplatePicker name={fields.name} onPick={(picked) => setFields((current) => ({ ...current, ...picked }))} />}
       <RuleFields
         fields={fields}
-        typed={{ tags, recipients }}
+        recipients={recipients}
         locations={locations}
         hasPush={push?.isEnabled ?? false}
-        onTyped={{ tags: setTags, recipients: setRecipients }}
+        onRecipients={setRecipients}
         onChange={(changes) => setFields((current) => ({ ...current, ...changes }))}
       />
       {error && <p className="alert">{error}</p>}

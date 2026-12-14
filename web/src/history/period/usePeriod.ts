@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import type { Timeframe } from '../history'
 import type { Choice } from './period'
 
 /** The chosen period, with the ones before it so that zooming in can be undone. */
-export function usePeriod() {
-  const [choices, setChoices] = useState<Choice[]>([{ preset: 'day' }])
+export function usePeriod(initial: Timeframe = 'day') {
+  const [choices, setChoices] = useState<Choice[]>([{ preset: initial }])
 
   return {
     choice: choices[choices.length - 1],
