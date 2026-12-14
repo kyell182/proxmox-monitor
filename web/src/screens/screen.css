@@ -1,3 +1,11 @@
+/* ?doorzichtig: no background of its own, so the screen can lie over something else (see transparent.ts).
+   color-scheme normal: Chromium only lets a frame show through when its colour scheme matches the page around it. */
+html[data-transparent],
+html[data-transparent] body {
+  background: transparent;
+  color-scheme: normal;
+}
+
 .screen {
   display: flex;
   flex-direction: column;

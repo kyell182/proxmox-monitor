@@ -10,6 +10,7 @@ import { ScaledCanvas } from './grid/ScaledCanvas'
 import { ScreenPages, type Turning } from './pages/ScreenPages'
 import type { ScreenData } from './screen'
 import './screen.css'
+import { applyTransparent } from './transparent'
 
 /** What a screen shows, in its own colours and size. */
 export function ScreenStage({ data, error, turning }: { data: ScreenData | null; error: string | null; turning?: Turning }) {
@@ -18,6 +19,7 @@ export function ScreenStage({ data, error, turning }: { data: ScreenData | null;
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     document.documentElement.dataset.palette = palette
+    applyTransparent()
   }, [theme, palette])
 
   const numbering = data?.screen.showPageNumber === false ? 'screen--unnumbered' : ''

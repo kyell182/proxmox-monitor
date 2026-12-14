@@ -372,6 +372,13 @@ heeft, kan de gegevens van de gekozen locaties zien. Behandel hem daarom als een
 versleuteld, zodat een beheerder hem opnieuw kan kopiëren. Een link van vóór die mogelijkheid blijft werken maar is
 niet te kopiëren; maak daarvoor één keer een nieuwe.
 
+### Zonder eigen achtergrond (bv. in LiveSaver)
+
+Zet `?doorzichtig` vóór de `#` in de link, bijvoorbeeld `https://monitor.voorbeeld.be/?doorzichtig#scherm=…`. Het
+scherm tekent dan geen eigen achtergrond: de kaarten en grafieken blijven, maar wat eronder ligt schijnt erdoor.
+Zo gebruikt [LiveSaver](https://github.com/kyell182/live-screensaver) een scherm als achtergrond van zijn
+schermbeveiliging (plugin *proxmox-monitor*, koppelen met de code zoals een tv).
+
 ### Welke browser op de tv
 
 | Toestel | Wat je gebruikt |
