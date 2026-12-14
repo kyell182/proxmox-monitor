@@ -1,0 +1,95 @@
+/* The charts follow the width of their own card, not of the window. */
+.history-chart {
+  container-type: inline-size;
+}
+
+@container (max-width: 1100px) {
+  .history-chart__head h2 {
+    flex-basis: 100%;
+  }
+}
+
+.history-chart__help {
+  margin: 8px 0 10px;
+}
+
+.history-chart__grid-of-small {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 16px 24px;
+}
+
+.history-chart__small {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--series-1) 12%, transparent), transparent 55%);
+}
+
+/* A small chart is lower and labels only the bottom, the middle and the top. */
+.history-chart__grid-of-small .history-chart__summary {
+  margin: 0 0 12px;
+}
+
+/* A small chart is a tile of its own, so its figures need no second one inside it. */
+.history-chart__small .history-stat {
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.history-chart__grid-of-small .history-chart__body {
+  grid-template-columns: 44px 1fr;
+  margin-top: auto;
+}
+
+.history-chart__grid-of-small .history-chart__plot svg {
+  height: 120px;
+}
+
+.history-chart__grid-of-small .history-chart__xaxis {
+  margin-left: 52px;
+}
+
+.history-chart__grid-of-small .history-chart__yaxis span:nth-child(even) {
+  visibility: hidden;
+}
+
+.history-chart__grid-of-small .history-chart__xaxis span:nth-child(even) {
+  display: none;
+}
+
+.history-chart .table-scroll {
+  margin-bottom: 20px;
+}
+
+.history-chart__download {
+  align-self: flex-start;
+}
+
+/* Search fields are only there for locations with many machines. */
+.history-search {
+  width: 220px;
+  min-height: 34px;
+}
+
+.history-crowd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+}
+
+/* "40,0 Mbps" needs more room beside a small chart than "100%". */
+.history-chart--traffic .history-chart__grid-of-small .history-chart__body {
+  grid-template-columns: 72px 1fr;
+}
+
+.history-chart--traffic .history-chart__grid-of-small .history-chart__xaxis {
+  margin-left: 80px;
+}

@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.one_machine import OneMachineAction
 from actions.answers import Answers
 from actions.backend import Backend
 from actions.machines import Machine, find_again, find_machine
@@ -26,23 +27,11 @@ class DiskWish(ApiModel):
     size_gb: int = Field(ge=1, le=4096)
 
 
-class DiskAction(ApiModel):
+class DiskAction(OneMachineAction):
     kind: Literal["disk"] = "disk"
-    machine: Machine
     disk: str
     old_gb: float
     new_gb: int
-
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return self.machine.vmid
 
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer, machine = backend.writer, self.machine

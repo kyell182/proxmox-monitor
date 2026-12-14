@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.one_machine import OneMachineAction
 from actions.answers import Answers
 from actions.backend import Backend
 from actions.guest.script_key import ScriptKey
@@ -26,21 +27,9 @@ class ExistingScriptWish(ApiModel):
     explanation: str = ""
 
 
-class ExistingScriptAction(ApiModel):
+class ExistingScriptAction(OneMachineAction):
     kind: Literal["script"] = "script"
-    machine: Machine
     script: str
-
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return self.machine.vmid
 
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer, machine = backend.writer, self.machine

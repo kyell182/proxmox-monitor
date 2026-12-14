@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.several_machines import SeveralMachinesAction
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
@@ -22,24 +23,13 @@ class BackupWish(ApiModel):
     machines: list[str] = Field(min_length=1, max_length=limits.MAX_MACHINES)
 
 
-class BackupAction(ApiModel):
+class BackupAction(SeveralMachinesAction):
     kind: Literal["backup"] = "backup"
     storage: str
     machines: list[Machine]
 
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return next(machine.vmid for machine in self.machines if machine.name == name)
-
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
-        machine = next(machine for machine in self.machines if machine.vmid == vmid)
+        machine = self.entry(vmid)
         await find_again(backend.writer, machine, NEEDED)
         return Outcome(await backend.writer.backup(machine.node, vmid, self.storage))
 

@@ -88,45 +88,58 @@ def _add_login(app: FastAPI, settings: Settings, login: OidcLogin | None) -> Non
     )
 
 
-def create_app(settings: Settings, source: SiteSource | None = None, login: OidcLogin | None = None) -> FastAPI:
-    app = FastAPI(title="Proxmox Monitor")
-    app.state.settings = settings
+def _lifespan(app: FastAPI, snapshot: SiteSnapshot, mcp_running, opened: list):
+    """Runs the background tasks while the server is up and closes what was opened afterwards."""
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        tasks = _start_tasks(app, snapshot, app.state.settings.refresh_seconds)
+        async with mcp_running():
+            yield
+        for task in tasks:
+            task.cancel()
+        for one in opened:
+            if one:
+                await one.close()
+
+    return lifespan
+
+
+def _add_sites(app: FastAPI, settings: Settings, source: SiteSource | None) -> tuple[SiteSnapshot, SiteSource, list]:
+    """Where the sites come from. Also gives back what has to be closed."""
     connections, agents = add_management(app, settings) if settings.data_dir else (None, None)
     managed = [part for part in (connections, agents) if part]
     built_source, client = (source, None) if source else build_source(settings, managed)
     flow_store = FlowStore()
     source_shown = FlowSource(built_source, flow_store) if agents else built_source
     snapshot = SiteSnapshot(source_shown, annotate=_annotator(app))
-
-    @asynccontextmanager
-    async def lifespan(_: FastAPI):
-        tasks = _start_tasks(app, snapshot, settings.refresh_seconds)
-        async with mcp_running():
-            yield
-        for task in tasks:
-            task.cancel()
-        for opened in (client, connections):
-            if opened:
-                await opened.close()
-        for extra in (assistant, actions):
-            if extra:
-                await extra.close()
-
-    app.router.lifespan_context = lifespan
     app.state.snapshot = snapshot
     app.state.history_source = built_source
     app.state.flow_store = flow_store
-    _add_login(app, settings, login or (OidcLogin(settings.oidc) if settings.oidc else None))
-    app.add_api_route("/healthz", lambda: {"status": "ok"}, include_in_schema=False)
-    app.include_router(auth_router)
-    app.include_router(sites_router)
-    app.include_router(history_router)
+    return snapshot, built_source, [client, connections]
+
+
+def _add_ai(app: FastAPI, settings: Settings, snapshot: SiteSnapshot, source: SiteSource):
+    """Proposals, the assistant and /mcp. Gives back what runs /mcp and what has to be closed."""
     actions = add_actions(app, settings, snapshot)
     add_proposals(app, settings, actions)
-    trends = Trends(built_source)
+    trends = Trends(source)
     assistant = add_assistant(app, snapshot, settings.assistant, actions, trends)
     # Without a read key there is no /mcp at all.
     mcp_running = add_mcp(app, snapshot, settings.read_key, actions, trends) if settings.read_key else nullcontext
+    return mcp_running, [assistant, actions]
+
+
+def create_app(settings: Settings, source: SiteSource | None = None, login: OidcLogin | None = None) -> FastAPI:
+    app = FastAPI(title="Proxmox Monitor")
+    app.state.settings = settings
+    snapshot, built_source, sources_opened = _add_sites(app, settings, source)
+    _add_login(app, settings, login or (OidcLogin(settings.oidc) if settings.oidc else None))
+    app.add_api_route("/healthz", lambda: {"status": "ok"}, include_in_schema=False)
+    for router in (auth_router, sites_router, history_router):
+        app.include_router(router)
+    mcp_running, ai_opened = _add_ai(app, settings, snapshot, built_source)
+    app.router.lifespan_context = _lifespan(app, snapshot, mcp_running, sources_opened + ai_opened)
     if WEB_BUILD.is_dir():
         app.mount("/", WebFiles(directory=WEB_BUILD, html=True), name="web")
     return app

@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.several_machines import SeveralMachinesAction
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
@@ -24,24 +25,13 @@ class SnapshotWish(ApiModel):
     name: str = Field(default="", pattern=NAME_PATTERN)
 
 
-class SnapshotAction(ApiModel):
+class SnapshotAction(SeveralMachinesAction):
     kind: Literal["snapshot"] = "snapshot"
     snapshot: str
     machines: list[Machine]
 
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return next(machine.vmid for machine in self.machines if machine.name == name)
-
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
-        machine = next(machine for machine in self.machines if machine.vmid == vmid)
+        machine = self.entry(vmid)
         await find_again(backend.writer, machine, NEEDED)
         return Outcome(await backend.writer.snapshot(machine.node, machine.guest_kind, vmid, self.snapshot, DESCRIPTION))
 

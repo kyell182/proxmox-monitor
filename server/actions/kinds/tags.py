@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.several_machines import SeveralMachinesAction
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
@@ -36,23 +37,12 @@ class Retagged(ApiModel):
     new: list[str]
 
 
-class TagsAction(ApiModel):
+class TagsAction(SeveralMachinesAction):
     kind: Literal["tags"] = "tags"
     machines: list[Retagged]
 
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return next(item.machine.vmid for item in self.machines if item.machine.name == name)
-
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
-        item = next(item for item in self.machines if item.machine.vmid == vmid)
+        item = self.entry(vmid)
         resource = await find_again(backend.writer, item.machine, NEEDED)
         if current_tags(resource) != item.old:
             raise Refusal("De tags zijn intussen anders. Doe het voorstel opnieuw.")

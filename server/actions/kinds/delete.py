@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.several_machines import SeveralMachinesAction
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
@@ -31,23 +32,12 @@ async def _check_may_go(writer: ProxmoxWriter, made: MadeMachines, machine: Mach
         raise Refusal(f"'{machine.name}' is niet door de monitor aangemaakt en blijft staan.")
 
 
-class DeleteAction(ApiModel):
+class DeleteAction(SeveralMachinesAction):
     kind: Literal["delete"] = "delete"
     machines: list[Machine]
 
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return next(machine.vmid for machine in self.machines if machine.name == name)
-
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
-        machine = next(machine for machine in self.machines if machine.vmid == vmid)
+        machine = self.entry(vmid)
         resource = await find_again(backend.writer, machine, NEEDED)
         await _check_may_go(backend.writer, backend.made, machine, resource)
         warnings = await backend.writer.delete_container(machine.node, vmid)

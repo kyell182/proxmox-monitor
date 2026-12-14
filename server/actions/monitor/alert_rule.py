@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.plain import PlainAction
 from actions.answers import Answers
 from actions.backend import Backend
 from actions.monitor.reason_words import REASON_WORDS
@@ -32,21 +33,13 @@ class RuleWish(ApiModel):
     enabled: bool = True
 
 
-class RuleAction(ApiModel):
+class RuleAction(PlainAction):
     kind: Literal["rule"] = "rule"
     # The rule that changes, as it was; None for a new one.
     before: str | None
     rule_id: str | None
     wanted: AlertRuleInput
     mail: bool
-
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
 
     async def target(self, writer: ProxmoxWriter, name: str) -> None:
         return None

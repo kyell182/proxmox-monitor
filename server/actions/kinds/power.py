@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.several_machines import SeveralMachinesAction
 from actions import limits
 from actions.machines import Machine, find_again, find_machine, tags_of
 from actions.answers import Answers
@@ -26,25 +27,14 @@ class PowerWish(ApiModel):
     command: Command
 
 
-class PowerAction(ApiModel):
+class PowerAction(SeveralMachinesAction):
     kind: Literal["power"] = "power"
     command: Command
     machines: list[Machine]
 
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return next(machine.vmid for machine in self.machines if machine.name == name)
-
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer = backend.writer
-        machine = next(machine for machine in self.machines if machine.vmid == vmid)
+        machine = self.entry(vmid)
         command, needed_state = COMMANDS[self.command]
         if (await find_again(writer, machine, NEEDED)).get("status") != needed_state:
             raise Refusal("De machine staat intussen anders (aan of uit). Doe het voorstel opnieuw.")

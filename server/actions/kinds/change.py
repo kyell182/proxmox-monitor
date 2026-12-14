@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from actions.bases.one_machine import OneMachineAction
 from actions import limits
 from actions.machines import Machine, find_again, find_machine, tags_of
 from actions.answers import Answers
@@ -41,22 +42,10 @@ def current_settings(config: dict, keys) -> dict[str, int | None]:
     return {key: values[key] for key in keys}
 
 
-class ChangeAction(ApiModel):
+class ChangeAction(OneMachineAction):
     kind: Literal["change"] = "change"
-    machine: Machine
     old: dict[str, int | None]
     new: dict[str, int]
-
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return self.machine.vmid
 
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer = backend.writer

@@ -1,7 +1,7 @@
 """One question: ask the model, look up what it wants, and ask again until it answers."""
 
 import logging
-from typing import AsyncIterator
+from typing import AsyncIterator, Iterator
 
 from assistant.chat_client import ChatClient, ChatError, Reply
 from assistant.model import Message
@@ -67,41 +67,47 @@ class Conversation:
     def _correction(self, check: ProposalCheck, question: str, answer: str) -> str | None:
         return check.correction(question, answer) if self._toolbox.proposes else None
 
-    def _noted(self, check: ProposalCheck, question: str, answer: str) -> list[dict]:
-        line = check.line(question, answer) if self._toolbox.proposes else None
-        return [{"type": "check", "text": line}] if line else []
+    async def _look_up(self, reply: Reply, history: list[dict], check: ProposalCheck) -> AsyncIterator[dict]:
+        """Runs the tools the model asked for and adds what they found to the history."""
+        if reply.text:
+            # What it says before looking something up is its own paragraph.
+            yield {"type": "text", "text": "\n\n"}
+        history.append(_tool_request(reply))
+        for call in reply.tool_calls.values():
+            yield {"type": "tool", "name": call.name}
+            result = await self._toolbox.run(call.name, call.arguments)
+            history.append({"role": "tool", "tool_call_id": call.id, "content": result})
+            check.record(call.name, result)
+
+    def _closing(self, model: str, check: ProposalCheck, question: str, answer: str) -> Iterator[dict]:
+        """What comes after the answer: that it was empty, or what really was prepared."""
+        if not answer.strip():
+            log.warning("The model %s gave an empty reply", model)
+            yield {"type": "error", "message": "Het model gaf een leeg antwoord. Stel de vraag opnieuw."}
+        if self._toolbox.proposes and (line := check.line(question, answer)):
+            yield {"type": "check", "text": line}
 
     async def answer(self, model: str, messages: list[Message]) -> AsyncIterator[dict]:
         """Events for the page: `text` as it arrives, `tool` while looking something up, or `error`."""
         history = [{"role": "system", "content": INSTRUCTIONS + self._toolbox.context()}, *map(_said, messages)]
-        check = ProposalCheck()
+        check, question = ProposalCheck(), messages[-1].content
         try:
             for _ in range(MAX_ROUNDS):
                 reply = Reply()
                 async for text in self._client.stream(model, history, self._toolbox.definitions, reply):
                     yield {"type": "text", "text": text}
                 reply.recover_tool_calls()
-                if not reply.tool_calls:
-                    if correction := self._correction(check, messages[-1].content, reply.text):
-                        history += [{"role": "assistant", "content": reply.text}, {"role": "user", "content": correction}]
-                        # What it claimed is taken off the screen.
-                        yield {"type": "reset"}
-                        continue
-                    if not reply.text.strip():
-                        log.warning("The model %s gave an empty reply", model)
-                        yield {"type": "error", "message": "Het model gaf een leeg antwoord. Stel de vraag opnieuw."}
-                    for event in self._noted(check, messages[-1].content, reply.text):
+                if reply.tool_calls:
+                    async for event in self._look_up(reply, history, check):
+                        yield event
+                elif correction := self._correction(check, question, reply.text):
+                    history += [{"role": "assistant", "content": reply.text}, {"role": "user", "content": correction}]
+                    # What it claimed is taken off the screen.
+                    yield {"type": "reset"}
+                else:
+                    for event in self._closing(model, check, question, reply.text):
                         yield event
                     return
-                if reply.text:
-                    # What it says before looking something up is its own paragraph.
-                    yield {"type": "text", "text": "\n\n"}
-                history.append(_tool_request(reply))
-                for call in reply.tool_calls.values():
-                    yield {"type": "tool", "name": call.name}
-                    result = await self._toolbox.run(call.name, call.arguments)
-                    history.append({"role": "tool", "tool_call_id": call.id, "content": result})
-                    check.record(call.name, result)
             yield {"type": "error", "message": "Het model bleef zoeken zonder antwoord. Stel de vraag eenvoudiger."}
         except ChatError as error:
             yield {"type": "error", "message": str(error)}

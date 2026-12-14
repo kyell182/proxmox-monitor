@@ -1,0 +1,17 @@
+from actions.bases.plain import PlainAction
+from actions.machines import Machine
+from actions.proxmox_writer import ProxmoxWriter
+
+
+def _machine_in(entry) -> Machine:
+    return entry if isinstance(entry, Machine) else entry.machine
+
+
+class SeveralMachinesAction(PlainAction):
+    """Something about several existing machines. A subclass declares `machines`: machines, or entries holding one."""
+
+    def entry(self, vmid: int):
+        return next(entry for entry in self.machines if _machine_in(entry).vmid == vmid)
+
+    async def target(self, writer: ProxmoxWriter, name: str) -> int:
+        return next(_machine_in(entry).vmid for entry in self.machines if _machine_in(entry).name == name)

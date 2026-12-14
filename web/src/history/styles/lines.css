@@ -1,0 +1,57 @@
+.line-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.line-toggles__label {
+  min-width: 130px;
+  font-size: 13px;
+}
+
+.line-toggle--on {
+  border-color: var(--series);
+}
+
+.line-toggle--on::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--series);
+}
+
+.series-0 {
+  --series: var(--series-1);
+}
+
+.series-1 {
+  --series: var(--series-2);
+}
+
+.series-2 {
+  --series: var(--series-3);
+}
+
+.series-3 {
+  --series: var(--series-4);
+}
+
+.series-4 {
+  --series: var(--series-5);
+}
+
+.series-5 {
+  --series: var(--series-6);
+}
+
+.series-6 {
+  --series: var(--series-7);
+}
+
+.series-7 {
+  --series: var(--series-8);
+}

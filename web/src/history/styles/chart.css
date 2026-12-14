@@ -1,0 +1,122 @@
+.history-chart__body {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 8px;
+}
+
+.history-chart__yaxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 13px;
+  text-align: right;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.history-chart__plot {
+  position: relative;
+  touch-action: pan-y;
+}
+
+.history-chart__plot svg {
+  display: block;
+  width: 100%;
+  height: 200px;
+}
+
+.history-chart__grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.history-chart__grid--vertical {
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+}
+
+/* The area under a single line fades away towards the bottom. */
+.history-chart__area {
+  fill: var(--series);
+  fill-opacity: 0.38;
+  stroke: none;
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+
+.history-chart__cursor {
+  stroke: var(--text-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.history-chart__xaxis {
+  position: relative;
+  height: 20px;
+  margin: 6px 0 0 84px;
+  font-size: 13px;
+}
+
+.history-chart__xaxis span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.history-chart__xaxis span:first-child {
+  transform: none;
+}
+
+.history-chart__xaxis span:last-child {
+  transform: translateX(-100%);
+}
+
+.history-chart__tooltip {
+  position: absolute;
+  top: 8px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  pointer-events: none;
+  transform: translateX(12px);
+}
+
+.history-chart__tooltip[data-flip='true'] {
+  transform: translateX(calc(-100% - 12px));
+}
+
+.history-chart__key::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--series);
+}
+
+.history-chart__key.series--dashed::before {
+  background: repeating-linear-gradient(90deg, var(--series) 0 5px, transparent 5px 8px);
+}
+
+.history-chart__line.series--dashed {
+  stroke-dasharray: 6 4;
+}
+
+.history-chart__tooltip strong::before {
+  display: none;
+}
+
+.history-chart__note {
+  margin: 8px 0 0;
+  font-size: 13px;
+}

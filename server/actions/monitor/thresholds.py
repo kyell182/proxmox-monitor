@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.plain import PlainAction
 from actions.answers import Answers
 from actions.backend import Backend
 from actions.monitor.settings import MonitorSettings
@@ -19,18 +20,10 @@ class ThresholdWish(ApiModel):
     storage_percent: int | None = Field(default=None, ge=50, le=100)
 
 
-class ThresholdAction(ApiModel):
+class ThresholdAction(PlainAction):
     kind: Literal["thresholds"] = "thresholds"
     old: Thresholds
     new: Thresholds
-
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
 
     async def target(self, writer: ProxmoxWriter, name: str) -> None:
         return None

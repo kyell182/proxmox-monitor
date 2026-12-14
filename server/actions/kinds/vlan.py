@@ -6,6 +6,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.several_machines import SeveralMachinesAction
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
@@ -35,25 +36,14 @@ class Rewired(ApiModel):
     fingerprint: str
 
 
-class VlanAction(ApiModel):
+class VlanAction(SeveralMachinesAction):
     kind: Literal["vlan"] = "vlan"
     card: str
     vlan: int
     machines: list[Rewired]
 
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
-
-    async def target(self, writer: ProxmoxWriter, name: str) -> int:
-        return next(item.machine.vmid for item in self.machines if item.machine.name == name)
-
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
-        item = next(item for item in self.machines if item.machine.vmid == vmid)
+        item = self.entry(vmid)
         _check_allowed(backend.writer, self.vlan)
         _check_open(item.machine.name, await find_again(backend.writer, item.machine, NEEDED))
         line = await _card_line(backend.writer, item.machine, self.card)

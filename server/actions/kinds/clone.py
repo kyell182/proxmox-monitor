@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.bases.plain import PlainAction
 from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
@@ -34,20 +35,12 @@ class CloneWish(ApiModel):
     start: bool = True
 
 
-class CloneAction(ApiModel):
+class CloneAction(PlainAction):
     kind: Literal["clone"] = "clone"
     template: Template
     memory_mb: int | None = None
     cores: int | None = None
     start: bool
-
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
 
     def demand(self, count: int) -> Demand:
         """Only memory: a copy of a template takes hardly any disk at first."""
