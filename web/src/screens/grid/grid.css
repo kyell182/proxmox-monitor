@@ -169,3 +169,18 @@
 .screen-tile-chart__head h2 {
   white-space: nowrap;
 }
+
+.screen-true-size {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.screen-true-size__content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  transform-origin: top left;
+}

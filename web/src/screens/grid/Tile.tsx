@@ -3,6 +3,7 @@ import type { Block, BlockKind } from '../screen'
 import { BlockContent } from './BlockContent'
 import { GRID, needsSite } from './blocks'
 import { Fit, type FitRule } from './Fit'
+import { TrueSize } from './TrueSize'
 
 /** The blocks that stretch to any room, with the size at which they look right; the others are measured. */
 const RULES: Partial<Record<BlockKind, FitRule>> = {
@@ -26,18 +27,20 @@ export function Tile({ block, sites, round, isOnTop }: TileProps) {
   const own = block.siteId ? sites.filter((site) => site.id === block.siteId) : needsSite(block.kind) ? sites.slice(0, 1) : sites
   const place = { left: percent(block.x, GRID.columns), top: percent(block.y, GRID.rows), width: percent(block.w, GRID.columns), height: percent(block.h, GRID.rows) }
   const isNamed = needsSite(block.kind) && own.length > 0 && sites.length > 1
+  const name = isNamed && <h3 className="screen-tile__site">{own[0].name}</h3>
   const content = (
-    <>
-      {isNamed && <h3 className="screen-tile__site">{own[0].name}</h3>}
-      <div className="screen-tile__content">
-        <BlockContent block={block} sites={own} round={round} />
-      </div>
-    </>
+    <div className="screen-tile__content">
+      <BlockContent block={block} sites={own} round={round} />
+    </div>
   )
   return (
     <section className={`screen-tile screen-tile--${block.kind} ${isOnTop ? 'screen-tile--over' : ''}`} style={place}>
-      {/* The map zooms itself to its block, and draws its lines wrongly inside a scaled box of its own. */}
-      {block.kind === 'map' ? <div className="screen-fit screen-fit--plain">{content}</div> : <Fit rule={RULES[block.kind] ?? MEASURED} chosen={block.scale / 100}>{content}</Fit>}
+      {/* The map zooms itself to its block, and draws its lines wrongly inside anything that is scaled. */}
+      {block.kind === 'map' ? (
+        <div className="screen-fit screen-fit--plain">{name}<TrueSize>{content}</TrueSize></div>
+      ) : (
+        <Fit rule={RULES[block.kind] ?? MEASURED} chosen={block.scale / 100}>{name}{content}</Fit>
+      )}
     </section>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Size } from './canvas'
+import { CanvasScale } from './canvasScale'
 
 /** What can be seen; a browser that is zoomed in shows less than its window says. */
 const windowSize = (): Size => ({
@@ -24,7 +25,7 @@ export function ScaledCanvas({ size, margin = 0, children }: { size: Size; margi
   const top = (room.height - size.height * scale) / 2
   return (
     <div className="screen-canvas" style={{ width: size.width, height: size.height, transform: `translate(${left}px, ${top}px) scale(${scale})` }}>
-      {children}
+      <CanvasScale.Provider value={scale}>{children}</CanvasScale.Provider>
     </div>
   )
 }
