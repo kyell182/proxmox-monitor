@@ -144,7 +144,7 @@ describe('grouping and hiding', () => {
     const graph = buildMap({ ...school, guests: [router, ...rest] }, { groupBy: 'vlan', hideStopped: false })
     const box = graph.nodes.find((node) => node.id === `guest:${router.id}`)
     expect(box?.parentId).toContain(':Trunk')
-    expect(box?.data.vlans).toBe('Trunk 10 · 20')
+    expect(box?.data.vlans).toEqual([{ text: 'Trunk 10 · 20', color: 'var(--accent)' }])
     expect(graph.edges.find((edge) => edge.target === box?.parentId)?.data?.isTrunk).toBe(true)
   })
 

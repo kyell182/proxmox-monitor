@@ -2,8 +2,8 @@ import type { Guest } from '../../sites/site'
 import type { Problems } from '../boxes/boxProblems'
 import type { GuestData, MapNode } from '../mapTypes'
 import { COLUMN_X, guestId, trafficOf } from './mapIds'
-import { ROW_GAP } from './spread'
-import { vlanBadge } from './vlans'
+import { rowGap } from './rowGap'
+import { vlanBadges } from './vlans'
 
 function guestData(guest: Guest, problems: Problems): GuestData {
   return {
@@ -16,17 +16,18 @@ function guestData(guest: Guest, problems: Problems): GuestData {
     ip: guest.nics.find((nic) => nic.ip)?.ip ?? null,
     tags: guest.tags,
     traffic: null,
-    vlans: vlanBadge(guest.nics),
+    vlans: vlanBadges(guest.nics),
     problem: problems.guest(guest.id),
   }
 }
 
 /** Every guest in one column, each with a line of its own. */
 export function looseGuests(guests: Guest[], problems: Problems): MapNode[] {
+  const gap = rowGap(guests)
   return guests.map((guest, row) => ({
     id: guestId(guest),
     type: 'guest',
-    position: { x: COLUMN_X.guest, y: row * ROW_GAP },
+    position: { x: COLUMN_X.guest, y: row * gap },
     data: guestData(guest, problems),
   }))
 }

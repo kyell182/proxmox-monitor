@@ -1,4 +1,5 @@
 import type { Nic } from '../../sites/site'
+import { TRUNK_COLOR, vlanColor } from '../lines/vlanColor'
 
 const BETWEEN = ' · '
 
@@ -13,9 +14,16 @@ export function vlanList(nics: Nic[]): string {
   return [...new Set(nics.map((nic) => nic.vlan ?? 'zonder'))].join(BETWEEN)
 }
 
-/** What a box has to tell about its VLANs: only when one line or one group cannot show it. */
-export function vlanBadge(nics: Nic[]): string | null {
+export interface VlanBadge {
+  text: string
+  color: string
+}
+
+/** The VLAN badges of a box, each in the colour of its line. Without a VLAN there is nothing to tell. */
+export function vlanBadges(nics: Nic[]): VlanBadge[] {
   const trunk = trunkList(nics)
-  if (trunk) return `Trunk ${trunk}`
-  return new Set(nics.map((nic) => nic.vlan)).size > 1 ? `VLAN ${vlanList(nics)}` : null
+  if (trunk) return [{ text: `Trunk ${trunk}`, color: TRUNK_COLOR }]
+  const vlans = [...new Set(nics.map((nic) => nic.vlan))]
+  if (vlans.every((vlan) => vlan === null)) return []
+  return vlans.map((vlan) => ({ text: vlan === null ? 'zonder VLAN' : `VLAN ${vlan}`, color: vlanColor(vlan) }))
 }

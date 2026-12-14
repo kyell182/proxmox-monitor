@@ -3,6 +3,7 @@ import type { MapNode } from '../mapTypes'
 import { groupedGuest } from './guestNodes'
 import type { GuestGroup } from './groups'
 import { COLUMN_X, trafficOf } from './mapIds'
+import { rowGap } from './rowGap'
 import { ROW_GAP } from './spread'
 
 const GUEST_WIDTH = 220
@@ -11,15 +12,17 @@ const HEADER = 40
 const BETWEEN_GROUPS = 32
 const MOST_COLUMNS = 4
 
-function sizeOf(count: number) {
+function sizeOf({ guests }: GuestGroup) {
+  const count = guests.length
+  const gap = rowGap(guests)
   // As wide as allowed first: a screen is wider than high, and a low map stays readable.
   const columns = Math.min(MOST_COLUMNS, count)
   const width = columns * (GUEST_WIDTH + PADDING) + PADDING
-  return { columns, width, height: HEADER + Math.ceil(count / columns) * ROW_GAP }
+  return { columns, width, gap, height: HEADER + Math.ceil(count / columns) * gap }
 }
 
 function groupBox(group: GuestGroup, y: number, problems: Problems): MapNode[] {
-  const { columns, width, height } = sizeOf(group.guests.length)
+  const { columns, width, height, gap } = sizeOf(group)
   const box: MapNode = {
     id: group.id,
     type: 'guestGroup',
@@ -28,7 +31,7 @@ function groupBox(group: GuestGroup, y: number, problems: Problems): MapNode[] {
     data: { title: group.title, color: group.color, guestCount: group.guests.length, traffic: trafficOf(group.guests) },
   }
   const members = group.guests.map((guest, index) => {
-    const position = { x: PADDING + (index % columns) * (GUEST_WIDTH + PADDING), y: HEADER + Math.floor(index / columns) * ROW_GAP }
+    const position = { x: PADDING + (index % columns) * (GUEST_WIDTH + PADDING), y: HEADER + Math.floor(index / columns) * gap }
     return groupedGuest(guest, problems, group.id, position)
   })
   return [box, ...members]
@@ -39,7 +42,7 @@ export function groupNodes(groups: GuestGroup[], problems: Problems): MapNode[] 
   let y = 0
   return groups.flatMap((group) => {
     const nodes = groupBox(group, y, problems)
-    y += sizeOf(group.guests.length).height + BETWEEN_GROUPS
+    y += sizeOf(group).height + BETWEEN_GROUPS
     return nodes
   })
 }

@@ -106,9 +106,8 @@
 
 .map-node__tags {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 4px;
-  overflow: hidden;
 }
 
 .map-tag {
@@ -118,14 +117,14 @@
   color: var(--text);
   font-size: 11px;
   white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .map-tag--vlan {
-  border: 1px solid var(--accent);
-}
-
-.map-tag--locked {
-  background: var(--neutral-soft);
+  color: #fff;
+  font-weight: 700;
 }
 
 .map-node__load {

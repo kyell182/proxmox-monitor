@@ -1,4 +1,6 @@
 import type { Guest } from '../sites/site'
+import { tagColor } from '../tags/readTags'
+import { tagStyle } from '../tags/tagStyle'
 import { TagMachines } from './TagMachines'
 
 interface TagRowProps {
@@ -12,7 +14,7 @@ export function TagRow({ tag, does, guests }: TagRowProps) {
   return (
     <li className={state}>
       <span className="info-tags__name">
-        <code>{tag}</code>
+        <code className="tag-badge" style={tagStyle(tagColor(tag))}>{tag}</code>
         {guests.length > 1 && <span className="info-tags__count">{guests.length}</span>}
       </span>
       <span>{does}</span>

@@ -1,17 +1,25 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { GuestChips } from './GuestChips'
-import { tagLabel } from '../../tags/readTags'
+import type { BoxTag } from './boxTags'
 import type { GuestData } from '../mapTypes'
+import { tagStyle } from '../../tags/tagStyle'
+import { boxTags } from './boxTags'
 import { NodeIcon } from './NodeIcon'
 import { ProblemBadge } from './ProblemBadge'
 
+/** A VLAN is filled like the label on its line; a tag has an edge in its own colour. */
+function TagBadge({ tag }: { tag: BoxTag }) {
+  if (tag.kind === 'vlan') return <span className="map-tag map-tag--vlan" style={{ background: tag.color }}>{tag.text}</span>
+  return <span className="map-tag tag-badge" style={tagStyle(tag.color)}>{tag.text}</span>
+}
+
 function GuestTags({ guest }: { guest: GuestData }) {
-  if (!guest.alwaysOn && !guest.vlans && guest.tags.length === 0) return null
+  const { shown, hidden } = boxTags(guest)
+  if (shown.length === 0 && hidden === 0) return null
   return (
     <span className="map-node__tags">
-      {guest.vlans && <span className="map-tag map-tag--vlan">{guest.vlans}</span>}
-      {guest.alwaysOn && <span className="map-tag map-tag--locked">🔒 altijd aan</span>}
-      {guest.tags.map((tag) => <span key={tag} className="map-tag">{tagLabel(tag).text}</span>)}
+      {shown.map((tag) => <TagBadge key={tag.text} tag={tag} />)}
+      {hidden > 0 && <span className="map-tag">+{hidden}</span>}
     </span>
   )
 }

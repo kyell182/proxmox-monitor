@@ -1,4 +1,5 @@
-const PALETTE = ['#0e9fbc', '#7c3aed', '#d97706', '#16a34a', '#db2777', '#2563eb']
+// No blue: the themes are mostly blue. VLAN 10, 20 and 30 get orange, pink and green.
+const PALETTE = ['#0d9488', '#7c3aed', '#dc2626', '#16a34a', '#db2777', '#d97706']
 
 export const UNTAGGED_COLOR = 'var(--neutral-line)'
 export const TRUNK_COLOR = 'var(--accent)'

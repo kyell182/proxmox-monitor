@@ -1,0 +1,6 @@
+/* A tag in its own colour. The text keeps that of the theme, so it reads on light and dark. */
+.tag-badge.tag-badge {
+  border: 1px solid var(--tag-color);
+  background: color-mix(in srgb, var(--tag-color) 30%, transparent);
+  color: var(--text);
+}

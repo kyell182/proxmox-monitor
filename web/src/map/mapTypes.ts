@@ -1,3 +1,4 @@
+import type { VlanBadge } from './build/vlans'
 import type { Edge, Node } from '@xyflow/react'
 import type { Severity } from '../attention/attention'
 import type { Rates } from '../shared/formatFigures'
@@ -38,7 +39,7 @@ export interface GuestData extends Record<string, unknown> {
   /** Only for a guest in a group, which has no line of its own to show it on. */
   traffic: Rates | null
   /** All its VLANs, for a guest on more than one. */
-  vlans: string | null
+  vlans: VlanBadge[]
   problem: BoxProblem | null
 }
 

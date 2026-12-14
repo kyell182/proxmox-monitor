@@ -1,4 +1,5 @@
 import { formatPercent, formatRate, formatUptime } from '../../shared/formatFigures'
+import { tagLabel, tagsOf } from '../../tags/readTags'
 import type { Guest, Site } from '../../sites/site'
 import { findProblems } from '../boxes/boxProblems'
 import { trunkList, vlanList } from '../build/vlans'
@@ -37,6 +38,8 @@ function guestRows(guest: Guest): [string, string | null][] {
     ['Schijf', guest.disk > 0 ? `${formatPercent(guest.disk)} vol` : 'onbekend'],
     ['IP-adres', addresses.join(', ') || null],
     ['VLAN', trunk ? `trunk ${trunk}` : isTagged ? vlanList(guest.nics) : null],
+    // The box leaves out what does not fit; here they are all.
+    ['Tags', tagsOf(guest).map((tag) => tagLabel(tag).text).join(', ') || null],
   ]
 }
 
