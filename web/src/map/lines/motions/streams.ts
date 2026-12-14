@@ -1,25 +1,20 @@
 import type { Rates } from '../../../shared/formatFigures'
+import { level } from '../lineStrength'
 import { DIRECTION_COLORS, type LineStyle } from '../style/lineStyle'
 import type { Stream } from './motion'
 
-/** Styles that show the two directions apart. */
-const TWO_WAY = new Set(['comets', 'packets', 'pulse'])
-
 interface Line {
-  rates: Rates | null
-  bitsPerSecond: number
-  color: string
-  /** A VLAN or trunk line, which keeps its own colour. */
-  isColored: boolean
+  rates: Rates
+  /** The colour of a VLAN or trunk line, which both directions keep. */
+  color: string | null
+  reference: number
 }
 
-/** What travels over a line in the chosen style. */
-export function lineStreams(line: Line, style: LineStyle): Stream[] {
-  const pick = (chosen: string | null, fallback: string) => (line.isColored ? line.color : (chosen ?? fallback))
-  const isTwoWay = TWO_WAY.has(style.motion) && line.rates !== null
-  const fallback = style.motion === 'dots' ? line.color : DIRECTION_COLORS.to
-  const to = { color: pick(style.colorTo, fallback), bitsPerSecond: isTwoWay ? line.rates!.download : line.bitsPerSecond, isBack: false }
-  if (!isTwoWay) return [to]
-  const back = { color: pick(style.colorBack, DIRECTION_COLORS.back), bitsPerSecond: line.rates!.upload, isBack: true }
-  return [to, back].filter((stream) => stream.bitsPerSecond > 0)
+/** What travels over a line: download and upload, each at its own pace. */
+export function lineStreams({ rates, color, reference }: Line, style: LineStyle): Stream[] {
+  const stream = (bitsPerSecond: number, chosen: string, isBack: boolean) =>
+    ({ color: color ?? chosen, bitsPerSecond, level: level(bitsPerSecond, reference), isBack })
+  const down = stream(rates.download, style.colorTo ?? DIRECTION_COLORS.to, false)
+  const up = stream(rates.upload, style.colorBack ?? DIRECTION_COLORS.back, true)
+  return [down, up].filter((one) => one.bitsPerSecond > 0)
 }

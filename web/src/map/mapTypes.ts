@@ -61,8 +61,6 @@ export interface TrafficData extends Record<string, unknown> {
   isTrunk?: boolean
   /** Outside what the person is looking at. */
   isFaded?: boolean
-  /** Part of what the person is looking at, so it may tell more. */
-  isPointed?: boolean
 }
 
 export type MapNode = Node<HostData | BridgeData | GuestData | GroupData>

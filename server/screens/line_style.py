@@ -14,5 +14,7 @@ class LineStyle(ApiModel):
 
     motion: Motion = "dots"
     arrival: bool = False
+    # From this many Mbps a ring around a box stays lit; 0 never does.
+    steady_mbps: int = Field(default=100, ge=0, le=100_000)
     color_to: str | None = Field(default=None, pattern=COLOR)
     color_back: str | None = Field(default=None, pattern=COLOR)

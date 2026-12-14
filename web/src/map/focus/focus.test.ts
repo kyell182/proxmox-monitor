@@ -36,8 +36,8 @@ describe('applyFocus', () => {
   it('marks the lines being looked at and fades the others', () => {
     const { edges } = applyFocus(graph, findPath(graph, [lab4]))
     const own = edges.filter((edge) => edge.target === lab4)
-    expect(own.every((edge) => edge.data?.isPointed && !edge.data.isFaded)).toBe(true)
-    expect(edges.some((edge) => edge.data?.isFaded && !edge.data.isPointed)).toBe(true)
+    expect(own.every((edge) => !edge.data?.isFaded)).toBe(true)
+    expect(edges.some((edge) => edge.data?.isFaded)).toBe(true)
   })
 })
 

@@ -1,40 +1,49 @@
-/** How busy a line looks. Traffic differs by orders of magnitude, so the steps are logarithmic. */
+/** How busy a line looks: compared with the busiest machine of the map, so what stands out is seen at once. */
 
-// Also a quiet network has to show which of its lines carries more, so counting starts low.
-const QUIET_BITS_PER_SECOND = 1_000
-/** Tenfold steps above quiet after which a line does not get heavier, here 100 Gbps, for data centres. */
-const MOST_STEPS = 8
+// Below this a whole network is quiet, and its busiest line may not look busy.
+const LEAST_REFERENCE_BITS = 1_000_000
+/** Tenfold steps below the busiest at which a line looks as calm as it gets. */
+const DECADES = 3
 const MOST_CARRIERS = 5
 /** Seconds between two pings of a box: a calm line now and then, a busy one all the time. */
 const PING = { calm: 12, busy: 1 }
 
-function steps(bitsPerSecond: number): number {
-  return Math.max(0, Math.min(Math.log10(bitsPerSecond / QUIET_BITS_PER_SECOND), MOST_STEPS))
+/** What the lines of a map are compared with, in bits per second. */
+export function referenceRate(rates: number[]): number {
+  return Math.max(LEAST_REFERENCE_BITS, ...rates)
 }
 
-const busyness = (bitsPerSecond: number) => steps(bitsPerSecond) / MOST_STEPS
+/** From 0 for a calm line to 1 for one as busy as the busiest. */
+export function level(bitsPerSecond: number, reference: number): number {
+  if (bitsPerSecond <= 0) return 0
+  return Math.max(0, Math.min(1, 1 + Math.log10(bitsPerSecond / reference) / DECADES))
+}
 
-export function lineWidth(bitsPerSecond: number): number {
-  return bitsPerSecond > 0 ? 2 + steps(bitsPerSecond) * 0.65 : 1.5
+/** The movement is drawn under the lines, so a line that moves has to let it through. */
+export function lineOpacity({ isVlan, isActive, isMoving }: { isVlan: boolean; isActive: boolean; isMoving: boolean }): number {
+  if (isVlan) return isMoving ? 0.4 : 0.9
+  if (!isActive) return 0.35
+  return isMoving ? 0.3 : 0.6
+}
+
+export function lineWidth(busy: number): number {
+  return 1.5 + busy * 5.5
 }
 
 /** The time a dot needs for one trip along the line: the busier, the faster. */
-export function dotSeconds(bitsPerSecond: number): number {
-  return 4 - steps(bitsPerSecond) * 0.35
+export function dotSeconds(busy: number): number {
+  return 4 - busy * 2.8
 }
 
 /** How many dots, comets or waves are on a line at once. */
-export function carriers(bitsPerSecond: number): number {
-  return 1 + Math.round(busyness(bitsPerSecond) * (MOST_CARRIERS - 1))
+export function carriers(busy: number): number {
+  return 1 + Math.round(busy * (MOST_CARRIERS - 1))
 }
 
 /** How often a box pings: a whole number of arrivals apart, so a ping is always something coming in. */
-export function pingSeconds(bitsPerSecond: number): number {
-  const arrival = dotSeconds(bitsPerSecond) / carriers(bitsPerSecond)
+export function pingSeconds(busy: number): number {
+  const arrival = dotSeconds(busy) / carriers(busy)
   // Each step busier takes the same share off, so the difference shows among quiet lines too.
-  const wanted = PING.calm * (PING.busy / PING.calm) ** busyness(bitsPerSecond)
+  const wanted = PING.calm * (PING.busy / PING.calm) ** busy
   return arrival * Math.max(1, Math.round(wanted / arrival))
 }
-
-/** From 0 for a calm line to 1 for the busiest, for how bright a ping is. */
-export const pingStrength = busyness

@@ -1,29 +1,38 @@
 import { describe, expect, it } from 'vitest'
-import { carriers, dotSeconds, lineWidth, pingSeconds } from './lineStrength'
+import { lineOpacity, carriers, dotSeconds, level, lineWidth, pingSeconds, referenceRate } from './lineStrength'
 
 describe('line strength', () => {
-  it('makes a busier line wider and its dots faster, up to a limit', () => {
-    expect(lineWidth(10_000_000)).toBeGreaterThan(lineWidth(500_000))
-    expect(dotSeconds(10_000_000)).toBeLessThan(dotSeconds(500_000))
-    expect(lineWidth(1_000_000_000)).toBeGreaterThan(lineWidth(100_000_000))
-    expect(pingSeconds(1_000_000_000)).toBeLessThan(pingSeconds(20_000_000))
-    expect(lineWidth(100_000_000_000)).toBeGreaterThan(lineWidth(10_000_000_000))
-    expect(lineWidth(400_000_000_000)).toBe(lineWidth(100_000_000_000))
+  it('measures a line against the busiest one', () => {
+    const reference = referenceRate([2_000, 4_000_000_000])
+    expect(level(4_000_000_000, reference)).toBe(1)
+    expect(level(40_000_000, reference)).toBeCloseTo(1 / 3)
+    expect(level(2_000, reference)).toBe(0)
   })
 
-  it('keeps a line without traffic thin', () => {
-    expect(lineWidth(0)).toBeLessThan(lineWidth(1))
+  it('does not call the busiest line of a quiet network busy', () => {
+    expect(level(20_000, referenceRate([20_000]))).toBeLessThan(0.5)
   })
 
-  it('tells a calm connection from a busy one on a quiet network too', () => {
-    expect(pingSeconds(2_000)).toBeGreaterThan(1.5 * pingSeconds(200_000))
-    expect(carriers(200_000)).toBeGreaterThan(carriers(2_000))
+  it('makes a busier line wider and faster, with more on it and more pings', () => {
+    expect(lineWidth(0.9)).toBeGreaterThan(lineWidth(0.3))
+    expect(dotSeconds(0.9)).toBeLessThan(dotSeconds(0.3))
+    expect(carriers(0.9)).toBeGreaterThan(carriers(0.3))
+    expect(pingSeconds(0.9)).toBeLessThan(pingSeconds(0.3) / 2)
   })
 
   it('pings when something arrives', () => {
-    for (const bits of [2_000, 200_000, 20_000_000, 25_000_000_000]) {
-      const arrivals = pingSeconds(bits) / (dotSeconds(bits) / carriers(bits))
+    for (const busy of [0, 0.2, 0.55, 1]) {
+      const arrivals = pingSeconds(busy) / (dotSeconds(busy) / carriers(busy))
       expect(arrivals).toBeCloseTo(Math.round(arrivals))
+    }
+  })
+})
+
+describe('line opacity', () => {
+  it('lets the movement under a line through', () => {
+    for (const isVlan of [false, true]) {
+      const still = lineOpacity({ isVlan, isActive: true, isMoving: false })
+      expect(lineOpacity({ isVlan, isActive: true, isMoving: true })).toBeLessThan(still)
     }
   })
 })

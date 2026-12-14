@@ -1,4 +1,4 @@
-import { DIRECTION_COLORS, MOTIONS, type LineStyle, type Motion } from './lineStyle'
+import { DIRECTION_COLORS, MOTIONS, STEADY_CHOICES, type LineStyle, type Motion } from './lineStyle'
 
 interface Props {
   style: LineStyle
@@ -10,15 +10,26 @@ function Colors({ style, onChange }: Props) {
   return (
     <>
       <label>
-        Kleur naar de machine
+        Kleur download
         <input type="color" value={style.colorTo ?? DIRECTION_COLORS.to} onChange={(event) => onChange({ colorTo: event.target.value })} />
       </label>
       <label>
-        Kleur terug
+        Kleur upload
         <input type="color" value={style.colorBack ?? DIRECTION_COLORS.back} onChange={(event) => onChange({ colorBack: event.target.value })} />
       </label>
       {isOwn && <button type="button" className="quiet small" onClick={() => onChange({ colorTo: null, colorBack: null })}>Standaardkleuren</button>}
     </>
+  )
+}
+
+function Steady({ style, onChange }: Props) {
+  return (
+    <label>
+      Blijft branden vanaf
+      <select value={style.steadyMbps} onChange={(event) => onChange({ steadyMbps: Number(event.target.value) })}>
+        {STEADY_CHOICES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
+    </label>
   )
 }
 
@@ -34,8 +45,9 @@ export function LineStyleFields({ style, onChange }: Props) {
       </label>
       <label className="inline">
         <input type="checkbox" checked={style.arrival} onChange={(event) => onChange({ arrival: event.target.checked })} />
-        Vak licht op bij aankomst
+        Vak licht op bij verkeer
       </label>
+      {style.arrival && <Steady style={style} onChange={onChange} />}
       <Colors style={style} onChange={onChange} />
     </>
   )

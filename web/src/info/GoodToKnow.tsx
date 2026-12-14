@@ -8,12 +8,20 @@ const FACTS: [string, string][] = [
   ['AI', 'De AI leest en doet voorstellen. Uitvoeren gebeurt alleen als een beheerder op de knop drukt.'],
 ]
 
-export function GoodToKnow() {
+const LINE_FACTS: [string, string][] = [
+  ['Richting', 'Download (naar de machine) en upload (van de machine) bewegen apart, standaard blauw en oranje. Een VLAN-lijn houdt haar VLAN-kleur.'],
+  ['Drukte', 'Vergeleken met de drukste machine op de kaart, en minstens met 1 Mbps. Hoe drukker, hoe dikker, sneller en voller de lijn.'],
+  ['Pingen', 'Aan te vinken. Een ring valt op het vak bij download en vertrekt bij upload, vaker naarmate het drukker is.'],
+  ['Blijft branden', 'Vanaf de gekozen snelheid blijft de ring staan. Zakt het verkeer, dan pingt het weer.'],
+  ['Instellen', 'Bij Lijnen in de werkbalk van de kaart. Voor een tv per scherm, onder Instellingen → Schermen.'],
+]
+
+function Facts({ title, facts }: { title: string; facts: [string, string][] }) {
   return (
     <section className="card">
-      <h2>Goed om te weten</h2>
+      <h2>{title}</h2>
       <dl className="info-facts">
-        {FACTS.map(([term, meaning]) => (
+        {facts.map(([term, meaning]) => (
           <div key={term}>
             <dt>{term}</dt>
             <dd>{meaning}</dd>
@@ -21,5 +29,14 @@ export function GoodToKnow() {
         ))}
       </dl>
     </section>
+  )
+}
+
+export function GoodToKnow() {
+  return (
+    <>
+      <Facts title="De lijnen op de kaart" facts={LINE_FACTS} />
+      <Facts title="Goed om te weten" facts={FACTS} />
+    </>
   )
 }

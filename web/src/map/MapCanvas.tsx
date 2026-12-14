@@ -8,11 +8,16 @@ import { HostNode } from './boxes/HostNode'
 import { minimapColor } from './boxes/minimapColor'
 import type { MapView } from './build/mapView'
 import { InfoCard } from './card/InfoCard'
+import { MotionBoard } from './lines/canvas/MotionBoard'
+import { Motions } from './lines/canvas/MotionContext'
+import { MotionLayer } from './lines/canvas/MotionLayer'
 import { useBoxCard } from './card/useBoxCard'
 import { applyFocus } from './focus/applyFocus'
 import { findMatches } from './focus/findMatches'
 import { findPath } from './focus/findPath'
 import { FlowEdge } from './lines/FlowEdge'
+import { referenceRate } from './lines/lineStrength'
+import { TrafficReference } from './lines/TrafficReference'
 import { TrafficEdge } from './lines/TrafficEdge'
 import { useMapLayout } from './useMapLayout'
 import { FIT_OPTIONS } from './view/fitOptions'
@@ -50,39 +55,46 @@ function Drawing({ site, view, only, isFixed, onViewChange, region, onRegion }: 
   const pane = usePaneSize()
   const layout = useMapLayout(site, view, { only, isFixed })
   const card = useBoxCard()
+  const [board] = useState(() => new MotionBoard())
   const [query, setQuery] = useState('')
   const matches = findMatches(layout.nodes, query)
   // A search wins: zooming to a find can slide another box under a resting mouse.
   const wanted = matches.length > 0 ? matches : card.openId ? [card.openId] : []
   const shown = applyFocus(layout, wanted.length > 0 ? findPath(layout, wanted) : null)
+  const reference = referenceRate(site.guests.flatMap((guest) => [guest.downloadBitsPerSecond, guest.uploadBitsPerSecond]))
 
   return (
-    <ReactFlow
-      nodes={shown.nodes}
-      edges={shown.edges}
-      nodeTypes={NODE_TYPES}
-      edgeTypes={EDGE_TYPES}
-      onNodesChange={layout.onNodesChange}
-      onNodeDragStop={layout.remember}
-      onNodeMouseEnter={(_, node) => card.enter(node.id)}
-      onNodeMouseLeave={card.leave}
-      onNodeClick={(_, node) => card.pin(node.id)}
-      onPaneClick={card.close}
-      fitView={!region}
-      // Only a move by hand is remembered, not the fitting the map does itself.
-      onMoveEnd={(event, viewport) => event && onRegion?.(toRegion(viewport, pane))}
-      fitViewOptions={FIT_OPTIONS}
-      minZoom={0.2}
-      nodesConnectable={false}
-      deleteKeyCode={null}
-    >
-      <Background />
-      <MapZoom onRegion={onRegion} />
-      {layout.nodes.length > MINIMAP_FROM_BOXES && <MiniMap pannable zoomable nodeColor={minimapColor} style={{ width: 160, height: 100 }} />}
-      <MapLegend />
-      <MapToolbar view={view} onViewChange={onViewChange} query={query} matches={matches} onQueryChange={setQuery} />
-      {region ? <FollowRegion region={region} /> : <FitOnResize />}
-      <InfoCard site={site} card={card} />
-    </ReactFlow>
+    <TrafficReference.Provider value={reference}>
+    <Motions.Provider value={board}>
+        <ReactFlow
+          nodes={shown.nodes}
+          edges={shown.edges}
+          nodeTypes={NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
+          onNodesChange={layout.onNodesChange}
+          onNodeDragStop={layout.remember}
+          onNodeMouseEnter={(_, node) => card.enter(node.id)}
+          onNodeMouseLeave={card.leave}
+          onNodeClick={(_, node) => card.pin(node.id)}
+          onPaneClick={card.close}
+          fitView={!region}
+          // Only a move by hand is remembered, not the fitting the map does itself.
+          onMoveEnd={(event, viewport) => event && onRegion?.(toRegion(viewport, pane))}
+          fitViewOptions={FIT_OPTIONS}
+          minZoom={0.2}
+          nodesConnectable={false}
+          deleteKeyCode={null}
+        >
+          <Background />
+        <MotionLayer />
+          <MapZoom onRegion={onRegion} />
+          {layout.nodes.length > MINIMAP_FROM_BOXES && <MiniMap pannable zoomable nodeColor={minimapColor} style={{ width: 160, height: 100 }} />}
+          <MapLegend />
+          <MapToolbar view={view} onViewChange={onViewChange} query={query} matches={matches} onQueryChange={setQuery} />
+          {region ? <FollowRegion region={region} /> : <FitOnResize />}
+          <InfoCard site={site} card={card} />
+        </ReactFlow>
+    </Motions.Provider>
+    </TrafficReference.Provider>
   )
 }

@@ -54,13 +54,6 @@
   font-weight: 600;
 }
 
-/* Without movement the width of a line still tells how busy it is. */
-@media (prefers-reduced-motion: reduce) {
-  .map-motion {
-    display: none;
-  }
-}
-
 .traffic-map .react-flow__node,
 .traffic-map .react-flow__edge g,
 .traffic-map .map-edge__label {

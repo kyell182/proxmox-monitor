@@ -44,9 +44,8 @@ export function formatUpload({ upload }: Rates): string {
   return `↑ ${formatRate(upload)}`
 }
 
-/** Both directions together, marked so it is not taken for one of them. */
-export function formatTotal({ download, upload }: Rates): string {
-  return `⇅ ${formatRate(download + upload)}`
+export function formatBoth(rates: Rates): string {
+  return `${formatDownload(rates)} ${formatUpload(rates)}`
 }
 
 export function formatAge(seconds: number): string {

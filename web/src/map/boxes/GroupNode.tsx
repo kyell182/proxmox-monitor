@@ -1,5 +1,5 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react'
-import { formatTotal } from '../../shared/formatFigures'
+import { formatBoth } from '../../shared/formatFigures'
 import type { GroupData } from '../mapTypes'
 
 /** The box around guests that belong together. */
@@ -11,7 +11,7 @@ export function GroupNode({ data }: NodeProps) {
       <span className="map-group__title">
         <span className="map-group__swatch" style={{ background: group.color }} />
         <strong>{group.title}</strong>
-        <span className="muted">{group.guestCount} {group.guestCount === 1 ? 'gast' : 'gasten'} · {formatTotal(group.traffic)}</span>
+        <span className="muted">{group.guestCount} {group.guestCount === 1 ? 'gast' : 'gasten'} · {formatBoth(group.traffic)}</span>
       </span>
     </div>
   )

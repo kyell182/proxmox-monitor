@@ -1,5 +1,5 @@
 import { meterTone } from '../../guests/meterTone'
-import { formatPercent, formatTotal } from '../../shared/formatFigures'
+import { formatPercent, formatBoth } from '../../shared/formatFigures'
 import type { GuestData } from '../mapTypes'
 
 function FigureChip({ label, fraction }: { label: string; fraction: number }) {
@@ -18,7 +18,7 @@ export function GuestChips({ guest }: { guest: GuestData }) {
     <span className="map-chips">
       {isRunning && <FigureChip label="CPU" fraction={guest.cpu} />}
       {isRunning && <FigureChip label="RAM" fraction={guest.memory} />}
-      {guest.traffic && <span className="map-chip">{formatTotal(guest.traffic)}</span>}
+      {guest.traffic && <span className="map-chip">{formatBoth(guest.traffic)}</span>}
       {guest.ip && <span className="map-chip">{guest.ip}</span>}
     </span>
   )

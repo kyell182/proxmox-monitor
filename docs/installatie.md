@@ -327,7 +327,7 @@ toont; het echte scherm verandert pas na **Opslaan**.
 | **Voor welk scherm** | Alleen bij zelf indelen: Full HD, 4K, monitor, breedbeeld of staand. |
 | **Licht of donker**, **Kleurthema** | Elk scherm kiest zijn eigen uiterlijk. |
 | **Rand vrijhouden** | Voor een tv die de randen van het beeld afsnijdt. |
-| **Beweging op de lijnen** | Staat er een kaart op: stippen, kometen, datapakketjes, lichtbuis, puls of niets, met eigen kleuren en eventueel vakken die oplichten. VLAN-lijnen houden hun VLAN-kleur. |
+| **Beweging op de lijnen** | Staat er een kaart op: stippen, kometen, datapakketjes, lichtbuis, puls of niets. Download en upload bewegen apart, met eigen kleuren; drukte is vergeleken met de drukste machine. Vakken kunnen pingen en vanaf een gekozen snelheid blijven branden. VLAN-lijnen houden hun VLAN-kleur. |
 | **Paginanummer tonen** | De "2 van 3" op het scherm. |
 
 Bij **automatisch** kies je daarnaast de onderdelen, de locaties en hoe ver de grafieken terugkijken (uur tot jaar).
