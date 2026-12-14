@@ -11,13 +11,15 @@ const PADDING = 16
 const HEADER = 40
 const BETWEEN_GROUPS = 32
 const MOST_COLUMNS = 4
+// The title with the traffic of the group has to fit, also above a single guest.
+const LEAST_WIDTH = 340
 
 function sizeOf({ guests }: GuestGroup) {
   const count = guests.length
-  const gap = rowGap(guests)
+  const gap = rowGap(guests, { showsTraffic: true })
   // As wide as allowed first: a screen is wider than high, and a low map stays readable.
   const columns = Math.min(MOST_COLUMNS, count)
-  const width = columns * (GUEST_WIDTH + PADDING) + PADDING
+  const width = Math.max(LEAST_WIDTH, columns * (GUEST_WIDTH + PADDING) + PADDING)
   return { columns, width, gap, height: HEADER + Math.ceil(count / columns) * gap }
 }
 

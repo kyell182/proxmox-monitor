@@ -83,6 +83,11 @@
   white-space: nowrap;
 }
 
+.map-group__title .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .map-group__swatch {
   width: 10px;
   height: 10px;
