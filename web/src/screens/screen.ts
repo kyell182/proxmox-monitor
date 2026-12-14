@@ -50,6 +50,10 @@ export interface ScreenPage {
   blocks: Block[]
 }
 
+/** How long a page of a screen may stay, and how long it does when nothing was chosen. */
+export const TURN_SECONDS = { least: 5, most: 600 }
+export const DEFAULT_SECONDS = 20
+
 export interface ScreenSettings {
   name: string
   panels: PanelKey[]

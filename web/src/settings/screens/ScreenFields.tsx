@@ -4,13 +4,8 @@ import { CANVASES, FULL_HD, type CanvasKey } from '../../screens/grid/canvas'
 import { PANELS, type ScreenSettings } from '../../screens/screen'
 import { PALETTES } from '../../shell/palettes'
 import { CheckList } from '../CheckList'
+import { TurnFields } from './TurnFields'
 
-const ROTATIONS = [
-  { seconds: 0, label: 'Alles tegelijk' },
-  { seconds: 10, label: 'Om de 10 seconden' },
-  { seconds: 20, label: 'Om de 20 seconden' },
-  { seconds: 60, label: 'Om de minuut' },
-]
 const ZOOMS = [100, 125, 150, 200]
 const MARGINS = [0, 2, 3, 5, 8]
 
@@ -92,13 +87,7 @@ function Margin({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
 function Display({ fields, onChange, isArranged }: Omit<ScreenFieldsProps, 'locations'>) {
   return (
     <div className="form-grid">
-      <label>
-        {isArranged ? "Pagina's wisselen" : 'Wisselen'}
-        {/* Pages arranged by hand always take turns. */}
-        <select value={isArranged ? fields.rotateSeconds || 20 : fields.rotateSeconds} onChange={(event) => onChange({ rotateSeconds: Number(event.target.value) })}>
-          {ROTATIONS.filter(({ seconds }) => !isArranged || seconds > 0).map(({ seconds, label }) => <option key={seconds} value={seconds}>{label}</option>)}
-        </select>
-      </label>
+      <TurnFields fields={fields} isArranged={Boolean(isArranged)} onChange={onChange} />
       {isArranged ? <Canvas fields={fields} onChange={onChange} /> : <Zoom fields={fields} onChange={onChange} />}
       {!isArranged && fields.panels.includes('history') && <Period fields={fields} onChange={onChange} />}
       <Colours fields={fields} onChange={onChange} />

@@ -1,19 +1,15 @@
 import { useEffect } from 'react'
 import { useTurn } from '../pages/useRotation'
 import type { Turning } from '../pages/ScreenPages'
-import type { ScreenData } from '../screen'
+import { DEFAULT_SECONDS, type ScreenData } from '../screen'
 import { overlaps } from './arrange'
 import { Tile } from './Tile'
 import './grid.css'
 
-/** How long a page stays when the screen does not say. */
-const PAGE_SECONDS = 20
-const LIST_SECONDS = 10
-
 /** A layout arranged by hand: blocks placed on the canvas, with pages that take turns. */
 export function GridPages({ data: { screen, sites }, turning }: { data: ScreenData; turning?: Turning }) {
   const pages = screen.pages ?? []
-  const turn = useTurn(turning ? 0 : screen.rotateSeconds || (pages.length > 1 ? PAGE_SECONDS : LIST_SECONDS))
+  const turn = useTurn(turning ? 0 : screen.rotateSeconds || DEFAULT_SECONDS)
   const current = (turning ? turning.page : turn) % Math.max(1, pages.length)
   const round = turning ? 0 : Math.floor(turn / Math.max(1, pages.length))
   const onPages = turning?.onPages
