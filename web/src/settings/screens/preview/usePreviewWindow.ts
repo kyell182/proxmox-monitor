@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { PreviewReply, ShowMessage } from '../../screens/preview/messages'
-import type { ScreenSettings } from '../../screens/screen'
+import type { PreviewReply, ShowMessage } from '../../../screens/preview/messages'
+import type { ScreenSettings } from '../../../screens/screen'
 
-const TV_WIDTH = 1920
+export const TV_WIDTH = 1920
 
 /** Keeps the preview window up to date with the form, and fitted to the room it gets. */
 export function usePreviewWindow(screen: ScreenSettings, page: number) {

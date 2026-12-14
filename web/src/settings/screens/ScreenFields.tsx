@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { TIMEFRAMES, type Timeframe } from '../../history/history'
 import { PANELS, type ScreenSettings } from '../../screens/screen'
 import { PALETTES } from '../../shell/palettes'
@@ -15,6 +16,10 @@ interface ScreenFieldsProps {
   fields: ScreenSettings
   locations: { id: string; name: string }[]
   onChange: (changes: Partial<ScreenSettings>) => void
+  /** Arranged by hand: what is shown is then chosen per block. */
+  isArranged?: boolean
+  /** Shown under the name. */
+  children?: ReactNode
 }
 
 function Colours({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
@@ -48,13 +53,14 @@ function Period({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
   )
 }
 
-function Display({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
+function Display({ fields, onChange, isArranged }: Omit<ScreenFieldsProps, 'locations'>) {
   return (
     <div className="form-grid">
       <label>
-        Wisselen
-        <select value={fields.rotateSeconds} onChange={(event) => onChange({ rotateSeconds: Number(event.target.value) })}>
-          {ROTATIONS.map(({ seconds, label }) => <option key={seconds} value={seconds}>{label}</option>)}
+        {isArranged ? "Pagina's wisselen" : 'Wisselen'}
+        {/* Pages arranged by hand always take turns. */}
+        <select value={isArranged ? fields.rotateSeconds || 20 : fields.rotateSeconds} onChange={(event) => onChange({ rotateSeconds: Number(event.target.value) })}>
+          {ROTATIONS.filter(({ seconds }) => !isArranged || seconds > 0).map(({ seconds, label }) => <option key={seconds} value={seconds}>{label}</option>)}
         </select>
       </label>
       <label>
@@ -63,24 +69,29 @@ function Display({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
           {ZOOMS.map((zoom) => <option key={zoom} value={zoom}>{zoom}%</option>)}
         </select>
       </label>
-      {fields.panels.includes('history') && <Period fields={fields} onChange={onChange} />}
+      {!isArranged && fields.panels.includes('history') && <Period fields={fields} onChange={onChange} />}
       <Colours fields={fields} onChange={onChange} />
     </div>
   )
 }
 
-export function ScreenFields({ fields, locations, onChange }: ScreenFieldsProps) {
+export function ScreenFields({ fields, locations, onChange, isArranged = false, children }: ScreenFieldsProps) {
   return (
     <>
       <label>Naam<input required maxLength={60} value={fields.name} placeholder="Tv in de gang" onChange={(event) => onChange({ name: event.target.value })} /></label>
-      <CheckList legend="Wat staat erop" options={PANELS} chosen={fields.panels} onChange={(panels) => onChange({ panels })} />
-      <CheckList
-        legend="Welke locaties (niets aangevinkt = allemaal)"
-        options={locations.map((location) => ({ key: location.id, label: location.name }))}
-        chosen={fields.siteIds}
-        onChange={(siteIds) => onChange({ siteIds })}
-      />
-      <Display fields={fields} onChange={onChange} />
+      {children}
+      {!isArranged && (
+        <>
+          <CheckList legend="Wat staat erop" options={PANELS} chosen={fields.panels} onChange={(panels) => onChange({ panels })} />
+          <CheckList
+            legend="Welke locaties (niets aangevinkt = allemaal)"
+            options={locations.map((location) => ({ key: location.id, label: location.name }))}
+            chosen={fields.siteIds}
+            onChange={(siteIds) => onChange({ siteIds })}
+          />
+        </>
+      )}
+      <Display fields={fields} onChange={onChange} isArranged={isArranged} />
     </>
   )
 }

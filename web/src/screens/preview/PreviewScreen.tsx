@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { visibleSites } from '../grid/blocks'
 import { ScreenStage } from '../ScreenStage'
 import type { PreviewReply, ShowMessage } from './messages'
 import { usePreviewSites } from './usePreviewSites'
@@ -26,7 +27,7 @@ export function PreviewScreen() {
   const onPages = useCallback((count: number) => reply({ type: 'screen-preview:pages', count }), [])
   const data = shown && sites && {
     screen: { id: 'preview', ...shown.screen },
-    sites: sites.filter((site) => shown.screen.siteIds.length === 0 || shown.screen.siteIds.includes(site.id)),
+    sites: visibleSites(shown.screen, sites),
   }
   return <ScreenStage data={data} error={error} turning={{ page: shown?.page ?? 0, onPages }} />
 }

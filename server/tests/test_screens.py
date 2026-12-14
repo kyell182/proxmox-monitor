@@ -99,6 +99,26 @@ def test_a_screen_keeps_how_far_back_its_graphs_go(app):
     assert client.post("/api/settings/screens", json={**WANTED, "historyPeriod": "decade"}).status_code == 422
 
 
+BLOCK = {"id": "a", "kind": "guests", "x": 0, "y": 0, "w": 6, "h": 4, "siteId": "elsewhere", "guestTags": ["klas3"]}
+
+
+def test_an_arranged_screen_reads_only_the_locations_of_its_blocks(app):
+    client = TestClient(app)
+    asyncio.run(app.state.snapshot.refresh())
+    _, headers = linked_screen(client, panels=[], pages=[{"blocks": [BLOCK]}])
+    assert client.get("/api/screen", headers=headers).json()["sites"] == []
+    _, headers = linked_screen(client, pages=[{"blocks": [{**BLOCK, "siteId": "demo"}]}])
+    body = client.get("/api/screen", headers=headers).json()
+    assert [site["id"] for site in body["sites"]] == ["demo"]
+    assert body["screen"]["pages"][0]["blocks"][0]["guestTags"] == ["klas3"]
+
+
+def test_a_block_outside_the_grid_is_refused(app):
+    pages = [{"blocks": [{**BLOCK, "x": 8}]}]
+    assert TestClient(app).post("/api/settings/screens", json={**WANTED, "pages": pages}).status_code == 422
+    assert TestClient(app).post("/api/settings/screens", json={**WANTED, "panels": []}).status_code == 422
+
+
 def test_a_viewer_cannot_make_screen_links(app):
     app.dependency_overrides[current_user] = lambda: SessionUser(username="v", name="V", role="viewer")
     assert TestClient(app).post("/api/settings/screens", json=WANTED).status_code == 403

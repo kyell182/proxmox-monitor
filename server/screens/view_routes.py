@@ -17,13 +17,9 @@ def current_screen(request: Request, authorization: str | None = Header(default=
     return screen
 
 
-def _may_see(screen: ScreenView, site_id: str) -> bool:
-    return not screen.site_ids or site_id in screen.site_ids
-
-
 @router.get("", response_model=ScreenData)
 def screen_data(request: Request, screen: ScreenView = Depends(current_screen)) -> ScreenData:
-    sites = [site for site in request.app.state.snapshot.sites() if _may_see(screen, site.id)]
+    sites = [site for site in request.app.state.snapshot.sites() if screen.may_see(site.id)]
     return ScreenData(screen=screen, sites=sites)
 
 
@@ -31,7 +27,7 @@ def screen_data(request: Request, screen: ScreenView = Depends(current_screen)) 
 async def screen_history(
     request: Request, site_id: str, timeframe: Timeframe = Query("day"), screen: ScreenView = Depends(current_screen)
 ) -> SiteHistory:
-    points = await request.app.state.history_source.history(site_id, timeframe) if _may_see(screen, site_id) else None
+    points = await request.app.state.history_source.history(site_id, timeframe) if screen.may_see(site_id) else None
     if points is None:
         raise HTTPException(status_code=404, detail="Onbekende locatie")
     return SiteHistory(site_id=site_id, timeframe=timeframe, points=points)

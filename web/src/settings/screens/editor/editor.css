@@ -1,0 +1,108 @@
+.screen-editor,
+.block-panel,
+.guest-chooser,
+.map-framing {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Lies exactly over the preview; only the outlines of the blocks are seen. */
+.editor-grid {
+  position: absolute !important;
+  inset: 0;
+}
+
+.editor-block {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px;
+  overflow: visible;
+  border: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent);
+  border-radius: 8px;
+  cursor: move;
+  touch-action: none;
+}
+
+.editor-block:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.editor-block--selected {
+  border: 2px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.editor-block__name {
+  padding: 1px 6px;
+  border-radius: 6px 0 6px 0;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.editor-block__remove {
+  min-height: 0;
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 0 6px 0 6px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.editor-grid .react-resizable-handle {
+  z-index: 2;
+}
+
+.editor-grid .react-resizable-handle::after {
+  width: 9px;
+  height: 9px;
+  border-color: var(--accent);
+}
+
+.block-panel {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.block-panel legend {
+  font-weight: 700;
+}
+
+.guest-chooser__list {
+  max-height: 180px;
+  overflow: auto;
+}
+
+.map-framing__box {
+  width: 100%;
+  max-width: 640px;
+  overflow: hidden;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.map-framing__box .traffic-map {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.map-framing__box .card__head,
+.map-framing__box .react-flow__panel.top {
+  display: none;
+}
+
+.map-framing__box .traffic-map__canvas {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}

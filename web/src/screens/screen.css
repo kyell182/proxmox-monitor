@@ -39,3 +39,15 @@
 .screen__unzoomed .traffic-map__canvas {
   height: 75vh;
 }
+
+.screen--grid {
+  gap: 0;
+  padding: 0;
+}
+
+.screen__error {
+  position: fixed;
+  bottom: 8px;
+  left: 16px;
+  z-index: 5;
+}

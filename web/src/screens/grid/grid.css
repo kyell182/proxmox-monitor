@@ -1,0 +1,130 @@
+/* Always exactly the screen, so nothing can fall off: what does not fit a block stays inside it. */
+.screen-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100vw;
+  height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.screen-tile {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.screen-tile__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+}
+
+.screen-tile__site {
+  margin: 0;
+  font-size: 14px;
+}
+
+.screen-tile__content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.screen-tile__content > .card,
+.screen-tile__fill,
+.screen-tile__fill > .card {
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.screen-tile__part {
+  text-align: right;
+}
+
+.screen-tile-text {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.screen-tile-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.screen-tile-clock strong {
+  font-size: 56px;
+  font-variant-numeric: tabular-nums;
+}
+
+.screen-tile-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.screen-tile-chart__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The drawing takes the height of its block instead of a fixed one. */
+.screen-tile-chart .history-chart__body {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.screen-tile-chart .history-chart__plot,
+.screen-tile-chart .history-chart__plot svg {
+  height: 100%;
+}
+
+.screen-tile--map .traffic-map {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.screen-tile--map .card__head {
+  display: none;
+}
+
+.screen-tile--map .traffic-map__canvas {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+/* In a block a machine takes one line: what it was given and its tags are left out. */
+.screen-tile .guest-table td:first-child .muted,
+.screen-tile .guest-table .tag-chip,
+.screen-tile .guest-table .meter__note {
+  display: none;
+}
+
+.screen-tile .guest-table td {
+  padding-block: 8px;
+  white-space: nowrap;
+}
+
+/* A narrow block keeps what matters: name, status, processor and memory. */
+@container (max-width: 520px) {
+  .screen-tile .guest-table th:nth-child(n + 5),
+  .screen-tile .guest-table td:nth-child(n + 5) {
+    display: none;
+  }
+}

@@ -324,6 +324,18 @@ onder elkaar, wat vooral op een gewone monitor met een muis zin heeft.
 De monitor bewaart de link versleuteld, zodat een beheerder hem opnieuw kan kopiëren. Een link die vóór deze
 mogelijkheid gemaakt is, blijft werken maar is niet te kopiëren; maak daarvoor één keer een nieuwe.
 
+Met **Indeling → Zelf indelen** bepaal je het scherm helemaal zelf. Je begint met wat er automatisch stond en werkt
+op het voorbeeld:
+
+- **Verplaatsen en vergroten:** sleep een blok, of trek aan de hoek rechtsonder. Het kruisje haalt het weg.
+- **Toevoegen:** kies bij **Blok toevoegen** wat erbij moet, ook een klok of een eigen tekst.
+- **Instellen:** klik op een blok en kies de locatie, de tekstgrootte en bij grafieken wat en hoe ver terug.
+- **Welke machines:** bij een lijst met VM's en containers vink je machines of tags aan. Niets aangevinkt is alles.
+- **Kaart:** zoom in op het deel dat de tv moet tonen; dat wordt onthouden.
+- **Meer pagina's:** met **+ Pagina**. De tv wisselt ze af.
+
+De gewone kaart van een locatie onthoudt ook waar je ingezoomd had. **Indeling herstellen** zet alles terug.
+
 ## 13. Andere locaties met een agent
 
 Voor een netwerk waar de monitor niet bij kan, zoals een school of klant. De monitor moet dan via **https**
@@ -467,6 +479,10 @@ Voer deze commando's uit in `/opt/proxmox-monitor`.
 git pull
 docker compose up -d --build
 ```
+
+Een **geïnstalleerde app** op een telefoon of pc hoef je niet opnieuw te installeren: sluit hem helemaal en open hem
+weer. Alleen als het icoon of de naam veranderd is, kan het een dag duren. Op een iPhone of iPad verwijder je de app
+daarvoor en zet je hem opnieuw op het beginscherm.
 
 **Back-up** van de instellingen, de sleutel die de geheimen leest en de `.env`-bestanden. Wie dit bestand
 heeft, heeft ook je tokens.

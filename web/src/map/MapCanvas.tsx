@@ -1,4 +1,4 @@
-import { Background, Controls, MiniMap, ReactFlow } from '@xyflow/react'
+import { Background, MiniMap, ReactFlow, ReactFlowProvider } from '@xyflow/react'
 import { useState } from 'react'
 import type { Site } from '../sites/site'
 import { BridgeNode } from './boxes/BridgeNode'
@@ -17,8 +17,12 @@ import { TrafficEdge } from './lines/TrafficEdge'
 import { useMapLayout } from './useMapLayout'
 import { FIT_OPTIONS } from './view/fitOptions'
 import { FitOnResize } from './view/FitOnResize'
+import { FollowRegion } from './view/FollowRegion'
 import { MapLegend } from './view/MapLegend'
 import { MapToolbar } from './view/MapToolbar'
+import { MapZoom } from './view/MapZoom'
+import { toRegion, type MapRegion } from './view/region'
+import { usePaneSize } from './view/usePaneSize'
 
 const NODE_TYPES = { host: HostNode, bridge: BridgeNode, guest: GuestNode, guestGroup: GroupNode }
 const EDGE_TYPES = { traffic: TrafficEdge, flow: FlowEdge }
@@ -31,10 +35,19 @@ interface Props {
   only?: string[]
   isFixed?: boolean
   onViewChange: (wanted: Partial<MapView>) => void
+  /** The part zoomed in on; without one the whole map is shown. */
+  region?: MapRegion | null
+  onRegion?: (region: MapRegion | null) => void
 }
 
 /** The map itself. What was searched for, or else the box under the mouse, stays bright. */
-export function MapCanvas({ site, view, only, isFixed, onViewChange }: Props) {
+export function MapCanvas(props: Props) {
+  // The provider lets the drawing below ask for its own size.
+  return <ReactFlowProvider><Drawing {...props} /></ReactFlowProvider>
+}
+
+function Drawing({ site, view, only, isFixed, onViewChange, region, onRegion }: Props) {
+  const pane = usePaneSize()
   const layout = useMapLayout(site, view, { only, isFixed })
   const card = useBoxCard()
   const [query, setQuery] = useState('')
@@ -55,18 +68,20 @@ export function MapCanvas({ site, view, only, isFixed, onViewChange }: Props) {
       onNodeMouseLeave={card.leave}
       onNodeClick={(_, node) => card.pin(node.id)}
       onPaneClick={card.close}
-      fitView
+      fitView={!region}
+      // Only a move by hand is remembered, not the fitting the map does itself.
+      onMoveEnd={(event, viewport) => event && onRegion?.(toRegion(viewport, pane))}
       fitViewOptions={FIT_OPTIONS}
       minZoom={0.2}
       nodesConnectable={false}
       deleteKeyCode={null}
     >
       <Background />
-      <Controls showInteractive={false} />
+      <MapZoom onRegion={onRegion} />
       {layout.nodes.length > MINIMAP_FROM_BOXES && <MiniMap pannable zoomable nodeColor={minimapColor} style={{ width: 160, height: 100 }} />}
       <MapLegend />
       <MapToolbar view={view} onViewChange={onViewChange} query={query} matches={matches} onQueryChange={setQuery} />
-      <FitOnResize />
+      {region ? <FollowRegion region={region} /> : <FitOnResize />}
       <InfoCard site={site} card={card} />
     </ReactFlow>
   )
