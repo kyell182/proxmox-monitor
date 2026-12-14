@@ -3,7 +3,7 @@
 import asyncio
 import logging
 
-from actions.model import Proposal
+from actions.proposal.model import Proposal
 from webhook.events import proposal_event
 from webhook.sender import WebhookFailed, WebhookSender
 from webhook.store import WebhookStore

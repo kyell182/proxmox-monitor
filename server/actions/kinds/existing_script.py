@@ -6,15 +6,15 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.one_machine import OneMachineAction
-from actions.answers import Answers
-from actions.backend import Backend
+from actions.cluster.machines import SCRIPT_TAG, Machine, find_again, find_machine, tags_of
+from actions.cluster.made_machines import mac_in
+from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.script_key import ScriptKey
-from actions.machines import SCRIPT_TAG, Machine, find_again, find_machine, tags_of
-from actions.made_machines import mac_in
-from actions.outcome import Outcome
-from actions.planning import Refusal
-from actions.proxmox_writer import ProxmoxWriter
-from actions.script import clean_explanation, clean_script
+from actions.proposal.answers import Answers
+from actions.proposal.backend import Backend
+from actions.proposal.outcome import Outcome
+from actions.rules.planning import Refusal
+from actions.rules.script import clean_explanation, clean_script
 from shared.api_model import ApiModel
 
 NEEDED = ("VM.PowerMgmt",)

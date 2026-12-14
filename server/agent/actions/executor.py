@@ -4,9 +4,9 @@ and checked here, so the pool, the rights and the protection tag hold whatever t
 import httpx
 
 from actions.ai_tools import AiActions
-from actions.answers import Answers
-from actions.planning import Refusal
-from actions.service import ActionService
+from actions.proposal.answers import Answers
+from actions.proposal.service import ActionService
+from actions.rules.planning import Refusal
 
 # What this agent does at a distance, whatever the monitor sends.
 METHODS = frozenset({"machines", "snapshots", "propose_power", "propose_change", "propose_snapshot", "propose_backup",

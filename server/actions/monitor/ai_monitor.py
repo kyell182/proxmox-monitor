@@ -7,10 +7,10 @@ from pydantic import ValidationError
 from actions.monitor.alert_rule import RuleWish, plan_rule_change
 from actions.monitor.settings import MonitorSettings
 from actions.monitor.thresholds import ThresholdWish, plan_thresholds
-from actions.planning import Refusal
+from actions.rules.planning import Refusal
 
 if TYPE_CHECKING:
-    from actions.service import ActionService
+    from actions.proposal.service import ActionService
 
 WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten goedkeuren in de webpagina, onder Voorstellen."
 PLANNERS = {RuleWish: plan_rule_change, ThresholdWish: plan_thresholds}

@@ -1,9 +1,9 @@
 import tempfile
 from pathlib import Path
 
-from actions.proxmox_writer import ProxmoxWriter
-from actions.service import ActionService
-from actions.store import ProposalStore
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.proposal.service import ActionService
+from actions.proposal.store import ProposalStore
 from shared.database import Database
 from shared.settings import ActionSettings
 

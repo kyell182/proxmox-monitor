@@ -3,11 +3,11 @@
 from datetime import datetime, timezone
 
 from actions.ai_tools import KINDS
-from actions.model import Proposal
-from actions.service import VALID_SECONDS
-from alerts.news import News
-from alerts.tracked import Tracked
-from alerts.wording import lasted, lasting
+from actions.proposal.model import Proposal
+from actions.proposal.service import VALID_SECONDS
+from alerts.mails.wording import lasted, lasting
+from alerts.planning.news import News
+from alerts.planning.tracked import Tracked
 
 
 def _moment(seconds: float) -> str:

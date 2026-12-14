@@ -1,7 +1,7 @@
 """What an AI may propose for a location with an agent: the same tools, asked of that agent."""
 
 from actions.ai_tools import KINDS, PROPOSALS_TOLD, STATES, WAITING
-from actions.planning import Refusal
+from actions.rules.planning import Refusal
 from remote.proposals import RemoteProposals
 from sites.model import Site
 

@@ -3,7 +3,7 @@ that approves or carries out a proposal."""
 
 from pydantic import ValidationError
 
-from actions import limits
+from actions.cluster.machines import find_machine, manageable
 from actions.kinds.backup import BackupWish, plan_backup
 from actions.kinds.change import ChangeWish, plan_change
 from actions.kinds.clone import CloneWish, plan_clone, templates_in
@@ -16,10 +16,10 @@ from actions.kinds.rollback import RollbackWish, moment, plan_rollback, snapshot
 from actions.kinds.snapshot import SnapshotWish, plan_snapshot
 from actions.kinds.tags import TagsWish, current_tags, plan_tags
 from actions.kinds.vlan import VlanWish, plan_vlan
-from actions.machines import find_machine, manageable
 from actions.monitor.ai_monitor import AiMonitor
-from actions.planning import BYTES_PER_MB, Refusal
-from actions.service import ActionService
+from actions.proposal.service import ActionService
+from actions.rules import limits
+from actions.rules.planning import BYTES_PER_MB, Refusal
 
 WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten goedkeuren in de webpagina, onder Voorstellen."
 INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine letters, cijfers en streepjes, geheugen "

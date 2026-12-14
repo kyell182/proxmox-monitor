@@ -4,7 +4,7 @@ from mcp.server import MCPServer
 from mcp.types import ToolAnnotations
 
 from actions.ai_tools import AiActions
-from actions.service import ActionService
+from actions.proposal.service import ActionService
 from mcp_endpoint.action_tools import PROPOSES, READ_ONLY, answer
 
 DESTROYS = ToolAnnotations(read_only_hint=False, destructive_hint=True)

@@ -5,13 +5,13 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from actions.bases.one_machine import OneMachineAction
-from actions import limits
-from actions.machines import Machine, find_again, find_machine, tags_of
-from actions.answers import Answers
-from actions.backend import Backend
-from actions.outcome import Outcome
-from actions.planning import BYTES_PER_MB, Refusal, check_size, memory_warnings
-from actions.proxmox_writer import ProxmoxWriter
+from actions.cluster.machines import Machine, find_again, find_machine, tags_of
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.proposal.answers import Answers
+from actions.proposal.backend import Backend
+from actions.proposal.outcome import Outcome
+from actions.rules import limits
+from actions.rules.planning import BYTES_PER_MB, Refusal, check_size, memory_warnings
 from shared.api_model import ApiModel
 
 PRIVILEGES = {"memory": "VM.Config.Memory", "cores": "VM.Config.CPU"}

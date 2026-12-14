@@ -7,13 +7,13 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.plain import PlainAction
-from actions.answers import Answers
-from actions.backend import Backend
+from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.monitor.reason_words import REASON_WORDS
 from actions.monitor.settings import MonitorSettings
-from actions.outcome import Outcome
-from actions.planning import Refusal
-from actions.proxmox_writer import ProxmoxWriter
+from actions.proposal.answers import Answers
+from actions.proposal.backend import Backend
+from actions.proposal.outcome import Outcome
+from actions.rules.planning import Refusal
 from alerts.model import MAX_DELAY_MINUTES, AlertRule, AlertRuleInput
 from attention.model import Reason
 from shared.api_model import ApiModel

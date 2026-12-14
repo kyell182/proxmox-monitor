@@ -1,6 +1,6 @@
 from actions.bases.plain import PlainAction
-from actions.machines import Machine
-from actions.proxmox_writer import ProxmoxWriter
+from actions.cluster.machines import Machine
+from actions.cluster.proxmox_writer import ProxmoxWriter
 
 
 def _machine_in(entry) -> Machine:

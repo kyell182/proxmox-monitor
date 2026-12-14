@@ -8,7 +8,7 @@ from starlette.responses import JSONResponse
 from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from actions.service import ActionService
+from actions.proposal.service import ActionService
 from auth.dependencies import is_read_key
 from insights.trends import Trends
 from mcp_endpoint.tools import create_server

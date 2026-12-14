@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, Request, Response
 
-from actions.model import Proposal
+from actions.proposal.model import Proposal
 from reports.routes import reporting_site
 from shared.api_model import ApiModel
 

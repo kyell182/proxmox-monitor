@@ -1,10 +1,10 @@
 """Every proposal a person can decide about: of the Proxmox the monitor changes itself and of agents."""
 
-from actions.answers import Answers
-from actions.model import Proposal
-from actions.planning import Refusal
-from actions.service import ActionService
-from actions.store import RECENT
+from actions.proposal.answers import Answers
+from actions.proposal.model import Proposal
+from actions.proposal.service import ActionService
+from actions.proposal.store import RECENT
+from actions.rules.planning import Refusal
 from remote.proposals import RemoteProposals
 
 UNKNOWN = "Dit voorstel bestaat niet."

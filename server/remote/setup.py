@@ -2,8 +2,8 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-from actions.routes import router as proposals_router
-from actions.service import ActionService
+from actions.endpoints.routes import router as proposals_router
+from actions.proposal.service import ActionService
 from remote.command_queue import CommandQueue
 from remote.desk import ProposalDesk
 from remote.proposals import RemoteProposals

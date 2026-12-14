@@ -3,7 +3,7 @@ import { useTurn } from '../pages/useRotation'
 import type { Turning } from '../pages/ScreenPages'
 import { DEFAULT_SECONDS, type ScreenData } from '../screen'
 import { overlaps } from './arrange'
-import { Tile } from './Tile'
+import { Tile } from './content/Tile'
 import './grid.css'
 
 /** A layout arranged by hand: blocks placed on the canvas, with pages that take turns. */

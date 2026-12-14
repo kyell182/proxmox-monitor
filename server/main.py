@@ -21,11 +21,11 @@ from management import add_management
 from mcp_endpoint.endpoint import add_mcp
 from proxmox.client import ProxmoxClient
 from proxmox.proxmox_source import ProxmoxSource
-from reports.flow_source import FlowSource
 from remote.setup import add_proposals
+from reports.flow_source import FlowSource
 from reports.flow_store import FlowStore
-from shared.web_files import WebFiles
 from shared.settings import SOURCE_DEMO, SOURCE_PROXMOX, Settings, load_settings, read_env_file
+from shared.web_files import WebFiles
 from sites.combined_source import CombinedSource
 from sites.demo_source import DemoSource
 from sites.routes import router as sites_router

@@ -7,11 +7,11 @@ from typing import Callable
 
 from pydantic import ValidationError
 
-from actions.answers import Answers
-from actions.model import Proposal, Result
-from actions.planning import Refusal
-from actions.service import MAX_WAITING, ActionService, expired
-from actions.store import ProposalStore
+from actions.proposal.answers import Answers
+from actions.proposal.model import Proposal, Result
+from actions.proposal.service import MAX_WAITING, ActionService, expired
+from actions.proposal.store import ProposalStore
+from actions.rules.planning import Refusal
 from remote.command_queue import CommandQueue
 from remote.links import RemoteLinks
 from shared.database import Database

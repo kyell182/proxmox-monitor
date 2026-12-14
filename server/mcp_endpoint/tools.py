@@ -6,7 +6,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from actions.service import ActionService
+from actions.proposal.service import ActionService
 from assistant.clock import location_clocks, read_clock
 from insights.trends import Trends
 from mcp_endpoint import summaries

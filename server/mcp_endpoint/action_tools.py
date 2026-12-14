@@ -7,8 +7,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from actions.ai_tools import AiActions
-from actions.planning import Refusal
-from actions.service import ActionService
+from actions.proposal.service import ActionService
+from actions.rules.planning import Refusal
 
 READ_ONLY = ToolAnnotations(read_only_hint=True)
 PROPOSES = ToolAnnotations(read_only_hint=False, destructive_hint=False)

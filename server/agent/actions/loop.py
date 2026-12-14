@@ -4,8 +4,8 @@ import asyncio
 import logging
 from typing import Awaitable, Callable, Protocol
 
-from actions.model import Proposal
-from actions.service import ActionService
+from actions.proposal.model import Proposal
+from actions.proposal.service import ActionService
 from agent.actions.executor import CommandExecutor
 
 logger = logging.getLogger(__name__)

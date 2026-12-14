@@ -4,18 +4,18 @@ from typing import Literal
 
 from pydantic import Field
 
-from actions import limits
-from actions.answers import Answers
-from actions.backend import Backend
-from actions.capacity import Demand, capacity_warnings, require_room
+from actions.cluster.made_machines import mac_in
+from actions.cluster.network import bridge_warnings
+from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
-from actions.made_machines import mac_in
-from actions.network import bridge_warnings
-from actions.outcome import Outcome
-from actions.planning import Refusal, check_size, numbered_names
-from actions.proxmox_writer import ProxmoxWriter
-from actions.script import clean_explanation, clean_script
+from actions.proposal.answers import Answers
+from actions.proposal.backend import Backend
+from actions.proposal.outcome import Outcome
+from actions.rules import limits
+from actions.rules.capacity import Demand, capacity_warnings, require_room
+from actions.rules.planning import Refusal, check_size, numbered_names
+from actions.rules.script import clean_explanation, clean_script
 from shared.api_model import ApiModel
 
 

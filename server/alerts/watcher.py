@@ -4,11 +4,11 @@ import time
 from dataclasses import replace
 from typing import Callable
 
-from alerts.channel import AlertChannel
+from alerts.channels.channel import AlertChannel
 from alerts.model import AlertRule
-from alerts.planner import plan_rule
+from alerts.planning.planner import plan_rule
+from alerts.planning.tracked_store import TrackedStore
 from alerts.rule_store import RuleStore
-from alerts.tracked_store import TrackedStore
 from sites.model import Site
 from sites.snapshot import SiteSnapshot
 

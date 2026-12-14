@@ -6,7 +6,7 @@ from operator import attrgetter
 import httpx
 
 from actions.ai_tools import AiActions
-from actions.planning import Refusal
+from actions.rules.planning import Refusal
 from assistant import clock
 from assistant.action_definitions import ACTION_DEFINITIONS
 from insights import tools as insight_tools

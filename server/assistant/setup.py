@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
 from actions.ai_tools import AiActions
-from actions.service import ActionService
+from actions.proposal.service import ActionService
 from assistant.configuration.routes import router as configuration_router
 from assistant.configuration.store import AiStore
 from assistant.limiter import HourlyLimit

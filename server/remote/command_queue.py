@@ -5,7 +5,7 @@ import secrets
 import time
 from typing import Callable
 
-from actions.planning import Refusal
+from actions.rules.planning import Refusal
 
 # How long a request of an agent stays open while there is nothing to do.
 POLL_SECONDS = 20.0

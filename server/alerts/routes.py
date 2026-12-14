@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from alerts.mail_store import MailRejected
+from alerts.channels.mail_store import MailRejected
+from alerts.channels.smtp import MailFailed
 from alerts.model import AlertRule, AlertRuleInput, MailServerInput, MailServerView, TestMail
-from alerts.smtp import MailFailed
 from auth.dependencies import require_admin
 
 router = APIRouter(prefix="/api/settings/alerts", dependencies=[Depends(require_admin)])

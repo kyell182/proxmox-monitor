@@ -3,18 +3,18 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from actions.cluster.location import ActionSite
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.endpoints.key_routes import router as key_router
+from actions.endpoints.program_routes import router as program_router
 from actions.guest.known_hosts import KnownHosts
 from actions.guest.script_key import ScriptKey
-from actions.key_routes import router as key_router
 from actions.limit_setting.routes import router as limit_router
 from actions.limit_setting.setting import LimitSetting
-from actions.location import ActionSite
 from actions.monitor.settings import MonitorSettings
-from actions.program_routes import router as program_router
-from actions.proxmox_writer import ProxmoxWriter
-from actions.reach import Reach
-from actions.service import ActionService
-from actions.store import ProposalStore
+from actions.proposal.reach import Reach
+from actions.proposal.service import ActionService
+from actions.proposal.store import ProposalStore
 from actions.vlans.routes import router as vlan_router
 from actions.vlans.setting import VlanSetting
 from shared.database import Database

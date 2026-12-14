@@ -1,7 +1,7 @@
 import { TIMEFRAMES, type Timeframe } from '../../../history/history'
 import { METRICS, type MetricKey } from '../../../history/metrics'
 import { BLOCK_KINDS, choosesGuests, needsSite } from '../../../screens/grid/blocks'
-import { MOST_MACHINE_LINES } from '../../../screens/grid/MachineChart'
+import { MOST_MACHINE_LINES } from '../../../screens/grid/content/MachineChart'
 import type { Size } from '../../../screens/grid/canvas'
 import type { Block, BlockKind } from '../../../screens/screen'
 import type { Site } from '../../../sites/site'

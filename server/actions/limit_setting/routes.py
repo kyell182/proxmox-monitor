@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 
 from actions.limit_setting.setting import LimitSetting
-from actions.planning import Refusal
+from actions.rules.planning import Refusal
 from auth.dependencies import require_admin
 from shared.action_limits import HIGHEST, ActionLimits
 from shared.api_model import ApiModel

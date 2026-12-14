@@ -6,12 +6,12 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.one_machine import OneMachineAction
-from actions.answers import Answers
-from actions.backend import Backend
-from actions.machines import Machine, find_again, find_machine
-from actions.outcome import Outcome
-from actions.planning import Refusal
-from actions.proxmox_writer import ProxmoxWriter
+from actions.cluster.machines import Machine, find_again, find_machine
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.proposal.answers import Answers
+from actions.proposal.backend import Backend
+from actions.proposal.outcome import Outcome
+from actions.rules.planning import Refusal
 from shared.api_model import ApiModel
 
 NEEDED = ("VM.Config.Disk",)

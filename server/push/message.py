@@ -1,6 +1,6 @@
 """The words of one notification. A phone shows only a few lines."""
 
-from alerts.news import News
+from alerts.planning.news import News
 
 SHOWN_LINES = 4
 

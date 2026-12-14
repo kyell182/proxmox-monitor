@@ -2,7 +2,7 @@ import ssl
 
 import httpx
 
-from actions.model import Proposal
+from actions.proposal.model import Proposal
 from history.point import HistoryPoint, LinePoint
 from sites.model import Site
 

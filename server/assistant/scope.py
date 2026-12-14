@@ -1,7 +1,7 @@
 """The conversation for the location the person is looking at. What can be proposed there is decided
 here, not by the model."""
 
-from actions.location import ActionSite
+from actions.cluster.location import ActionSite
 from assistant.chat_client import ChatClient
 from assistant.conversation import Conversation
 from assistant.model import Location

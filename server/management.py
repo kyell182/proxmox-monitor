@@ -4,12 +4,12 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
-from alerts.mail_channel import MailChannel
-from alerts.mail_store import MailStore
-from alerts.mailer import Mailer
+from alerts.channels.mail_channel import MailChannel
+from alerts.channels.mail_store import MailStore
+from alerts.channels.mailer import Mailer
+from alerts.planning.tracked_store import TrackedStore
 from alerts.routes import router as alerts_router
 from alerts.rule_store import RuleStore
-from alerts.tracked_store import TrackedStore
 from alerts.watcher import AlertWatcher
 from assistant.configuration.store import AiStore
 from attention.routes import router as thresholds_router

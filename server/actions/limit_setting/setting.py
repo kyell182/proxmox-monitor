@@ -4,8 +4,8 @@ page. No AI tool reaches this."""
 import json
 from dataclasses import asdict
 
-from actions.planning import Refusal
-from actions.proxmox_writer import ProxmoxWriter
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.rules.planning import Refusal
 from shared.action_limits import ActionLimits
 from shared.database import Database
 

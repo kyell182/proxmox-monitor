@@ -7,14 +7,14 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.several_machines import SeveralMachinesAction
-from actions import limits
-from actions.answers import Answers
-from actions.backend import Backend
-from actions.machines import FIXED_VLAN_TAG, Machine, find_again, find_machines, tags_of
-from actions.network import bridge_warnings
-from actions.outcome import Outcome
-from actions.planning import Refusal
-from actions.proxmox_writer import ProxmoxWriter
+from actions.cluster.machines import FIXED_VLAN_TAG, Machine, find_again, find_machines, tags_of
+from actions.cluster.network import bridge_warnings
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.proposal.answers import Answers
+from actions.proposal.backend import Backend
+from actions.proposal.outcome import Outcome
+from actions.rules import limits
+from actions.rules.planning import Refusal
 from shared.api_model import ApiModel
 
 NEEDED = ("VM.Config.Network",)

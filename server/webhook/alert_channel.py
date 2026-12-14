@@ -2,10 +2,10 @@
 
 import logging
 
+from alerts.channels.retry_pause import RetryPause
 from alerts.model import AlertRule
-from alerts.news import News
-from alerts.planner import Plan
-from alerts.retry_pause import RetryPause
+from alerts.planning.news import News
+from alerts.planning.planner import Plan
 from webhook.events import problems_event
 from webhook.sender import WebhookFailed, WebhookSender
 from webhook.store import WebhookStore

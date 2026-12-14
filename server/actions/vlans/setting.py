@@ -3,8 +3,8 @@ No AI tool reaches this."""
 
 import json
 
-from actions.planning import Refusal
-from actions.proxmox_writer import ProxmoxWriter
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.rules.planning import Refusal
 from shared.database import Database
 
 SCHEMA = "CREATE TABLE IF NOT EXISTS allowed_vlans (id INTEGER PRIMARY KEY CHECK (id = 1), vlans TEXT NOT NULL)"

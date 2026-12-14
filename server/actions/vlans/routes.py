@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 
-from actions.planning import Refusal
+from actions.rules.planning import Refusal
 from actions.vlans.setting import VlanSetting
 from auth.dependencies import require_admin
 from shared.api_model import ApiModel

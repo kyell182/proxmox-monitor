@@ -5,14 +5,14 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.plain import PlainAction
-from actions import limits
-from actions.answers import Answers
-from actions.backend import Backend
-from actions.capacity import Demand, capacity_warnings, require_room
-from actions.outcome import Outcome
-from actions.made_machines import mac_in
-from actions.planning import BYTES_PER_MB, Refusal, check_size, numbered_names
-from actions.proxmox_writer import ProxmoxWriter
+from actions.cluster.made_machines import mac_in
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.proposal.answers import Answers
+from actions.proposal.backend import Backend
+from actions.proposal.outcome import Outcome
+from actions.rules import limits
+from actions.rules.capacity import Demand, capacity_warnings, require_room
+from actions.rules.planning import BYTES_PER_MB, Refusal, check_size, numbered_names
 from shared.api_model import ApiModel
 
 TEMPLATE_TAG = "ai-template"
