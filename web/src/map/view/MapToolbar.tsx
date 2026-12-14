@@ -1,5 +1,8 @@
 import { Panel } from '@xyflow/react'
+import { useContext } from 'react'
 import type { GroupBy, MapView } from '../build/mapView'
+import { LineStyleContext } from '../lines/style/LineStyleContext'
+import { LineStyleFields } from '../lines/style/LineStyleFields'
 import { MapSearch } from './MapSearch'
 import './toolbar.css'
 
@@ -17,6 +20,18 @@ interface Props {
   onQueryChange: (query: string) => void
 }
 
+function LineChoice() {
+  const { style, change } = useContext(LineStyleContext)
+  return (
+    <details className="map-toolbar__lines">
+      <summary>Lijnen</summary>
+      <div className="map-toolbar__panel">
+        <LineStyleFields style={style} onChange={change} />
+      </div>
+    </details>
+  )
+}
+
 export function MapToolbar({ view, onViewChange, query, matches, onQueryChange }: Props) {
   return (
     <Panel position="top-right" className="map-toolbar">
@@ -28,6 +43,7 @@ export function MapToolbar({ view, onViewChange, query, matches, onQueryChange }
         <input type="checkbox" checked={view.hideStopped} onChange={(event) => onViewChange({ hideStopped: event.target.checked })} />
         Verberg uitgeschakelde
       </label>
+      <LineChoice />
     </Panel>
   )
 }

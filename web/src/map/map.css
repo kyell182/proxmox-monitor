@@ -56,7 +56,7 @@
 
 /* Without movement the width of a line still tells how busy it is. */
 @media (prefers-reduced-motion: reduce) {
-  .map-moving-dot {
+  .map-motion {
     display: none;
   }
 }

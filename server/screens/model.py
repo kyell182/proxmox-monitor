@@ -5,6 +5,7 @@ from pydantic import Field, model_validator
 from shared.api_model import ApiModel
 from history.routes import Timeframe
 from screens.blocks import ScreenPage
+from screens.line_style import LineStyle
 from sites.model import Site
 
 Panel = Literal["attention", "locations", "servers", "storage", "guests", "history", "map", "disks", "backups"]
@@ -33,6 +34,7 @@ class ScreenInput(ApiModel):
     # Kept free around the picture, for a tv that cuts off its edges.
     margin_percent: int = Field(default=0, ge=0, le=10)
     palette: Palette = "default"
+    line_style: LineStyle = LineStyle()
     # How far back the graphs go; nobody can choose that on the screen itself.
     history_period: Timeframe = "day"
     # Arranged by hand; empty means the panels above are laid out by themselves.

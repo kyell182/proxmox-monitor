@@ -1,5 +1,6 @@
 import type { Timeframe } from '../history/history'
 import type { MetricKey } from '../history/metrics'
+import type { LineStyle } from '../map/lines/style/lineStyle'
 import type { MapRegion } from '../map/view/region'
 import type { CanvasKey } from './grid/canvas'
 import type { Palette } from '../shell/palettes'
@@ -74,6 +75,8 @@ export interface ScreenSettings {
   showPageNumber?: boolean
   /** Kept free around the picture, for a tv that cuts off its edges. */
   marginPercent?: number
+  /** How the lines of its maps move; missing means dots. */
+  lineStyle?: LineStyle
 }
 
 export interface Screen extends ScreenSettings {

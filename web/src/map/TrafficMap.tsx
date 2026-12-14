@@ -1,6 +1,8 @@
 import '@xyflow/react/dist/style.css'
-import { useRef, useState } from 'react'
+import { useContext, useRef, useState } from 'react'
 import type { Site } from '../sites/site'
+import { LineStyleContext, ScreenLineStyle } from './lines/style/LineStyleContext'
+import { useStoredLineStyle } from './lines/style/useStoredLineStyle'
 import { MapCanvas } from './MapCanvas'
 import { forgetPositions, layoutKey } from './storedPositions'
 import { useFullscreen } from './view/useFullscreen'
@@ -26,6 +28,9 @@ export function TrafficMap({ site, only, isFixed = false, region, onRegion }: Tr
   const { isFullscreen, toggle } = useFullscreen(frame)
   const { view, change } = useMapView(site, isFixed)
   const [resets, setResets] = useState(0)
+  const own = useStoredLineStyle()
+  const ofScreen = useContext(ScreenLineStyle)
+  const lines = isFixed ? { style: ofScreen, change: own.change } : own
   const stored = useStoredRegion(`${site.id}:${view.groupBy}`)
   const reset = () => {
     stored.remember(null)
@@ -44,8 +49,10 @@ export function TrafficMap({ site, only, isFixed = false, region, onRegion }: Tr
       </div>
       <div className="traffic-map__canvas">
         {/* Drawn anew for another choice, so the boxes take their new places and the map fits again. */}
-        <MapCanvas key={`${view.groupBy}-${view.hideStopped}-${resets}`} site={site} view={view} only={only} isFixed={isFixed} onViewChange={change}
-          region={isFixed ? region : stored.region} onRegion={isFixed ? onRegion : stored.remember} />
+        <LineStyleContext.Provider value={lines}>
+          <MapCanvas key={`${view.groupBy}-${view.hideStopped}-${resets}`} site={site} view={view} only={only} isFixed={isFixed} onViewChange={change}
+            region={isFixed ? region : stored.region} onRegion={isFixed ? onRegion : stored.remember} />
+        </LineStyleContext.Provider>
       </div>
     </section>
   )

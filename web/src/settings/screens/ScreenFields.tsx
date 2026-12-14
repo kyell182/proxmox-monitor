@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { TIMEFRAMES, type Timeframe } from '../../history/history'
+import { DEFAULT_LINE_STYLE } from '../../map/lines/style/lineStyle'
+import { LineStyleFields } from '../../map/lines/style/LineStyleFields'
 import { CANVASES, FULL_HD, type CanvasKey } from '../../screens/grid/canvas'
 import { PANELS, type ScreenSettings } from '../../screens/screen'
 import { PALETTES } from '../../shell/palettes'
@@ -84,6 +86,11 @@ function Margin({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
   )
 }
 
+function Lines({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
+  const style = fields.lineStyle ?? DEFAULT_LINE_STYLE
+  return <LineStyleFields style={style} onChange={(wanted) => onChange({ lineStyle: { ...style, ...wanted } })} />
+}
+
 function Display({ fields, onChange, isArranged }: Omit<ScreenFieldsProps, 'locations'>) {
   return (
     <div className="form-grid">
@@ -92,6 +99,7 @@ function Display({ fields, onChange, isArranged }: Omit<ScreenFieldsProps, 'loca
       {!isArranged && fields.panels.includes('history') && <Period fields={fields} onChange={onChange} />}
       <Colours fields={fields} onChange={onChange} />
       <Margin fields={fields} onChange={onChange} />
+      {(isArranged || fields.panels.includes('map')) && <Lines fields={fields} onChange={onChange} />}
     </div>
   )
 }
