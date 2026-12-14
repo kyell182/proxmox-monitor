@@ -1,6 +1,7 @@
 import type { Timeframe } from '../history/history'
 import type { MetricKey } from '../history/metrics'
 import type { LineStyle } from '../map/lines/style/lineStyle'
+import type { Positions } from '../map/storedPositions'
 import type { MapRegion } from '../map/view/region'
 import type { CanvasKey } from './grid/canvas'
 import type { Palette } from '../shell/palettes'
@@ -42,6 +43,8 @@ export interface Block {
   text: string
   /** The part of the map that was zoomed in on; missing shows all of it. */
   region?: MapRegion | null
+  /** The boxes of a map that were moved by hand; missing leaves them where the map puts them. */
+  positions?: Positions | null
 }
 
 export interface ScreenPage {

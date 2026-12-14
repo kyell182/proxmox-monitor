@@ -19,7 +19,7 @@ import { FlowEdge } from './lines/FlowEdge'
 import { referenceRate } from './lines/lineStrength'
 import { TrafficReference } from './lines/TrafficReference'
 import { TrafficEdge } from './lines/TrafficEdge'
-import { useMapLayout } from './useMapLayout'
+import { useMapLayout, type LayoutOptions } from './useMapLayout'
 import { FIT_OPTIONS } from './view/fitOptions'
 import { FitOnResize } from './view/FitOnResize'
 import { FollowRegion } from './view/FollowRegion'
@@ -34,11 +34,9 @@ const EDGE_TYPES = { traffic: TrafficEdge, flow: FlowEdge }
 // A small map is overseen at a glance, and the overview would only cover boxes.
 const MINIMAP_FROM_BOXES = 12
 
-interface Props {
+interface Props extends LayoutOptions {
   site: Site
   view: MapView
-  only?: string[]
-  isFixed?: boolean
   onViewChange: (wanted: Partial<MapView>) => void
   /** The part zoomed in on; without one the whole map is shown. */
   region?: MapRegion | null
@@ -51,9 +49,9 @@ export function MapCanvas(props: Props) {
   return <ReactFlowProvider><Drawing {...props} /></ReactFlowProvider>
 }
 
-function Drawing({ site, view, only, isFixed, onViewChange, region, onRegion }: Props) {
+function Drawing({ site, view, onViewChange, region, onRegion, ...placing }: Props) {
   const pane = usePaneSize()
-  const layout = useMapLayout(site, view, { only, isFixed })
+  const layout = useMapLayout(site, view, placing)
   const card = useBoxCard()
   const [board] = useState(() => new MotionBoard())
   const [query, setQuery] = useState('')

@@ -1,6 +1,6 @@
 """A layout somebody arranged: pages with blocks on a grid that fills the screen."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
@@ -26,6 +26,16 @@ class MapRegion(ApiModel):
     width: float = Field(gt=0, le=200_000)
 
 
+class MapPosition(ApiModel):
+    """Where a box of a map was put, in map units."""
+
+    x: float = Field(ge=-100_000, le=100_000)
+    y: float = Field(ge=-100_000, le=100_000)
+
+
+BoxId = Annotated[str, Field(min_length=1, max_length=200)]
+
+
 class Block(ApiModel):
     id: str = Field(min_length=1, max_length=20)
     kind: BlockKind
@@ -44,6 +54,8 @@ class Block(ApiModel):
     scale: int = Field(default=0, ge=0, le=250)
     text: str = Field(default="", max_length=200)
     region: MapRegion | None = None
+    # The boxes of a map that were moved by hand; missing leaves them where the map puts them.
+    positions: dict[BoxId, MapPosition] | None = Field(default=None, max_length=1000)
 
     @model_validator(mode="after")
     def fits_the_grid(self) -> "Block":

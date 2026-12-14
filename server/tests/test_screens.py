@@ -120,6 +120,14 @@ def test_a_block_outside_the_grid_is_refused(app):
     assert TestClient(app).post("/api/settings/screens", json={**WANTED, "panels": []}).status_code == 422
 
 
+def test_a_screen_keeps_where_the_boxes_of_its_map_were_put(app):
+    client = TestClient(app)
+    positions = {"guest:lxc/100": {"x": 40, "y": -20}}
+    pages = [{"blocks": [{**BLOCK, "kind": "map", "siteId": "demo", "positions": positions}]}]
+    _, headers = linked_screen(client, pages=pages)
+    assert client.get("/api/screen", headers=headers).json()["screen"]["pages"][0]["blocks"][0]["positions"] == positions
+
+
 def test_a_viewer_cannot_make_screen_links(app):
     app.dependency_overrides[current_user] = lambda: SessionUser(username="v", name="V", role="viewer")
     assert TestClient(app).post("/api/settings/screens", json=WANTED).status_code == 403

@@ -350,8 +350,9 @@ browser een andere schermmaat meldt.
 - **Welke machines:** bij de lijst met VM's en containers, de kaart en de grafieken vink je machines of tags aan.
   Niets aangevinkt is alles. Een grafiek toont dan het totaal, en met machines aangevinkt een lijn per machine
   (hooguit 8).
-- **Kaart:** zoom in op het deel dat de tv moet tonen; dat wordt onthouden. De gewone kaart van een locatie onthoudt
-  ook waar je ingezoomd had; **Indeling herstellen** zet alles terug.
+- **Kaart:** zoom in op het deel dat de tv moet tonen en versleep de kaders zoals in de gewone kaart; het scherm onthoudt
+  beide. **Indeling herstellen** zet de kaders terug, **Hele kaart tonen** de uitsnede. De gewone kaart van een locatie
+  heeft haar eigen indeling, in de browser.
 - **Meer pagina's:** met **+ Pagina**. De tv wisselt ze af.
 
 ### Een tv koppelen met een code

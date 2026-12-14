@@ -46,7 +46,7 @@ const CONTENT: Record<BlockKind, (shown: Shown) => ReactNode> = {
   history: ofOne((site, { block }) => <ChartBlock site={site} block={block} />),
   map: ofOne((site, { block }) => (
     <Suspense fallback={<p className="muted">Kaart laden…</p>}>
-      <TrafficMap site={site} only={chosenGuests(site, block).map((guest) => guest.id)} region={block.region} isFixed />
+      <TrafficMap site={site} only={chosenGuests(site, block).map((guest) => guest.id)} region={block.region} positions={block.positions} isFixed />
     </Suspense>
   )),
   disks: ofOne((site) => (site.hardware ? <><DiskList disks={site.hardware.disks} /><PoolList pools={site.hardware.pools} /></> : NO_HARDWARE)),

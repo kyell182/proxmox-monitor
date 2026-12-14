@@ -16,16 +16,22 @@ function placeNodes(fresh: MapNode[], current: MapNode[], remembered: Positions)
   })
 }
 
-interface LayoutOptions {
+const NOTHING_MOVED: Positions = {}
+
+export interface LayoutOptions {
   only?: string[]
+  /** For a screen: the places chosen for it instead of those of this browser. */
   isFixed?: boolean
+  positions?: Positions | null
+  /** In the editor of a screen: where a moved box goes. */
+  onPositions?: (positions: Positions | null) => void
 }
 
 /** The boxes and lines of a site, where the person left them. */
-export function useMapLayout(site: Site, view: MapView, { only, isFixed = false }: LayoutOptions = {}) {
+export function useMapLayout(site: Site, view: MapView, { only, isFixed = false, positions, onPositions }: LayoutOptions = {}) {
   const graph = useMemo(() => buildMap(site, view, only), [site, view, only])
   const key = layoutKey(site.id, view.groupBy)
-  const remembered = useCallback(() => (isFixed ? {} : loadPositions(key)), [isFixed, key])
+  const remembered = useCallback(() => (isFixed ? (positions ?? NOTHING_MOVED) : loadPositions(key)), [isFixed, positions, key])
   const [nodes, setNodes, onNodesChange] = useNodesState<MapNode>(placeNodes(graph.nodes, [], remembered()))
 
   useEffect(() => {
@@ -35,7 +41,9 @@ export function useMapLayout(site: Site, view: MapView, { only, isFixed = false 
   const remember = useCallback(() => {
     const moved = Object.fromEntries(nodes.filter((node) => !node.parentId).map((node) => [node.id, node.position]))
     // Merged, so hidden guests keep the place they were given.
-    savePositions(key, { ...loadPositions(key), ...moved })
-  }, [nodes, key])
+    const all = { ...remembered(), ...moved }
+    if (isFixed) onPositions?.(all)
+    else savePositions(key, all)
+  }, [nodes, key, isFixed, remembered, onPositions])
   return { nodes, edges: graph.edges, onNodesChange, remember }
 }
