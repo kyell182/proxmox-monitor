@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { freeSpot, newBlock } from '../../../screens/grid/arrange'
+import { emptyPage, freeSpot, newBlock } from '../../../screens/grid/arrange'
 import { needsSite } from '../../../screens/grid/blocks'
 import type { Block, BlockKind, ScreenPage } from '../../../screens/screen'
 
@@ -9,7 +9,7 @@ export function useEditedPages(pages: ScreenPage[], onChange: (pages: ScreenPage
   const [selected, setSelected] = useState<string | null>(null)
   const page = Math.min(chosenPage, pages.length - 1)
   const blocks = pages[page]?.blocks ?? []
-  const setBlocks = (next: Block[]) => onChange(pages.map((entry, index) => (index === page ? { blocks: next } : entry)))
+  const setBlocks = (next: Block[]) => onChange(pages.map((entry, index) => (index === page ? { ...entry, blocks: next } : entry)))
 
   return {
     page,
@@ -31,7 +31,7 @@ export function useEditedPages(pages: ScreenPage[], onChange: (pages: ScreenPage
       return true
     },
     addPage() {
-      onChange([...pages, { blocks: [] }])
+      onChange([...pages, emptyPage()])
       setPage(pages.length)
     },
     removePage: () => onChange(pages.filter((_, index) => index !== page)),

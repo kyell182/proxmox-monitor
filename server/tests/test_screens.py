@@ -128,3 +128,11 @@ def test_a_viewer_cannot_make_screen_links(app):
 def test_every_colour_theme_of_the_page_can_be_chosen_for_a_screen():
     page = (Path(__file__).parents[2] / "web" / "src" / "shell" / "palettes.ts").read_text(encoding="utf-8")
     assert re.findall(r"key: '([a-z-]+)'", page) == list(get_args(Palette))
+
+
+def test_a_layout_from_the_coarse_grid_moves_to_the_fine_one():
+    block = {"id": "a", "kind": "clock", "x": 6, "y": 4, "w": 6, "h": 4, "scale": 100}
+    saved = ScreenInput.model_validate({"name": "Gang", "pages": [{"blocks": [block]}]})
+    moved = saved.pages[0].blocks[0]
+    assert (moved.x, moved.y, moved.w, moved.h, moved.scale) == (48, 24, 48, 24, 0)
+    assert ScreenInput.model_validate_json(saved.model_dump_json(by_alias=True)) == saved

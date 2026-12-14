@@ -7,8 +7,10 @@ from pydantic import Field, model_validator
 from history.routes import Timeframe
 from shared.api_model import ApiModel
 
-GRID_COLUMNS = 12
-GRID_ROWS = 8
+GRID_COLUMNS = 96
+GRID_ROWS = 48
+# Layouts from before the fine grid were on 12 by 8, with a text size of 100 for every block.
+COARSE_TO_FINE = {"x": 8, "w": 8, "y": 6, "h": 6}
 
 BlockKind = Literal[
     "attention", "locations", "servers", "storage", "guests", "history", "map", "disks", "backups", "text", "clock"
@@ -38,7 +40,8 @@ class Block(ApiModel):
     guest_tags: list[str] = Field(default=[], max_length=50)
     metric: Metric = "cpu"
     period: Timeframe = "day"
-    scale: int = Field(default=100, ge=50, le=250)
+    # Text size in percent; 0 follows the size of the block.
+    scale: int = Field(default=0, ge=0, le=250)
     text: str = Field(default="", max_length=200)
     region: MapRegion | None = None
 
@@ -49,5 +52,21 @@ class Block(ApiModel):
         return self
 
 
+def _refined(block: object) -> object:
+    if not isinstance(block, dict):
+        return block
+    cells = {key: block[key] * times for key, times in COARSE_TO_FINE.items() if isinstance(block.get(key), int)}
+    scale = 0 if block.get("scale") == 100 else block.get("scale", 0)
+    return {**block, **cells, "scale": scale}
+
+
 class ScreenPage(ApiModel):
+    columns: int = Field(default=GRID_COLUMNS, ge=GRID_COLUMNS, le=GRID_COLUMNS)
     blocks: list[Block] = Field(default=[], max_length=24)
+
+    @model_validator(mode="before")
+    @classmethod
+    def from_the_coarse_grid(cls, data: object) -> object:
+        if not isinstance(data, dict) or "columns" in data:
+            return data
+        return {**data, "columns": GRID_COLUMNS, "blocks": [_refined(block) for block in data.get("blocks", [])]}

@@ -11,13 +11,13 @@ describe('arranging a screen', () => {
   it('starts from what the screen shows, with a long list on a page of its own', () => {
     const pages = arrange({ ...screen, siteIds: [site.id] }, SAMPLE_SITES)
     expect(pages.map((page) => page.blocks.map((block) => block.kind))).toEqual([['attention', 'servers'], ['guests']])
-    expect(pages[1].blocks[0]).toMatchObject({ w: 12, h: 8, siteId: site.id })
+    expect(pages[1].blocks[0]).toMatchObject({ w: 96, h: 48, siteId: site.id })
   })
 
   it('finds a free spot and says when there is none', () => {
-    const half = newBlock('clock', { x: 0, y: 0, w: 6, h: 8 })
-    expect(freeSpot([half])).toEqual({ x: 6, y: 0, w: 6, h: 4 })
-    expect(freeSpot([newBlock('map', { x: 0, y: 0, w: 12, h: 8 })])).toBeNull()
+    const half = newBlock('clock', { x: 0, y: 0, w: 48, h: 48 })
+    expect(freeSpot([half])).toEqual({ x: 48, y: 0, w: 48, h: 24 })
+    expect(freeSpot([newBlock('map', { x: 0, y: 0, w: 96, h: 48 })])).toBeNull()
   })
 
   it('shows the picked machines and those with a chosen tag', () => {
@@ -28,7 +28,7 @@ describe('arranging a screen', () => {
   })
 
   it('reads only the locations of its blocks', () => {
-    const block = newBlock('servers', { x: 0, y: 0, w: 6, h: 4 }, site.id)
-    expect(visibleSites({ ...screen, pages: [{ blocks: [block] }] }, SAMPLE_SITES).map((entry) => entry.id)).toEqual([site.id])
+    const block = newBlock('servers', { x: 0, y: 0, w: 48, h: 24 }, site.id)
+    expect(visibleSites({ ...screen, pages: [{ columns: 96, blocks: [block] }] }, SAMPLE_SITES).map((entry) => entry.id)).toEqual([site.id])
   })
 })

@@ -335,17 +335,23 @@ ze tonen dan weer een code. Moet één tv een ander scherm tonen, open daar dan 
 De monitor bewaart de link versleuteld, zodat een beheerder hem opnieuw kan kopiëren. Een link die vóór deze
 mogelijkheid gemaakt is, blijft werken maar is niet te kopiëren; maak daarvoor één keer een nieuwe.
 
-Met **Indeling → Zelf indelen** bepaal je het scherm helemaal zelf. Je begint met wat er automatisch stond en werkt
+Met **Indeling → Zelf indelen** bepaal je het scherm helemaal zelf. Kies eerst **Voor welk scherm** (Full HD, 4K,
+monitor, breedbeeld of staand): de tv toont precies het voorbeeld, ook als zijn browser een andere maat meldt. Je begint met wat er automatisch stond en werkt
 op het voorbeeld:
 
-- **Verplaatsen en vergroten:** sleep een blok, of trek aan de hoek rechtsonder. Het kruisje haalt het weg.
+- **Verplaatsen en vergroten:** sleep een blok waar je wilt en trek aan een rand of hoek, zoals een venster. Blokken
+  mogen over elkaar; wat je het laatst aanklikt ligt bovenop. Het kruisje haalt een blok weg. De inhoud wordt
+  vanzelf zo groot als het kader.
 - **Toevoegen:** kies bij **Blok toevoegen** wat erbij moet, ook een klok of een eigen tekst.
-- **Instellen:** klik op een blok en kies de locatie, de tekstgrootte en bij grafieken wat en hoe ver terug.
+- **Instellen:** klik op een blok en kies de locatie, bij grafieken wat en hoe ver terug, en eventueel een vaste
+  tekstgrootte in plaats van **Past in het kader**.
 - **Welke machines:** bij een lijst met VM's en containers, de kaart en de grafieken vink je machines of tags aan.
   Niets aangevinkt is alles; een grafiek toont dan het totaal, en met machines aangevinkt een lijn per machine
   (hooguit 8).
 - **Kaart:** zoom in op het deel dat de tv moet tonen; dat wordt onthouden.
 - **Meer pagina's:** met **+ Pagina**. De tv wisselt ze af.
+
+Met **Paginanummer tonen** uit verdwijnt de "2 van 3" van het scherm.
 
 De gewone kaart van een locatie onthoudt ook waar je ingezoomd had. **Indeling herstellen** zet alles terug.
 

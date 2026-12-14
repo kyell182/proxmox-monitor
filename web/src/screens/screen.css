@@ -51,3 +51,8 @@
   left: 16px;
   z-index: 5;
 }
+
+.screen--unnumbered .screen__turn,
+.screen--unnumbered .screen-tile__part {
+  display: none;
+}

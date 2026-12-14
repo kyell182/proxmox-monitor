@@ -1,0 +1,25 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import type { Size } from './canvas'
+
+const windowSize = (): Size => ({ width: window.innerWidth, height: window.innerHeight })
+
+/**
+ * Draws at the size the layout was made for and scales that as a whole, so it looks the same on every
+ * screen, also on a tv browser that reports another size than the panel has.
+ */
+export function ScaledCanvas({ size, children }: { size: Size; children: ReactNode }) {
+  const [room, setRoom] = useState(windowSize)
+  useEffect(() => {
+    const measure = () => setRoom(windowSize())
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+  const scale = Math.min(room.width / size.width, room.height / size.height)
+  const left = (room.width - size.width * scale) / 2
+  const top = (room.height - size.height * scale) / 2
+  return (
+    <div className="screen-canvas" style={{ width: size.width, height: size.height, transform: `translate(${left}px, ${top}px) scale(${scale})` }}>
+      {children}
+    </div>
+  )
+}

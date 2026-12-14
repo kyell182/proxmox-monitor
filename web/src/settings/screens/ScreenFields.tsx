@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { TIMEFRAMES, type Timeframe } from '../../history/history'
+import { CANVASES, FULL_HD, type CanvasKey } from '../../screens/grid/canvas'
 import { PANELS, type ScreenSettings } from '../../screens/screen'
 import { PALETTES } from '../../shell/palettes'
 import { CheckList } from '../CheckList'
@@ -53,6 +54,28 @@ function Period({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
   )
 }
 
+function Zoom({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
+  return (
+    <label>
+      Grootte
+      <select value={fields.zoomPercent} onChange={(event) => onChange({ zoomPercent: Number(event.target.value) })}>
+        {ZOOMS.map((zoom) => <option key={zoom} value={zoom}>{zoom}%</option>)}
+      </select>
+    </label>
+  )
+}
+
+function Canvas({ fields, onChange }: Omit<ScreenFieldsProps, 'locations'>) {
+  return (
+    <label>
+      Voor welk scherm
+      <select value={fields.canvas ?? FULL_HD} onChange={(event) => onChange({ canvas: event.target.value as CanvasKey })}>
+        {CANVASES.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+      </select>
+    </label>
+  )
+}
+
 function Display({ fields, onChange, isArranged }: Omit<ScreenFieldsProps, 'locations'>) {
   return (
     <div className="form-grid">
@@ -63,12 +86,7 @@ function Display({ fields, onChange, isArranged }: Omit<ScreenFieldsProps, 'loca
           {ROTATIONS.filter(({ seconds }) => !isArranged || seconds > 0).map(({ seconds, label }) => <option key={seconds} value={seconds}>{label}</option>)}
         </select>
       </label>
-      <label>
-        Grootte
-        <select value={fields.zoomPercent} onChange={(event) => onChange({ zoomPercent: Number(event.target.value) })}>
-          {ZOOMS.map((zoom) => <option key={zoom} value={zoom}>{zoom}%</option>)}
-        </select>
-      </label>
+      {isArranged ? <Canvas fields={fields} onChange={onChange} /> : <Zoom fields={fields} onChange={onChange} />}
       {!isArranged && fields.panels.includes('history') && <Period fields={fields} onChange={onChange} />}
       <Colours fields={fields} onChange={onChange} />
     </div>
@@ -92,6 +110,10 @@ export function ScreenFields({ fields, locations, onChange, isArranged = false, 
         </>
       )}
       <Display fields={fields} onChange={onChange} isArranged={isArranged} />
+      <label className="inline">
+        <input type="checkbox" checked={fields.showPageNumber !== false} onChange={(event) => onChange({ showPageNumber: event.target.checked })} />
+        Paginanummer tonen (“2 van 3”)
+      </label>
     </>
   )
 }

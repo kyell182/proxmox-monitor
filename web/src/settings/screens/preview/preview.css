@@ -12,12 +12,9 @@
   gap: 8px;
 }
 
-/* As wide as the form, with the proportions of a tv; the window inside is full size and scaled down. */
+/* In the shape of the chosen screen, small enough to see all of it; the window inside is full size. */
 .screen-preview__box {
   position: relative;
-  aspect-ratio: 16 / 9;
-  /* Small enough to see all of it, with the settings above it. */
-  max-width: calc(62vh * 16 / 9);
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -27,8 +24,6 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 1920px;
-  height: 1080px;
   border: 0;
   transform-origin: top left;
 }

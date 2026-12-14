@@ -1,6 +1,7 @@
 import type { Timeframe } from '../history/history'
 import type { MetricKey } from '../history/metrics'
 import type { MapRegion } from '../map/view/region'
+import type { CanvasKey } from './grid/canvas'
 import type { Palette } from '../shell/palettes'
 import type { Site } from '../sites/site'
 
@@ -20,7 +21,7 @@ export const PANELS: { key: PanelKey; label: string }[] = [
 
 export type BlockKind = PanelKey | 'text' | 'clock'
 
-/** One tile of a layout arranged by hand, on a grid of 12 by 8 that fills the screen. */
+/** One frame of a layout arranged by hand, on a fine grid of 96 by 48 over the canvas. */
 export interface Block {
   id: string
   kind: BlockKind
@@ -35,7 +36,7 @@ export interface Block {
   guestTags: string[]
   metric: MetricKey
   period: Timeframe
-  /** Text size in percent. */
+  /** Text size in percent; 0 follows the size of the block. */
   scale: number
   text: string
   /** The part of the map that was zoomed in on; missing shows all of it. */
@@ -43,6 +44,9 @@ export interface Block {
 }
 
 export interface ScreenPage {
+  /** How fine the grid is that the blocks are placed on. */
+  columns: number
+  /** Later blocks lie on top of earlier ones. */
   blocks: Block[]
 }
 
@@ -60,6 +64,10 @@ export interface ScreenSettings {
   historyPeriod?: Timeframe
   /** Arranged by hand; missing or empty means the panels are laid out by themselves. */
   pages?: ScreenPage[]
+  /** The screen an arranged layout is made for. */
+  canvas?: CanvasKey
+  /** "2 van 3" in a corner and under a long list; missing means shown. */
+  showPageNumber?: boolean
 }
 
 export interface Screen extends ScreenSettings {

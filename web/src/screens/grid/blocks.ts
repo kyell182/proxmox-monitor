@@ -3,7 +3,9 @@ import type { Guest, Site } from '../../sites/site'
 import { PANELS, type Block, type BlockKind, type ScreenSettings } from '../screen'
 
 /** The same numbers draw the screen and the editor on top of its preview. */
-export const GRID = { columns: 12, rows: 8, gap: 12, padding: 16 }
+export const GRID = { columns: 96, rows: 48 }
+/** A block cannot be made smaller than this, in cells. */
+export const SMALLEST_BLOCK = { w: 8, h: 4 }
 
 export const BLOCK_KINDS: { key: BlockKind; label: string }[] = [...PANELS, { key: 'text', label: 'Titel of tekst' }, { key: 'clock', label: 'Klok' }]
 

@@ -12,6 +12,10 @@ Panel = Literal["attention", "locations", "servers", "storage", "guests", "histo
 Palette = Literal["default", "graphite", "forest", "violet", "sand", "contrast", "glass-aurora", "glass-sunset"]
 
 
+# The same keys as in web/src/screens/grid/canvas.ts.
+Canvas = Literal["1920x1080", "3840x2160", "1280x720", "2560x1440", "1920x1200", "3440x1440", "1080x1920"]
+
+
 class ScreenInput(ApiModel):
     """What one monitor or tv shows."""
 
@@ -23,6 +27,9 @@ class ScreenInput(ApiModel):
     rotate_seconds: int = Field(default=0, ge=0, le=600)
     zoom_percent: int = Field(default=125, ge=80, le=250)
     theme: Literal["dark", "light"] = "dark"
+    canvas: Canvas = "1920x1080"
+    # "2 van 3" in a corner and under a long list.
+    show_page_number: bool = True
     palette: Palette = "default"
     # How far back the graphs go; nobody can choose that on the screen itself.
     history_period: Timeframe = "day"
