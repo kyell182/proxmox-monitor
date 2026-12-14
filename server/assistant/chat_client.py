@@ -1,6 +1,7 @@
 """Talks to an OpenAI-compatible chat API, such as LiteLLM, vLLM or Ollama."""
 
 import json
+import logging
 from dataclasses import dataclass, field
 from typing import AsyncIterator
 
@@ -15,6 +16,9 @@ DATA_PREFIX = "data:"
 END_OF_STREAM = "[DONE]"
 # Models that cannot chat; a gateway lists them next to the others.
 OTHER_KINDS = ("embed", "whisper", "tts", "rerank")
+# Of what the AI server says went wrong; enough to recognise it.
+REASON_LENGTH = 300
+log = logging.getLogger(__name__)
 
 
 class ChatError(Exception):
@@ -63,6 +67,15 @@ def _refusal(response: httpx.Response) -> str:
     return f"Het AI-model weigerde de vraag (HTTP {response.status_code})."
 
 
+def _broken_off(error: object) -> ChatError:
+    """The reason comes from the AI server. Only an administrator talks to the assistant, so it may be shown."""
+    said = error.get("message") if isinstance(error, dict) else error
+    reason = " ".join(str(said or "").split())[:REASON_LENGTH]
+    log.warning("The AI server broke off an answer: %s", reason or "no reason given")
+    message = "Het AI-model brak het antwoord af. Stel de vraag opnieuw."
+    return ChatError(f"{message} De AI-server meldt: {reason}" if reason else message)
+
+
 async def _deltas(response: httpx.Response) -> AsyncIterator[dict]:
     async for line in response.aiter_lines():
         if not line.startswith(DATA_PREFIX):
@@ -73,7 +86,7 @@ async def _deltas(response: httpx.Response) -> AsyncIterator[dict]:
         chunk = json.loads(data)
         # A gateway reports trouble halfway as part of the stream.
         if "error" in chunk:
-            raise ChatError("Het AI-model brak het antwoord af. Stel de vraag opnieuw.")
+            raise _broken_off(chunk["error"])
         for choice in chunk.get("choices") or []:
             yield choice.get("delta") or {}
 

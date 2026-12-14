@@ -68,6 +68,14 @@ def test_an_empty_or_broken_off_reply_is_said_out_loud(reply):
     assert events[-1]["type"] == "error"
 
 
+def test_says_why_the_ai_server_broke_off(caplog):
+    broken = httpx.Response(200, text='data: {"error": {"message": "context length exceeded"}}')
+    with client_with([broken], []) as client:
+        events = events_of(client.post("/api/assistant", json=QUESTION))
+    assert "context length exceeded" in events[-1]["message"]
+    assert "context length exceeded" in caplog.text
+
+
 def test_keeps_addresses_and_serial_numbers_from_the_model():
     seen: list = []
     with client_with([wants("gasten", "{}"), stream_of({"content": "ok"})], seen) as client:

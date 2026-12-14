@@ -71,4 +71,5 @@ Vertrouw op die regel en op **Voorstellen**, niet op de tekst van het model.
 | Stuurt door naar een aanmeldpagina | `AI_URL` is de beheerpagina achter een login; gebruik het adres van de API |
 | Weigerde de vraag (HTTP 401) | De sleutel klopt niet of mag dit model niet gebruiken |
 | Weigerde de vraag (HTTP 404) | Controleer `AI_URL` (vaak eindigt die op `/v1`) en `AI_MODEL` |
+| Brak het antwoord af | De AI-server stopte halverwege; achter *De AI-server meldt* staat waarom, ook in het logboek |
 | Niet bereikbaar | De monitor kan de AI-server niet bereiken, bijvoorbeeld van buiten het schoolnetwerk |
