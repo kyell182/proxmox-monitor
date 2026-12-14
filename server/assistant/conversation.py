@@ -29,7 +29,7 @@ INSTRUCTIONS = (
     "(elk probleem telt als fout), internet (van buitenaf bereikbaar), backup-daily (moet elke dag een back-up hebben), "
     "no-optimize (stel geen ander geheugen of andere cores voor), until-JJJJ-MM-DD (mag na die dag weg), owner-naam "
     "(van wie de machine is), ai-template (mag gekopieerd worden) en ai-protected (de AI blijft "
-    "eraf). Met de tag ai-scripts staat een container open voor scripts. Andere tags zijn alleen om te filteren in meldregels. "
+    "eraf). Met de tag ai-no-vlan blijft het netwerk van een machine zoals het is. Met de tag ai-scripts staat een container open voor scripts. Andere tags zijn alleen om te filteren in meldregels. "
     "Wees nuttig: vraagt iemand hoe het gaat of wat beter kan, kijk dan naar problemen, hardware en het verloop en "
     "geef concrete adviezen, het belangrijkste eerst. Voor vragen over het verleden gebruik je verloop en ranglijst. "
     "Kijk met beheerbare_machines wat je per machine mag voorstellen voor je iets belooft. Kan je iets niet, zeg dan "

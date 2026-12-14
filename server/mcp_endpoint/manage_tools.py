@@ -44,6 +44,12 @@ def add_manage_tools(server: MCPServer, service: ActionService) -> None:
         niets: een beheerder keurt het eerst goed."""
         return await answer(actions.propose_tags(machines, toevoegen, weghalen))
 
+    @server.tool(name="stel_vlan_voor", annotations=DELETES)
+    async def propose_vlan(machines: list[str], vlan: int, netwerkkaart: str = "net0") -> dict:
+        """Stelt voor om bestaande machines in een ander VLAN te zetten (vlan 0 = geen VLAN). Alleen de VLAN's
+        uit beheerbare_machines mogen. Doet niets: een beheerder keurt het eerst goed."""
+        return await answer(actions.propose_vlan(machines, vlan, netwerkkaart))
+
     @server.tool(name="stel_momentopname_voor", annotations=PROPOSES)
     async def propose_snapshot(machines: list[str], naam: str = "") -> dict:
         """Stelt voor om een momentopname (snapshot) van machines te maken, bijvoorbeeld voor een wijziging.

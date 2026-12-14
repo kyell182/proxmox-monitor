@@ -62,6 +62,7 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 | `POST /api/propose/copies` | `{"template": "klas-sjabloon", "count": 10, "name": "les"}` (ook `memoryMb`, `cores`, `start`) |
 | `POST /api/propose/delete` | `{"machines": ["les-01"]}` |
 | `POST /api/propose/tags` | `{"machines": ["web-01"], "add": ["klas-3a"], "remove": []}` |
+| `POST /api/propose/vlan` | `{"machines": ["web-01"], "vlan": 20}` (0 = geen VLAN; ook `card`, standaard `net0`) |
 | `POST /api/propose/snapshot` | `{"machines": ["web-01"], "name": "voor-update"}` (naam mag weg) |
 | `POST /api/propose/backup` | `{"machines": ["web-01"]}` |
 | `POST /api/propose/disk` | `{"machine": "web-01", "sizeGb": 32}` (de nieuwe grootte) |

@@ -18,6 +18,7 @@ from sites.demo_source import DemoSource
 from tests.test_actions import OIDC, service_with
 from tests.test_attention import site
 from tests.test_manage import Machines
+from tests.test_vlan import CARD, Network
 
 SCHOOL = site(id="school", name="School")
 
@@ -30,9 +31,9 @@ def monitor(tmp_path):
 class Location:
     """A monitor, and the agent of a school connected to it with a fake Proxmox."""
 
-    def __init__(self, tmp_path) -> None:
+    def __init__(self, tmp_path, proxmox=None) -> None:
         self.app = monitor(tmp_path)
-        self.proxmox = Machines()
+        self.proxmox = proxmox or Machines()
         client = MonitorClient("http://localhost", self.app.state.token_store.create("school"),
                                transport=httpx.ASGITransport(app=self.app))
         self.service = service_with(self.proxmox, tmp_path / "agent")
@@ -87,6 +88,31 @@ def test_the_agent_keeps_its_own_rules(tmp_path):
 
     reply, changes = asyncio.run(run())
     assert "refusal" in reply and changes == []
+
+
+def test_the_agent_moves_a_machine_only_to_a_vlan_allowed_at_its_location(tmp_path):
+    async def run():
+        async with Location(tmp_path) as school:
+            with pytest.raises(Refusal, match="ACTIONS_VLANS"):
+                await school.ai.propose_vlan(machines=["web"], vlan=20)
+            return school.proxmox.changes
+
+    assert asyncio.run(run()) == []
+
+
+def test_an_approved_vlan_is_set_by_the_agent(tmp_path):
+    async def run():
+        async with Location(tmp_path, Network()) as school:
+            school.service.writer.vlans = frozenset({20})
+            proposed = (await school.ai.propose_vlan(machines=["web"], vlan=20))["voorstel"]
+            assert school.proxmox.changes == []
+            await school.app.state.desk.approve(proposed["id"], "beheer", Answers(confirm_name="web"))
+            await school.loop.finish()
+            return school.proxmox.changes, school.remote.get(proposed["id"])
+
+    changes, done = asyncio.run(run())
+    assert changes == [("PUT", "/nodes/pve1/lxc/101/config", {"net0": CARD.replace("tag=10", "tag=20")})]
+    assert done.state == "done"
 
 
 def test_nothing_happens_without_an_agent_that_listens(tmp_path):

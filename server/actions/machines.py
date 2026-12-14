@@ -11,10 +11,12 @@ from shared.api_model import ApiModel
 PROTECTED_TAG = "ai-protected"
 # Only a person can set it; without it no script goes into an existing container.
 SCRIPT_TAG = "ai-scripts"
+# The machine can be managed, but its network stays as a person set it.
+FIXED_VLAN_TAG = "ai-no-vlan"
 # What a right in Proxmox lets the AI propose, in words.
 ABILITIES = {"VM.PowerMgmt": "aan en uit", "VM.Config.Memory": "geheugen", "VM.Config.CPU": "processors",
              "VM.Config.Options": "tags", "VM.Config.Disk": "schijf vergroten",
-             "VM.Snapshot": "momentopname maken en terugzetten", "VM.Backup": "back-up"}
+             "VM.Snapshot": "momentopname maken en terugzetten", "VM.Backup": "back-up", "VM.Config.Network": "VLAN"}
 GUEST_KINDS = ("qemu", "lxc")
 
 
@@ -68,9 +70,15 @@ def _takes_scripts(writer: ProxmoxWriter, resource: dict, privileges: set[str]) 
             and "VM.PowerMgmt" in privileges)
 
 
+def _is_switched_off(writer: ProxmoxWriter, resource: dict, right: str) -> bool:
+    if right == "VM.Backup":
+        return not writer.backup_storage
+    return right == "VM.Config.Network" and (not writer.vlans or FIXED_VLAN_TAG in tags_of(resource))
+
+
 def _abilities(writer: ProxmoxWriter, resource: dict, privileges: set[str]) -> list[str]:
     abilities = [words for right, words in ABILITIES.items()
-                 if right in privileges and (right != "VM.Backup" or writer.backup_storage)]
+                 if right in privileges and not _is_switched_off(writer, resource, right)]
     return abilities + (["script"] if _takes_scripts(writer, resource, privileges) else [])
 
 

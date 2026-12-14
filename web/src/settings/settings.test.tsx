@@ -32,7 +32,8 @@ describe('SettingsPage', () => {
   it('shows the reason when the server refuses a connection', async () => {
     vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
       if (init?.method === 'POST') return answer({ detail: 'Vul het geheim van het token in' }, 422)
-      return answer(url.includes('connections') ? [] : [])
+      // Lists are empty; the single setting of the VLANs is absent.
+      return answer(url.includes('vlans') ? null : [])
     })
     render(<SettingsPage onBack={() => {}} />)
     const user = userEvent.setup()

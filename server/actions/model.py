@@ -13,6 +13,7 @@ from actions.kinds.rollback import RollbackAction
 from actions.kinds.power import PowerAction
 from actions.kinds.snapshot import SnapshotAction
 from actions.kinds.tags import TagsAction
+from actions.kinds.vlan import VlanAction
 from actions.monitor.alert_rule import RuleAction
 from actions.monitor.thresholds import ThresholdAction
 from shared.api_model import ApiModel
@@ -20,7 +21,7 @@ from shared.api_model import ApiModel
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired"]
 Action = Annotated[
     CloneAction | ContainerAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
-    | DiskAction | RollbackAction | ExistingScriptAction | RuleAction | ThresholdAction,
+    | DiskAction | RollbackAction | ExistingScriptAction | VlanAction | RuleAction | ThresholdAction,
     Field(discriminator="kind"),
 ]
 

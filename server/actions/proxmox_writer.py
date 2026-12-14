@@ -25,6 +25,7 @@ class ProxmoxWriter:
         self.always_on_tag = settings.always_on_tag
         self.allows_scripts = settings.scripts
         self.backup_storage = settings.backup_storage
+        self.vlans = settings.vlans
         self._template_storage = settings.template_storage
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",
@@ -54,6 +55,15 @@ class ProxmoxWriter:
 
     async def config(self, node: str, kind: str, vmid: int) -> dict:
         return await self._call("GET", f"/nodes/{node}/{kind}/{vmid}/config")
+
+    async def is_vlan_aware(self, node: str, bridge: str) -> bool | None:
+        """None when the token may not look at the network of the server."""
+        try:
+            cards = await self._call("GET", f"/nodes/{node}/network")
+        except RuntimeError:
+            return None
+        found = next((card for card in cards if card.get("iface") == bridge), None)
+        return bool(found.get("bridge_vlan_aware")) if found else None
 
     async def next_id(self) -> int:
         return int(await self._call("GET", "/cluster/nextid"))

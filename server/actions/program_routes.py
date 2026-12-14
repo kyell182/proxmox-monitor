@@ -16,6 +16,7 @@ from actions.kinds.power import PowerWish, plan_power
 from actions.kinds.rollback import RollbackWish, plan_rollback
 from actions.kinds.snapshot import SnapshotWish, plan_snapshot
 from actions.kinds.tags import TagsWish, plan_tags
+from actions.kinds.vlan import VlanWish, plan_vlan
 from actions.monitor.alert_rule import RuleWish
 from actions.monitor.thresholds import ThresholdWish
 from actions.planning import Refusal
@@ -78,6 +79,11 @@ async def delete(wish: DeleteWish, actions: AiActions = Depends(_actions)) -> di
 @router.post("/tags", status_code=201)
 async def tags(wish: TagsWish, actions: AiActions = Depends(_actions)) -> dict:
     return await _answer(actions.propose(wish, plan_tags))
+
+
+@router.post("/vlan", status_code=201)
+async def vlan(wish: VlanWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.propose(wish, plan_vlan))
 
 
 @router.post("/snapshot", status_code=201)

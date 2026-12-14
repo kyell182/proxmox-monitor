@@ -15,6 +15,7 @@ from actions.kinds.power import PowerWish, plan_power
 from actions.kinds.rollback import RollbackWish, moment, plan_rollback, snapshots_of
 from actions.kinds.snapshot import SnapshotWish, plan_snapshot
 from actions.kinds.tags import TagsWish, current_tags, plan_tags
+from actions.kinds.vlan import VlanWish, plan_vlan
 from actions.machines import find_machine, manageable
 from actions.monitor.ai_monitor import AiMonitor
 from actions.planning import BYTES_PER_MB, Refusal
@@ -32,7 +33,7 @@ STATES = {"waiting": "wacht op goedkeuring, nog niets gebeurd", "running": "goed
 KINDS = {"container": "nieuwe container", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
          "tags": "tags", "snapshot": "momentopname", "backup": "back-up",
          "disk": "schijf vergroten", "rollback": "momentopname terugzetten", "script": "script",
-         "rule": "meldregel", "thresholds": "grenzen"}
+         "rule": "meldregel", "thresholds": "grenzen", "vlan": "VLAN"}
 PROPOSALS_TOLD = 8
 
 
@@ -75,7 +76,8 @@ class AiActions:
         return {"beheerbaar": [{"naam": item.get("name"), "nummer": item["vmid"], "status": item.get("status"),
                                 "geheugenMb": item.get("maxmem", 0) // BYTES_PER_MB, "processors": item.get("maxcpu"),
                                 "tags": current_tags(item), "mag": abilities}
-                               for item, abilities in found]}
+                               for item, abilities in found],
+                "toegelatenVlans": sorted(writer.vlans)}
 
     async def propose_power(self, machines: list[str], actie: str) -> dict:
         return await self._propose(PowerWish, plan_power, {"machines": machines, "command": actie})
@@ -94,6 +96,9 @@ class AiActions:
                            weghalen: list[str] | None = None) -> dict:
         wish = {"machines": machines, "add": toevoegen or [], "remove": weghalen or []}
         return await self._propose(TagsWish, plan_tags, wish)
+
+    async def propose_vlan(self, machines: list[str], vlan: int, netwerkkaart: str = "net0") -> dict:
+        return await self._propose(VlanWish, plan_vlan, {"machines": machines, "vlan": vlan, "card": netwerkkaart})
 
     async def propose_snapshot(self, machines: list[str], naam: str = "") -> dict:
         return await self._propose(SnapshotWish, plan_snapshot, {"machines": machines, "name": naam})

@@ -7,7 +7,8 @@ from sites.model import Site
 
 # Creating and deleting machines, scripts and tags are not offered at a distance.
 TOOLS = frozenset({"beheerbare_machines", "voorstel_status", "momentopnames", "stel_aan_uit_voor", "stel_wijziging_voor",
-                   "stel_momentopname_voor", "stel_backup_voor", "stel_terugzetten_voor"})
+                   "stel_momentopname_voor", "stel_backup_voor", "stel_terugzetten_voor",
+                   "stel_vlan_voor"})
 
 
 class RemoteAiActions:
@@ -29,6 +30,9 @@ class RemoteAiActions:
 
     async def propose_change(self, **arguments) -> dict:
         return await self._propose("propose_change", arguments)
+
+    async def propose_vlan(self, **arguments) -> dict:
+        return await self._propose("propose_vlan", arguments)
 
     async def propose_snapshot(self, **arguments) -> dict:
         return await self._propose("propose_snapshot", arguments)

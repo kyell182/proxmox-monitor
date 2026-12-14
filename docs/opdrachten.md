@@ -61,6 +61,8 @@ Dit gaat over de Proxmox die de monitor zelf bereikt. Voor een locatie met een a
 - Bij **hard uitzetten**, bij het uitzetten van een machine met de tag `always-on`, en bij het weghalen van die
   tag, typt de beheerder eerst de naam van de machine.
 - Een machine met de tag `ai-protected` blijft altijd buiten bereik.
+- Een VLAN wijzigen kan alleen naar de [toegelaten VLAN's](#vlans-laten-wijzigen-mag-hoeft-niet), nooit bij de tag
+  `ai-no-vlan`, en de beheerder typt eerst de naam van de machine.
 - Is er tussen voorstel en goedkeuring iets veranderd aan de machine, dan wordt er niets uitgevoerd.
 - De voorstellen blijven bewaard, met wie ze goedkeurde.
 
@@ -165,11 +167,11 @@ Wat in de pool `ai` staat, kan de AI al voorstellen te beheren. Voor een andere 
 Maak eerst één keer de rol, zonder recht om te verwijderen:
 
 ```sh
-pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Disk VM.Config.Options VM.Snapshot VM.Backup"
+pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Disk VM.Config.Network VM.Config.Options VM.Snapshot VM.Backup"
 ```
 
 `VM.Config.Options` is voor tags, `VM.Snapshot` voor momentopnames en terugzetten, `VM.Backup` voor back-ups,
-`VM.Config.Disk` voor een grotere schijf en `VM.PowerMgmt` ook voor scripts. Laat weg wat de AI niet mag
+`VM.Config.Disk` voor een grotere schijf, `VM.Config.Network` voor het VLAN en `VM.PowerMgmt` ook voor scripts. Laat weg wat de AI niet mag
 voorstellen.
 
 Een grotere schijf vraagt ook recht op de opslag waar die schijf staat (voor `local-lvm` gaf je dat hierboven al):
@@ -199,6 +201,30 @@ Kies de opslag voor de back-ups, bijvoorbeeld `nas-backup`, geef het token daar 
 pveum acl modify /storage/nas-backup --users ai-actions@pve --roles PVEDatastoreUser
 ```
 
+### VLAN's laten wijzigen (mag, hoeft niet)
+
+Vul onder **Instellingen → AI** in welke VLAN's de AI mag kiezen, met `0` voor "geen VLAN", bijvoorbeeld `0, 10`.
+Dat werkt meteen. Wil je de lijst vastzetten, zet haar dan in `server/.env`; de app toont haar dan alleen nog:
+
+```
+ACTIONS_VLANS=0,10
+```
+
+Leeg betekent dat geen enkel VLAN gewijzigd kan worden. Ook nieuwe containers krijgen dan geen ander VLAN dan uit
+deze lijst. Geef een machine de tag `ai-no-vlan` om haar netwerk met rust te laten; de AI kan die tag zelf niet
+zetten of weghalen.
+
+- Bij het goedkeuren typ je de naam van de machine, want ze kan hierdoor onbereikbaar worden. Denk ook aan de
+  monitor zelf en de proxy.
+- De brug moet in Proxmox op **VLAN aware** staan en de switch moet het VLAN doorlaten. De monitor past de brug en
+  de switch niet aan.
+- Een vast IP-adres in de machine verandert niet mee.
+- Een netwerkkaart met een trunk wordt niet aangeraakt.
+- De kaart toont het nieuwe VLAN binnen vijf minuten.
+
+De rol moet `VM.Config.Network` hebben (zie hierboven) en het token `PVESDNUser` op `/sdn/zones/localnetwork`,
+zoals in de eerste opdrachten.
+
 ### Een bestaande installatie bijwerken
 
 Zijn de rollen al eerder gemaakt, dan krijgen ze de nieuwe rechten zo (de tweede regel alleen als `AiOperate`
@@ -206,7 +232,7 @@ bestaat):
 
 ```sh
 pveum role modify AiMachines --privs "VM.Snapshot VM.Backup" --append
-pveum role modify AiOperate --privs "VM.Config.Disk VM.Config.Options VM.Snapshot VM.Backup" --append
+pveum role modify AiOperate --privs "VM.Config.Disk VM.Config.Network VM.Config.Options VM.Snapshot VM.Backup" --append
 ```
 
 ## 2. Een eigen sjabloon (mag, hoeft niet)
@@ -228,6 +254,7 @@ ACTIONS_STORAGE=local-lvm
 ACTIONS_TEMPLATE_STORAGE=local
 ACTIONS_BRIDGE=vmbr0
 ACTIONS_BACKUP_STORAGE=
+ACTIONS_VLANS=
 ```
 
 Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan die er niet, vul dan

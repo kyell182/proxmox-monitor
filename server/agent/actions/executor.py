@@ -10,7 +10,7 @@ from actions.service import ActionService
 
 # What this agent does at a distance, whatever the monitor sends.
 METHODS = frozenset({"machines", "snapshots", "propose_power", "propose_change", "propose_snapshot", "propose_backup",
-                     "propose_rollback"})
+                     "propose_rollback", "propose_vlan"})
 
 
 class CommandExecutor:

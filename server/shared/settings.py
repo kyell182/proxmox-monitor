@@ -12,6 +12,7 @@ DEFAULT_REFRESH_SECONDS = 5.0
 DEFAULT_DATA_DIR = "data"
 DEFAULT_KEY_FILE = "keys/secret.key"
 DEFAULT_ALWAYS_ON_TAG = "always-on"
+HIGHEST_VLAN = 4094
 DEFAULT_ADMIN_GROUP = "monitor-admin"
 DEFAULT_VIEWER_GROUP = "monitor-viewer"
 MIN_SESSION_SECRET_LENGTH = 32
@@ -73,6 +74,8 @@ class ActionSettings:
     site_id: str | None = None
     # Where a backup that is asked for goes. Empty means none can be asked for.
     backup_storage: str = ""
+    # The VLANs that may be chosen for a machine, 0 for none. Empty means none can be changed.
+    vlans: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -189,6 +192,14 @@ def _load_assistant(env: Mapping[str, str]) -> AssistantSettings | None:
     return AssistantSettings(clean_ai_url(url), model, env.get("AI_KEY", "").strip())
 
 
+def _load_vlans(env: Mapping[str, str]) -> frozenset[int]:
+    """The VLANs an AI may choose; 0 stands for none. Empty leaves changing VLANs off."""
+    words = [word.strip() for word in env.get("ACTIONS_VLANS", "").split(",") if word.strip()]
+    if not all(word.isdigit() and int(word) <= HIGHEST_VLAN for word in words):
+        raise ValueError(f"ACTIONS_VLANS must be numbers from 0 to {HIGHEST_VLAN}, separated by commas")
+    return frozenset(int(word) for word in words)
+
+
 def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
     token_id = env.get("ACTIONS_TOKEN_ID", "").strip()
     if not token_id:
@@ -209,6 +220,7 @@ def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         scripts=env.get("ACTIONS_SCRIPTS", "").strip().lower() == "on",
         site_id=env.get("ACTIONS_SITE_ID", "").strip() or None,
         backup_storage=env.get("ACTIONS_BACKUP_STORAGE", "").strip(),
+        vlans=_load_vlans(env),
     )
 
 

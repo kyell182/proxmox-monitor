@@ -13,6 +13,8 @@ from actions.proxmox_writer import ProxmoxWriter
 from actions.reach import Reach
 from actions.service import ActionService
 from actions.store import ProposalStore
+from actions.vlans.routes import router as vlan_router
+from actions.vlans.setting import VlanSetting
 from shared.database import Database
 from shared.settings import Settings
 from sites.snapshot import SiteSnapshot
@@ -33,6 +35,8 @@ def _reach(app: FastAPI, settings: Settings, database: Database, snapshot: SiteS
 
 def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> ActionService | None:
     """Only with a token for it and with login: without login anyone, an AI too, could approve."""
+    # Always there, so the settings page can tell that the actions are off.
+    app.include_router(vlan_router)
     if settings.actions is None:
         return None
     if settings.oidc is None:
@@ -41,6 +45,7 @@ def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> Act
     database = Database(Path(settings.data_dir or "data") / DATABASE_FILE)
     store = ProposalStore(database)
     writer = ProxmoxWriter(settings.actions)
+    app.state.vlan_setting = VlanSetting(database, writer)
     site = ActionSite(snapshot, writer, settings.actions.site_id)
     app.state.actions = ActionService(writer, store, site=site, announce=getattr(app.state, "proposal_notice", None),
                                       reach=_reach(app, settings, database, snapshot))

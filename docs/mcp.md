@@ -24,6 +24,7 @@ Met [AI-opdrachten](opdrachten.md) aan komen er deze bij. Geen ervan voert iets 
 | `stel_containers_voor`, `stel_kopieen_voor` | Stellen nieuwe machines voor |
 | `stel_aan_uit_voor`, `stel_wijziging_voor`, `stel_verwijderen_voor` | Stellen een wijziging aan bestaande machines voor |
 | `stel_tags_voor`, `stel_momentopname_voor`, `stel_backup_voor` | Stellen tags, een momentopname of een back-up voor |
+| `stel_vlan_voor` | Stelt een ander VLAN voor, uit de toegelaten VLAN's |
 | `momentopnames`, `meldregels` | Tonen de momentopnames van een machine, en de meldregels en grenzen |
 | `stel_schijf_voor`, `stel_terugzetten_voor`, `stel_script_voor` | Stellen een grotere schijf, terugzetten of een script voor |
 | `stel_meldregel_voor`, `stel_grenzen_voor` | Stellen een meldregel of andere grenzen voor |

@@ -151,6 +151,9 @@ def _script_rows(script: str, explanation: str) -> list[tuple[str, str]]:
 
 async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
     script = _checked_script(wish, writer)
+    # A new machine gets no other VLAN than an existing one could be moved to.
+    if wish.vlan and writer.vlans and wish.vlan not in writer.vlans:
+        raise Refusal(f"VLAN {wish.vlan} is niet toegelaten.")
     resources = await writer.resources()
     volume, node = _find(await writer.os_templates(resources), wish.os_template)
     action = ContainerAction(node=node, os_template=volume, storage=writer.storage, bridge=writer.bridge, memory_mb=wish.memory_mb,

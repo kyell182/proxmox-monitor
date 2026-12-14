@@ -44,6 +44,10 @@ ACTION_DEFINITIONS = [
           "Tags die met ai- beginnen kunnen niet.",
           {"machines": MACHINES, "toevoegen": {"type": "array", "items": TEXT}, "weghalen": {"type": "array", "items": TEXT}},
           ["machines"]),
+    _tool("stel_vlan_voor", "Stelt voor om bestaande machines in een ander VLAN te zetten. Alleen de VLAN's uit "
+          "beheerbare_machines mogen. Doet niets.",
+          {"machines": MACHINES, "vlan": {**NUMBER, "description": "0 = geen VLAN"},
+           "netwerkkaart": {**TEXT, "description": "Alleen bij meer kaarten, bv. net1"}}, ["machines", "vlan"]),
     _tool("stel_momentopname_voor", "Stelt voor om een momentopname (snapshot) van machines te maken, bijvoorbeeld voor een "
           "wijziging. Doet niets.", {"machines": MACHINES, "naam": {**TEXT, "description": "Mag leeg blijven"}}, ["machines"]),
     _tool("stel_backup_voor", "Stelt voor om nu een back-up van machines te maken. Doet niets.", {"machines": MACHINES}, ["machines"]),

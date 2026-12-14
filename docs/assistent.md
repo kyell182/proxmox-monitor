@@ -54,7 +54,7 @@ en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of kl
 Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook **voorstellen** om machines aan te
 maken, aan of uit te zetten, meer of minder geheugen te geven, of eigen containers weer te verwijderen. Er gebeurt
 pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster onder het tabblad
-**Voorstellen**. Ook tags, momentopnames (maken en terugzetten), back-ups, een grotere schijf, een script in een
+**Voorstellen**. Ook tags, momentopnames (maken en terugzetten), back-ups, een grotere schijf, een ander VLAN, een script in een
 opengezette container en meldregels kunnen zo voorgesteld worden. Wat er precies mag staat in
 [opdrachten.md](opdrachten.md).
 

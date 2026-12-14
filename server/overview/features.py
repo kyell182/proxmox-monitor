@@ -22,6 +22,8 @@ def _actions(state: State) -> list[Feature]:
         _feature("AI-opdrachten", is_on, "Een AI kan voorstellen doen; een beheerder keurt ze goed.", how),
         _feature("Scripts in containers", is_on and settings.scripts, "Een AI kan een script voorstellen.",
                  "Zet AI-opdrachten aan en ACTIONS_SCRIPTS=on in server/.env."),
+        _feature("VLAN's voorstellen", is_on and bool(state.actions.writer.vlans), "Alleen naar de toegelaten VLAN's.",
+                 "Zet AI-opdrachten aan en vul de VLAN's in onder Instellingen → AI (of ACTIONS_VLANS)."),
         _feature("Back-ups voorstellen", is_on and bool(settings.backup_storage), "Naar de opslag uit ACTIONS_BACKUP_STORAGE.",
                  "Zet AI-opdrachten aan en ACTIONS_BACKUP_STORAGE in server/.env."),
     ]

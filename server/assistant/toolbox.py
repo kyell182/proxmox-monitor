@@ -48,6 +48,7 @@ ACTION_METHODS = {
     "stel_wijziging_voor": "propose_change",
     "stel_verwijderen_voor": "propose_delete",
     "stel_tags_voor": "propose_tags",
+    "stel_vlan_voor": "propose_vlan",
     "stel_momentopname_voor": "propose_snapshot",
     "stel_backup_voor": "propose_backup",
     "momentopnames": "snapshots",

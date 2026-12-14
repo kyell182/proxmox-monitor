@@ -82,7 +82,8 @@ sequenceDiagram
     A-->>M: resultaat
 ```
 
-**Kan op afstand:** aan en uit, geheugen en processors, momentopnames maken en terugzetten, back-ups starten.
+**Kan op afstand:** aan en uit, geheugen en processors, momentopnames maken en terugzetten, back-ups starten, en
+het VLAN van een machine wijzigen.
 **Kan niet op afstand:** machines maken of verwijderen, schijven vergroten, tags en scripts. Voorstellen op een
 locatie met een agent doet alleen de assistent in de webpagina, niet `/mcp` of de HTTP-API.
 
@@ -90,7 +91,7 @@ Nodig: **login** op de monitor, en op de locatie een tweede token dat alleen aan
 
 ```sh
 pveum pool add ai
-pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Snapshot VM.Backup Pool.Audit"
+pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Network VM.Snapshot VM.Backup Pool.Audit"
 pveum user add ai-actions@pve
 pveum acl modify /pool/ai --users ai-actions@pve --roles AiOperate
 pveum acl modify /nodes --users ai-actions@pve --roles PVEAuditor
@@ -100,12 +101,17 @@ pveum user token add ai-actions@pve agent --privsep 0
 1. Zet de machines die de AI mag beheren in de pool: **Datacenter → ai → Members → Add → Virtual Machine**.
 2. Zet in `agent.env` op de locatie `ACTIONS_TOKEN_ID` en `ACTIONS_TOKEN_SECRET`. Voor back-ups ook
    `ACTIONS_BACKUP_STORAGE`, met `pveum acl modify /storage/<naam> --users ai-actions@pve --roles PVEDatastoreUser`.
-3. Start de agent opnieuw: `docker compose -f docker-compose.agent.yml up -d --build`.
+3. Voor VLAN's (mag, hoeft niet): zet in `agent.env` welke VLAN's hier gekozen mogen worden, bijvoorbeeld
+   `ACTIONS_VLANS=10,20` (`0` voor "geen VLAN"), en geef het token recht op het netwerk:
+   `pveum acl modify /sdn/zones/localnetwork --users ai-actions@pve --roles PVESDNUser`. Bestond de rol al, voeg
+   het recht toe met `pveum role modify AiOperate --privs "VM.Config.Network" --append`. Meer uitleg in
+   [opdrachten.md](opdrachten.md#vlans-laten-wijzigen-mag-hoeft-niet).
+4. Start de agent opnieuw: `docker compose -f docker-compose.agent.yml up -d --build`.
 
 In de monitor staat bij **Instellingen → Verbindingen → Agents** dan *voert voorstellen uit*, en bij de assistent
 kan je op die locatie iets laten klaarzetten.
 
-- De agent controleert zelf de pool, de rechten en de tag `ai-protected`. Ook een aangepaste of gehackte monitor
+- De agent controleert zelf de pool, de rechten, de tags `ai-protected` en `ai-no-vlan` en zijn eigen lijst met VLAN's. Ook een aangepaste of gehackte monitor
   komt daar niet buiten. Wie de monitor beheerst, kan **binnen** de pool wel doen wat hierboven staat; zet er
   dus niet meer in dan nodig.
 - Er wordt uitgevoerd wat de agent zelf gepland had, één keer, binnen 10 minuten.
