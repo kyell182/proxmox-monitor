@@ -49,7 +49,7 @@ class FakeProxmox:
             self.changes.append((request.method, path, data))
             return httpx.Response(200, json={"data": "UPID:1"})
         answers = {"/cluster/resources": self.resources, "/cluster/nextid": str(200 + len(self.changes)),
-                   "/nodes/pve1/storage/local/content": [{"volid": DEBIAN}, {"volid": NEWER_FOR_ARM}],
+                   "/nodes/pve1/storage/local/content": [{"volid": DEBIAN}, {"volid": NEWER_FOR_ARM}], "/nodes/pve1/network": [],
                    "/nodes/pve1/tasks/UPID:1/log": [{"n": 1, "t": "  WARN: enable nesting"}, {"n": 2, "t": "TASK WARNINGS: 1"}]}
         return httpx.Response(200, json={"data": answers.get(path, {"status": "stopped", "exitstatus": self.exit_status})})
 

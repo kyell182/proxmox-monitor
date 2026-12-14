@@ -117,7 +117,7 @@ class ProxmoxWriter:
                 if card["name"] != "lo" and (address := static_ip(card.get("inet"))):
                     return address
             await asyncio.sleep(TASK_POLL_SECONDS)
-        raise RuntimeError("De container kreeg geen netwerkadres.")
+        raise RuntimeError("De container kreeg geen netwerkadres. Controleer of er op dat netwerk (en VLAN) een DHCP-server antwoordt.")
 
     async def close(self) -> None:
         await self._http.aclose()

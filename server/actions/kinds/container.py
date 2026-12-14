@@ -11,6 +11,7 @@ from actions.capacity import Demand, capacity_warnings, require_room
 from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
 from actions.made_machines import mac_in
+from actions.network import bridge_warnings
 from actions.outcome import Outcome
 from actions.planning import Refusal, check_size, numbered_names
 from actions.proxmox_writer import ProxmoxWriter
@@ -156,6 +157,16 @@ def _script_rows(script: str, explanation: str) -> list[tuple[str, str]]:
     return rows + ([("Volgens de AI", explanation)] if explanation else [])
 
 
+async def _network_warnings(writer: ProxmoxWriter, action: ContainerAction) -> list[str]:
+    if not action.vlan:
+        return []
+    warnings = await bridge_warnings(writer, action.node, action.bridge, action.vlan)
+    if action.start:
+        warnings.append(f"Het adres komt via DHCP. Deelt niemand in VLAN {action.vlan} adressen uit, dan blijft de "
+                        "container zonder netwerk en lukt het inrichten niet.")
+    return warnings
+
+
 async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
     script = _checked_script(wish, writer)
     check_size(writer.limits, wish.memory_mb, wish.cores, wish.disk_gb)
@@ -172,4 +183,4 @@ async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
     changes = _changes(action, names) + _script_rows(script, clean_explanation(wish.explanation))
     # Something that runs inside a machine is confirmed by typing its name.
     return {"action": action, "names": names, "changes": changes, "script": script, "confirm_name": names[0] if script else None,
-            "warnings": capacity_warnings(resources, demand)}
+            "warnings": capacity_warnings(resources, demand) + await _network_warnings(writer, action)}

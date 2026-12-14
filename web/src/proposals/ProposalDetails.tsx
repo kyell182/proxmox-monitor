@@ -3,6 +3,8 @@ import { ScriptText } from './ScriptText'
 
 /** Everything that will happen and, afterwards, what came of it. */
 export function ProposalDetails({ proposal, rows }: { proposal: Proposal; rows: [string, string][] }) {
+  // A series stops at the first failure; the rest never got a result.
+  const skipped = proposal.state === 'failed' ? proposal.names.slice(proposal.results.length) : []
   return (
     <>
       <dl>
@@ -23,6 +25,7 @@ export function ProposalDetails({ proposal, rows }: { proposal: Proposal; rows: 
           )}
         </div>
       ))}
+      {skipped.length > 0 && <p className="proposal__warning">De reeks stopte bij deze fout. Niet uitgevoerd: {skipped.join(', ')}.</p>}
     </>
   )
 }

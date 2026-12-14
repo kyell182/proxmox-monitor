@@ -10,6 +10,7 @@ from actions import limits
 from actions.answers import Answers
 from actions.backend import Backend
 from actions.machines import FIXED_VLAN_TAG, Machine, find_again, find_machines, tags_of
+from actions.network import bridge_warnings
 from actions.outcome import Outcome
 from actions.planning import Refusal
 from actions.proxmox_writer import ProxmoxWriter
@@ -109,9 +110,7 @@ async def _warnings(writer: ProxmoxWriter, machine: Machine, line: str, vlan: in
     if options.get("ip") not in (None, "dhcp", "manual"):
         warnings.append(f"{machine.name} heeft een vast IP-adres; dat past waarschijnlijk niet in een ander netwerk.")
     bridge = options.get("bridge", "")
-    if vlan and await writer.is_vlan_aware(machine.node, bridge) is False:
-        warnings.append(f"Brug {bridge} op {machine.node} staat niet op 'VLAN aware'.")
-    return warnings
+    return warnings + await bridge_warnings(writer, machine.node, bridge, vlan)
 
 
 async def _rewired(writer: ProxmoxWriter, machine: Machine, wish: VlanWish) -> tuple[Rewired, list[str]] | None:

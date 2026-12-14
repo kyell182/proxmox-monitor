@@ -44,6 +44,15 @@ describe('Proposals', () => {
     expect(container.querySelector('img')).toBeNull()
   })
 
+  it('says which machines of a series were never made', async () => {
+    const results = [{ name: 'web-01', vmid: 100, ok: false, message: 'mislukt', output: '' }]
+    const failed = { ...PROPOSAL, names: ['web-01', 'web-02', 'web-03'], state: 'failed', results }
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify([PROPOSAL, failed])))
+    render(<AiPanel />)
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Voorstellen (1)' }))
+    expect(screen.getByText('De reeks stopte bij deze fout. Niet uitgevoerd: web-02, web-03.')).toBeTruthy()
+  })
+
   it('folds what is over into one line and leaves what waits open', async () => {
     const done = { ...PROPOSAL, id: 'p0', state: 'done', changes: [['Actie', 'schijf vergroten']] }
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify([PROPOSAL, done])))
