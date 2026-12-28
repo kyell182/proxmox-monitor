@@ -13,7 +13,7 @@ OWN_NOTE = "[Controle van de monitor"
 CORRECTION = (f"{OWN_NOTE}] Je hebt geen gereedschap om iets voor te stellen aangeroepen, dus er is niets klaargezet. "
               "Roep het juiste gereedschap nu aan. Voorstellen kan altijd, er hoeft niets open te staan of te wachten. "
               "Of iets niet kan weet je pas als het gereedschap weigert; zeg dan wat het antwoordde.")
-NOTHING = "Bij dit antwoord is niets klaargezet of uitgevoerd. Onder Voorstellen staat wat er echt gebeurd is."
+NOTHING = "Bij dit antwoord is niets klaargezet of uitgevoerd. De kaarten tonen wat er echt klaarstaat."
 
 
 class ProposalCheck:
@@ -44,5 +44,5 @@ class ProposalCheck:
 
     def line(self, question: str, answer: str) -> str | None:
         if self._proposed:
-            return f"Klaargezet onder Voorstellen ({'; '.join(self._proposed)}). Er gebeurt pas iets na goedkeuring."
+            return f"Klaargezet op een kaart ({'; '.join(self._proposed)}). Er gebeurt pas iets na goedkeuring."
         return NOTHING if ABOUT_CHANGES.search(answer) or ASKS_FOR_CHANGE.search(question) else None

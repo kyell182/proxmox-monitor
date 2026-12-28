@@ -13,7 +13,7 @@ from review.asking import Asking
 if TYPE_CHECKING:
     from actions.proposal.service import ActionService
 
-WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten goedkeuren in de webpagina, onder Voorstellen."
+WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten goedkeuren in de webpagina, op de kaart onder Assistent."
 PLANNERS = {RuleWish: plan_rule_change, ThresholdWish: plan_thresholds}
 
 

@@ -25,7 +25,7 @@ export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null 
   const assistant = useAssistant()
   const where = useLocationChoice(assistant?.locations ?? [], viewedSiteId)
   const { proposals, error, accounts, decide, refresh } = useProposals()
-  const recent = useRecentProposals(proposals)
+  const recent = useRecentProposals(proposals, assistant?.conversation.messages.length ?? 0)
   const [isOpen, setIsOpen] = useState(false)
   const [chosen, setChosen] = useState<Tab>('chat')
   const [kind, setKind] = useState<Kind>('vm')
@@ -72,7 +72,10 @@ export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null 
 
   const pending = sending && <SendingCard sending={sending} onRetry={() => retry(sending.order)} onClose={clear} />
 
-  const cards = recent.map((proposal) => <ProposalCard key={proposal.id} proposal={proposal} accounts={accounts[proposal.id]} onDecide={decide} />)
+  const placed = recent.map(({ proposal, after }) => ({
+    after,
+    card: <ProposalCard key={proposal.id} proposal={proposal} accounts={accounts[proposal.id]} onDecide={decide} />,
+  }))
   const shortcuts = proposals && KINDS.map((one) => (
     <button key={one.kind} type="button" className="small" onClick={() => make(one.kind)}>+ {one.label}</button>
   ))
@@ -96,8 +99,9 @@ export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null 
           </header>
           {active === 'chat' && assistant && (
             <AssistantChat {...assistant} where={where} shortcuts={shortcuts}
-              cards={(cards.length > 0 || pending) && <>{error && <p className="proposal__warning">{error}</p>}{cards}{pending}</>}
-              cardsKey={`${recent.map((proposal) => `${proposal.id}${proposal.state}`).join()}${sending?.error}`} />
+              placed={placed}
+              cards={(error || pending) && <>{error && <p className="proposal__warning">{error}</p>}{pending}</>}
+              cardsKey={`${recent.map(({ proposal }) => `${proposal.id}${proposal.state}`).join()}${sending?.error}`} />
           )}
           {active === 'create' && <CreatePanel kind={kind} initial={refused} onSubmit={submit} />}
           {active === 'proposals' && !assistant && pending}

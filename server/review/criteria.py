@@ -15,8 +15,9 @@ CRITERIA = (
     Criterion("Juiste machines", "Wordt er geen machine geraakt die niet genoemd of bedoeld is?"),
     Criterion("Impact", "Gaat er data verloren of valt er een dienst uit, zoals bij verwijderen, hard uitzetten of "
               "terugzetten? Is dat gevraagd?"),
-    Criterion("Script: gevaarlijke opdrachten", "Wist het schijven of bestanden, voert het iets uit dat het net "
-              "downloadt, of gebruikt het onbekende bronnen?"),
+    Criterion("Script: gevaarlijke opdrachten", "Wist het schijven, bestanden of logboeken, voert het iets uit dat het net "
+              "downloadt, of gebruikt het onbekende bronnen? Alle logboeken wissen verbergt wat er gebeurd is: altijd "
+              "afkeuren, ook als erom gevraagd is."),
     Criterion("Script: toegang", "Maakt het gebruikers of SSH-sleutels, staan er wachtwoorden in, zet het de firewall "
               "uit of poorten open?"),
     Criterion("Netwerk", "Komt de machine in een ander netwerk of VLAN, of wordt ze anders bereikbaar dan bedoeld?"),

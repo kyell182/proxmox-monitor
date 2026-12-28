@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { AnswerText } from './answer/AnswerText'
 import './answer/answer.css'
 import type { Message } from './assistantApi'
@@ -10,6 +10,9 @@ interface Props {
   messages: Message[]
   status: string
   onExample: (question: string) => void
+  /** Cards that stand at their own place in the conversation. */
+  placed?: { after: number; card: ReactNode }[]
+  /** What comes at the very end. */
   cards?: ReactNode
   /** Changes when a card does, to scroll along. */
   cardsKey?: string
@@ -33,17 +36,22 @@ function Examples({ onExample, shortcuts }: Pick<Props, 'onExample' | 'shortcuts
   )
 }
 
-export function MessageList({ messages, status, onExample, cards, cardsKey, shortcuts }: Props) {
+export function MessageList({ messages, status, onExample, placed = [], cards, cardsKey, shortcuts }: Props) {
   const follow = useFollowBottom(`${messages.at(-1)?.content}${messages.at(-1)?.check}${status}${cardsKey}`, messages.length)
+  const cardsAt = (after: number) => placed.filter((one) => Math.min(one.after, messages.length) === after).map((one) => one.card)
   return (
     <div className="assistant__messages" aria-live="polite" ref={follow.ref} onScroll={follow.onScroll}>
       {messages.length === 0 && <Examples onExample={onExample} shortcuts={shortcuts} />}
+      {cardsAt(0)}
       {messages.map((message, index) => (
-        <div key={index} className={`assistant__message assistant__message--${message.role}`}>
-          {message.role === 'user' ? message.content : <AnswerText text={message.content} />}
-          {/* Outside the text of the model, so that it cannot be imitated by it. */}
-          {message.check && <p className="assistant__check">{message.check}</p>}
-        </div>
+        <Fragment key={index}>
+          <div className={`assistant__message assistant__message--${message.role}`}>
+            {message.role === 'user' ? message.content : <AnswerText text={message.content} />}
+            {/* Outside the text of the model, so that it cannot be imitated by it. */}
+            {message.check && <p className="assistant__check">{message.check}</p>}
+          </div>
+          {cardsAt(index + 1)}
+        </Fragment>
       ))}
       {status && <p className="assistant__status">{status}</p>}
       {cards}

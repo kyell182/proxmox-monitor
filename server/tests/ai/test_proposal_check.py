@@ -50,7 +50,7 @@ def test_says_so_when_the_model_only_claims_it(tmp_path, question, answer):
 def test_sends_an_empty_claim_back_once(tmp_path):
     call = ToolCall("1", "stel_containers_voor", '{"besturingssysteem": "debian-13", "aantal": 1, "naam": "web"}')
     model = Model("Het voorstel staat klaar.", call, "Nu echt.")
-    assert checks(tmp_path, model, ask("Maak een container"))[0].startswith("Klaargezet onder Voorstellen")
+    assert checks(tmp_path, model, ask("Maak een container"))[0].startswith("Klaargezet op een kaart")
     assert model.histories[1][-1]["content"].startswith("[Controle van de monitor]")
 
 
@@ -67,7 +67,7 @@ def test_sends_back_a_claim_that_needs_no_order_or_copies_the_monitor(tmp_path, 
 def test_names_what_was_really_proposed(tmp_path):
     call = ToolCall("1", "stel_containers_voor", '{"besturingssysteem": "debian-13", "aantal": 1, "naam": "web"}')
     noted = checks(tmp_path, Model(call, "Staat klaar."), ask("Maak een container"))
-    assert noted == ["Klaargezet onder Voorstellen (containers: web-01). Er gebeurt pas iets na goedkeuring."]
+    assert noted == ["Klaargezet op een kaart (containers: web-01). Er gebeurt pas iets na goedkeuring."]
 
 
 def test_adds_nothing_to_an_ordinary_answer(tmp_path):

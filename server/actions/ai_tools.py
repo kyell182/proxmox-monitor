@@ -23,7 +23,7 @@ from actions.rules import limits
 from actions.rules.planning import BYTES_PER_MB, Refusal
 from review.asking import Asking
 
-WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten goedkeuren in de webpagina, onder Voorstellen."
+WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten goedkeuren in de webpagina, op de kaart onder Assistent."
 INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine letters, cijfers en streepjes, geheugen "
            f"{limits.MIN_MEMORY_MB}-{limits.MAX_MEMORY_MB} MB, processors 1-{limits.MAX_CORES}, "
            f"schijf {limits.MIN_DISK_GB}-{limits.MAX_DISK_GB} GB, actie starten, afsluiten, herstarten of hard_uitzetten.")
