@@ -211,7 +211,33 @@
   gap: 4px;
 }
 
-.proposal__progress progress {
-  width: 100%;
-  accent-color: var(--accent);
+.proposal__bar {
+  display: flex;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: var(--neutral-soft);
+}
+
+.proposal__bar span {
+  background: var(--accent);
+}
+
+.proposal__bar .proposal__bar-busy {
+  background: repeating-linear-gradient(45deg, var(--accent) 0 8px, transparent 8px 16px);
+  /* One repeat of the slanted stripes, so that the movement has no jump. */
+  background-size: 22.63px 100%;
+  animation: proposal-busy 0.8s linear infinite;
+}
+
+@keyframes proposal-busy {
+  to {
+    background-position: 22.63px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .proposal__bar .proposal__bar-busy {
+    animation: none;
+  }
 }
