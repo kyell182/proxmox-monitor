@@ -73,13 +73,16 @@ class VmAction(ApiModel):
         # Again for every machine: the server may have filled up since the proposal.
         require_room(await writer.resources(), self.demand(1))
         key = backend.access.new_key() if self.script else None
+        backend.tell("VM aanmaken en beeld kopiëren")
         warnings = await self._create(backend, vmid, name, answers, key)
         done = [f"Gebruiker {answers.username} aangemaakt."]
         if not self.start:
             return Outcome([*warnings, *done])
+        backend.tell("Starten")
         warnings += await writer.start(self.node, "qemu", vmid)
         if not key:
             return Outcome([*warnings, *done])
+        backend.tell("Wachten op het netwerk en inrichten")
         output = await self._run_script(backend, vmid, key, answers.username)
         return Outcome([*warnings, "Script uitgevoerd.", *done], output)
 

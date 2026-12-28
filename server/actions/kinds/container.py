@@ -70,13 +70,16 @@ class ContainerAction(ApiModel):
         # For a user or a script the machine also gets a key of the monitor.
         key = backend.access.new_key() if answers.username or self.script else None
         login = self._login(answers, key)
+        backend.tell("Container aanmaken")
         warnings = await writer.create_container(self.node, {**self._settings(vmid, name, writer.pool), **login})
         # Right away, so that a machine of which the rest fails can be cleared too.
         backend.made.add(vmid, name, mac_in(await writer.config(self.node, "lxc", vmid)))
         if self.start:
+            backend.tell("Starten")
             warnings += await writer.start(self.node, "lxc", vmid)
         if not key:
             return Outcome(warnings)
+        backend.tell("Inrichten")
         output = await self._set_up(backend, vmid, key, answers)
         return Outcome([*warnings, *self._report(vmid, answers)], output)
 

@@ -3,6 +3,8 @@ import { fetchProposals, sendDecision, type Account, type Decision, type Proposa
 
 // A proposal can arrive at any moment, from an AI working elsewhere.
 const REFRESH_MILLISECONDS = 5000
+// Faster while something is being carried out, so that the steps can be followed.
+const RUNNING_MILLISECONDS = 2000
 
 export function useProposals() {
   const [proposals, setProposals] = useState<Proposal[] | null>(null)
@@ -12,11 +14,13 @@ export function useProposals() {
 
   const refresh = useCallback(() => fetchProposals().then(setProposals).catch(() => {}), [])
 
+  const isRunning = proposals?.some((proposal) => proposal.state === 'running') ?? false
+
   useEffect(() => {
     refresh()
-    const timer = setInterval(refresh, REFRESH_MILLISECONDS)
+    const timer = setInterval(refresh, isRunning ? RUNNING_MILLISECONDS : REFRESH_MILLISECONDS)
     return () => clearInterval(timer)
-  }, [refresh])
+  }, [refresh, isRunning])
 
   async function decide(id: string, decision: Decision) {
     setError('')

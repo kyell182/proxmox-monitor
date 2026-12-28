@@ -464,7 +464,8 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
    is een gebruikersnaam verplicht.
 5. Klik op **Goedkeuren en uitvoeren** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
    waarschuwingen van Proxmox. Na een fout stopt de reeks; de kaart noemt welke machines niet meer zijn uitgevoerd.
-   Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt.
+   Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt. Zolang het loopt toont de kaart
+   een voortgangsbalk, met welke machine aan de beurt is, wat er gebeurt en welke nog wachten. Het venster mag dicht.
 
 ## Nog niet mogelijk
 

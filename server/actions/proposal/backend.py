@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from typing import Callable
 
 from actions.cluster.made_machines import MadeMachines
 from actions.cluster.proxmox_writer import ProxmoxWriter
@@ -14,3 +15,5 @@ class Backend:
     access: GuestAccess
     made: MadeMachines
     reach: Reach = Reach()
+    # Says what is being done, so that a person can follow along.
+    tell: Callable[[str], None] = lambda step: None

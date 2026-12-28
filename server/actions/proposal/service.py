@@ -166,17 +166,23 @@ class ActionService:
                 else:
                     result = await self._make_one(proposal, position, answers)
                 proposal.results.append(result)
+                proposal.step = ""
             self._store.save(proposal)
             if not proposal.results[-1].ok:
                 break
         proposal.state = "done" if all(result.ok for result in proposal.results) else "failed"
         self._store.save(proposal)
 
+    def _tell(self, proposal: Proposal, step: str) -> None:
+        proposal.step = step
+        self._store.save(proposal)
+
     async def _make_one(self, proposal: Proposal, position: int, answers: Answers) -> Result:
         name, vmid = proposal.names[position], None
         try:
             vmid = await proposal.action.target(self.writer, position)
-            outcome = await proposal.action.run(Backend(self.writer, self.access, self.made, self.reach), vmid, name, answers)
+            backend = Backend(self.writer, self.access, self.made, self.reach, lambda step: self._tell(proposal, step))
+            outcome = await proposal.action.run(backend, vmid, name, answers)
         except Exception as error:  # Whatever goes wrong must end up on the screen, not vanish with the task.
             return Result(name=name, vmid=vmid, ok=False, message=str(error), output=getattr(error, "output", ""))
         return Result(name=name, vmid=vmid, ok=True, message=" ".join(outcome.warnings), output=outcome.output)

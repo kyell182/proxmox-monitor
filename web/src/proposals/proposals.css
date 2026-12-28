@@ -204,3 +204,14 @@
   width: auto;
   min-height: 0;
 }
+
+.proposal__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.proposal__progress progress {
+  width: 100%;
+  accent-color: var(--accent);
+}

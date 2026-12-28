@@ -1,5 +1,6 @@
 import type { Proposal } from './proposalsApi'
 import { ReviewList } from './ReviewList'
+import { RunProgress } from './RunProgress'
 import { ScriptText } from './ScriptText'
 
 /** Everything that will happen and, afterwards, what came of it. */
@@ -27,6 +28,7 @@ export function ProposalDetails({ proposal, rows }: { proposal: Proposal; rows: 
           )}
         </div>
       ))}
+      {proposal.state === 'running' && <RunProgress proposal={proposal} />}
       {skipped.length > 0 && <p className="proposal__warning">De reeks stopte bij deze fout. Niet uitgevoerd: {skipped.join(', ')}.</p>}
     </>
   )

@@ -65,6 +65,8 @@ class Proposal(ApiModel):
     # What the second AI thought of it; none while reviewing is off.
     review: Review | None = None
     results: list[Result] = []
+    # What is being done right now for the next machine; empty when nothing runs.
+    step: str = ""
 
 
 class AccountView(ApiModel):

@@ -144,3 +144,15 @@ def test_a_vm_the_monitor_made_can_be_removed_again(tmp_path):
 
     assert done.state == "done", done.results
     assert proxmox.changes == [("DELETE", "/nodes/pve1/qemu/200", {})]
+
+
+def test_the_steps_can_be_followed_and_are_gone_afterwards(tmp_path):
+    service, proposal = made(tmp_path, Images(), script="apt-get install -y nginx")
+    steps = []
+    told = service._tell
+    service._tell = lambda running, step: (steps.append(step), told(running, step))
+
+    done = approve(service, proposal["id"], Answers(username="les", password="geheim-wachtwoord", confirm_name="web-01"))
+
+    assert steps == ["VM aanmaken en beeld kopiëren", "Starten", "Wachten op het netwerk en inrichten"]
+    assert done.state == "done" and done.step == ""

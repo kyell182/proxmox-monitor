@@ -56,6 +56,7 @@ class CloneAction(PlainAction):
         writer = backend.writer
         template = self.template
         require_room(await writer.resources(), self.demand(1))
+        backend.tell("Sjabloon kopiëren")
         warnings = await writer.clone(template.node, template.guest_kind, template.vmid, vmid, name)
         if template.guest_kind == "lxc":
             backend.made.add(vmid, name, mac_in(await writer.config(template.node, "lxc", vmid)))
@@ -63,6 +64,7 @@ class CloneAction(PlainAction):
         if changes:
             await writer.configure(template.node, template.guest_kind, vmid, changes)
         if self.start:
+            backend.tell("Starten")
             warnings += await writer.start(template.node, template.guest_kind, vmid)
         return Outcome(warnings)
 
