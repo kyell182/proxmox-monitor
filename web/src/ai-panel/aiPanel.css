@@ -12,9 +12,9 @@
   text-align: left;
 }
 
-/* Also in the glass themes hardly see-through and without a blur: redrawing that for every word makes it stutter. */
+/* Also in the glass themes not see-through and without a blur: redrawing that for every word makes it stutter. */
 :root[data-palette^='glass'] .ai-panel.card {
-  background: color-mix(in srgb, var(--panel-solid) 97%, transparent);
+  background: var(--panel-solid);
   backdrop-filter: none;
 }
 
