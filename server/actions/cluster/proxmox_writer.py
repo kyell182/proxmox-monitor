@@ -41,6 +41,7 @@ class ProxmoxWriter:
         self.pool, self.storage, self.bridge = settings.pool, settings.storage, settings.bridge
         self.always_on_tag = settings.always_on_tag.lower()
         self.allows_scripts = settings.scripts
+        self.allows_exercises = settings.exercises
         self.backup_storage = settings.backup_storage
         self.vlans = settings.vlans
         self.limits = settings.limits or ActionLimits()

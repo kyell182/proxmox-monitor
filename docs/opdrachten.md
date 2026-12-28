@@ -180,8 +180,8 @@ installeren aanvinkt.
 
 Een oefening waarin studenten fouten moeten zoeken, bevat die fouten met opzet. De controle-AI zou ze afkeuren.
 
-1. Zet eenmalig **Instellingen → AI → Onderwijs → Oefeningen met bewuste fouten toelaten** aan. Dit staat
-   standaard uit, en zonder deze instelling is er in het formulier niets van te zien.
+1. Zet eenmalig `ACTIONS_EXERCISES=on` in `server/.env` (samen met `ACTIONS_SCRIPTS=on`) en herstart de monitor.
+   Dit staat standaard uit, en zonder deze regel is er in het formulier niets van te zien.
 2. Vul het formulier in met een eigen script en vink **Oefening met bewuste fouten** aan.
 3. Lees het script op de kaart en keur goed. Op de kaart staat dat het een oefening is.
 

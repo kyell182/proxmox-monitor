@@ -85,7 +85,7 @@ Op de monitor:
 - [ ] Proef: 1 VM — controle: na een kwartier staat op de kaart *Ubuntu is geïnstalleerd* met een adres
 - [ ] Met een script: `ACTIONS_SCRIPTS=on`, en de monitor bereikt de VM op poort 22
 - [ ] Optioneel: **Machines tegelijk aanmaken** verhogen onder **Instellingen → AI** (1 of 2 bij harde schijven)
-- [ ] Alleen op een school: **Instellingen → AI → Onderwijs** aanzetten voor oefeningen met bewuste fouten
+- [ ] Alleen op een school: `ACTIONS_EXERCISES=on` in `server/.env` voor oefeningen met bewuste fouten
 
 ## Daarna
 

@@ -25,6 +25,8 @@ class ActionSettings:
     always_on_tag: str = "always-on"
     # Whether an AI may propose scripts that run inside new containers.
     scripts: bool = False
+    # For a school: a script may be marked as an exercise with intentional errors.
+    exercises: bool = False
     # Which location the token belongs to, when the monitor cannot tell from the server names.
     site_id: str | None = None
     # Where a backup that is asked for goes. Empty means none can be asked for.
@@ -90,6 +92,7 @@ def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         ca_file=env.get("ACTIONS_CA_FILE", "").strip() or env.get("PROXMOX_CA_FILE", "").strip() or None,
         always_on_tag=env.get("PROXMOX_ALWAYS_ON_TAG", "").strip() or "always-on",
         scripts=env.get("ACTIONS_SCRIPTS", "").strip().lower() == "on",
+        exercises=env.get("ACTIONS_EXERCISES", "").strip().lower() == "on",
         site_id=env.get("ACTIONS_SITE_ID", "").strip() or None,
         backup_storage=env.get("ACTIONS_BACKUP_STORAGE", "").strip(),
         image_storage=env.get("ACTIONS_IMAGE_STORAGE", "").strip() or "local",

@@ -613,6 +613,7 @@ docker compose up -d
 | `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`, `ACTIONS_MAX_DISK_GB`, `ACTIONS_MAX_PARALLEL` | [Grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) per voorstel en machine, en hoeveel machines tegelijk; gaan voor op de browser | 20, 8, 4, 64, 1 |
 | `ACTIONS_VLANS` | VLAN's die een AI mag kiezen, `0` voor geen VLAN; gaat voor op de browser | leeg |
 | `ACTIONS_SCRIPTS` | `on` laat scripts voorstellen | uit |
+| `ACTIONS_EXERCISES` | Voor een school: `on` laat in het formulier [oefeningen met bewuste fouten](opdrachten.md#oefeningen-met-bewuste-fouten-voor-scholen) toe | uit |
 | `ACTIONS_SITE_ID` | Alleen als meer locaties dezelfde servernamen hebben | |
 
 `DATA_DIR` en `ENCRYPTION_KEY_FILE` zet Docker zelf.

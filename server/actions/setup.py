@@ -5,8 +5,6 @@ from fastapi import FastAPI
 
 from actions.cluster.location import ActionSite
 from actions.cluster.proxmox_writer import ProxmoxWriter
-from actions.education.routes import router as education_router
-from actions.education.setting import EducationSetting
 from actions.endpoints.key_routes import router as key_router
 from actions.endpoints.program_routes import router as program_router
 from actions.form.recipes import RecipeStore
@@ -44,7 +42,6 @@ def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> Act
     # Always there, so the settings page can tell that the actions are off.
     app.include_router(vlan_router)
     app.include_router(limit_router)
-    app.include_router(education_router)
     if settings.actions is None:
         return None
     if settings.oidc is None:
@@ -55,7 +52,6 @@ def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> Act
     writer = ProxmoxWriter(settings.actions)
     app.state.vlan_setting = VlanSetting(database, writer)
     app.state.limit_setting = LimitSetting(database, writer, settings.actions.limits is not None)
-    app.state.education = EducationSetting(database)
     site = ActionSite(snapshot, writer, settings.actions.site_id)
     app.state.actions = ActionService(writer, store, site=site, announce=getattr(app.state, "proposal_notice", None),
                                       reach=_reach(app, settings, database, snapshot),

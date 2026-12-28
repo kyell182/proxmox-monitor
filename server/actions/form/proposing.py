@@ -69,10 +69,10 @@ def _described(order: Order) -> str:
     return f"Ingevuld in het formulier: {', '.join(filled)}."
 
 
-async def propose_order(service: ActionService, order: Order, allows_exercises: bool = False) -> str:
+async def propose_order(service: ActionService, order: Order) -> str:
     """The id of the proposal that now waits."""
-    if order.exercise and not allows_exercises:
-        raise Refusal("Oefeningen met bewuste fouten staan uit. Een beheerder zet ze aan onder Instellingen → AI.")
+    if order.exercise and not service.writer.allows_exercises:
+        raise Refusal("Oefeningen met bewuste fouten staan uit. Een beheerder zet ze aan met ACTIONS_EXERCISES=on.")
     planner = KINDS[_kind(order)][1]
 
     async def plan(wish, writer) -> dict:

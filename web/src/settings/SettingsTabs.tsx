@@ -3,7 +3,6 @@ import { Tabs } from '../shared/Tabs'
 import { AgentsSection } from './agents/AgentsSection'
 import { AiSection } from './ai/AiSection'
 import { ReviewSection } from './ai/ReviewSection'
-import { EducationSection } from './ai/EducationSection'
 import { LimitsSection } from './ai/LimitsSection'
 import { VlanSection } from './ai/VlanSection'
 import { MailSection } from './alerts/MailSection'
@@ -23,7 +22,7 @@ const TABS: { id: TabId; label: string; content: ReactNode }[] = [
   { id: 'connections', label: 'Verbindingen', content: <><ConnectionsSection /><AgentsSection /><ScriptKeySection /></> },
   { id: 'alerts', label: 'Meldingen', content: <><RulesSection /><ThresholdsSection /></> },
   { id: 'channels', label: 'E-mail en webhook', content: <><MailSection /><WebhookSection /><PushSection /></> },
-  { id: 'ai', label: 'AI', content: <><AiSection /><ReviewSection /><LimitsSection /><VlanSection /><EducationSection /></> },
+  { id: 'ai', label: 'AI', content: <><AiSection /><ReviewSection /><LimitsSection /><VlanSection /></> },
   { id: 'screens', label: 'Schermen', content: <ScreensSection /> },
 ]
 

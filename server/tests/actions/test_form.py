@@ -2,7 +2,6 @@ import asyncio
 
 import pytest
 
-from actions.education.setting import EducationSetting
 from actions.form.options import read_options
 from actions.form.order import Order
 from actions.form.packages import install_script
@@ -10,6 +9,7 @@ from actions.form.proposing import propose_order
 from actions.form.recipes import RecipeStore
 from actions.rules.planning import Refusal
 from shared.database import Database
+from shared.settings import load_actions
 from tests.actions.test_actions import service_with
 from tests.actions.test_vms import SETTINGS, Images
 
@@ -74,13 +74,13 @@ def test_an_exercise_with_errors_needs_the_school_functions(tmp_path):
 
     with pytest.raises(Refusal, match="staan uit"):
         asyncio.run(propose_order(service, order))
-    proposal = service.get(asyncio.run(propose_order(service, order, allows_exercises=True)))
+    service.writer.allows_exercises = True
+    proposal = service.get(asyncio.run(propose_order(service, order)))
 
     assert any(label == "Oefening" for label, _ in proposal.changes)
 
 
-def test_the_school_functions_are_off_until_turned_on(tmp_path):
-    setting = EducationSetting(Database(tmp_path / "test.db"))
-    assert not setting.allows_exercises()
-    setting.change(True)
-    assert setting.allows_exercises()
+def test_the_school_functions_are_off_unless_env_says_on():
+    env = {"ACTIONS_TOKEN_ID": "ai@pve!a", "ACTIONS_TOKEN_SECRET": "s", "PROXMOX_URL": "https://pve:8006"}
+    assert not load_actions(env).exercises
+    assert load_actions({**env, "ACTIONS_EXERCISES": "on"}).exercises
