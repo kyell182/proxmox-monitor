@@ -22,7 +22,9 @@ export function CreatePanel({ kind, initial, onSubmit }: Props) {
   const [filled, setFilled] = useState(0)
   const [chosen, setChosen] = useState('')
   const source = options ? chosenSource(options, order) : undefined
-  const complete: Order = { ...order, source: source?.name ?? '' }
+  // The layout is set by a script, so it only goes along where one can run.
+  const keyboard = options?.vmScripts && order.start ? order.keyboard : ''
+  const complete: Order = { ...order, source: source?.name ?? '', keyboard }
 
   function start(next: Order) {
     setOrder(next)

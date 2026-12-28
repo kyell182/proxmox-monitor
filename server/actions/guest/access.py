@@ -15,7 +15,8 @@ ATTEMPTS = 45
 EXISTING_ATTEMPTS = 3
 PAUSE_SECONDS = 2
 CONNECT_TIMEOUT_SECONDS = 5
-SCRIPT_TIMEOUT_SECONDS = 900
+# A desktop on hard disks takes well over ten minutes.
+SCRIPT_TIMEOUT_SECONDS = 1800
 OUTPUT_KEPT = 4000
 # The script goes into a file first: a command in it that reads input cannot swallow the lines after it.
 RUN_SCRIPT = 'f=$(mktemp) && cat > "$f" && DEBIAN_FRONTEND=noninteractive bash -e "$f" </dev/null 2>&1; s=$?; rm -f "$f"; exit $s'

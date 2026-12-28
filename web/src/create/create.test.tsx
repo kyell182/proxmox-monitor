@@ -40,7 +40,7 @@ describe('Form', () => {
 
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
 
-    expect(sent).toEqual([expect.objectContaining({ kind: 'vm', source: 'debian-13.qcow2', name: 'les', packages: ['nginx', 'git'], memoryMb: 2048 })])
+    expect(sent).toEqual([expect.objectContaining({ kind: 'vm', source: 'debian-13.qcow2', name: 'les', packages: ['nginx', 'git'], memoryMb: 2048, keyboard: 'be' })])
     await user.click(screen.getByRole('tab', { name: 'Vragen' }))
     expect(screen.getByLabelText('Vraag')).toBeTruthy()
   })

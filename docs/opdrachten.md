@@ -149,12 +149,15 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 | Aantal en naam | meer dan één geeft `naam-01`, `naam-02`, ... |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
 | Pakketten | namen met een spatie ertussen, bv. `nginx git htop`. Bij een vermoedelijke tikfout van een bekend pakket vraagt het formulier of je iets anders bedoelde |
-| Eigen script | draait als root, na de pakketten |
+| Toetsenbord | alleen bij een Linux-VM, standaard Belgisch (azerty). Geldt voor de console en de desktop. Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf |
+| Eigen script | draait als root, na de pakketten en het toetsenbord |
 
 Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 7 GB = 21 GB. De monitor houdt
 10% van de server en de opslag vrij, en controleert dit opnieuw bij het voorstel en vóór elke machine.
 
-**Pakketten en scripts** staan alleen in het formulier als `ACTIONS_SCRIPTS=on` staat (voor een VM ook
+Een installatiescript krijgt 30 minuten; een desktop installeren duurt op harde schijven al snel meer dan tien.
+
+**Toetsenbord, pakketten en scripts** staan alleen in het formulier als `ACTIONS_SCRIPTS=on` staat (voor een VM ook
 `ACTIONS_VM_SNIPPET`). De monitor maakt van de pakketnamen zelf de opdracht: `apt-get` voor Debian en Ubuntu,
 `apk` voor Alpine, `dnf` voor Fedora, Rocky en Alma, `pacman` voor Arch. Ze staan als script op de kaart, dus je
 typt de machinenaam om te bevestigen.

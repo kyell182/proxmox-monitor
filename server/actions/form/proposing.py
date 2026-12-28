@@ -2,6 +2,7 @@
 the approval of a person apply."""
 
 from actions.ai_tools import AiActions
+from actions.form.keyboard import keyboard_script
 from actions.form.order import Order
 from actions.form.packages import install_script
 from actions.kinds.clone import CloneWish, plan_clone
@@ -18,12 +19,16 @@ KINDS = {"vm": (VmWish, plan_vm, "image"), "container": (ContainerWish, plan_con
 
 
 def _script(order: Order) -> str:
-    return "\n".join(part for part in (install_script(order.source, order.packages), order.script.strip()) if part)
+    installing = install_script(order.source, order.packages)
+    # A container has no keyboard of its own: its console is a terminal in your own browser.
+    layout = order.keyboard if order.kind == "vm" else ""
+    keys = keyboard_script(order.source, layout, updated=bool(installing))
+    return "\n".join(part for part in (installing, keys, order.script.strip()) if part)
 
 
 def _wish(order: Order):
     wish_type, _, source_field = KINDS[order.kind]
-    values = order.model_dump(exclude={"kind", "source", "packages", "script"}, exclude_none=True)
+    values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard"}, exclude_none=True)
     values[source_field] = order.source
     if order.kind in ("clone", "iso"):
         if order.packages or order.script.strip():
@@ -36,6 +41,7 @@ def _described(order: Order) -> str:
     """What the second AI compares the proposal with, instead of a question."""
     extra = f", pakketten: {', '.join(order.packages)}" if order.packages else ""
     own = ", met een eigen script" if order.script.strip() else ""
+    own += f", toetsenbord {order.keyboard}" if order.keyboard else ""
     return f"Ingevuld in het formulier: {order.count} × {order.kind} van {order.source}, naam {order.name}{extra}{own}."
 
 
@@ -47,6 +53,8 @@ async def propose_order(service: ActionService, order: Order) -> str:
         planned = await planner(wish, writer)
         if order.packages:
             planned["changes"].append(("Pakketten", ", ".join(order.packages)))
+        if order.kind == "vm" and order.keyboard:
+            planned["changes"].append(("Toetsenbord", order.keyboard))
         return planned
 
     actions = AiActions(service, ASKED_BY, Asking.about([_described(order)]))

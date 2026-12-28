@@ -13,6 +13,8 @@ export interface Order {
   start: boolean
   packages: string[]
   script: string
+  /** Keyboard layout of a new VM; empty: as the image has it. */
+  keyboard: string
 }
 
 export interface Source {

@@ -14,7 +14,7 @@ const SIZES: Record<Kind, Pick<Order, 'memoryMb' | 'cores' | 'diskGb'>> = {
   clone: { memoryMb: null, cores: null, diskGb: null },
 }
 
-export const emptyOrder = (kind: Kind): Order => ({ kind, source: '', count: 1, name: '', vlan: null, start: true, packages: [], script: '', ...SIZES[kind] })
+export const emptyOrder = (kind: Kind): Order => ({ kind, source: '', count: 1, name: '', vlan: null, start: true, packages: [], script: '', keyboard: kind === 'vm' ? 'be' : '', ...SIZES[kind] })
 
 export const sourcesOf = (options: Options, kind: Kind): Source[] =>
   ({ vm: options.vms, iso: options.isos, container: options.containers, clone: options.clones })[kind]

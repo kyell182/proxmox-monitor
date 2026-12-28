@@ -11,6 +11,8 @@ Kind = Literal["vm", "iso", "container", "clone"]
 # Starts with a letter or digit, so that a name can never be read as an option of the package manager.
 PACKAGE_PATTERN = r"^[a-z0-9][a-z0-9+.\-]{0,60}$"
 MAX_PACKAGES = 20
+# Empty: as the image has it.
+Keyboard = Literal["", "be", "fr", "nl", "us", "gb", "de"]
 
 
 class Order(ApiModel):
@@ -26,3 +28,4 @@ class Order(ApiModel):
     start: bool = True
     packages: list[str] = Field(default=[], max_length=MAX_PACKAGES)
     script: str = Field(default="", max_length=limits.MAX_SCRIPT_LENGTH)
+    keyboard: Keyboard = ""
