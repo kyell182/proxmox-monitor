@@ -162,7 +162,7 @@ typt de machinenaam om te bevestigen.
 
 Een recept is een ingevuld formulier met een naam, bijvoorbeeld *Webserver voor de les*.
 
-- **Bewaren:** vul het formulier in, typ bovenaan een naam en klik **Bewaar als recept**. Dezelfde naam vervangt
+- **Bewaren:** vul het formulier in, klik onderaan op **Dit formulier bewaren als recept**, typ een naam en klik **Bewaar**. Dezelfde naam vervangt
   het oude recept.
 - **Gebruiken:** kies het in de lijst, pas aan wat nodig is en klik **Voorstel maken**.
 - **Verwijderen:** kies het en klik **Verwijder recept**.

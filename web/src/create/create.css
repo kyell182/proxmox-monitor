@@ -56,8 +56,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--line);
+}
+
+.create__save {
+  flex-shrink: 0;
+}
+
+.create__save summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.create__save .create__recipes {
+  margin-top: 8px;
 }
 
 /* Room for the focus ring, which a scrolling box would cut off. */
@@ -74,8 +85,4 @@
 .create__recipes select {
   width: auto;
   max-width: 100%;
-}
-
-.create__recipes:has(select) select {
-  flex-basis: 100%;
 }
