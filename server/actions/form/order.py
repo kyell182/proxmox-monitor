@@ -1,0 +1,28 @@
+"""What a person fills in to have machines made, without an AI in between. A recipe is the same, kept by name."""
+
+from typing import Literal
+
+from pydantic import Field
+
+from actions.rules import limits
+from shared.api_model import ApiModel
+
+Kind = Literal["vm", "container", "clone"]
+# Starts with a letter or digit, so that a name can never be read as an option of the package manager.
+PACKAGE_PATTERN = r"^[a-z0-9][a-z0-9+.\-]{0,60}$"
+MAX_PACKAGES = 20
+
+
+class Order(ApiModel):
+    kind: Kind
+    # The image, operating system or template, as the form lists it.
+    source: str = Field(min_length=1, max_length=200)
+    count: int = Field(default=1, ge=1, le=limits.MAX_MACHINES)
+    name: str = Field(pattern=limits.NAME_PATTERN)
+    memory_mb: int | None = Field(default=None, ge=limits.MIN_MEMORY_MB, le=limits.MAX_MEMORY_MB)
+    cores: int | None = Field(default=None, ge=1, le=limits.MAX_CORES)
+    disk_gb: int | None = Field(default=None, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
+    vlan: int | None = Field(default=None, ge=1, le=4094)
+    start: bool = True
+    packages: list[str] = Field(default=[], max_length=MAX_PACKAGES)
+    script: str = Field(default="", max_length=limits.MAX_SCRIPT_LENGTH)

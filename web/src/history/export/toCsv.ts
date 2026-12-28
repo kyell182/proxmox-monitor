@@ -1,13 +1,8 @@
+import { asText, SEPARATOR } from '../../shared/csv'
 import type { ChartLine } from '../chart/chartLine'
 import type { Metric } from '../metrics'
 
 const PERCENT = 100
-
-/** Semicolons and decimal commas, as a Dutch spreadsheet expects. */
-const SEPARATOR = ';'
-
-/** A spreadsheet runs a cell that starts like a formula. */
-const asText = (text: string) => `"${(/^[=+\-@]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
@@ -16,7 +11,7 @@ function moment(seconds: number): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-/** One row per moment and one column per line. */
+/** One row per moment and one column per line, with decimal commas. */
 export function toCsv(lines: ChartLine[], metric: Metric): string {
   const isRate = metric.key === 'traffic'
   const number = (value: number) => (isRate ? String(Math.round(value)) : (value * PERCENT).toFixed(2).replace('.', ','))

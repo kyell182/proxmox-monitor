@@ -30,7 +30,8 @@
 }
 
 .ai-panel input,
-.ai-panel select {
+.ai-panel select,
+.ai-panel .assistant__form textarea {
   font-size: 16px;
 }
 
@@ -43,4 +44,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+/* On a phone the window is already as wide as it gets. */
+@media (max-width: 560px) {
+  .ai-panel__header .actions button[aria-pressed] {
+    display: none;
+  }
 }

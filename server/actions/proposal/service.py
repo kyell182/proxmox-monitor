@@ -11,9 +11,10 @@ from actions.cluster.location import ActionSite
 from actions.cluster.made_machines import MadeMachines
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestAccess
+from actions.proposal.accounts import Account, make_accounts, personal_result
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
-from actions.proposal.model import Proposal, Result
+from actions.proposal.model import AccountView, Approved, Proposal, Result
 from actions.proposal.reach import Reach
 from actions.proposal.store import ProposalStore
 from actions.rules.limits import MIN_PASSWORD_LENGTH, USERNAME_PATTERN
@@ -102,17 +103,19 @@ class ActionService:
     def reject(self, proposal_id: str) -> None:
         self._claim(proposal_id, "rejected")
 
-    def approve(self, proposal_id: str, approved_by: str, answers: Answers | None = None) -> Proposal:
+    def approve(self, proposal_id: str, approved_by: str, answers: Answers | None = None) -> Approved:
         """Starts making exactly what was proposed. Works once, and only while it is fresh."""
         if self._review:
             self._review.require_passed(self.get(proposal_id))
         answers = self.checked(self.get(proposal_id), answers or Answers())
+        accounts = make_accounts(self.get(proposal_id).names, answers.usernames) if answers.per_machine else []
         proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
         self._store.save(proposal)
-        task = asyncio.create_task(self._make(proposal, answers))
+        task = asyncio.create_task(self._make(proposal, answers, accounts))
         self._running.add(task)
         task.add_done_callback(self._running.discard)
-        return proposal
+        shown = [AccountView(machine=one.machine, username=one.username, password=one.password) for one in accounts]
+        return Approved(**proposal.model_dump(), accounts=shown)
 
     async def finish(self) -> None:
         await asyncio.gather(*self._running)
@@ -125,6 +128,13 @@ class ActionService:
     @staticmethod
     def checked(proposal: Proposal, answers: Answers) -> Answers:
         """What was typed, refused or tidied up. Root as username is the same as none."""
+        if proposal.confirm_name and answers.confirm_name.strip() != proposal.confirm_name:
+            raise Refusal(f"Typ '{proposal.confirm_name}' om dit te bevestigen.")
+        if answers.per_machine:
+            if not proposal.allows_username:
+                raise Refusal("Een account per machine kan alleen bij nieuwe machines die de monitor inricht.")
+            # What was typed for one account does not count then.
+            return answers.model_copy(update={"username": "", "password": "", "root_password": ""})
         username = answers.username.strip()
         username = "" if username == "root" else username
         # Without a username the first password is already that of root.
@@ -138,8 +148,6 @@ class ActionService:
                           "en niet beginnend met een cijfer.")
         if proposal.requires_username and not username:
             raise Refusal("Kies een gebruikersnaam (niet root): met root kun je op deze VM niet inloggen.")
-        if proposal.confirm_name and answers.confirm_name.strip() != proposal.confirm_name:
-            raise Refusal(f"Typ '{proposal.confirm_name}' om dit te bevestigen.")
         return answers.model_copy(update={"username": username, "root_password": root_password})
 
     def _claim(self, proposal_id: str, state: str) -> Proposal:
@@ -148,11 +156,16 @@ class ActionService:
             raise Refusal("Dit voorstel wacht niet meer op een beslissing.")
         return proposal
 
-    async def _make(self, proposal: Proposal, answers: Answers) -> None:
+    async def _make(self, proposal: Proposal, answers: Answers, accounts: list[Account]) -> None:
         # One after the other: Proxmox hands out the next free number only when the last one exists.
         for position, name in enumerate(proposal.names):
             async with self._new_numbers if proposal.action.kind in MAKES_MACHINES else nullcontext():
-                proposal.results.append(await self._make_one(proposal, position, answers))
+                if accounts:
+                    result = await self._make_one(proposal, position, accounts[position].answers(answers))
+                    result = await personal_result(result, accounts[position], proposal.action, self.writer)
+                else:
+                    result = await self._make_one(proposal, position, answers)
+                proposal.results.append(result)
             self._store.save(proposal)
             if not proposal.results[-1].ok:
                 break

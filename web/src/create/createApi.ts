@@ -1,0 +1,64 @@
+export type Kind = 'vm' | 'container' | 'clone'
+
+/** A filled-in form; a recipe is the same, kept by name. Sizes left out are as the template or the server has them. */
+export interface Order {
+  kind: Kind
+  source: string
+  count: number
+  name: string
+  memoryMb: number | null
+  cores: number | null
+  diskGb: number | null
+  vlan: number | null
+  start: boolean
+  packages: string[]
+  script: string
+}
+
+export interface Source {
+  name: string
+  node: string
+  memoryMb: number | null
+  cores: number | null
+}
+
+export interface Room {
+  node: string
+  memoryMb: number | null
+  diskGb: number | null
+}
+
+export interface Options {
+  vms: Source[]
+  containers: Source[]
+  clones: Source[]
+  rooms: Room[]
+  storage: string
+  vlans: number[]
+  limits: { machines: number; memoryGb: number; cores: number; diskGb: number }
+  containerScripts: boolean
+  vmScripts: boolean
+}
+
+export interface Recipe {
+  name: string
+  order: Order
+}
+
+async function call(path: string, method: string, body?: unknown): Promise<Response> {
+  const response = await fetch(`/api/create${path}`, {
+    method,
+    // The header tells the server that the click came from this page.
+    headers: { 'X-Requested-By': 'proxmox-monitor', 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (response.ok) return response
+  const detail = (await response.json().catch(() => null))?.detail
+  throw new Error(typeof detail === 'string' ? detail : `De server antwoordde met status ${response.status}`)
+}
+
+export const fetchOptions = async (): Promise<Options> => (await call('', 'GET')).json()
+export const fetchRecipes = async (): Promise<Recipe[]> => (await call('/recipes', 'GET')).json()
+export const proposeOrder = (order: Order) => call('', 'POST', order)
+export const keepRecipe = (name: string, order: Order) => call(`/recipes/${encodeURIComponent(name)}`, 'PUT', order)
+export const removeRecipe = (name: string) => call(`/recipes/${encodeURIComponent(name)}`, 'DELETE')

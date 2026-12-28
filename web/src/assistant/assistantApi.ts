@@ -45,9 +45,10 @@ export async function fetchAssistant(): Promise<AssistantInfo | null> {
   return info.model ? info : null
 }
 
-export async function askAssistant({ model, location }: AskOptions, messages: Message[], onEvent: (event: AssistantEvent) => void): Promise<void> {
+export async function askAssistant({ model, location }: AskOptions, messages: Message[], onEvent: (event: AssistantEvent) => void, signal?: AbortSignal): Promise<void> {
   const response = await fetch('/api/assistant', {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ model, location: location || null, utcOffsetMinutes: -new Date().getTimezoneOffset(), messages: messages.slice(-MAX_MESSAGES).map(shorten) }),
   })

@@ -7,6 +7,8 @@ from actions.cluster.location import ActionSite
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.endpoints.key_routes import router as key_router
 from actions.endpoints.program_routes import router as program_router
+from actions.form.recipes import RecipeStore
+from actions.form.routes import router as form_router
 from actions.guest.known_hosts import KnownHosts
 from actions.guest.script_key import ScriptKey
 from actions.limit_setting.routes import router as limit_router
@@ -54,6 +56,8 @@ def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> Act
     app.state.actions = ActionService(writer, store, site=site, announce=getattr(app.state, "proposal_notice", None),
                                       reach=_reach(app, settings, database, snapshot),
                                       review=getattr(app.state, "review_gate", None))
+    app.state.recipes = RecipeStore(database)
+    app.include_router(form_router)
     if settings.actions.scripts:
         app.include_router(key_router)
     # Without a key no program can propose, as there is no /mcp then either.

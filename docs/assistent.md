@@ -14,6 +14,11 @@ uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een
   de [agent voorstellen uitvoert](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel). De monitor
   herkent die aan de namen van de servers; hebben meer locaties dezelfde namen, vul dan `ACTIONS_SITE_ID` in.
 - Met **Groter** wordt het venster breder en hoger; de browser onthoudt dat.
+- **Enter** stuurt je vraag, **Shift+Enter** begint een nieuwe regel. Met **Stop** breek je een antwoord af, met
+  **Nieuw gesprek** begin je opnieuw.
+- Een voorstel dat wacht verschijnt als kaart **in het gesprek**: daar keur je het goed of wijs je het af.
+- Kan de monitor zelf iets aanmaken, dan staat er ook een tabblad **Nieuw** met een
+  [invulformulier](opdrachten.md#zelf-iets-aanmaken-met-het-formulier).
 - Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is
   de standaard.
 - Gesprekken worden niet bewaard: na het herladen van de pagina is het venster leeg.

@@ -1,0 +1,81 @@
+.create {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.create__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create__form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.create__form .create__check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.create__check input {
+  width: auto;
+}
+
+.create__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.create__form input,
+.create__form select,
+.create__form textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.create__form .create__check input {
+  width: auto;
+}
+
+.create__form textarea {
+  font-family: ui-monospace, monospace;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.create__recipes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Room for the focus ring, which a scrolling box would cut off. */
+.create {
+  padding: 2px 4px;
+}
+
+.create__recipes input {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.create__recipes select {
+  width: auto;
+  max-width: 100%;
+}
+
+.create__recipes:has(select) select {
+  flex-basis: 100%;
+}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { AnswerText } from './answer/AnswerText'
 import './answer/answer.css'
 import type { Message } from './assistantApi'
@@ -9,11 +10,21 @@ interface Props {
   messages: Message[]
   status: string
   onExample: (question: string) => void
+  cards?: ReactNode
+  /** Changes when a card does, to scroll along. */
+  cardsKey?: string
+  shortcuts?: ReactNode
 }
 
-function Examples({ onExample }: { onExample: (question: string) => void }) {
+function Examples({ onExample, shortcuts }: Pick<Props, 'onExample' | 'shortcuts'>) {
   return (
     <div className="assistant__examples">
+      {shortcuts && (
+        <>
+          <p className="muted">Iets aanmaken:</p>
+          <div className="actions">{shortcuts}</div>
+        </>
+      )}
       <p className="muted">Vraag iets over je servers, of kies:</p>
       {EXAMPLES.map((example) => (
         <button key={example} type="button" className="small outline-accent" onClick={() => onExample(example)}>{example}</button>
@@ -22,11 +33,11 @@ function Examples({ onExample }: { onExample: (question: string) => void }) {
   )
 }
 
-export function MessageList({ messages, status, onExample }: Props) {
-  const follow = useFollowBottom(`${messages.at(-1)?.content}${messages.at(-1)?.check}${status}`, messages.length)
+export function MessageList({ messages, status, onExample, cards, cardsKey, shortcuts }: Props) {
+  const follow = useFollowBottom(`${messages.at(-1)?.content}${messages.at(-1)?.check}${status}${cardsKey}`, messages.length)
   return (
     <div className="assistant__messages" aria-live="polite" ref={follow.ref} onScroll={follow.onScroll}>
-      {messages.length === 0 && <Examples onExample={onExample} />}
+      {messages.length === 0 && <Examples onExample={onExample} shortcuts={shortcuts} />}
       {messages.map((message, index) => (
         <div key={index} className={`assistant__message assistant__message--${message.role}`}>
           {message.role === 'user' ? message.content : <AnswerText text={message.content} />}
@@ -35,6 +46,7 @@ export function MessageList({ messages, status, onExample }: Props) {
         </div>
       ))}
       {status && <p className="assistant__status">{status}</p>}
+      {cards}
     </div>
   )
 }

@@ -36,6 +36,8 @@ class Result(ApiModel):
     message: str = ""
     # What a script printed. It can hold secrets, so no AI gets to see it.
     output: str = ""
+    # Where to log in; only looked up for accounts per machine.
+    address: str = ""
 
 
 class Proposal(ApiModel):
@@ -63,3 +65,15 @@ class Proposal(ApiModel):
     # What the second AI thought of it; none while reviewing is off.
     review: Review | None = None
     results: list[Result] = []
+
+
+class AccountView(ApiModel):
+    machine: str
+    username: str
+    password: str
+
+
+class Approved(Proposal):
+    """The answer to approving. The passwords are in it once and nowhere else: not stored, not listed."""
+
+    accounts: list[AccountView] = []

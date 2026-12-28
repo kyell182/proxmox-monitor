@@ -95,3 +95,22 @@ it('asks a username for a new VM and no password for root', async () => {
   expect(screen.getByLabelText(/wachtwoord voor les/)).toBeTruthy()
   expect(screen.queryByLabelText(/Wachtwoord voor root/)).toBeNull()
 })
+
+it('asks for an account per machine and shows the passwords once', async () => {
+  const bodies: string[] = []
+  const two = { ...PROPOSAL, names: ['les-01', 'les-02'] }
+  const accounts = [{ machine: 'les-01', username: 'jan', password: 'abc234def567' }]
+  vi.stubGlobal('fetch', async (_: string, init?: RequestInit) => {
+    if (init?.method !== 'POST') return new Response(JSON.stringify([two]))
+    bodies.push(String(init.body))
+    return new Response(JSON.stringify({ ...two, accounts }))
+  })
+  render(<AiPanel />)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Voorstellen (1)' }))
+  await user.click(screen.getByLabelText('Een account per machine'))
+  await user.type(screen.getByLabelText(/Namen, één per regel/), 'Jan\nAn')
+  await user.click(screen.getByRole('button', { name: 'Goedkeuren en uitvoeren' }))
+  expect(JSON.parse(bodies[0])).toMatchObject({ perMachine: true, usernames: ['Jan', 'An'], password: '' })
+  expect(await screen.findByText('abc234def567')).toBeTruthy()
+})

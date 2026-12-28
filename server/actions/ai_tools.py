@@ -148,7 +148,7 @@ class AiActions:
 
     async def state(self, voorstel_id: str) -> dict:
         # Without what scripts printed: that is for the person who approved.
-        hidden = {"results": {"__all__": {"output"}}}
+        hidden = {"results": {"__all__": {"output", "address"}}}
         return self._service.get(voorstel_id).model_dump(by_alias=True, exclude=hidden)
 
     async def _propose(self, wish_type, plan, values: dict) -> dict:

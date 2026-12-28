@@ -161,3 +161,46 @@
   gap: 8px;
   overflow-wrap: anywhere;
 }
+
+.accounts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.accounts__scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.accounts td,
+.accounts th {
+  padding: 2px 12px 2px 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.accounts td:last-child {
+  font-family: var(--mono, monospace);
+}
+
+.accounts__choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.proposal__decision label.inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.proposal__decision input[type='radio'] {
+  width: auto;
+  min-height: 0;
+}

@@ -130,6 +130,46 @@ eens meer gecontroleerd en moet de AI stoppen.
 De regels staan apart in [server/review/](../server/review/): de criteria in `criteria.py`, de instructie in
 `instructions.py`.
 
+## Zelf iets aanmaken met het formulier
+
+Voor nieuwe machines hoef je niets te typen aan de AI. Open **Assistent** → **Nieuw**, of klik in een leeg gesprek
+op **+ Linux-VM**, **+ Container** of **+ Kopie**.
+
+```mermaid
+flowchart LR
+    F[Formulier invullen] --> C[Grenzen en ruimte] --> T[Tweede AI, als ze aanstaat] --> K[Kaart] --> G[Jij keurt goed]
+```
+
+Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder de kaart goedkeurt.
+
+| Veld | Uitleg |
+|---|---|
+| Beeld, besturingssysteem of sjabloon | wat in Proxmox klaarstaat. Zet je er een bij, dan staat het in de lijst |
+| Aantal en naam | meer dan één geeft `naam-01`, `naam-02`, ... |
+| Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
+| Pakketten | namen met een spatie ertussen, bv. `nginx git htop` |
+| Eigen script | draait als root, na de pakketten |
+
+Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 7 GB = 21 GB. De monitor houdt
+10% van de server en de opslag vrij, en controleert dit opnieuw bij het voorstel en vóór elke machine.
+
+**Pakketten en scripts** staan alleen in het formulier als `ACTIONS_SCRIPTS=on` staat (voor een VM ook
+`ACTIONS_VM_SNIPPET`). De monitor maakt van de pakketnamen zelf de opdracht: `apt-get` voor Debian en Ubuntu,
+`apk` voor Alpine, `dnf` voor Fedora, Rocky en Alma, `pacman` voor Arch. Ze staan als script op de kaart, dus je
+typt de machinenaam om te bevestigen.
+
+### Recepten
+
+Een recept is een ingevuld formulier met een naam, bijvoorbeeld *Webserver voor de les*.
+
+- **Bewaren:** vul het formulier in, typ bovenaan een naam en klik **Bewaar als recept**. Dezelfde naam vervangt
+  het oude recept.
+- **Gebruiken:** kies het in de lijst, pas aan wat nodig is en klik **Voorstel maken**.
+- **Verwijderen:** kies het en klik **Verwijder recept**.
+
+Recepten staan op de server, dus elke beheerder ziet dezelfde. Er staat nooit een wachtwoord in. Zet ook geen
+wachtwoord in een eigen script, want dat wordt mee bewaard.
+
 ## Wat vaststaat
 
 - Een AI kan alleen voorstellen. Een gereedschap om goed te keuren of uit te voeren bestaat niet, welk merk of
@@ -179,6 +219,23 @@ met een sleutel die alleen voor die machine bestaat, maakt de gebruiker aan en v
   Gebruik dit niet op een netwerk waar onbekenden kunnen meeluisteren.
 
 Lukt het niet, dan staat er in het voorstel dat de container wel bestaat maar de gebruiker niet.
+
+### Een account per machine, bijvoorbeeld per student
+
+Maak je meer dan één container of VM in één voorstel, dan kies je op de kaart tussen **Eén account voor alle
+machines** en **Een account per machine**.
+
+Bij een account per machine plak je de namen, één per regel en evenveel als er machines zijn. `Zoë Van den Berg`
+wordt de gebruiker `zoe-van-den-berg`. Laat je het veld leeg, dan zijn het `student01`, `student02`, ...
+
+De monitor maakt voor elke gebruiker een wachtwoord van 12 tekens en toont na het goedkeuren **één keer** een
+lijst met machine, IP-adres, gebruiker en wachtwoord. **Download die meteen:** de wachtwoorden worden nergens
+bewaard, en na het herladen van de pagina zijn ze weg. Geen van beide AI's krijgt de namen of wachtwoorden.
+
+- Het IP-adres verschijnt in de lijst zodra de machine klaar is. Voor een VM is daarvoor de guest agent nodig
+  (`ACTIONS_VM_SNIPPET`).
+- Bij containers beheer je `root` dan via `pct enter <nummer>` op de server.
+- Dit kan niet bij kopieën van een sjabloon, en niet op een locatie met een agent.
 
 ## Een machine meteen laten inrichten (scripts)
 

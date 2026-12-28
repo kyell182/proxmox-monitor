@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { LoginFields } from './LoginFields'
+import { AccountChoice, type Choice } from './AccountChoice'
 import type { Decision, Proposal } from './proposalsApi'
 
 interface Props {
@@ -7,18 +7,28 @@ interface Props {
   onDecide: (decision: Decision) => void
 }
 
-export function DecisionForm({ proposal: { needsPassword, allowsUsername, requiresUsername, confirmName }, onDecide }: Props) {
-  const [login, setLogin] = useState({ username: '', password: '', rootPassword: '' })
+const EMPTY: Choice = { username: '', password: '', rootPassword: '', perMachine: false, names: '' }
+
+function approval({ perMachine, names, ...login }: Choice, confirmName: string): Decision {
+  if (!perMachine) return { kind: 'approve', ...login, confirmName }
+  const usernames = names.split('\n').map((name) => name.trim()).filter(Boolean)
+  return { kind: 'approve', username: '', password: '', rootPassword: '', confirmName, perMachine, usernames }
+}
+
+export function DecisionForm({ proposal: { names, needsPassword, allowsUsername, requiresUsername, confirmName }, onDecide }: Props) {
+  const [choice, setChoice] = useState(EMPTY)
   const [typedName, setTypedName] = useState('')
 
   function approve(event: FormEvent) {
     event.preventDefault()
-    onDecide({ kind: 'approve', ...login, confirmName: typedName })
+    onDecide(approval(choice, typedName))
   }
 
   return (
     <form className="proposal__decision" onSubmit={approve}>
-      {needsPassword && <LoginFields login={login} allowsUsername={allowsUsername} requiresUsername={requiresUsername} onChange={setLogin} />}
+      {needsPassword && (
+        <AccountChoice choice={choice} machines={names.length} allowsUsername={allowsUsername} requiresUsername={requiresUsername} onChange={setChoice} />
+      )}
       {confirmName && (
         <label>
           Typ {confirmName} om te bevestigen

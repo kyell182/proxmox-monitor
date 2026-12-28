@@ -1,3 +1,5 @@
+from pydantic import Field
+
 from shared.api_model import ApiModel
 
 
@@ -11,3 +13,7 @@ class Answers(ApiModel):
     root_password: str = ""
     # The machine name typed to confirm something risky.
     confirm_name: str = ""
+    # An account for every machine, with passwords the monitor makes.
+    per_machine: bool = False
+    # Their names; empty numbers them.
+    usernames: list[str] = Field(default=[], max_length=200)

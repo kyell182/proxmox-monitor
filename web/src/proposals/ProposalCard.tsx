@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { AccountList } from './AccountList'
 import { DecisionForm } from './DecisionForm'
 import { ProposalDetails } from './ProposalDetails'
-import type { Decision, Proposal } from './proposalsApi'
+import type { Account, Decision, Proposal } from './proposalsApi'
 import { summarize } from './proposalTitle'
 
 const STATES: Record<Proposal['state'], string> = {
@@ -19,15 +20,17 @@ const OPEN_AT_FIRST: Proposal['state'][] = ['waiting', 'running', 'failed']
 
 interface Props {
   proposal: Proposal
+  /** Only right after approving with an account per machine. */
+  accounts?: Account[]
   onDecide: (id: string, decision: Decision) => void
 }
 
 /** Everything that will happen, so that a person approves what they see. */
-export function ProposalCard({ proposal, onDecide }: Props) {
+export function ProposalCard({ proposal, accounts, onDecide }: Props) {
   // Kept after deciding, so that the result of what was just approved stays in sight.
   const [isOpen, setIsOpen] = useState(() => OPEN_AT_FIRST.includes(proposal.state))
   const { title, rows } = summarize(proposal)
-  const who = [proposal.location, `gevraagd door AI via ${proposal.askedBy}`, proposal.approvedBy && `goedgekeurd door ${proposal.approvedBy}`]
+  const who = [proposal.location, proposal.askedBy === 'formulier' ? 'ingevuld in het formulier' : `gevraagd door AI via ${proposal.askedBy}`, proposal.approvedBy && `goedgekeurd door ${proposal.approvedBy}`]
   return (
     <details className={`proposal proposal--${proposal.state}`} open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)}>
       <summary>
@@ -36,6 +39,7 @@ export function ProposalCard({ proposal, onDecide }: Props) {
       </summary>
       <div className="proposal__body">
         <ProposalDetails proposal={proposal} rows={rows} />
+        {accounts && <AccountList accounts={accounts} results={proposal.results} />}
         {proposal.state === 'waiting' && (
           <DecisionForm proposal={proposal} onDecide={(decision) => onDecide(proposal.id, decision)} />
         )}

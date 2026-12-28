@@ -2,7 +2,7 @@
 const MIN_PASSWORD_LENGTH = 8
 const USERNAME_PATTERN = '[a-z_][a-z0-9_\\-]{0,31}'
 
-interface Login {
+export interface Login {
   username: string
   password: string
   rootPassword: string

@@ -1,23 +1,23 @@
-import { useState, type FormEvent } from 'react'
+import type { ReactNode } from 'react'
 import './assistant.css'
 import { LocationSelect } from './LocationSelect'
 import { MessageList } from './MessageList'
+import { QuestionForm } from './QuestionForm'
 import type { AssistantState } from './useAssistant'
 import type { LocationChoice } from './useLocationChoice'
 
-export function AssistantChat({ models, locations, choice, conversation, where }: AssistantState & { where: LocationChoice }) {
-  const [question, setQuestion] = useState('')
-  const { messages, isBusy, status, ask } = conversation
+interface Props extends AssistantState {
+  where: LocationChoice
+  /** Proposals to decide about right here, and ways to make something without asking. */
+  cards?: ReactNode
+  cardsKey?: string
+  shortcuts?: ReactNode
+}
 
-  function send(text: string) {
-    if (!text.trim() || isBusy) return
-    ask({ model: choice.model, location: where.location }, text.trim())
-    setQuestion('')
-  }
-
-  function submit(event: FormEvent) {
-    event.preventDefault()
-    send(question)
+export function AssistantChat({ models, locations, choice, conversation, where, cards, cardsKey, shortcuts }: Props) {
+  const { messages, isBusy, status, ask, stop, reset } = conversation
+  const send = (question: string) => {
+    if (!isBusy) ask({ model: choice.model, location: where.location }, question)
   }
 
   return (
@@ -28,12 +28,10 @@ export function AssistantChat({ models, locations, choice, conversation, where }
           onChange={(event) => choice.choose(event.target.value)}>
           {models.map((name) => <option key={name}>{name}</option>)}
         </select>
+        {messages.length > 0 && <button type="button" className="small quiet" disabled={isBusy} onClick={reset}>Nieuw gesprek</button>}
       </div>
-      <MessageList messages={messages} status={status} onExample={send} />
-      <form className="assistant__form" onSubmit={submit}>
-        <input aria-label="Vraag" placeholder="Stel een vraag…" value={question} maxLength={4000} onChange={(event) => setQuestion(event.target.value)} autoFocus />
-        <button className="primary" disabled={isBusy}>Vraag</button>
-      </form>
+      <MessageList messages={messages} status={status} onExample={send} cards={cards} cardsKey={cardsKey} shortcuts={shortcuts} />
+      <QuestionForm isBusy={isBusy} onSend={send} onStop={stop} />
     </>
   )
 }

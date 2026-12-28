@@ -1,0 +1,55 @@
+import type { FormEvent } from 'react'
+import type { Options, Order, Source } from './createApi'
+import { fitOf, KINDS, sourcesOf } from './order'
+import { SizeFields } from './SizeFields'
+import { SoftwareFields } from './SoftwareFields'
+
+interface Props {
+  order: Order
+  source: Source
+  options: Options
+  isBusy: boolean
+  onChange: (changes: Partial<Order>) => void
+  onPropose: () => void
+}
+
+export function CreateForm({ order, source, options, isBusy, onChange, onPropose }: Props) {
+  const fit = fitOf(options, order, source)
+  const canInstall = { vm: options.vmScripts, container: options.containerScripts, clone: false }[order.kind]
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    onPropose()
+  }
+
+  return (
+    <form className="create__form" onSubmit={submit}>
+      <label>
+        {KINDS.find((one) => one.kind === order.kind)?.source}
+        <select value={source.name} onChange={(event) => onChange({ source: event.target.value })}>
+          {sourcesOf(options, order.kind).map((one) => <option key={one.name}>{one.name}</option>)}
+        </select>
+      </label>
+      <div className="create__grid">
+        <label>
+          Aantal
+          <input type="number" min={1} max={options.limits.machines} required value={order.count || ''} onChange={(event) => onChange({ count: Number(event.target.value) })} />
+        </label>
+        <label>
+          Naam
+          <input required value={order.name} maxLength={40} pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" title="" placeholder="bv. les"
+            autoComplete="off" onChange={(event) => onChange({ name: event.target.value.toLowerCase() })} />
+        </label>
+      </div>
+      <SizeFields order={order} source={source} options={options} onChange={onChange} />
+      {canInstall && order.start && <SoftwareFields order={order} onChange={onChange} />}
+      {!canInstall && order.kind !== 'clone' && <p className="muted">Pakketten en scripts staan uit op deze monitor.</p>}
+      <label className="create__check">
+        <input type="checkbox" checked={order.start} onChange={(event) => onChange({ start: event.target.checked, ...(event.target.checked ? {} : { packages: [], script: '' }) })} />
+        Meteen starten
+      </label>
+      {fit && <p className={fit.fits ? 'muted' : 'proposal__warning'}>{fit.text}</p>}
+      <button className="primary" disabled={isBusy || fit?.fits === false}>{isBusy ? 'Bezig…' : 'Voorstel maken'}</button>
+    </form>
+  )
+}

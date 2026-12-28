@@ -29,11 +29,18 @@ export interface Proposal {
   /** Missing while reviewing is off. */
   review?: Review | null
   approvedBy: string | null
-  results: { name: string; vmid: number | null; ok: boolean; message: string; output: string }[]
+  results: { name: string; vmid: number | null; ok: boolean; message: string; output: string; address?: string }[]
+}
+
+/** Made by the monitor for one machine; shown once. */
+export interface Account {
+  machine: string
+  username: string
+  password: string
 }
 
 export type Decision =
-  | { kind: 'approve'; username: string; password: string; rootPassword: string; confirmName: string }
+  | { kind: 'approve'; username: string; password: string; rootPassword: string; confirmName: string; perMachine?: boolean; usernames?: string[] }
   | { kind: 'reject' }
 
 /** Null when AI actions are off, or this user may not decide about them. */
@@ -44,16 +51,14 @@ export async function fetchProposals(): Promise<Proposal[] | null> {
   return Array.isArray(proposals) ? proposals : null
 }
 
-export async function sendDecision(id: string, decision: Decision): Promise<void> {
-  const response = await fetch(`/api/proposals/${id}/${decision.kind}`, {
+export async function sendDecision(id: string, { kind, ...answers }: Decision & Partial<Record<string, unknown>>): Promise<Account[]> {
+  const response = await fetch(`/api/proposals/${id}/${kind}`, {
     method: 'POST',
     // The header tells the server that the click came from this page.
     headers: { 'X-Requested-By': 'proxmox-monitor', 'Content-Type': 'application/json' },
-    body: decision.kind === 'approve'
-      ? JSON.stringify({ username: decision.username, password: decision.password, rootPassword: decision.rootPassword, confirmName: decision.confirmName })
-      : undefined,
+    body: kind === 'approve' ? JSON.stringify(answers) : undefined,
   })
-  if (response.ok) return
+  if (response.ok) return kind === 'approve' ? ((await response.json().catch(() => null))?.accounts ?? []) : []
   const detail = (await response.json().catch(() => null))?.detail
   throw new Error(typeof detail === 'string' ? detail : `De server antwoordde met status ${response.status}`)
 }

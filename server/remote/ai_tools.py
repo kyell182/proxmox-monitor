@@ -49,7 +49,7 @@ class RemoteAiActions:
         return await self._propose("propose_rollback", arguments)
 
     async def state(self, voorstel_id: str) -> dict:
-        hidden = {"results": {"__all__": {"output"}}}
+        hidden = {"results": {"__all__": {"output", "address"}}}
         proposal = self._proposals.get(voorstel_id)
         if proposal.location != self._site.name:
             raise Refusal("Dit voorstel bestaat niet.")

@@ -1,0 +1,52 @@
+"""Turns a filled-in form into the same proposal an AI would make, so that the same limits, the second AI and
+the approval of a person apply."""
+
+from actions.ai_tools import AiActions
+from actions.form.order import Order
+from actions.form.packages import install_script
+from actions.kinds.clone import CloneWish, plan_clone
+from actions.kinds.container import ContainerWish, plan_container
+from actions.kinds.vm import VmWish, plan_vm
+from actions.proposal.service import ActionService
+from actions.rules.planning import Refusal
+from review.asking import Asking
+
+ASKED_BY = "formulier"
+KINDS = {"vm": (VmWish, plan_vm, "image"), "container": (ContainerWish, plan_container, "os_template"),
+         "clone": (CloneWish, plan_clone, "template")}
+
+
+def _script(order: Order) -> str:
+    return "\n".join(part for part in (install_script(order.source, order.packages), order.script.strip()) if part)
+
+
+def _wish(order: Order):
+    wish_type, _, source_field = KINDS[order.kind]
+    values = order.model_dump(exclude={"kind", "source", "packages", "script"}, exclude_none=True)
+    values[source_field] = order.source
+    if order.kind == "clone":
+        if order.packages or order.script.strip():
+            raise Refusal("Pakketten en scripts kunnen niet bij een kopie van een sjabloon.")
+        return wish_type(**values)
+    return wish_type(**values, script=_script(order))
+
+
+def _described(order: Order) -> str:
+    """What the second AI compares the proposal with, instead of a question."""
+    extra = f", pakketten: {', '.join(order.packages)}" if order.packages else ""
+    own = ", met een eigen script" if order.script.strip() else ""
+    return f"Ingevuld in het formulier: {order.count} × {order.kind} van {order.source}, naam {order.name}{extra}{own}."
+
+
+async def propose_order(service: ActionService, order: Order) -> str:
+    """The id of the proposal that now waits."""
+    planner = KINDS[order.kind][1]
+
+    async def plan(wish, writer) -> dict:
+        planned = await planner(wish, writer)
+        if order.packages:
+            planned["changes"].append(("Pakketten", ", ".join(order.packages)))
+        return planned
+
+    actions = AiActions(service, ASKED_BY, Asking.about([_described(order)]))
+    return (await actions.propose(_wish(order), plan))["voorstel"]["id"]

@@ -25,22 +25,36 @@ def _node(resources: list[dict], name: str) -> dict:
     return next((item for item in resources if item.get("type") == "node" and item.get("node") == name), {})
 
 
+def memory_room(resources: list[dict], name: str) -> int | None:
+    """In MB, after the reserve. None when the token cannot see it."""
+    node = _node(resources, name)
+    if "maxmem" not in node or "mem" not in node:
+        return None
+    return max(0, int(node["maxmem"] * (1 - RESERVE) - node["mem"]) // BYTES_PER_MB)
+
+
+def storage_room(resources: list[dict], node: str, storage: str) -> int | None:
+    """In GB, after the reserve. None when the token cannot see it."""
+    found = next((item for item in resources if item.get("type") == "storage" and item.get("node") == node
+                  and item.get("storage") == storage), None)
+    if not found or "maxdisk" not in found:
+        return None
+    return max(0, int(found["maxdisk"] * (1 - RESERVE) - found.get("disk", 0)) // BYTES_PER_GB)
+
+
 def _check_memory(resources: list[dict], demand: Demand) -> None:
-    node = _node(resources, demand.node)
-    if not demand.memory_mb or "maxmem" not in node or "mem" not in node:
+    room = memory_room(resources, demand.node)
+    if not demand.memory_mb or room is None:
         return
-    room = max(0, int(node["maxmem"] * (1 - RESERVE) - node["mem"]) // BYTES_PER_MB)
     if demand.memory_mb > room:
         raise Refusal(f"Past niet op {demand.node}: {demand.memory_mb} MB geheugen nodig, {room} MB beschikbaar "
                       f"({RESERVE:.0%} blijft vrij voor de server). Kies minder of kleinere machines.")
 
 
 def _check_storage(resources: list[dict], demand: Demand) -> None:
-    found = next((item for item in resources if item.get("type") == "storage" and item.get("node") == demand.node
-                  and item.get("storage") == demand.storage), None)
-    if not found or "maxdisk" not in found:
+    room = storage_room(resources, demand.node, demand.storage)
+    if room is None:
         return
-    room = max(0, int(found["maxdisk"] * (1 - RESERVE) - found.get("disk", 0)) // BYTES_PER_GB)
     if demand.disk_gb > room:
         raise Refusal(f"Past niet op {demand.storage}: {demand.disk_gb} GB schijf nodig, {room} GB beschikbaar "
                       f"({RESERVE:.0%} blijft vrij). Kies minder of kleinere machines.")
