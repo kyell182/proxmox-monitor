@@ -38,11 +38,20 @@ def _wish(order: Order):
 
 
 def _described(order: Order) -> str:
-    """What the second AI compares the proposal with, instead of a question."""
-    extra = f", pakketten: {', '.join(order.packages)}" if order.packages else ""
-    own = ", met een eigen script" if order.script.strip() else ""
-    own += f", toetsenbord {order.keyboard}" if order.keyboard else ""
-    return f"Ingevuld in het formulier: {order.count} × {order.kind} van {order.source}, naam {order.name}{extra}{own}."
+    """What the second AI compares the proposal with, instead of a question. Everything that was filled in,
+    or it takes a size or a setting for something nobody asked."""
+    filled = [f"{order.count} × {order.kind} van {order.source}", f"naam {order.name}"]
+    filled += [f"geheugen {order.memory_mb} MB"] if order.memory_mb else []
+    filled += [f"processors {order.cores}"] if order.cores else []
+    filled += [f"schijf {order.disk_gb} GB"] if order.disk_gb else []
+    filled += [f"VLAN {order.vlan}" if order.vlan else "geen VLAN", "starten" if order.start else "niet starten"]
+    if order.kind == "vm" and order.keyboard:
+        filled.append(f"toetsenbord {order.keyboard} (daarvoor zet de monitor keyboard-configuration in het script)")
+    if order.packages:
+        filled.append(f"pakketten: {', '.join(order.packages)} (daarvan maakt de monitor het installatiescript)")
+    if order.script.strip():
+        filled.append("met een eigen script")
+    return f"Ingevuld in het formulier: {', '.join(filled)}."
 
 
 async def propose_order(service: ActionService, order: Order) -> str:

@@ -13,6 +13,11 @@ OPENING = (
     "De monitor nummert nieuwe machines altijd zelf: de gevraagde naam 'web' wordt 'web-01', ook bij één machine, "
     "en bij meer 'web-02' enzovoort. Een nummer kan hoger liggen als een naam al bestaat. Dat is geen afwijking "
     "van de vraag.\n"
+    "Dit doet de monitor bij nieuwe machines altijd zelf, het is niet ongevraagd: een gebruiker en wachtwoord die "
+    "de beheerder pas bij het goedkeuren kiest; bij een VM het instelbestand van de beheerder bij de eerste start "
+    "(voor de guest agent); en als eerste scriptregel het zetten van de tijdzone van de Proxmox-server "
+    "(een link van /usr/share/zoneinfo naar /etc/localtime). Standaardmaten voor geheugen, processors en schijf "
+    "die niet in de vraag staan, zijn gewoon.\n"
     'Antwoord met alleen dit JSON, met elk criterium precies één keer: '
     '{"criteria": [{"nr": 1, "oordeel": "goed", "reden": "..."}]}\n'
     "De criteria:\n"
