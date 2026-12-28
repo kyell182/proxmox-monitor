@@ -16,7 +16,11 @@ uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een
 - Met **Groter** wordt het venster breder en hoger; de browser onthoudt dat.
 - **Enter** stuurt je vraag, **Shift+Enter** begint een nieuwe regel. Met **Stop** breek je een antwoord af, met
   **Nieuw gesprek** begin je opnieuw.
-- Een voorstel dat wacht verschijnt als kaart **in het gesprek**: daar keur je het goed of wijs je het af.
+- Een voorstel dat wacht verschijnt als kaart **in het gesprek**: daar keur je het goed of wijs je het af. Oudere
+  voorstellen staan onder **Geschiedenis**.
+- Stuur je het formulier in, dan sta je meteen weer in het gesprek. Zolang de monitor en de tweede AI kijken,
+  staat er een kaart met een bewegende balk; wordt het geweigerd, dan lees je daar waarom.
+- Van de controle zie je het oordeel en de opmerkingen; wat in orde is, klap je open.
 - Kan de monitor zelf iets aanmaken, dan staat er ook een tabblad **Nieuw** met een
   [invulformulier](opdrachten.md#zelf-iets-aanmaken-met-het-formulier).
 - Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is
@@ -59,14 +63,14 @@ en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of kl
 
 Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook **voorstellen** om machines aan te
 maken, aan of uit te zetten, meer of minder geheugen te geven, of eigen containers en VM's weer te verwijderen. Er gebeurt
-pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster onder het tabblad
-**Voorstellen**. Ook tags, momentopnames (maken en terugzetten), back-ups, een grotere schijf, een ander VLAN, een script in een
+pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster, op de kaart in het gesprek of onder
+**Geschiedenis**. Ook tags, momentopnames (maken en terugzetten), back-ups, een grotere schijf, een ander VLAN, een script in een
 opengezette container en meldregels kunnen zo voorgesteld worden. Wat er precies mag staat in
 [opdrachten.md](opdrachten.md).
 
 Een AI-model kan beweren dat het iets heeft klaargezet of gedaan terwijl dat niet zo is. Daarom schrijft de
 monitor zelf onder zo'n antwoord wat er echt klaarstaat, onder een streep, met **Monitor:** ervoor.
-Vertrouw op die regel en op **Voorstellen**, niet op de tekst van het model.
+Vertrouw op die regel en op de **kaart**, niet op de tekst van het model.
 
 Een beheerder kan elk voorstel eerst door een tweede AI laten controleren:
 [opdrachten.md](opdrachten.md#controle-door-een-tweede-ai-mag-hoeft-niet). Het antwoord duurt dan wat langer.

@@ -69,7 +69,7 @@
 }
 
 .proposal dt {
-  flex: 0 0 120px;
+  flex: 0 0 100px;
   color: var(--muted);
 }
 
@@ -128,23 +128,19 @@
 }
 
 .proposal--blocked .proposal__state,
-.review--afgekeurd > summary,
+.review--afgekeurd > .review__verdict,
 .review__item--afgekeurd > span:first-child {
   color: var(--danger);
 }
 
-.review--goed > summary,
+.review--goed > .review__verdict,
 .review__item--goed > span:first-child {
   color: var(--ok);
 }
 
-.review--twijfel > summary,
+.review--twijfel > .review__verdict,
 .review__item--twijfel > span:first-child {
   color: var(--warn-text);
-}
-
-.review > summary {
-  cursor: pointer;
 }
 
 .review ul {
@@ -240,4 +236,33 @@
   .proposal__bar .proposal__bar-busy {
     animation: none;
   }
+}
+
+.proposal--sending {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.proposal--sending p {
+  margin: 0;
+}
+
+.review__verdict {
+  margin: 0;
+  font-weight: 600;
+}
+
+.review > details > summary {
+  color: var(--muted);
+  cursor: pointer;
+}
+
+/* Side by side where there is room, so that a card fits on the screen as much as possible. */
+.proposal dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 2px 16px;
+  line-height: 1.4;
 }

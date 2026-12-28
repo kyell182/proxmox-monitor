@@ -59,6 +59,8 @@
   flex: 1;
   min-width: 0;
   max-height: 30vh;
+  /* One line until more is typed, so that the conversation gets the room. */
+  field-sizing: content;
   resize: vertical;
 }
 

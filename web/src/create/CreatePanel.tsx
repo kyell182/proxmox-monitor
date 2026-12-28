@@ -9,14 +9,15 @@ import { useCreate } from './useCreate'
 
 interface Props {
   kind: Kind
-  /** A proposal now waits for approval. */
-  onProposed: () => void
+  /** A form that was refused, to correct it. */
+  initial?: Order
+  onSubmit: (order: Order) => void
 }
 
 /** Making machines by filling in a form, without having to describe it to an AI. */
-export function CreatePanel({ kind, onProposed }: Props) {
-  const { options, recipes, error, isBusy, propose, keep, remove } = useCreate()
-  const [order, setOrder] = useState(() => emptyOrder(kind))
+export function CreatePanel({ kind, initial, onSubmit }: Props) {
+  const { options, recipes, error, keep, remove } = useCreate()
+  const [order, setOrder] = useState(() => initial ?? emptyOrder(kind))
   // Counted up when a recipe is chosen, so that the form starts over with what is in it.
   const [filled, setFilled] = useState(0)
   const [chosen, setChosen] = useState('')
@@ -40,9 +41,9 @@ export function CreatePanel({ kind, onProposed }: Props) {
       {options && <RecipePicker recipes={recipes} chosen={chosen} onChoose={(recipe: Recipe) => { setChosen(recipe.name); start(recipe.order) }} onRemove={remove} />}
       {options && !source && <p className="muted">Hiervoor staat niets klaar in Proxmox.</p>}
       {options && source && (
-        <CreateForm key={`${order.kind}-${filled}`} order={complete} source={source} options={options} isBusy={isBusy}
+        <CreateForm key={`${order.kind}-${filled}`} order={complete} source={source} options={options}
           onChange={(changes) => setOrder((current) => ({ ...current, ...changes }))}
-          onPropose={async () => { if (await propose(complete)) onProposed() }} />
+          onPropose={() => onSubmit(complete)} />
       )}
       {options && source && (
         <RecipeSave key={`${chosen}-${filled}`} order={complete} chosen={chosen}

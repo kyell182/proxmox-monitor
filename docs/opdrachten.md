@@ -466,7 +466,8 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 ## Gebruiken
 
 1. Vraag de AI wat er beschikbaar is, en daarna wat er moet gebeuren.
-2. Open in de webpagina **Assistent** → **Voorstellen** en controleer elke regel. Zonder eigen AI-model heet de
+2. Open in de webpagina **Assistent**: een wachtend voorstel staat als kaart in het gesprek. Controleer elke regel.
+   Wat voorbij is, vind je onder **Geschiedenis**. Zonder eigen AI-model heet de
    knop **Voorstellen**.
 3. Staat de [controle](#controle-door-een-tweede-ai-mag-hoeft-niet) aan, lees dan ook haar oordeel op de kaart.
 4. Kies bij nieuwe containers een wachtwoord van minstens 8 tekens, en als je wilt een gebruikersnaam. Bij nieuwe VM's

@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AssistantChat } from '../assistant/AssistantChat'
 import { useAssistant } from '../assistant/useAssistant'
 import { useLocationChoice } from '../assistant/useLocationChoice'
-import type { Kind } from '../create/createApi'
+import type { Kind, Order } from '../create/createApi'
 import { CreatePanel } from '../create/CreatePanel'
 import { KINDS } from '../create/order'
+import { SendingCard } from '../create/SendingCard'
+import { useSending } from '../create/useSending'
 import { ProposalCard } from '../proposals/ProposalCard'
 import { ProposalList } from '../proposals/ProposalList'
 import { useProposals } from '../proposals/useProposals'
@@ -22,26 +24,53 @@ type Tab = 'chat' | 'create' | 'proposals'
 export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null }) {
   const assistant = useAssistant()
   const where = useLocationChoice(assistant?.locations ?? [], viewedSiteId)
-  const { proposals, error, accounts, decide } = useProposals()
+  const { proposals, error, accounts, decide, refresh } = useProposals()
   const recent = useRecentProposals(proposals)
   const [isOpen, setIsOpen] = useState(false)
   const [chosen, setChosen] = useState<Tab>('chat')
   const [kind, setKind] = useState<Kind>('vm')
   const { isLarge, toggleSize } = usePanelSize()
+  const { sending, send, clear } = useSending(refresh)
+  // A refused form, on its way back to be corrected.
+  const [refused, setRefused] = useState<Order>()
+  const isAnswering = assistant?.conversation.isBusy
+  // Right after an answer, so that what the assistant prepared shows at once.
+  useEffect(() => {
+    if (!isAnswering) refresh()
+  }, [isAnswering, refresh])
   if (!assistant && !proposals) return null
 
   const waiting = proposals?.filter((proposal) => proposal.state === 'waiting').length ?? 0
   const counted = waiting > 0 ? ` (${waiting})` : ''
   const tabs: { id: Tab; label: string }[] = [
     ...(assistant ? [{ id: 'chat' as const, label: 'Vragen' }] : []),
-    ...(proposals ? [{ id: 'create' as const, label: 'Nieuw' }, { id: 'proposals' as const, label: `Voorstellen${counted}` }] : []),
+    ...(proposals ? [{ id: 'create' as const, label: 'Nieuw' }] : []),
+    // With an assistant the cards are in the conversation, and the list of all of them is only history.
+    ...(proposals && !assistant ? [{ id: 'proposals' as const, label: `Voorstellen${counted}` }] : []),
   ]
-  const active = tabs.some((tab) => tab.id === chosen) ? chosen : assistant ? 'chat' : 'proposals'
+  const isHistory = chosen === 'proposals' && Boolean(proposals)
+  const active: Tab = isHistory || tabs.some((tab) => tab.id === chosen) ? chosen : assistant ? 'chat' : 'proposals'
 
   function make(wanted: Kind) {
     setKind(wanted)
+    setRefused(undefined)
     setChosen('create')
   }
+
+  function submit(order: Order) {
+    setRefused(undefined)
+    setChosen(assistant ? 'chat' : 'proposals')
+    send(order)
+  }
+
+  function retry(order: Order) {
+    setRefused(order)
+    setKind(order.kind)
+    setChosen('create')
+    clear()
+  }
+
+  const pending = sending && <SendingCard sending={sending} onRetry={() => retry(sending.order)} onClose={clear} />
 
   const cards = recent.map((proposal) => <ProposalCard key={proposal.id} proposal={proposal} accounts={accounts[proposal.id]} onDecide={decide} />)
   const shortcuts = proposals && KINDS.map((one) => (
@@ -58,16 +87,20 @@ export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null 
           <header className="ai-panel__header">
             <Tabs tabs={tabs} active={active} onChoose={setChosen} />
             <span className="actions">
+              {assistant && proposals && (
+                <button className="small quiet" aria-pressed={active === 'proposals'} onClick={() => setChosen(active === 'proposals' ? 'chat' : 'proposals')}>Geschiedenis</button>
+              )}
               <button className="small quiet" aria-pressed={isLarge} onClick={toggleSize}>{isLarge ? 'Kleiner' : 'Groter'}</button>
               <button className="small quiet" onClick={() => setIsOpen(false)}>Sluiten</button>
             </span>
           </header>
           {active === 'chat' && assistant && (
             <AssistantChat {...assistant} where={where} shortcuts={shortcuts}
-              cards={cards.length > 0 && <>{error && <p className="proposal__warning">{error}</p>}{cards}</>}
-              cardsKey={recent.map((proposal) => `${proposal.id}${proposal.state}`).join()} />
+              cards={(cards.length > 0 || pending) && <>{error && <p className="proposal__warning">{error}</p>}{cards}{pending}</>}
+              cardsKey={`${recent.map((proposal) => `${proposal.id}${proposal.state}`).join()}${sending?.error}`} />
           )}
-          {active === 'create' && <CreatePanel kind={kind} onProposed={() => setChosen(assistant ? 'chat' : 'proposals')} />}
+          {active === 'create' && <CreatePanel kind={kind} initial={refused} onSubmit={submit} />}
+          {active === 'proposals' && !assistant && pending}
           {active === 'proposals' && proposals && <ProposalList proposals={proposals} error={error} accounts={accounts} decide={decide} />}
         </aside>
       )}

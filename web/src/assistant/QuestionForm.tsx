@@ -29,7 +29,7 @@ export function QuestionForm({ isBusy, onSend, onStop }: Props) {
 
   return (
     <form className="assistant__form" onSubmit={submit}>
-      <textarea aria-label="Vraag" placeholder="Stel een vraag… (Shift+Enter voor een nieuwe regel)" rows={2} maxLength={4000}
+      <textarea aria-label="Vraag" placeholder="Stel een vraag… (Shift+Enter voor een nieuwe regel)" rows={1} maxLength={4000}
         value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={keyDown} autoFocus />
       {isBusy
         ? <button type="button" onClick={onStop}>Stop</button>

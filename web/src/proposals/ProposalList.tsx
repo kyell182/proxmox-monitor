@@ -2,7 +2,7 @@ import { ProposalCard } from './ProposalCard'
 import './proposals.css'
 import type { ProposalsState } from './useProposals'
 
-export function ProposalList({ proposals, error, accounts, decide }: ProposalsState) {
+export function ProposalList({ proposals, error, accounts, decide }: Omit<ProposalsState, 'refresh'>) {
   return (
     <div className="proposals">
       {error && <p className="proposal__warning">{error}</p>}

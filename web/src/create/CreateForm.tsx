@@ -8,12 +8,11 @@ interface Props {
   order: Order
   source: Source
   options: Options
-  isBusy: boolean
   onChange: (changes: Partial<Order>) => void
   onPropose: () => void
 }
 
-export function CreateForm({ order, source, options, isBusy, onChange, onPropose }: Props) {
+export function CreateForm({ order, source, options, onChange, onPropose }: Props) {
   const fit = fitOf(options, order, source)
   const canInstall = { vm: options.vmScripts, container: options.containerScripts, clone: false }[order.kind]
 
@@ -49,7 +48,7 @@ export function CreateForm({ order, source, options, isBusy, onChange, onPropose
         Meteen starten
       </label>
       {fit && <p className={fit.fits ? 'muted' : 'proposal__warning'}>{fit.text}</p>}
-      <button className="primary" disabled={isBusy || fit?.fits === false}>{isBusy ? 'Bezig…' : 'Voorstel maken'}</button>
+      <button className="primary" disabled={fit?.fits === false}>Voorstel maken</button>
     </form>
   )
 }

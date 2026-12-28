@@ -34,7 +34,7 @@ export function useProposals() {
     await refresh()
   }, [refresh])
 
-  return { proposals, error, accounts, decide }
+  return { proposals, error, accounts, decide, refresh }
 }
 
 /** The state once it is known that AI actions are on. */
