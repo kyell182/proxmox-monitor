@@ -20,7 +20,7 @@ uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een
   voorstellen staan onder **Geschiedenis**.
 - Stuur je het formulier in, dan sta je meteen weer in het gesprek. Zolang de monitor en de tweede AI kijken,
   staat er een kaart met een bewegende balk; wordt het geweigerd, dan lees je daar waarom.
-- Van de controle zie je het oordeel en de opmerkingen; wat in orde is, klap je open.
+- Van de controle zie je één regel, bv. `goed · 7/7 in orde`. Klik erop voor de criteria en de redenen.
 - Kan de monitor zelf iets aanmaken, dan staat er ook een tabblad **Nieuw** met een
   [invulformulier](opdrachten.md#zelf-iets-aanmaken-met-het-formulier).
 - Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is

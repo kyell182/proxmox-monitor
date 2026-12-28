@@ -128,17 +128,17 @@
 }
 
 .proposal--blocked .proposal__state,
-.review--afgekeurd > .review__verdict,
+.review--afgekeurd > summary,
 .review__item--afgekeurd > span:first-child {
   color: var(--danger);
 }
 
-.review--goed > .review__verdict,
+.review--goed > summary,
 .review__item--goed > span:first-child {
   color: var(--ok);
 }
 
-.review--twijfel > .review__verdict,
+.review--twijfel > summary,
 .review__item--twijfel > span:first-child {
   color: var(--warn-text);
 }
@@ -249,14 +249,14 @@
   margin: 0;
 }
 
-.review__verdict {
-  margin: 0;
+.review > summary {
+  cursor: pointer;
   font-weight: 600;
 }
 
-.review > details > summary {
+.review__model {
+  margin: 6px 0 0;
   color: var(--muted);
-  cursor: pointer;
 }
 
 /* Side by side where there is room, so that a card fits on the screen as much as possible. */
