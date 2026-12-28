@@ -29,6 +29,12 @@ def _propose(service, order):
     return asyncio.run(propose_order(service, order))
 
 
+def test_the_reviewer_is_told_what_an_automatic_install_always_brings():
+    order = Order(kind="iso", source="ubuntu", name="les", auto=True, keyboard="be")
+
+    assert "OpenSSH-server" in _described(order)
+
+
 def test_the_reviewer_is_told_everything_that_was_filled_in():
     order = Order(kind="vm", source="debian", name="les", memory_mb=2048, cores=2, disk_gb=10, keyboard="be")
 

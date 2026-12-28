@@ -54,7 +54,8 @@ def _described(order: Order) -> str:
     filled += [f"schijf {order.disk_gb} GB"] if order.disk_gb else []
     filled += [f"VLAN {order.vlan}" if order.vlan else "geen VLAN", "starten" if order.start else "niet starten"]
     if _kind(order) == "autoinstall":
-        filled.append(f"Ubuntu automatisch installeren met toetsenbord {order.keyboard or 'us'}")
+        filled.append(f"Ubuntu automatisch installeren met toetsenbord {order.keyboard or 'us'} (hoort er altijd bij: "
+                      "OpenSSH-server, guest agent en de hele schijf)")
     if order.kind == "vm" and order.keyboard:
         filled.append(f"toetsenbord {order.keyboard} (daarvoor zet de monitor keyboard-configuration in het script)")
     if order.packages:
