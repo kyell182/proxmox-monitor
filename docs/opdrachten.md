@@ -403,15 +403,24 @@ cat > /var/lib/vz/snippets/monitor-agent.yaml <<'EOF'
 #cloud-config
 # Alleen nodig om ook via SSH met een wachtwoord in te loggen.
 ssh_pwauth: true
+# Toetsenbord van de console: be is Belgisch azerty, us qwerty.
+keyboard:
+  layout: be
 packages:
   - qemu-guest-agent
+  - keyboard-configuration
+  - console-setup
 runcmd:
   - systemctl start qemu-guest-agent
+  - setupcon -k --force
 EOF
 pveum role modify AiMachines --append 1 --privs "VM.Config.Cloudinit VM.Config.CDROM VM.Config.HWType VM.GuestAgent.Audit"
 ```
 
 In Proxmox 8 heet het laatste recht `VM.Monitor`.
+
+Zonder de regels `keyboard` staat de console van een cloud-image op **qwerty**, en komen met een azerty-toetsenbord
+andere letters aan, ook in het wachtwoord. Het bestandje geldt alleen voor VM's die je daarna aanmaakt.
 
 3. In `server/.env`, en daarna de monitor herstarten:
 
