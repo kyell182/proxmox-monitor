@@ -24,6 +24,7 @@ Voorbeelden:
 | Nieuwe containers | besturingssysteem, aantal, naam, geheugen, processors, schijf, VLAN, starten |
 | [Nieuwe Linux-VM's](#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) | beeld, aantal, naam, geheugen, processors, schijf, VLAN, starten, script |
 | [Lege VM's om zelf te installeren](#zelf-installeren-vanaf-een-iso) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, starten |
+| [Ubuntu dat zichzelf installeert](#ubuntu-automatisch-installeren) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, toetsenbord |
 | Kopieën van een sjabloon (VM of container) | sjabloon, aantal, naam, geheugen, processors, starten |
 | Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
@@ -180,6 +181,51 @@ en het adres van Proxmox moet vanaf je toestel bereikbaar zijn (thuis, of via ee
 
 Dit is gemaakt voor Linux. Windows vraagt andere virtuele hardware (virtio-stuurprogramma's, en voor Windows 11 ook
 EFI en TPM) en werkt zo niet zonder meer.
+
+### Ubuntu automatisch installeren
+
+Dezelfde installatie van nul, maar zonder te klikken, voor meerdere VM's na elkaar.
+
+```mermaid
+sequenceDiagram
+    participant B as Beheerder
+    participant M as Monitor
+    participant P as Proxmox
+    participant V as Nieuwe VM
+    B->>M: kaart goedkeuren, account kiezen
+    M->>P: VM maken met de ISO en starten
+    M->>P: opstartregels als toetsaanslagen
+    P->>V: installer starten
+    V->>M: eigen antwoorden ophalen (poort 8099)
+    V->>V: installeren en herstarten
+    M->>P: wachten tot de guest agent het adres meldt
+    M-->>B: geïnstalleerd, met adres
+```
+
+**Eenmalig klaarzetten**
+
+1. Een **Ubuntu Server**-ISO onder **local → ISO Images** (bestandsnaam met `ubuntu` en `live-server`). Andere
+   ISO's kunnen niet automatisch.
+2. De rechten voor de rol, in de shell van de node:
+
+```sh
+pveum role modify AiMachines --append 1 --privs "VM.Config.CDROM VM.Config.HWType VM.GuestAgent.Audit VM.Console"
+```
+
+3. In `server/.env`: `INSTALL_URL=http://<adres-van-de-monitor>:8099`.
+4. In `.env`: `:docker-compose.install.yml` achteraan `COMPOSE_FILE`, en daarna `docker compose up -d`.
+
+**Gebruiken:** **Vanaf ISO** → vink **Automatisch installeren** aan → kies het toetsenbord → **Voorstel maken**. Op
+de kaart kies je het account: zelf een naam en wachtwoord, of **een account per machine** met een lijst om te
+downloaden. Die gebruiker mag `sudo`; `root` krijgt geen wachtwoord.
+
+Elke VM krijgt Engels als taal, het gekozen toetsenbord, de tijdzone van de Proxmox-server, de hele schijf,
+OpenSSH en de guest agent. Reken op een kwartier per VM, op harde schijven langer. De VM's worden na elkaar
+gemaakt; andere voorstellen die machines maken, wachten zolang. De monitor wordt in die tijd beter niet herstart.
+
+**Wat er open staat:** poort 8099 geeft alleen de antwoorden van de installatie die nu loopt, onder een geheim
+adres, over gewoon http. Daarin staan de gebruikersnaam en een versleutelde vorm (hash) van het wachtwoord, niet
+het wachtwoord zelf. Gebruik dit dus alleen binnen een eigen netwerk en zet de poort nooit open naar het internet.
 
 ### Voorinstellingen
 
@@ -386,6 +432,9 @@ Een nieuwe container kan alleen in een VLAN uit deze lijst, of in geen VLAN. Is 
 enkel VLAN wijzigen en komt een nieuwe container in geen VLAN. Geef een machine de tag `ai-no-vlan` om haar netwerk met rust te laten; de AI kan die tag zelf niet
 zetten of weghalen.
 
+- De monitor zet in Proxmox ook de tag `vlan10` (met het nummer) op de machine, en past die aan bij een wijziging,
+  zodat het VLAN daar zichtbaar is. Nieuwe machines in een VLAN krijgen de tag meteen. Daarvoor is `VM.Config.Options`
+  nodig. Machines die al in een VLAN stonden, krijgen de tag pas bij een wijziging.
 - Bij het goedkeuren typ je de naam van de machine, want ze kan hierdoor onbereikbaar worden. Denk ook aan de
   monitor zelf en de proxy.
 - De brug moet in Proxmox op **VLAN aware** staan en de switch moet het VLAN doorlaten. De monitor past de brug en
@@ -481,6 +530,8 @@ ACTIONS_TEMPLATE_STORAGE=local
 ACTIONS_BRIDGE=vmbr0
 ACTIONS_BACKUP_STORAGE=
 ACTIONS_VLANS=
+# Alleen voor Ubuntu automatisch installeren.
+INSTALL_URL=
 ```
 
 Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan die er niet, vul dan
@@ -504,8 +555,8 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 ## Nog niet mogelijk
 
 - Iets inrichten in een bestaande VM, of in een kopie van een VM-sjabloon.
-- Een installatie vanaf een ISO vanzelf laten verlopen, en zo'n VM door een AI laten voorstellen. Zie de
-  [studie](studie-vm-installatie.md).
+- Een andere ISO dan Ubuntu Server vanzelf laten installeren, en een VM vanaf een ISO door een AI laten
+  voorstellen. Zie de [studie](studie-vm-installatie.md).
 - Een schijf verkleinen of toevoegen.
 - Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.
 - Een momentopname verwijderen, en een back-up terugzetten.

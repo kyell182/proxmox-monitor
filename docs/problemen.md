@@ -1,0 +1,110 @@
+# Problemen oplossen
+
+Begin altijd in het logboek van de monitor, in de map van de monitor:
+
+```sh
+docker compose logs monitor --tail 100
+```
+
+## Waar zit het probleem?
+
+```mermaid
+flowchart TD
+    S{"Wat lukt niet?"}
+    S -- "de pagina opent niet" --> A["Opstarten en inloggen"]
+    S -- "cijfers ontbreken" --> B["Proxmox lezen"]
+    S -- "geen knop Assistent<br/>of geen voorstel" --> C["AI en formulier"]
+    S -- "goedgekeurd,<br/>maar het mislukt" --> D["Uitvoeren"]
+    S -- "de machine bestaat,<br/>maar doet niet wat ze moet" --> E["In de machine"]
+```
+
+## Opstarten en inloggen
+
+```mermaid
+flowchart TD
+    A{"docker compose ps:<br/>staat monitor op healthy?"}
+    A -- nee --> L["Lees het logboek: het noemt<br/>de instelling die niet klopt"]
+    A -- ja --> B{"Zie je een pagina?"}
+    B -- "404 page not found" --> W["Wacht een halve minuut"]
+    B -- "niets" --> N["Klopt MONITOR_HOST?<br/>Staat de SSH-tunnel open?"]
+    B -- "'geen toegang' na inloggen" --> G["Zit de gebruiker in<br/>monitor-admin of monitor-viewer?"]
+```
+
+## Proxmox lezen
+
+| Wat je ziet | Oplossing |
+|---|---|
+| De locatie is leeg of toont weinig | Staat **PVEAuditor** op `/`, voor de gebruiker én zonder *Privilege Separation*? |
+| *Verbinding testen* meldt een certificaatfout | Plak het hele CA-bestand en gebruik de naam of het IP van Proxmox zelf |
+| Een locatie met agent is "stil" | Draait de agent? `docker compose -f docker-compose.agent.yml logs` op die machine |
+
+## AI en formulier
+
+```mermaid
+flowchart TD
+    A{"Staat de knop Assistent er?"}
+    A -- nee --> B["Instellingen → Overzicht toont wat uit staat.<br/>Ben je beheerder? Herlaad de pagina."]
+    A -- ja --> C{"Komt er een kaart?"}
+    C -- "'Past niet'" --> R["Te weinig geheugen of schijf.<br/>Zet machines uit of kies kleiner"]
+    C -- "'Afgekeurd door de controle'" --> V["Lees de reden. Pas het formulier aan,<br/>of je eigen regels onder Instellingen → AI"]
+    C -- "'HTTP 403'" --> P["Een recht ontbreekt in Proxmox,<br/>zie de checklist"]
+    C -- ja --> O["Keur goed"]
+```
+
+| Wat je ziet | Oplossing |
+|---|---|
+| Geen vinkje **Automatisch installeren** | `INSTALL_URL` staat niet in `server/.env`, of de monitor is niet herstart |
+| Een ISO of beeld staat niet in de lijst | Staat het op de opslag `local` (of `ACTIONS_IMAGE_STORAGE`)? Open het formulier opnieuw |
+| *Pakketten en scripts staan uit* | `ACTIONS_SCRIPTS=on`, en voor een VM ook `ACTIONS_VM_SNIPPET` |
+
+## Uitvoeren
+
+| Wat er op de kaart staat | Oorzaak en oplossing |
+|---|---|
+| *Proxmox weigerde (HTTP 403 ...)* | Een recht ontbreekt op de rol, de opslag of de brug. Zie [checklist.md](checklist.md) |
+| *De container kreeg geen netwerkadres* | Geen DHCP op dat netwerk of VLAN, of de brug staat niet op **VLAN aware** |
+| *De VM gaf geen netwerkadres door* | De guest agent kwam er niet: controleer `ACTIONS_VM_SNIPPET` en of de VM bij de eerste start op internet kan |
+| Een installatiescript stopt na 30 minuten | Minder pakketten tegelijk, of snellere schijven |
+| *De monitor is herstart terwijl dit liep* | Kijk in Proxmox wat er al bestaat. Werk de monitor niet bij terwijl een voorstel loopt |
+| *Het VLAN is aangepast, de vlan-tag niet* | Geef de rol het recht `VM.Config.Options` |
+
+## Automatisch installeren
+
+Open de **Console** van de VM en kijk wat er staat.
+
+```mermaid
+flowchart TD
+    A{"Wat toont de console?"}
+    A -- "het taalscherm<br/>van Ubuntu" --> T["De toetsen kwamen niet aan:<br/>verwijder de VM en probeer opnieuw"]
+    A -- "grub> met een foutmelding" --> G["Verkeerde ISO: gebruik<br/>Ubuntu Server (live-server)"]
+    A -- "cloud-init-network blijft lopen" --> U["De VM bereikt INSTALL_URL niet:<br/>adres, poort 8099, VLAN, firewall"]
+    A -- "installatieregels lopen voorbij" --> W["Alles goed. Een kwartier is normaal,<br/>op harde schijven langer"]
+```
+
+Of de poort bereikbaar is, controleer je vanaf een toestel in hetzelfde netwerk, terwijl een installatie loopt:
+
+```sh
+curl -i http://<adres-van-de-monitor>:8099/x
+```
+
+Een antwoord `404 Not Found` is goed: de poort is bereikbaar. De monitor begint pas te luisteren bij de eerste
+automatische installatie na een herstart; daarvoor krijg je geen antwoord.
+
+## In de machine
+
+| Wat je ziet | Oplossing |
+|---|---|
+| Er komen andere letters dan je typt | De machine staat op qwerty. Op een desktop: **Settings → Keyboard → Layout**. Of in Proxmox: `qm guest exec <nummer> -- sh -c 'sed -i s/^XKBLAYOUT=.*/XKBLAYOUT=be/ /etc/default/keyboard'` en herstart de VM |
+| De klok loopt een of twee uur achter | `sudo timedatectl set-timezone Europe/Brussels` |
+| Zelf geïnstalleerde Ubuntu gebruikt maar de helft van de schijf | `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` |
+| **Console openen** toont niets | Meld je aan in Proxmox; het adres van Proxmox moet vanaf je toestel bereikbaar zijn (thuis of VPN) |
+
+## Overige
+
+| Wat je ziet | Oplossing |
+|---|---|
+| Er komt geen mail | **Instellingen → E-mail en webhook** toont de laatste fout |
+| De tv toont weer een code | Er is een nieuwe link gemaakt of het scherm is verwijderd. Koppel opnieuw |
+| Op de tv valt alles buiten beeld | Zet de browser op desktopmodus |
+
+Meer over het installeren zelf: [installatie.md](installatie.md#21-werkt-het-niet).

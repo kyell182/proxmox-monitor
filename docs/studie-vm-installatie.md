@@ -51,6 +51,11 @@ ze van hetzelfde beeld komen.
 Gebouwd op 28 december 2026, via het formulier (**Vanaf ISO**, zie de
 [handleiding](opdrachten.md#zelf-installeren-vanaf-een-iso)). De AI stelt dit soort VM nog niet voor.
 
+Ook gebouwd: **Ubuntu Server dat zichzelf installeert** (autoinstall). De monitor typt drie regels in het
+opstartmenu via Proxmox (recht `VM.Console`) en biedt de antwoorden aan op een eigen poort
+([handleiding](opdrachten.md#ubuntu-automatisch-installeren)). Eerst beproefd op een echte Proxmox op 29 december
+2026. Debian met een preseed-bestand en een AI die het scherm bedient, zijn niet gebouwd.
+
 1. De AI stelt een VM voor met een ISO die **al op de server staat**. Zelf downloaden kan de AI niet.
 2. De tweede AI controleert, een beheerder keurt goed.
 3. De monitor maakt de VM, hangt de ISO eraan en start ze.

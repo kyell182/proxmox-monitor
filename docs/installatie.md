@@ -3,6 +3,8 @@
 Van een lege Debian tot een monitor met alles erop. Kennis van de code is niet nodig. Deel 1 is nodig; alles
 daarna kies je zelf, in de volgorde die je wil.
 
+Kort afvinken wat er moet gebeuren: [checklist.md](checklist.md). Loopt iets mis: [problemen.md](problemen.md).
+
 ## Inhoud
 
 | Deel | Onderwerp |
@@ -490,8 +492,8 @@ flowchart LR
 ```
 
 Wat kan: containers aanmaken, sjablonen kopiëren, aan en uit, geheugen en processors, grotere schijf, een ander
-VLAN, tags, momentopname maken en terugzetten, back-up, VM's uit een cloud-image, eigen containers en VM's verwijderen, scripts, meldregels en
-grenzen.
+VLAN, tags, momentopname maken en terugzetten, back-up, VM's uit een cloud-image of vanaf een ISO (zelf of automatisch geïnstalleerd), eigen containers
+en VM's verwijderen, scripts, meldregels en grenzen.
 
 1. **Proxmox:** maak de pool, de rol en het tweede token: [opdrachten.md](opdrachten.md#1-in-proxmox).
 2. **Certificaat:** zet `pve-root-ca.pem` van die Proxmox in `server/certs/`.
@@ -607,6 +609,7 @@ docker compose up -d
 | `ACTIONS_POOL`, `ACTIONS_STORAGE`, `ACTIONS_TEMPLATE_STORAGE`, `ACTIONS_BRIDGE` | Waar nieuwe machines komen | `ai`, `local-lvm`, `local`, `vmbr0` |
 | `ACTIONS_VM_SNIPPET`, `ACTIONS_IMAGE_STORAGE` | [Nieuwe VM's uit een cloud-image](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet): het bestand voor de guest agent en de opslag met beelden | geen scripts in VM's, `local` |
 | `ACTIONS_BACKUP_STORAGE` | Opslag voor voorgestelde back-ups | geen back-ups |
+| `INSTALL_URL` | Adres waarop een nieuwe VM de monitor bereikt, voor [Ubuntu automatisch installeren](opdrachten.md#ubuntu-automatisch-installeren); vraagt ook `docker-compose.install.yml` | uit |
 | `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`, `ACTIONS_MAX_DISK_GB` | [Grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) per voorstel en machine; gaan voor op de browser | 20, 8, 4, 64 |
 | `ACTIONS_VLANS` | VLAN's die een AI mag kiezen, `0` voor geen VLAN; gaat voor op de browser | leeg |
 | `ACTIONS_SCRIPTS` | `on` laat scripts voorstellen | uit |
@@ -615,6 +618,8 @@ docker compose up -d
 `DATA_DIR` en `ENCRYPTION_KEY_FILE` zet Docker zelf.
 
 ## 21. Werkt het niet?
+
+Hieronder de problemen bij het installeren. Voor alles daarna, met schema's: [problemen.md](problemen.md).
 
 Kijk eerst in het logboek: `docker compose logs monitor`.
 

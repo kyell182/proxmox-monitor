@@ -18,7 +18,8 @@ passen of (alleen zelf aangemaakte containers en VM's) te verwijderen. Die funct
 | Wat de monitor doet | [Wat het doet](#wat-het-doet) · [Hoe het in elkaar zit](#hoe-het-in-elkaar-zit) |
 | Hoe het eruitziet | [Kaart, grafieken, hardware en schermen](#van-dichtbij) · [Voorbeeld van een bedrijf](#voorbeeld-een-bedrijf) |
 | Meldingen per mail | [E-mailmeldingen](#e-mailmeldingen) · [Tags in Proxmox](#tags-in-proxmox) |
-| Installeren vanaf een lege machine | [docs/installatie.md](docs/installatie.md) |
+| Installeren vanaf een lege machine | [docs/installatie.md](docs/installatie.md) · [checklist](docs/checklist.md) |
+| Er werkt iets niet | [docs/problemen.md](docs/problemen.md) |
 | Even uitproberen | [Uitproberen](#uitproberen) |
 | Echt in gebruik nemen | [Echt gebruiken](#echt-gebruiken) · [docs/beheerder.md](docs/beheerder.md) (Traefik en Authentik) |
 | Een school of klant koppelen | [docs/agent.md](docs/agent.md) |
@@ -41,6 +42,8 @@ passen of (alleen zelf aangemaakte containers en VM's) te verwijderen. Die funct
 - **Meldingen per e-mail of als pushmelding**, met regels die je zelf maakt of uit een sjabloon kiest.
 - **AI, als je dat wil**: vragen stellen in de webpagina of via Claude, en wijzigingen laten klaarzetten die een
   beheerder goedkeurt.
+- **Machines maken met een formulier**: containers, VM's met pakketten, meerdere tegelijk met een eigen account
+  per persoon, of vanaf een ISO, ook met een Ubuntu die zichzelf installeert.
 - **Koppelen met n8n**: een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)).
 - **Schermen** voor een tv of tweede monitor: zelf in te delen, per machine te kiezen en op de tv te koppelen met
   een code.
@@ -272,6 +275,8 @@ npm run dev          # http://localhost:5174
 | Bestand | Voor wie en waarover |
 |---|---|
 | [docs/installatie.md](docs/installatie.md) | Van een lege Debian tot een werkende monitor, met back-up en problemen oplossen |
+| [docs/checklist.md](docs/checklist.md) | Afvinklijst voor een schone installatie, per functie |
+| [docs/problemen.md](docs/problemen.md) | Problemen oplossen, met schema's |
 | [docs/beheerder.md](docs/beheerder.md) | De beheerder van een bestaande Traefik en Authentik |
 | [docs/agent.md](docs/agent.md) | Een locatie in een ander netwerk koppelen, en de teller voor wie met wie praat |
 | [docs/mcp.md](docs/mcp.md) | Claude vragen laten beantwoorden over de locaties (MCP) |
@@ -293,6 +298,7 @@ npm run dev          # http://localhost:5174
 | [docker-compose.yml](docker-compose.yml) | De monitor zelf; altijd samen met een van de twee hieronder |
 | [docker-compose.local.yml](docker-compose.local.yml) | Testen op één machine, met een eigen Traefik |
 | [docker-compose.traefik.yml](docker-compose.traefik.yml) | Achter een Traefik die al draait, met https |
+| [docker-compose.install.yml](docker-compose.install.yml) | Erbij voor Ubuntu dat zichzelf installeert (poort 8099) |
 | [docker-compose.agent.yml](docker-compose.agent.yml) | Een agent op een andere locatie |
 | [Dockerfile](Dockerfile) · [Dockerfile.agent](Dockerfile.agent) | De images van de monitor en de agent |
 
