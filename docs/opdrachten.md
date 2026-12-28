@@ -155,6 +155,9 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 7 GB = 21 GB. De monitor houdt
 10% van de server en de opslag vrij, en controleert dit opnieuw bij het voorstel en vóór elke machine.
 
+Heeft een nieuwe VM een script (ook alleen door de toetsenbordkeuze), dan krijgt ze de tijdzone van de
+Proxmox-server; een cloud-image staat anders op UTC.
+
 Een installatiescript krijgt 30 minuten; een desktop installeren duurt op harde schijven al snel meer dan tien.
 
 **Toetsenbord, pakketten en scripts** staan alleen in het formulier als `ACTIONS_SCRIPTS=on` staat (voor een VM ook

@@ -9,6 +9,7 @@ from actions.cluster.network import bridge_warnings
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestError
 from actions.guest.cloud_init import cloud_init_settings
+from actions.guest.time_zone import with_time_zone
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
@@ -187,6 +188,7 @@ async def plan_vm(wish: VmWish, writer: ProxmoxWriter) -> dict:
         raise Refusal(f"VLAN {wish.vlan} is niet toegelaten. Een beheerder kiest de VLAN's onder Instellingen → AI.")
     resources = await writer.resources()
     volume, node = _find(await writer.images(resources), wish.image)
+    script = with_time_zone(script, await writer.time_zone(node))
     action = VmAction(node=node, image=volume, storage=writer.storage, bridge=writer.bridge, snippet=writer.vm_snippet,
                       memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan,
                       start=wish.start, script=script)

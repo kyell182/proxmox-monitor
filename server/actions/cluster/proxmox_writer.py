@@ -59,6 +59,14 @@ class ProxmoxWriter:
     async def resources(self) -> list[dict]:
         return await self._call("GET", "/cluster/resources")
 
+    async def time_zone(self, node: str) -> str:
+        """Empty when Proxmox does not tell; a machine can be made without it."""
+        try:
+            told = await self._call("GET", f"/nodes/{node}/time")
+        except RuntimeError:
+            return ""
+        return str(told.get("timezone", "")) if isinstance(told, dict) else ""
+
     async def os_templates(self, resources: list[dict]) -> dict[str, str]:
         """Volume of every operating system template -> the first node that has it."""
         found: dict[str, str] = {}
