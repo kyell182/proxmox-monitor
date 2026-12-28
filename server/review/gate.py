@@ -33,7 +33,7 @@ class ReviewGate:
         most = self.setting.max_attempts()
         if tally.used() >= most:
             raise Refusal(EXHAUSTED.format(most=most))
-        review = await self._review(proposal, asking.questions if asking else ())
+        review = await self._review(proposal, asking or Asking())
         return self._outcome(proposal, review, tally)
 
     def require_passed(self, proposal) -> None:
@@ -45,12 +45,13 @@ class ReviewGate:
         reasons = " ".join(f"{item.criterion}: {item.reason}" for item in review.judgements if item.verdict == "afgekeurd")
         return f"Afgekeurd door de controle, er is niets klaargezet. {reasons} Verbeter alleen als dat kan binnen de vraag."
 
-    async def _review(self, proposal, questions: tuple[str, ...]) -> Review:
+    async def _review(self, proposal, asking: Asking) -> Review:
         try:
             client, model = await self.setting.client()
             reviewer = ModelReviewer(client, model)
             return await asyncio.wait_for(
-                reviewer.review(subject_of(proposal, questions), self.setting.own_rules()), SECONDS_ALLOWED)
+                reviewer.review(subject_of(proposal, asking.questions), self.setting.own_rules(), asking.exercise),
+                SECONDS_ALLOWED)
         except (ChatError, UnreadableReview, TimeoutError) as error:
             logging.getLogger(__name__).warning("The review failed: %r", error)
             raise Refusal(NOT_REVIEWED) from error

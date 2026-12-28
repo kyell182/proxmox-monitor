@@ -56,6 +56,8 @@ flowchart TD
 | Geen vinkje **Automatisch installeren** | `INSTALL_URL` staat niet in `server/.env`, of de monitor is niet herstart |
 | Een ISO of beeld staat niet in de lijst | Staat het op de opslag `local` (of `ACTIONS_IMAGE_STORAGE`)? Open het formulier opnieuw |
 | *Pakketten en scripts staan uit* | `ACTIONS_SCRIPTS=on`, en voor een VM ook `ACTIONS_VM_SNIPPET` |
+| Geen vinkje **Oefening met bewuste fouten** | Zet **Instellingen → AI → Onderwijs** aan en kies **Eigen script** |
+| De controle keurt een oefening toch af | Lees de reden: wat buiten de nieuwe machine raakt, blijft afgekeurd |
 
 ## Uitvoeren
 
@@ -64,7 +66,9 @@ flowchart TD
 | *Proxmox weigerde (HTTP 403 ...)* | Een recht ontbreekt op de rol, de opslag of de brug. Zie [checklist.md](checklist.md) |
 | *De container kreeg geen netwerkadres* | Geen DHCP op dat netwerk of VLAN, of de brug staat niet op **VLAN aware** |
 | *De VM gaf geen netwerkadres door* | De guest agent kwam er niet: controleer `ACTIONS_VM_SNIPPET` en of de VM bij de eerste start op internet kan |
-| Een installatiescript stopt na 30 minuten | Minder pakketten tegelijk, of snellere schijven |
+| Een installatiescript stopt na 30 minuten | Minder pakketten tegelijk, of snellere schijven. Maak je er meerdere tegelijk, verlaag dat aantal |
+| *Ubuntu is geïnstalleerd, maar het inrichten lukte niet* | Bereikt de monitor de VM op poort 22 (VLAN, firewall)? Lees anders de uitvoer op de kaart: daar staat de opdracht die stopte |
+| Alles gaat traag sinds **tegelijk aanmaken** verhoogd is | De schijven kunnen het niet aan: zet het terug op 1 of 2 |
 | *De monitor is herstart terwijl dit liep* | Kijk in Proxmox wat er al bestaat. Werk de monitor niet bij terwijl een voorstel loopt |
 | *Het VLAN is aangepast, de vlan-tag niet* | Geef de rol het recht `VM.Config.Options` |
 

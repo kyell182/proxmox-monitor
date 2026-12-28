@@ -22,6 +22,7 @@ class Limits(ApiModel):
     memory_gb: int = Field(ge=1, le=HIGHEST.memory_gb)
     cores: int = Field(ge=1, le=HIGHEST.cores)
     disk_gb: int = Field(ge=2, le=HIGHEST.disk_gb)
+    parallel: int = Field(default=1, ge=1, le=HIGHEST.parallel)
 
 
 class LimitsView(Limits):

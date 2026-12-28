@@ -149,10 +149,10 @@ def test_a_vm_the_monitor_made_can_be_removed_again(tmp_path):
 def test_the_steps_can_be_followed_and_are_gone_afterwards(tmp_path):
     service, proposal = made(tmp_path, Images(), script="apt-get install -y nginx")
     steps = []
-    told = service._tell
-    service._tell = lambda running, step: (steps.append(step), told(running, step))
+    told = service._carry_out._tell
+    service._carry_out._tell = lambda running, name, step: (steps.append(step), told(running, name, step))
 
     done = approve(service, proposal["id"], Answers(username="les", password="geheim-wachtwoord", confirm_name="web-01"))
 
-    assert steps == ["VM aanmaken", "Starten", "Wachten op het netwerk", "Software installeren"] == done.steps
-    assert done.state == "done" and done.step == ""
+    assert [step for step in steps if step] == ["VM aanmaken", "Starten", "Wachten op het netwerk", "Software installeren"] == done.steps
+    assert done.state == "done" and done.busy == {}

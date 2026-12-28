@@ -41,6 +41,8 @@ class Options(ApiModel):
     limits: Allowed
     container_scripts: bool
     vm_scripts: bool
+    # Whether the school functions are on.
+    exercises: bool = False
 
 
 def _volumes(found: dict[str, str]) -> list[Source]:
@@ -48,7 +50,7 @@ def _volumes(found: dict[str, str]) -> list[Source]:
                   key=lambda source: source.name)
 
 
-async def read_options(writer: ProxmoxWriter) -> Options:
+async def read_options(writer: ProxmoxWriter, allows_exercises: bool = False) -> Options:
     resources = await writer.resources()
     nodes = sorted(item["node"] for item in resources if item.get("type") == "node")
     limits = writer.limits
@@ -64,4 +66,5 @@ async def read_options(writer: ProxmoxWriter) -> Options:
         storage=writer.storage, vlans=sorted(writer.vlans),
         limits=Allowed(machines=limits.machines, memory_gb=limits.memory_gb, cores=limits.cores, disk_gb=limits.disk_gb),
         container_scripts=writer.allows_scripts, vm_scripts=bool(writer.allows_scripts and writer.vm_snippet),
+        exercises=allows_exercises,
     )

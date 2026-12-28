@@ -80,6 +80,7 @@ class ContainerAction(ApiModel):
         warnings = await writer.create_container(self.node, {**self._settings(vmid, name, writer.pool), **login})
         # Right away, so that a machine of which the rest fails can be cleared too.
         backend.made.add(vmid, name, mac_in(await writer.config(self.node, "lxc", vmid)))
+        backend.exists()
         if self.start:
             backend.tell("Starten")
             warnings += await writer.start(self.node, "lxc", vmid)

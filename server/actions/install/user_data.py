@@ -12,6 +12,14 @@ class Answered:
     password_hash: str
     keyboard: str
     time_zone: str
+    # Lets the monitor in as root afterwards, to run a script. Empty: no script.
+    public_key: str = ""
+
+
+def _root_key(public_key: str) -> list[str]:
+    folder = "/target/root/.ssh"
+    return [f"mkdir -p -m 700 {folder}", f"echo '{public_key}' >> {folder}/authorized_keys",
+            f"chmod 600 {folder}/authorized_keys"]
 
 
 def answer_files(answered: Answered) -> dict[str, str]:
@@ -28,5 +36,7 @@ def answer_files(answered: Answered) -> dict[str, str]:
         "packages": ["qemu-guest-agent"],
         "shutdown": "reboot",
     }
+    if answered.public_key:
+        autoinstall["late-commands"] = _root_key(answered.public_key)
     return {"user-data": "#cloud-config\n" + json.dumps({"autoinstall": autoinstall}, indent=2) + "\n",
             "meta-data": f"instance-id: {answered.hostname}\n", "vendor-data": ""}

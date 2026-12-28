@@ -17,6 +17,8 @@ export interface Order {
   keyboard: string
   /** An ISO installs by itself. */
   auto: boolean
+  /** A school exercise: the errors in the script are meant. */
+  exercise: boolean
 }
 
 export interface Source {
@@ -44,6 +46,8 @@ export interface Options {
   limits: { machines: number; memoryGb: number; cores: number; diskGb: number }
   containerScripts: boolean
   vmScripts: boolean
+  /** Whether the school functions are on. */
+  exercises: boolean
 }
 
 export interface Recipe {

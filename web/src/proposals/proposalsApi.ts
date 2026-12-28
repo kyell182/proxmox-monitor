@@ -29,8 +29,8 @@ export interface Proposal {
   /** Missing while reviewing is off. */
   review?: Review | null
   approvedBy: string | null
-  /** What is being done right now. */
-  step?: string
+  /** The machines being worked on, each with what is being done. */
+  busy?: Record<string, string>
   /** All steps one machine goes through. */
   steps?: string[]
   results: { name: string; vmid: number | null; ok: boolean; message: string; output: string; address?: string; console?: string }[]

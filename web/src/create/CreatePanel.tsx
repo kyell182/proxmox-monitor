@@ -25,7 +25,10 @@ export function CreatePanel({ kind, initial, onSubmit }: Props) {
   // The layout is set by a script, so it only goes along where one can run.
   const auto = order.kind === 'iso' && !!options?.autoInstall && order.auto
   const hasKeyboard = auto || (order.kind === 'vm' && !!options?.vmScripts && order.start)
-  const complete: Order = { ...order, source: source?.name ?? '', auto, start: auto || order.start, keyboard: hasKeyboard ? order.keyboard : '' }
+  // What was typed for an automatic installation does not go along once that is off.
+  const software = order.kind === 'iso' && !auto ? { packages: [], script: '' } : {}
+  const exercise = !!options?.exercises && order.script !== '' && order.exercise
+  const complete: Order = { ...order, ...software, exercise, source: source?.name ?? '', auto, start: auto || order.start, keyboard: hasKeyboard ? order.keyboard : '' }
 
   function start(next: Order) {
     setOrder(next)

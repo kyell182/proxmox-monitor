@@ -17,6 +17,7 @@ from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
 from actions.rules.planning import Refusal, check_size, numbered_names
 from actions.rules.script import clean_explanation, clean_script
+from actions.rules.script_rows import script_rows
 from actions.rules.vlan_tag import new_vlan_tags
 from shared.api_model import ApiModel
 
@@ -105,6 +106,7 @@ class VmAction(ApiModel):
         warnings = await writer.create_vm(self.node, {**self._settings(vmid, name, writer.pool), **login})
         # Right away, so that a machine of which the rest fails can be cleared too.
         backend.made.add(vmid, name, mac_in(await writer.config(self.node, "qemu", vmid)))
+        backend.exists()
         return warnings + await writer.resize(self.node, "qemu", vmid, DISK, f"{self.disk_gb}G")
 
     def _settings(self, vmid: int, name: str, pool: str) -> dict:
@@ -167,13 +169,6 @@ def _checked_script(wish: VmWish, writer: ProxmoxWriter) -> str:
     return script
 
 
-def _script_rows(script: str, explanation: str) -> list[tuple[str, str]]:
-    if not script:
-        return []
-    rows = [("Script", f"{len(script.splitlines())} regels, draait als root en stopt bij de eerste fout")]
-    return rows + ([("Volgens de AI", explanation)] if explanation else [])
-
-
 async def _network_warnings(writer: ProxmoxWriter, action: VmAction) -> list[str]:
     warnings = await bridge_warnings(writer, action.node, action.bridge, action.vlan)
     if action.vlan and action.start:
@@ -196,7 +191,7 @@ async def plan_vm(wish: VmWish, writer: ProxmoxWriter) -> dict:
     names = numbered_names(wish.name, wish.count, resources)
     demand = action.demand(wish.count)
     require_room(resources, demand)
-    changes = _changes(action, names) + _script_rows(script, clean_explanation(wish.explanation))
+    changes = _changes(action, names) + script_rows(script, clean_explanation(wish.explanation))
     return {"action": action, "names": names, "changes": changes, "script": script, "requires_username": True,
             "confirm_name": names[0] if script else None,
             "warnings": capacity_warnings(resources, demand) + await _network_warnings(writer, action)}

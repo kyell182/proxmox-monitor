@@ -2,14 +2,17 @@ import { useState } from 'react'
 import type { Order } from './createApi'
 import { splitPackages } from './order'
 import { PackageHints } from './PackageHints'
+import { ScriptFile } from './ScriptFile'
 
 interface Props {
   order: Order
   onChange: (changes: Partial<Order>) => void
+  /** Whether a script may be marked as an exercise with errors. */
+  canExercise: boolean
 }
 
 /** What has to be on it: package names, and a script for anything more. */
-export function SoftwareFields({ order, onChange }: Props) {
+export function SoftwareFields({ order, onChange, canExercise }: Props) {
   // As typed; the order keeps the names that are in it.
   const [text, setText] = useState(order.packages.join(' '))
   const [hasScript, setHasScript] = useState(order.script !== '')
@@ -24,6 +27,11 @@ export function SoftwareFields({ order, onChange }: Props) {
     if (!checked) onChange({ script: '' })
   }
 
+  function readScript(script: string) {
+    setHasScript(true)
+    onChange({ script })
+  }
+
   return (
     <>
       <label>
@@ -36,8 +44,15 @@ export function SoftwareFields({ order, onChange }: Props) {
         <input type="checkbox" checked={hasScript} onChange={(event) => toggleScript(event.target.checked)} />
         Eigen script (draait als root, na de pakketten)
       </label>
+      <ScriptFile onRead={readScript} />
       {hasScript && (
         <textarea aria-label="Eigen script" rows={5} spellCheck={false} value={order.script} onChange={(event) => onChange({ script: event.target.value })} />
+      )}
+      {hasScript && canExercise && (
+        <label className="create__check">
+          <input type="checkbox" checked={order.exercise} onChange={(event) => onChange({ exercise: event.target.checked })} />
+          Oefening met bewuste fouten (de controle-AI keurt die niet af)
+        </label>
       )}
     </>
   )

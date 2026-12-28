@@ -1,5 +1,7 @@
 import asyncio
 import json
+from types import SimpleNamespace
+import json
 from dataclasses import replace
 from urllib.parse import parse_qsl
 
@@ -103,4 +105,47 @@ def test_only_the_server_iso_of_ubuntu_can_install_by_itself(tmp_path):
     order = Order(kind="iso", source="debian", name="les", auto=True)
 
     with pytest.raises(Refusal, match="Ubuntu Server"):
+        asyncio.run(propose_order(service, order))
+
+
+class Recording:
+    """Stands for the SSH into the installed system."""
+
+    def __init__(self) -> None:
+        self.ran: list[str] = []
+
+    def new_key(self):
+        return SimpleNamespace(export_public_key=lambda: b"ssh-ed25519 AAAAkey monitor\n")
+
+    async def set_up(self, address, key, work) -> str:
+        self.ran.append(work.script)
+        return "klaar"
+
+
+def test_packages_and_a_script_run_after_the_installation(tmp_path):
+    service = service_with(Installable(), tmp_path, settings=replace(SETTINGS, scripts=True))
+    order = Order(kind="iso", source="ubuntu", name="les", auto=True, packages=["nginx"], script="echo les")
+    proposal = service.get(asyncio.run(propose_order(service, order)))
+    offered = []
+
+    async def hand_over(writer, node, vmid, answered):
+        offered.append(answered)
+
+    async def hashing(password):
+        return "$6$hash"
+
+    service.installs.hand_over, service.installs.hash, service.access = hand_over, hashing, Recording()
+    done = approve(service, proposal.id, Answers(username="jan", password="heel-geheim", confirm_name="les-01"))
+
+    assert proposal.confirm_name == "les-01" and "install -y nginx" in proposal.script
+    assert done.state == "done", done.results
+    assert service.access.ran[0].startswith("cloud-init status --wait") and "echo les" in service.access.ran[0]
+    late = json.loads(answer_files(offered[0])["user-data"].split("\n", 1)[1])["autoinstall"]["late-commands"]
+    assert "echo 'ssh-ed25519 AAAAkey monitor' >> /target/root/.ssh/authorized_keys" in late
+
+
+def test_without_scripts_turned_on_nothing_can_run_after_installing(tmp_path):
+    service = service_with(Installable(), tmp_path, settings=replace(SETTINGS, scripts=False))
+    order = Order(kind="iso", source="ubuntu", name="les", auto=True, script="echo les")
+    with pytest.raises(Refusal, match="Scripts staan uit"):
         asyncio.run(propose_order(service, order))

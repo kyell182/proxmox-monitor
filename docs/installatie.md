@@ -610,7 +610,7 @@ docker compose up -d
 | `ACTIONS_VM_SNIPPET`, `ACTIONS_IMAGE_STORAGE` | [Nieuwe VM's uit een cloud-image](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet): het bestand voor de guest agent en de opslag met beelden | geen scripts in VM's, `local` |
 | `ACTIONS_BACKUP_STORAGE` | Opslag voor voorgestelde back-ups | geen back-ups |
 | `INSTALL_URL` | Adres waarop een nieuwe VM de monitor bereikt, voor [Ubuntu automatisch installeren](opdrachten.md#ubuntu-automatisch-installeren); vraagt ook `docker-compose.install.yml` | uit |
-| `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`, `ACTIONS_MAX_DISK_GB` | [Grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) per voorstel en machine; gaan voor op de browser | 20, 8, 4, 64 |
+| `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`, `ACTIONS_MAX_DISK_GB`, `ACTIONS_MAX_PARALLEL` | [Grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) per voorstel en machine, en hoeveel machines tegelijk; gaan voor op de browser | 20, 8, 4, 64, 1 |
 | `ACTIONS_VLANS` | VLAN's die een AI mag kiezen, `0` voor geen VLAN; gaat voor op de browser | leeg |
 | `ACTIONS_SCRIPTS` | `on` laat scripts voorstellen | uit |
 | `ACTIONS_SITE_ID` | Alleen als meer locaties dezelfde servernamen hebben | |

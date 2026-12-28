@@ -64,6 +64,7 @@ class CloneAction(PlainAction):
         warnings = await writer.clone(template.node, template.guest_kind, template.vmid, vmid, name)
         if template.guest_kind == "lxc":
             backend.made.add(vmid, name, mac_in(await writer.config(template.node, "lxc", vmid)))
+        backend.exists()
         changes = {key: value for key, value in (("memory", self.memory_mb), ("cores", self.cores)) if value}
         if changes:
             await writer.configure(template.node, template.guest_kind, vmid, changes)

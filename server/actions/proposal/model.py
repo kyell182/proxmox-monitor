@@ -69,8 +69,8 @@ class Proposal(ApiModel):
     # What the second AI thought of it; none while reviewing is off.
     review: Review | None = None
     results: list[Result] = []
-    # What is being done right now for the next machine; empty when nothing runs.
-    step: str = ""
+    # The machines being worked on right now, each with what is being done.
+    busy: dict[str, str] = {}
     # All steps one machine goes through, to show how far it is.
     steps: list[str] = []
 

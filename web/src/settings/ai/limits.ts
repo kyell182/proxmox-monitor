@@ -5,6 +5,8 @@ export interface Limits {
   memoryGb: number
   cores: number
   diskGb: number
+  /** How many machines are made side by side. */
+  parallel: number
 }
 
 export interface LimitsView extends Limits {
@@ -18,6 +20,7 @@ export const LIMIT_FIELDS: { key: keyof Limits; label: string }[] = [
   { key: 'memoryGb', label: 'Geheugen per machine (GB)' },
   { key: 'cores', label: 'Processors per machine' },
   { key: 'diskGb', label: 'Schijf per machine (GB)' },
+  { key: 'parallel', label: 'Machines tegelijk aanmaken (1 bij gewone harde schijven)' },
 ]
 
 const BASE = '/api/settings/limits'
@@ -25,5 +28,5 @@ const BASE = '/api/settings/limits'
 /** Null when the monitor cannot carry out proposals itself. */
 export const readLimits = () => request<LimitsView | null>(BASE)
 
-export const saveLimits = ({ machines, memoryGb, cores, diskGb }: Limits) =>
-  request<LimitsView>(BASE, 'PUT', { machines, memoryGb, cores, diskGb })
+export const saveLimits = ({ machines, memoryGb, cores, diskGb, parallel }: Limits) =>
+  request<LimitsView>(BASE, 'PUT', { machines, memoryGb, cores, diskGb, parallel })

@@ -83,6 +83,9 @@ Op de monitor:
 - [ ] De VM's kunnen dat adres bereiken (zelfde netwerk of VLAN, geen firewall ertussen)
 - [ ] `docker compose up -d` — controle: bij **Vanaf ISO** staat het vinkje **Automatisch installeren**
 - [ ] Proef: 1 VM — controle: na een kwartier staat op de kaart *Ubuntu is geïnstalleerd* met een adres
+- [ ] Met een script: `ACTIONS_SCRIPTS=on`, en de monitor bereikt de VM op poort 22
+- [ ] Optioneel: **Machines tegelijk aanmaken** verhogen onder **Instellingen → AI** (1 of 2 bij harde schijven)
+- [ ] Alleen op een school: **Instellingen → AI → Onderwijs** aanzetten voor oefeningen met bewuste fouten
 
 ## Daarna
 

@@ -31,3 +31,5 @@ class Order(ApiModel):
     keyboard: Keyboard = ""
     # An ISO installs by itself instead of being walked through.
     auto: bool = False
+    # A school exercise: the errors in the script are meant. Only when an administrator allows that.
+    exercise: bool = False

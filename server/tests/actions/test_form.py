@@ -2,6 +2,7 @@ import asyncio
 
 import pytest
 
+from actions.education.setting import EducationSetting
 from actions.form.options import read_options
 from actions.form.order import Order
 from actions.form.packages import install_script
@@ -65,3 +66,21 @@ def test_a_recipe_is_kept_changed_and_removed(tmp_path):
     assert [(recipe.name, recipe.order.count) for recipe in store.all()] == [("Webserver", 5)]
     store.remove("Webserver")
     assert store.all() == []
+
+
+def test_an_exercise_with_errors_needs_the_school_functions(tmp_path):
+    service = service_with(Images(), tmp_path, settings=SETTINGS)
+    order = VM.model_copy(update={"exercise": True})
+
+    with pytest.raises(Refusal, match="staan uit"):
+        asyncio.run(propose_order(service, order))
+    proposal = service.get(asyncio.run(propose_order(service, order, allows_exercises=True)))
+
+    assert any(label == "Oefening" for label, _ in proposal.changes)
+
+
+def test_the_school_functions_are_off_until_turned_on(tmp_path):
+    setting = EducationSetting(Database(tmp_path / "test.db"))
+    assert not setting.allows_exercises()
+    setting.change(True)
+    assert setting.allows_exercises()

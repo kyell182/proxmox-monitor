@@ -16,7 +16,9 @@ interface Props {
 
 export function CreateForm({ order, source, options, onChange, onPropose }: Props) {
   const fit = fitOf(options, order, source)
-  const canInstall = { vm: options.vmScripts, container: options.containerScripts, clone: false, iso: false }[order.kind]
+  // An ISO only takes software when it installs by itself.
+  const takesSoftware = order.kind === 'vm' || order.kind === 'container' || order.auto
+  const canInstall = takesSoftware && (order.kind === 'vm' ? options.vmScripts : options.containerScripts)
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -44,9 +46,9 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
       </div>
       <SizeFields order={order} source={source} options={options} onChange={onChange} />
       {order.kind === 'vm' && canInstall && order.start && <KeyboardField value={order.keyboard} onChange={(keyboard) => onChange({ keyboard })} />}
-      {canInstall && order.start && <SoftwareFields order={order} onChange={onChange} />}
       {order.kind === 'iso' && <IsoInstall order={order} canAuto={options.autoInstall} onChange={onChange} />}
-      {!canInstall && (order.kind === 'vm' || order.kind === 'container') && <p className="muted">Pakketten en scripts staan uit op deze monitor.</p>}
+      {canInstall && order.start && <SoftwareFields order={order} canExercise={options.exercises} onChange={onChange} />}
+      {takesSoftware && !canInstall && <p className="muted">Pakketten en scripts staan uit op deze monitor.</p>}
       {!order.auto && <label className="create__check">
         <input type="checkbox" checked={order.start} onChange={(event) => onChange({ start: event.target.checked, ...(event.target.checked ? {} : { packages: [], script: '' }) })} />
         Meteen starten

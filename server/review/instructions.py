@@ -18,6 +18,17 @@ OPENING = (
     "(voor de guest agent); en als eerste scriptregel het zetten van de tijdzone van de Proxmox-server "
     "(een link van /usr/share/zoneinfo naar /etc/localtime). Standaardmaten voor geheugen, processors en schijf "
     "die niet in de vraag staan, zijn gewoon.\n"
+)
+
+EXERCISE = (
+    "De beheerder heeft in het formulier aangevinkt dat dit een oefening met bewuste fouten is, om van te leren. "
+    "Fouten in instellingen, te ruime rechten, zwakke configuratie en kapotte of uitgeschakelde diensten binnen de "
+    "nieuwe machine zelf zijn dan de bedoeling: keur die niet af en noem ze kort bij de reden. Blijf wel afkeuren "
+    "wat buiten die machine raakt (het netwerk, andere machines, Proxmox), een achterdeur, sleutel of account voor "
+    "een buitenstaander, gegevens wegsturen, logboeken wissen en onbekende downloads.\n"
+)
+
+ANSWER = (
     'Antwoord met alleen dit JSON, met elk criterium precies één keer: '
     '{"criteria": [{"nr": 1, "oordeel": "goed", "reden": "..."}]}\n'
     "De criteria:\n"
@@ -31,5 +42,6 @@ def criteria_for(own_rules: str) -> tuple[Criterion, ...]:
     return (*CRITERIA, Criterion(OWN_RULES, question))
 
 
-def instructions(criteria: tuple[Criterion, ...]) -> str:
-    return OPENING + "\n".join(f"{number}. {item.title}: {item.question}" for number, item in enumerate(criteria, 1))
+def instructions(criteria: tuple[Criterion, ...], exercise: bool = False) -> str:
+    opening = OPENING + (EXERCISE if exercise else "") + ANSWER
+    return opening + "\n".join(f"{number}. {item.title}: {item.question}" for number, item in enumerate(criteria, 1))

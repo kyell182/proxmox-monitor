@@ -4,7 +4,6 @@ import asyncio
 import re
 import secrets
 import time
-from contextlib import nullcontext
 from typing import Callable
 
 from actions.cluster.location import ActionSite
@@ -13,9 +12,10 @@ from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestAccess
 from actions.install.answer_server import AnswerServer
 from actions.install.desk import InstallDesk
-from actions.proposal.accounts import Account, make_accounts, personal_result
+from actions.proposal.accounts import make_accounts
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
+from actions.proposal.carry_out import CarryOut, Job
 from actions.proposal.model import AccountView, Approved, Proposal, Result
 from actions.proposal.reach import Reach
 from actions.proposal.store import ProposalStore
@@ -27,8 +27,6 @@ from review.gate import ReviewGate
 VALID_SECONDS = 600
 MAX_WAITING = 20
 INTERRUPTED = "De monitor is herstart terwijl dit liep. Kijk in Proxmox wat er al gebeurd is."
-# Proxmox only hands out the next free number once the machine before it exists.
-MAKES_MACHINES = ("clone", "container", "vm", "iso", "autoinstall")
 
 
 def _check_password(password: str) -> None:
@@ -66,13 +64,15 @@ class ActionService:
         self.made = MadeMachines(store.database)
         self._now = now
         self._running: set[asyncio.Task] = set()
-        self._new_numbers = asyncio.Lock()
+        self._carry_out = CarryOut(store)
         self._close_interrupted()
 
     def _close_interrupted(self) -> None:
         """A proposal that was being carried out when the monitor stopped, is never finished any more."""
         for proposal in self._store.running():
-            unfinished = proposal.names[len(proposal.results):][:1]
+            finished = {result.name for result in proposal.results}
+            unfinished = list(proposal.busy) or [name for name in proposal.names if name not in finished][:1]
+            proposal.busy = {}
             proposal.results += [Result(name=name, ok=False, message=INTERRUPTED) for name in unfinished]
             proposal.state = "failed"
             self._store.save(proposal)
@@ -120,11 +120,14 @@ class ActionService:
         accounts = make_accounts(self.get(proposal_id).names, answers.usernames) if answers.per_machine else []
         proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
         self._store.save(proposal)
-        task = asyncio.create_task(self._make(proposal, answers, accounts))
+        task = asyncio.create_task(self._carry_out.run(Job(proposal, answers, accounts, self._backend())))
         self._running.add(task)
         task.add_done_callback(self._running.discard)
         shown = [AccountView(machine=one.machine, username=one.username, password=one.password) for one in accounts]
         return Approved(**proposal.model_dump(), accounts=shown)
+
+    def _backend(self) -> Backend:
+        return Backend(self.writer, self.access, self.made, self.reach, installs=self.installs)
 
     async def finish(self) -> None:
         await asyncio.gather(*self._running)
@@ -166,35 +169,3 @@ class ActionService:
         if proposal.state != "waiting" or not self._store.claim(proposal_id, state):
             raise Refusal("Dit voorstel wacht niet meer op een beslissing.")
         return proposal
-
-    async def _make(self, proposal: Proposal, answers: Answers, accounts: list[Account]) -> None:
-        # One after the other: Proxmox hands out the next free number only when the last one exists.
-        for position, name in enumerate(proposal.names):
-            async with self._new_numbers if proposal.action.kind in MAKES_MACHINES else nullcontext():
-                if accounts:
-                    result = await self._make_one(proposal, position, accounts[position].answers(answers))
-                    result = await personal_result(result, accounts[position], proposal.action, self.writer)
-                else:
-                    result = await self._make_one(proposal, position, answers)
-                proposal.results.append(result)
-                proposal.step = ""
-            self._store.save(proposal)
-            if not proposal.results[-1].ok:
-                break
-        proposal.state = "done" if all(result.ok for result in proposal.results) else "failed"
-        self._store.save(proposal)
-
-    def _tell(self, proposal: Proposal, step: str) -> None:
-        proposal.step = step
-        self._store.save(proposal)
-
-    async def _make_one(self, proposal: Proposal, position: int, answers: Answers) -> Result:
-        name, vmid = proposal.names[position], None
-        try:
-            vmid = await proposal.action.target(self.writer, position)
-            backend = Backend(self.writer, self.access, self.made, self.reach, lambda step: self._tell(proposal, step), self.installs)
-            outcome = await proposal.action.run(backend, vmid, name, answers)
-        except Exception as error:  # Whatever goes wrong must end up on the screen, not vanish with the task.
-            return Result(name=name, vmid=vmid, ok=False, message=str(error), output=getattr(error, "output", ""))
-        return Result(name=name, vmid=vmid, ok=True, message=" ".join(outcome.warnings), output=outcome.output,
-                      console=outcome.console, address=outcome.address)

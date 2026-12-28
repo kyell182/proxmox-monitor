@@ -18,6 +18,10 @@ def _recipes(request: Request) -> RecipeStore:
     return request.app.state.recipes
 
 
+def _allows_exercises(request: Request) -> bool:
+    return request.app.state.education.allows_exercises()
+
+
 def _refused(error: Exception) -> HTTPException:
     return HTTPException(status_code=409, detail=str(error))
 
@@ -25,7 +29,7 @@ def _refused(error: Exception) -> HTTPException:
 @router.get("", response_model=Options)
 async def options(request: Request) -> Options:
     try:
-        return await read_options(request.app.state.actions.writer)
+        return await read_options(request.app.state.actions.writer, _allows_exercises(request))
     except RuntimeError as error:  # Proxmox does not answer.
         raise _refused(error) from error
 
@@ -33,7 +37,7 @@ async def options(request: Request) -> Options:
 @router.post("", status_code=201, dependencies=CHANGES)
 async def propose(order: Order, request: Request) -> dict:
     try:
-        return {"id": await propose_order(request.app.state.actions, order)}
+        return {"id": await propose_order(request.app.state.actions, order, _allows_exercises(request))}
     except (Refusal, RuntimeError) as error:
         raise _refused(error) from error
 

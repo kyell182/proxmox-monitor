@@ -73,6 +73,7 @@ class IsoVmAction(ApiModel):
         warnings = await writer.create_vm(self.node, self._settings(vmid, name, writer.pool))
         # Right away, so that a machine of which the rest fails can be cleared too.
         backend.made.add(vmid, name, mac_in(await writer.config(self.node, "qemu", vmid)))
+        backend.exists()
         if not self.start:
             return Outcome(warnings)
         backend.tell(STARTING)

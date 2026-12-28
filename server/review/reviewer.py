@@ -19,9 +19,9 @@ class ModelReviewer:
         self._client = client
         self._model = model
 
-    async def review(self, subject: dict, own_rules: str = "") -> Review:
+    async def review(self, subject: dict, own_rules: str = "", exercise: bool = False) -> Review:
         criteria = criteria_for(own_rules)
-        messages = [{"role": "system", "content": instructions(criteria)},
+        messages = [{"role": "system", "content": instructions(criteria, exercise)},
                     {"role": "user", "content": json.dumps(subject, ensure_ascii=False)}]
         reply = Reply()
         async for _ in self._client.stream(self._model, messages, [], reply):

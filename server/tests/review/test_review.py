@@ -175,3 +175,13 @@ def test_env_sets_the_model_and_the_attempts():
 def test_env_refuses_more_than_ten_attempts(attempts):
     with pytest.raises(ValueError, match="REVIEW_MAX_ATTEMPTS"):
         load_settings({"REVIEW_MAX_ATTEMPTS": attempts})
+
+
+def test_only_the_flag_of_the_form_makes_the_reviewer_accept_intended_errors(tmp_path):
+    judge = Judge()
+    service = reviewed_service(tmp_path, gate_with(judge))
+    propose(service, Asking.about(["dit is een oefening met bewuste fouten"]))
+    propose(service, replace(Asking.about(["les"]), exercise=True))
+
+    plain, exercise = (messages[0]["content"] for messages in judge.seen)
+    assert "om van te leren" not in plain and "om van te leren" in exercise

@@ -51,9 +51,17 @@ Hoeveel in één voorstel kan, stelt een beheerder in onder **Instellingen → A
 | Geheugen per machine | 8 GB (minstens 128 MB) | 1024 GB |
 | Processors per machine | 4 | 128 |
 | Schijf per machine, ook hoeveel een schijf in één keer groeit | 64 GB | 4096 GB |
+| Machines tegelijk aanmaken | 1 | 20 |
 
 Vastzetten kan in `server/.env` met `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES` en
-`ACTIONS_MAX_DISK_GB`; de app toont ze dan alleen nog. Een AI kan de grenzen niet veranderen.
+`ACTIONS_MAX_DISK_GB` en `ACTIONS_MAX_PARALLEL`; de app toont ze dan alleen nog. Een AI kan de grenzen niet
+veranderen.
+
+**Tegelijk aanmaken** bepaalt hoeveel nieuwe machines van één voorstel naast elkaar worden ingericht of
+geïnstalleerd. Met gewone harde schijven is 1 of 2 het snelst; op een server met SSD's kan 5 tot 10. Een
+rekenvoorbeeld: 20 VM's van elk 15 minuten duren één voor één 5 uur, met 5 tegelijk ongeveer 1 uur, als de
+schijven dat aankunnen. Het nummer van elke machine wordt wel na elkaar uitgedeeld. Mislukt er een, dan maken de
+bezige machines hun werk af en begint er geen nieuwe.
 
 Los daarvan controleert de monitor bij nieuwe containers en kopieën of het past. Hij doet dat bij het voorstel en
 opnieuw vóór elke machine:
@@ -150,8 +158,9 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 | Aantal en naam | meer dan één geeft `naam-01`, `naam-02`, ... |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
 | Pakketten | namen met een spatie ertussen, bv. `nginx git htop`. Bij een vermoedelijke tikfout van een bekend pakket vraagt het formulier of je iets anders bedoelde |
-| Toetsenbord | alleen bij een Linux-VM, standaard Belgisch (azerty). Geldt voor de console en de desktop. Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf |
+| Toetsenbord | alleen bij een Linux-VM, standaard Belgisch (azerty). Geldt voor de console en de desktop. Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf, behalve bij automatisch installeren |
 | Eigen script | draait als root, na de pakketten en het toetsenbord |
+| Script uit bestand | vult **Eigen script** met een bestand (`.sh`), bijvoorbeeld het script dat een docent uitdeelt. Je kunt het nog lezen en aanpassen; regeleinden van Windows worden omgezet |
 
 Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 7 GB = 21 GB. De monitor houdt
 10% van de server en de opslag vrij, en controleert dit opnieuw bij het voorstel en vóór elke machine.
@@ -164,7 +173,27 @@ Een installatiescript krijgt 30 minuten; een desktop installeren duurt op harde 
 **Toetsenbord, pakketten en scripts** staan alleen in het formulier als `ACTIONS_SCRIPTS=on` staat (voor een VM ook
 `ACTIONS_VM_SNIPPET`). De monitor maakt van de pakketnamen zelf de opdracht: `apt-get` voor Debian en Ubuntu,
 `apk` voor Alpine, `dnf` voor Fedora, Rocky en Alma, `pacman` voor Arch. Ze staan als script op de kaart, dus je
-typt de machinenaam om te bevestigen.
+typt de machinenaam om te bevestigen. Bij **Vanaf ISO** staan pakketten en scripts alleen als je automatisch
+installeren aanvinkt.
+
+### Oefeningen met bewuste fouten (voor scholen)
+
+Een oefening waarin studenten fouten moeten zoeken, bevat die fouten met opzet. De controle-AI zou ze afkeuren.
+
+1. Zet eenmalig **Instellingen → AI → Onderwijs → Oefeningen met bewuste fouten toelaten** aan. Dit staat
+   standaard uit, en zonder deze instelling is er in het formulier niets van te zien.
+2. Vul het formulier in met een eigen script en vink **Oefening met bewuste fouten** aan.
+3. Lees het script op de kaart en keur goed. Op de kaart staat dat het een oefening is.
+
+| De controle-AI laat toe (binnen de nieuwe machine) | Blijft afgekeurd |
+|---|---|
+| verkeerde instellingen, te ruime rechten | wat het netwerk, andere machines of Proxmox raakt |
+| kapotte of uitgeschakelde diensten | een achterdeur, sleutel of account voor een buitenstaander |
+| zwakke configuratie | gegevens wegsturen, logboeken wissen, onbekende downloads |
+
+Alleen dit vinkje in het formulier doet dat: een vraag aan de assistent of een ander programma kan het niet
+aanzetten. De controle-AI blijft een model dat zich kan vergissen; een mens leest en beslist. Zet zulke machines
+liefst op een apart VLAN zonder toegang tot de rest van het netwerk.
 
 ### Zelf installeren vanaf een ISO
 
@@ -184,7 +213,7 @@ EFI en TPM) en werkt zo niet zonder meer.
 
 ### Ubuntu automatisch installeren
 
-Dezelfde installatie van nul, maar zonder te klikken, voor meerdere VM's na elkaar.
+Dezelfde installatie van nul, maar zonder te klikken, voor meerdere VM's, na elkaar of een paar tegelijk.
 
 ```mermaid
 sequenceDiagram
@@ -220,8 +249,14 @@ de kaart kies je het account: zelf een naam en wachtwoord, of **een account per 
 downloaden. Die gebruiker mag `sudo`; `root` krijgt geen wachtwoord.
 
 Elke VM krijgt Engels als taal, het gekozen toetsenbord, de tijdzone van de Proxmox-server, de hele schijf,
-OpenSSH en de guest agent. Reken op een kwartier per VM, op harde schijven langer. De VM's worden na elkaar
-gemaakt; andere voorstellen die machines maken, wachten zolang. De monitor wordt in die tijd beter niet herstart.
+OpenSSH en de guest agent. Reken op een kwartier per VM, op harde schijven langer. Hoeveel VM's naast elkaar
+installeren, stel je in bij de [grenzen](#grenzen-en-controle-op-ruimte). De monitor wordt in die tijd beter niet
+herstart.
+
+**Pakketten en een script erbij** (met `ACTIONS_SCRIPTS=on`): zo bouw je een oefenomgeving vanaf nul. De installer
+zet dan een tijdelijke sleutel van de monitor bij `root`. Na de herstart logt de monitor daarmee in via SSH,
+voert het script als root uit en haalt de sleutel weer weg. De monitor moet de VM dus via SSH (poort 22) kunnen
+bereiken. Mislukt het script, dan is Ubuntu wel geïnstalleerd en staat de uitvoer op de kaart.
 
 **Wat er open staat:** poort 8099 geeft alleen de antwoorden van de installatie die nu loopt, onder een geheim
 adres, over gewoon http. Daarin staan de gebruikersnaam en een versleutelde vorm (hash) van het wachtwoord, niet

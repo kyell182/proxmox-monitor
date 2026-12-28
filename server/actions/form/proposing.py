@@ -1,6 +1,8 @@
 """Turns a filled-in form into the same proposal an AI would make, so that the same limits, the second AI and
 the approval of a person apply."""
 
+from dataclasses import replace
+
 from actions.ai_tools import AiActions
 from actions.form.keyboard import keyboard_script
 from actions.form.order import Order
@@ -34,14 +36,14 @@ def _kind(order: Order) -> str:
 
 def _wish(order: Order):
     wish_type, _, source_field = KINDS[_kind(order)]
-    values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto"}, exclude_none=True)
+    values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto", "exercise"}, exclude_none=True)
     values[source_field] = order.source
-    if order.kind in ("clone", "iso"):
+    if _kind(order) in ("clone", "iso"):
         if order.packages or order.script.strip():
             raise Refusal("Pakketten en scripts kunnen niet bij een kopie of bij zelf installeren.")
-        if _kind(order) == "autoinstall":
-            values["keyboard"] = order.keyboard
         return wish_type(**values)
+    if _kind(order) == "autoinstall":
+        values["keyboard"] = order.keyboard
     return wish_type(**values, script=_script(order))
 
 
@@ -62,11 +64,15 @@ def _described(order: Order) -> str:
         filled.append(f"pakketten: {', '.join(order.packages)} (daarvan maakt de monitor het installatiescript)")
     if order.script.strip():
         filled.append("met een eigen script")
+    if order.exercise:
+        filled.append("als oefening met bewuste fouten")
     return f"Ingevuld in het formulier: {', '.join(filled)}."
 
 
-async def propose_order(service: ActionService, order: Order) -> str:
+async def propose_order(service: ActionService, order: Order, allows_exercises: bool = False) -> str:
     """The id of the proposal that now waits."""
+    if order.exercise and not allows_exercises:
+        raise Refusal("Oefeningen met bewuste fouten staan uit. Een beheerder zet ze aan onder Instellingen → AI.")
     planner = KINDS[_kind(order)][1]
 
     async def plan(wish, writer) -> dict:
@@ -75,7 +81,11 @@ async def propose_order(service: ActionService, order: Order) -> str:
             planned["changes"].append(("Pakketten", ", ".join(order.packages)))
         if order.kind == "vm" and order.keyboard:
             planned["changes"].append(("Toetsenbord", order.keyboard))
+        if order.exercise:
+            planned["changes"].append(("Oefening", "met bewuste fouten: die keurt de controle niet af"))
         return planned
 
-    actions = AiActions(service, ASKED_BY, Asking.about([_described(order)]))
+    # A flag of its own and not only words: a question to an AI can never set it.
+    asking = replace(Asking.about([_described(order)]), exercise=order.exercise)
+    actions = AiActions(service, ASKED_BY, asking)
     return (await actions.propose(_wish(order), plan))["voorstel"]["id"]

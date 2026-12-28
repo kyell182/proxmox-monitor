@@ -20,3 +20,5 @@ class Backend:
     tell: Callable[[str], None] = lambda step: None
     # None while installing by itself is off.
     installs: InstallDesk | None = None
+    # Says that the new machine is there, so that the next one can get its number.
+    exists: Callable[[], None] = lambda: None

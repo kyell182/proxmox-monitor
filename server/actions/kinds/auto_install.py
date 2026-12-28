@@ -8,6 +8,8 @@ from pydantic import Field
 from actions.cluster.made_machines import mac_in
 from actions.cluster.network import bridge_warnings
 from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.guest.access import GuestError
+from actions.guest.work import GuestWork
 from actions.install.user_data import Answered
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
@@ -15,6 +17,8 @@ from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
 from actions.rules.planning import Refusal, check_size, numbered_names
+from actions.rules.script import clean_explanation, clean_script
+from actions.rules.script_rows import script_rows
 from actions.rules.vlan_tag import new_vlan_tags
 from shared.api_model import ApiModel
 
@@ -22,6 +26,9 @@ DISK = "scsi0"
 MIN_MEMORY_MB = 2048
 MIN_DISK_GB = 10
 STEPS = ["VM aanmaken", "Starten", "Antwoorden doorgeven", "Ubuntu installeren"]
+SCRIPT_STEP = "Software installeren"
+# The first start may still be busy; a package manager would fail then.
+FIRST_START = "cloud-init status --wait >/dev/null || true\n"
 # The installation itself, with the security updates, on slow disks: an hour of asking every few seconds.
 INSTALL_SECONDS = 3600
 
@@ -35,6 +42,8 @@ class AutoInstallWish(ApiModel):
     disk_gb: int = Field(default=20, ge=MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     keyboard: str = Field(default="be", pattern=r"^[a-z]{0,2}$")
+    script: str = ""
+    explanation: str = ""
 
 
 class AutoInstallAction(ApiModel):
@@ -50,6 +59,7 @@ class AutoInstallAction(ApiModel):
     keyboard: str
     time_zone: str
     start: bool = True
+    script: str = ""
 
     @property
     def needs_password(self) -> bool:
@@ -61,7 +71,7 @@ class AutoInstallAction(ApiModel):
 
     @property
     def steps(self) -> list[str]:
-        return STEPS
+        return [*STEPS, SCRIPT_STEP] if self.script else STEPS
 
     def demand(self, count: int) -> Demand:
         return Demand(self.node, count * self.memory_mb, self.storage, count * self.disk_gb)
@@ -73,11 +83,17 @@ class AutoInstallAction(ApiModel):
         writer, desk = backend.writer, backend.installs
         if desk is None:
             raise Refusal("Automatisch installeren staat intussen uit.")
+        if self.script and not writer.allows_scripts:
+            raise Refusal("Scripts staan intussen uit.")
         require_room(await writer.resources(), self.demand(1))
-        answered = Answered(name, answers.username, await desk.hash(answers.password), self.keyboard, self.time_zone)
+        key = backend.access.new_key() if self.script else None
+        public = key.export_public_key().decode().strip() if key else ""
+        answered = Answered(name, answers.username, await desk.hash(answers.password), self.keyboard, self.time_zone,
+                            public)
         backend.tell(STEPS[0])
         warnings = await writer.create_vm(self.node, self._settings(vmid, name, writer.pool))
         backend.made.add(vmid, name, mac_in(await writer.config(self.node, "qemu", vmid)))
+        backend.exists()
         backend.tell(STEPS[1])
         warnings += await writer.start(self.node, "qemu", vmid)
         backend.tell(STEPS[2])
@@ -85,8 +101,18 @@ class AutoInstallAction(ApiModel):
         backend.tell(STEPS[3])
         # The guest agent only answers from the installed system, after the reboot.
         address = await writer.vm_address(self.node, vmid, INSTALL_SECONDS)
-        return Outcome([*warnings, "Ubuntu is geïnstalleerd."], console=writer.console_url(self.node, vmid, name),
-                       address=address)
+        done = [*warnings, "Ubuntu is geïnstalleerd."]
+        output = await self._run_script(backend, address, key) if key else ""
+        return Outcome([*done, "Script uitgevoerd."] if key else done, output,
+                       console=writer.console_url(self.node, vmid, name), address=address)
+
+    async def _run_script(self, backend: Backend, address: str, key) -> str:
+        try:
+            backend.tell(SCRIPT_STEP)
+            return await backend.access.set_up(address, key, GuestWork(script=FIRST_START + self.script))
+        except Exception as error:  # Ubuntu is on it by now, which the person has to know.
+            message = f"Ubuntu is geïnstalleerd, maar het inrichten lukte niet. Reden: {error}"
+            raise GuestError(message, getattr(error, "output", "")) from error
 
     def _settings(self, vmid: int, name: str, pool: str) -> dict:
         network = f"virtio,bridge={self.bridge}" + (f",tag={self.vlan}" if self.vlan else "")
@@ -111,7 +137,11 @@ def _find(found: dict[str, str], wanted: str) -> tuple[str, str]:
     return matches[-1], usable[matches[-1]]
 
 
-def _changes(action: AutoInstallAction, names: list[str]) -> list[tuple[str, str]]:
+def _duration(at_once: int) -> str:
+    return f"{at_once} tegelijk" if at_once > 1 else "na elkaar"
+
+
+def _changes(action: AutoInstallAction, names: list[str], at_once: int) -> list[tuple[str, str]]:
     return [
         ("Actie", "VM's automatisch installeren"),
         ("Machines", f"{len(names)} × nieuwe VM: {', '.join(names)}"),
@@ -121,13 +151,21 @@ def _changes(action: AutoInstallAction, names: list[str]) -> list[tuple[str, str
         ("Schijf", f"{action.disk_gb} GB op {action.storage}"),
         ("Netwerk", f"{action.bridge}, {f'VLAN {action.vlan}' if action.vlan else 'geen VLAN'}, adres via DHCP"),
         ("Installatie", f"vanzelf, met OpenSSH; toetsenbord {action.keyboard or 'us'}, tijdzone {action.time_zone or 'UTC'}"),
-        ("Duur", "reken op een kwartier per machine, na elkaar"),
+        ("Duur", f"reken op een kwartier per machine, {_duration(at_once)}"),
     ]
+
+
+def _checked_script(wish: AutoInstallWish, writer: ProxmoxWriter) -> str:
+    script = clean_script(wish.script)
+    if script and not writer.allows_scripts:
+        raise Refusal("Scripts staan uit. Een beheerder zet ze aan met ACTIONS_SCRIPTS=on.")
+    return script
 
 
 async def plan_auto_install(wish: AutoInstallWish, writer: ProxmoxWriter) -> dict:
     if not writer.install_url:
         raise Refusal("Automatisch installeren staat uit: een beheerder moet INSTALL_URL instellen.")
+    script = _checked_script(wish, writer)
     check_size(writer.limits, wish.memory_mb, wish.cores, wish.disk_gb)
     if wish.vlan and wish.vlan not in writer.vlans:
         raise Refusal(f"VLAN {wish.vlan} is niet toegelaten. Een beheerder kiest de VLAN's onder Instellingen → AI.")
@@ -135,12 +173,13 @@ async def plan_auto_install(wish: AutoInstallWish, writer: ProxmoxWriter) -> dic
     volume, node = _find(await writer.isos(resources), wish.iso)
     action = AutoInstallAction(node=node, iso=volume, storage=writer.storage, bridge=writer.bridge,
                                memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan,
-                               keyboard=wish.keyboard, time_zone=await writer.time_zone(node))
+                               keyboard=wish.keyboard, time_zone=await writer.time_zone(node), script=script)
     names = numbered_names(wish.name, wish.count, resources)
     demand = action.demand(wish.count)
     require_room(resources, demand)
     warnings = capacity_warnings(resources, demand) + await bridge_warnings(writer, node, action.bridge, action.vlan)
     if action.vlan:
         warnings.append(f"De VM moet vanuit VLAN {action.vlan} de monitor op {writer.install_url} kunnen bereiken.")
-    return {"action": action, "names": names, "changes": _changes(action, names), "requires_username": True,
-            "warnings": warnings}
+    changes = _changes(action, names, writer.limits.parallel) + script_rows(script, clean_explanation(wish.explanation))
+    return {"action": action, "names": names, "changes": changes, "script": script, "requires_username": True,
+            "confirm_name": names[0] if script else None, "warnings": warnings}

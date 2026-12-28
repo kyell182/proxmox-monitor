@@ -43,7 +43,7 @@ passen of (alleen zelf aangemaakte containers en VM's) te verwijderen. Die funct
 - **AI, als je dat wil**: vragen stellen in de webpagina of via Claude, en wijzigingen laten klaarzetten die een
   beheerder goedkeurt.
 - **Machines maken met een formulier**: containers, VM's met pakketten, meerdere tegelijk met een eigen account
-  per persoon, of vanaf een ISO, ook met een Ubuntu die zichzelf installeert.
+  per persoon, of vanaf een ISO, ook met een Ubuntu die zichzelf installeert en meteen met een script wordt ingericht.
 - **Koppelen met n8n**: een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)).
 - **Schermen** voor een tv of tweede monitor: zelf in te delen, per machine te kiezen en op de tv te koppelen met
   een code.

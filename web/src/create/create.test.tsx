@@ -64,3 +64,35 @@ describe('Automatic installation', () => {
     expect(sent).toEqual([expect.objectContaining({ kind: 'iso', auto: true, start: true, keyboard: 'be' })])
   })
 })
+
+describe('Script from a file', () => {
+  const show = async (exercises: boolean) => {
+    const sent: unknown[] = []
+    vi.stubGlobal('fetch', async (url: string) => new Response(JSON.stringify(url === '/api/create/recipes' ? [] : { ...OPTIONS, exercises })))
+    render(<CreatePanel kind="vm" onSubmit={(order) => sent.push(order)} />)
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText('Naam'), 'les')
+    await user.upload(screen.getByLabelText('Script uit bestand'), new File(['echo een\r\necho twee\r\n'], 'les.sh', { type: 'text/plain' }))
+    await screen.findByLabelText('Eigen script')
+    return { sent, user }
+  }
+  const EXERCISE = 'Oefening met bewuste fouten (de controle-AI keurt die niet af)'
+
+  it('fills the script with the line endings of Linux, without an exercise box unless a school turned it on', async () => {
+    const { sent, user } = await show(false)
+    expect(screen.queryByLabelText(EXERCISE)).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
+
+    expect(sent).toEqual([expect.objectContaining({ script: 'echo een\necho twee\n', exercise: false })])
+  })
+
+  it('marks an exercise when the school functions are on', async () => {
+    const { sent, user } = await show(true)
+
+    await user.click(screen.getByLabelText(EXERCISE))
+    await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
+
+    expect(sent).toEqual([expect.objectContaining({ exercise: true })])
+  })
+})
