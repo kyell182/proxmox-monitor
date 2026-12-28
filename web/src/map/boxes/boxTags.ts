@@ -6,6 +6,8 @@ const LINE_WIDTH = 196
 const LETTER_WIDTH = 6
 const TAG_PADDING = 14
 const TAG_SPACE = 4
+// A tag such as `vlan10` or `vlan-10`, typed in Proxmox so that the VLAN can be seen there too.
+const VLAN_TAG = /^vlan[-_]?(\d+)$/i
 /** A box keeps its size: what does not fit in this is counted instead of shown. */
 const MOST_LINES = 2
 
@@ -39,11 +41,17 @@ function linesOf(texts: string[]): number {
   return lines
 }
 
+/** Only left out when the card really is on that VLAN; a tag that says otherwise stays, to be noticed. */
+function repeatsVlan(tag: string, vlans: VlanBadge[]): boolean {
+  const number = VLAN_TAG.exec(tag)?.[1]
+  return vlans.some((vlan) => vlan.text === `VLAN ${number}`)
+}
+
 function allTags({ vlans, alwaysOn, tags }: Tagged): BoxTag[] {
   return [
     ...vlans.map((vlan) => ({ ...vlan, kind: 'vlan' as const })),
     ...(alwaysOn ? [{ text: '🔒 altijd aan', kind: 'locked' as const, color: tagColor('always-on') }] : []),
-    ...tags.map((tag) => ({ text: tagLabel(tag).text, kind: 'plain' as const, color: tagColor(tag) })),
+    ...tags.filter((tag) => !repeatsVlan(tag, vlans)).map((tag) => ({ text: tagLabel(tag).text, kind: 'plain' as const, color: tagColor(tag) })),
   ]
 }
 

@@ -17,3 +17,9 @@ describe('boxTags', () => {
     expect(tags.shown.length + tags.hidden).toBe(many.length)
   })
 })
+
+it('leaves out a tag that only repeats the VLAN badge, but keeps one that says otherwise', () => {
+  const box = { vlans: [{ text: 'VLAN 10', color: 'red' }], alwaysOn: false, tags: ['vlan10', 'vlan20'] }
+
+  expect(boxTags(box).shown.map((tag) => tag.text)).toEqual(['VLAN 10', 'vlan20'])
+})
