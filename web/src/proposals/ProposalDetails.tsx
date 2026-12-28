@@ -1,4 +1,5 @@
 import type { Proposal } from './proposalsApi'
+import { ReviewList } from './ReviewList'
 import { ScriptText } from './ScriptText'
 
 /** Everything that will happen and, afterwards, what came of it. */
@@ -14,6 +15,7 @@ export function ProposalDetails({ proposal, rows }: { proposal: Proposal; rows: 
       </dl>
       {proposal.script && <ScriptText title="Script: lees dit voor je goedkeurt" text={proposal.script} />}
       {proposal.warnings.map((warning) => <p key={warning} className="proposal__warning">{warning}</p>)}
+      {proposal.review && <ReviewList review={proposal.review} />}
       {proposal.results.map((result, index) => (
         <div key={index}>
           <p className={result.ok ? undefined : 'proposal__warning'}>{result.ok ? '✓' : '✗'} {result.name} {result.vmid} {result.message}</p>

@@ -73,3 +73,13 @@ describe('Proposals', () => {
     expect(approve.disabled).toBe(false)
   })
 })
+
+it('shows what the second AI thought, and no button for what it rejected', async () => {
+  const review = { verdict: 'afgekeurd', model: 'slim', judgements: [{ criterion: 'Script: toegang', verdict: 'afgekeurd', reason: 'Zet de firewall uit.' }] }
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify([PROPOSAL, { ...PROPOSAL, id: 'p2', state: 'blocked', review }])))
+  render(<AiPanel />)
+  await userEvent.setup().click(await screen.findByRole('button', { name: 'Voorstellen (1)' }))
+  expect(screen.getByText('Afgekeurd door controle')).toBeTruthy()
+  expect(screen.getByText('Zet de firewall uit.')).toBeTruthy()
+  expect(screen.getAllByRole('button', { name: 'Goedkeuren en uitvoeren' })).toHaveLength(1)
+})

@@ -1,3 +1,12 @@
+export type Verdict = 'goed' | 'twijfel' | 'afgekeurd'
+
+/** What the second AI thought of a proposal. */
+export interface Review {
+  verdict: Verdict
+  judgements: { criterion: string; verdict: Verdict; reason: string }[]
+  model: string
+}
+
 export interface Proposal {
   id: string
   names: string[]
@@ -14,7 +23,9 @@ export interface Proposal {
   /** Where it will happen; empty when the monitor could not tell. */
   location?: string
   createdAt: number
-  state: 'waiting' | 'running' | 'done' | 'failed' | 'rejected' | 'expired'
+  state: 'waiting' | 'running' | 'done' | 'failed' | 'rejected' | 'expired' | 'blocked'
+  /** Missing while reviewing is off. */
+  review?: Review | null
   approvedBy: string | null
   results: { name: string; vmid: number | null; ok: boolean; message: string; output: string }[]
 }

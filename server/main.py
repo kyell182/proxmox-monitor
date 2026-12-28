@@ -24,6 +24,7 @@ from proxmox.proxmox_source import ProxmoxSource
 from remote.setup import add_proposals
 from reports.flow_source import FlowSource
 from reports.flow_store import FlowStore
+from review.setup import add_review
 from shared.settings import SOURCE_DEMO, SOURCE_PROXMOX, Settings, load_settings, read_env_file
 from shared.web_files import WebFiles
 from sites.combined_source import CombinedSource
@@ -121,13 +122,14 @@ def _add_sites(app: FastAPI, settings: Settings, source: SiteSource | None) -> t
 
 def _add_ai(app: FastAPI, settings: Settings, snapshot: SiteSnapshot, source: SiteSource):
     """Proposals, the assistant and /mcp. Gives back what runs /mcp and what has to be closed."""
+    review = add_review(app, settings)
     actions = add_actions(app, settings, snapshot)
     add_proposals(app, settings, actions)
     trends = Trends(source)
     assistant = add_assistant(app, snapshot, settings.assistant, actions, trends)
     # Without a read key there is no /mcp at all.
     mcp_running = add_mcp(app, snapshot, settings.read_key, actions, trends) if settings.read_key else nullcontext
-    return mcp_running, [assistant, actions]
+    return mcp_running, [assistant, actions, review.setting.provider]
 
 
 def create_app(settings: Settings, source: SiteSource | None = None, login: OidcLogin | None = None) -> FastAPI:

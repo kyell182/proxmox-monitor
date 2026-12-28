@@ -63,6 +63,9 @@ Een AI-model kan beweren dat het iets heeft klaargezet of gedaan terwijl dat nie
 monitor zelf onder zo'n antwoord wat er echt klaarstaat, onder een streep, met **Monitor:** ervoor.
 Vertrouw op die regel en op **Voorstellen**, niet op de tekst van het model.
 
+Een beheerder kan elk voorstel eerst door een tweede AI laten controleren:
+[opdrachten.md](opdrachten.md#controle-door-een-tweede-ai-mag-hoeft-niet). Het antwoord duurt dan wat langer.
+
 ## Werkt het niet?
 
 | Melding | Oplossing |

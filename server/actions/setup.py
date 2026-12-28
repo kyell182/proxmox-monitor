@@ -52,7 +52,8 @@ def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> Act
     app.state.limit_setting = LimitSetting(database, writer, settings.actions.limits is not None)
     site = ActionSite(snapshot, writer, settings.actions.site_id)
     app.state.actions = ActionService(writer, store, site=site, announce=getattr(app.state, "proposal_notice", None),
-                                      reach=_reach(app, settings, database, snapshot))
+                                      reach=_reach(app, settings, database, snapshot),
+                                      review=getattr(app.state, "review_gate", None))
     if settings.actions.scripts:
         app.include_router(key_router)
     # Without a key no program can propose, as there is no /mcp then either.

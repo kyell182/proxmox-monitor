@@ -8,6 +8,7 @@ from actions.monitor.alert_rule import RuleWish, plan_rule_change
 from actions.monitor.settings import MonitorSettings
 from actions.monitor.thresholds import ThresholdWish, plan_thresholds
 from actions.rules.planning import Refusal
+from review.asking import Asking
 
 if TYPE_CHECKING:
     from actions.proposal.service import ActionService
@@ -17,9 +18,10 @@ PLANNERS = {RuleWish: plan_rule_change, ThresholdWish: plan_thresholds}
 
 
 class AiMonitor:
-    def __init__(self, service: "ActionService", asked_by: str) -> None:
+    def __init__(self, service: "ActionService", asked_by: str, asking: Asking | None = None) -> None:
         self._service = service
         self._asked_by = asked_by
+        self._asking = asking
 
     async def overview(self) -> dict:
         monitor = self._monitor()
@@ -47,7 +49,7 @@ class AiMonitor:
 
     async def propose(self, wish: RuleWish | ThresholdWish) -> dict:
         planned = await PLANNERS[type(wish)](wish, self._monitor())
-        proposal = self._service.add(planned, self._asked_by)
+        proposal = await self._service.add(planned, self._asked_by, asking=self._asking)
         return {"voorstel": proposal.model_dump(by_alias=True), "letOp": WAITING}
 
     def _monitor(self) -> MonitorSettings:

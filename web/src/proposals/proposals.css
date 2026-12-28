@@ -126,3 +126,38 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.proposal--blocked .proposal__state,
+.review--afgekeurd > summary,
+.review__item--afgekeurd > span:first-child {
+  color: var(--danger);
+}
+
+.review--goed > summary,
+.review__item--goed > span:first-child {
+  color: var(--ok);
+}
+
+.review--twijfel > summary,
+.review__item--twijfel > span:first-child {
+  color: var(--warn-text);
+}
+
+.review > summary {
+  cursor: pointer;
+}
+
+.review ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review__item {
+  display: flex;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}

@@ -257,6 +257,8 @@ npm run dev          # http://localhost:5174
 - Proxmox wordt alleen gelezen. Het token om uit te lezen kan niets wijzigen.
 - [AI-opdrachten](docs/opdrachten.md) gebruiken een tweede token dat alleen in een eigen pool mag werken, plus
   de machines die je er apart voor openzet. Zonder dat token kan de monitor niets veranderen.
+- Een tweede AI kan elk voorstel
+  [controleren](docs/opdrachten.md#controle-door-een-tweede-ai-mag-hoeft-niet); goedkeuren blijft mensenwerk.
 - Geheimen die je in de browser invult, worden versleuteld bewaard, met een sleutel in een apart volume, en
   nooit meer getoond. **Maak van beide volumes een back-up.**
 - Agents en schermen hebben eigen tokens, waarvan alleen een hash bewaard wordt. Een agent-token geldt alleen
@@ -311,6 +313,7 @@ npm run dev          # http://localhost:5174
 | [server/screens/](server/screens/) | Links voor tv en tweede scherm |
 | [server/assistant/](server/assistant/) · [web/src/assistant/](web/src/assistant/) | De assistent in de webpagina |
 | [server/actions/](server/actions/) · [web/src/proposals/](web/src/proposals/) · [web/src/ai-panel/](web/src/ai-panel/) | AI-opdrachten: voorstel, goedkeuring en aanmaken |
+| [server/review/](server/review/) | De tweede AI die elk voorstel controleert |
 | [server/mcp_endpoint/](server/mcp_endpoint/) | Vragen van Claude beantwoorden (`/mcp`) |
 | [server/auth/](server/auth/) | Inloggen en rollen |
 | [server/tests/](server/tests/) | Tests van de server |

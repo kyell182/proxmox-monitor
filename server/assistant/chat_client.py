@@ -110,7 +110,8 @@ class ChatClient:
 
     async def stream(self, model: str, messages: list[dict], tools: list[dict], reply: Reply) -> AsyncIterator[str]:
         """Yields the text as it arrives; the whole reply, with any tool calls, ends up in `reply`."""
-        body = {"model": model, "messages": messages, "tools": tools, "stream": True}
+        # Some servers refuse an empty list of tools.
+        body = {"model": model, "messages": messages, "stream": True} | ({"tools": tools} if tools else {})
         try:
             async with self._http.stream("POST", "/chat/completions", json=body) as response:
                 response.raise_for_status()

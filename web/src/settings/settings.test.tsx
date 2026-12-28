@@ -33,7 +33,7 @@ describe('SettingsPage', () => {
     vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
       if (init?.method === 'POST') return answer({ detail: 'Vul het geheim van het token in' }, 422)
       // Lists are empty; the single settings of the AI actions are absent.
-      return answer(url.includes('vlans') || url.includes('limits') ? null : [])
+      return answer(['vlans', 'limits', 'review'].some((part) => url.includes(part)) ? null : [])
     })
     render(<SettingsPage onBack={() => {}} />)
     const user = userEvent.setup()

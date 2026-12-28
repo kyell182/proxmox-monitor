@@ -20,6 +20,9 @@ def _actions(state: State) -> list[Feature]:
     how = "Zet eerst de login aan." if settings and not state.settings.oidc else "Zet ACTIONS_TOKEN_ID en ACTIONS_TOKEN_SECRET in server/.env."
     return [
         _feature("AI-opdrachten", is_on, "Een AI kan voorstellen doen; een beheerder keurt ze goed.", how),
+        _feature("Controle door een tweede AI", is_on and state.review_gate.setting.is_on(),
+                 "Elk voorstel wordt gecontroleerd voor een beheerder beslist.",
+                 "Zet AI-opdrachten aan en kies onder Instellingen → AI een model (of REVIEW_MODEL)."),
         _feature("Scripts in containers", is_on and settings.scripts, "Een AI kan een script voorstellen.",
                  "Zet AI-opdrachten aan en ACTIONS_SCRIPTS=on in server/.env."),
         _feature("VLAN's voorstellen", is_on and bool(state.actions.writer.vlans), "Alleen naar de toegelaten VLAN's.",

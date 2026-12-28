@@ -5,6 +5,7 @@ from shared.settings.actions import ActionSettings, load_actions
 from shared.settings.assistant import AssistantSettings, load_assistant
 from shared.settings.login import OidcSettings, load_oidc
 from shared.settings.proxmox import ProxmoxSettings, load_proxmox
+from shared.settings.review import ReviewSettings, load_review
 
 SOURCE_DEMO = "demo"
 SOURCE_PROXMOX = "proxmox"
@@ -31,6 +32,8 @@ class Settings:
     assistant: AssistantSettings | None = None
     # What an AI may propose and a person approve. Without it nothing in Proxmox can ever be changed.
     actions: ActionSettings | None = None
+    # The second AI that reviews proposals, as far as server/.env says.
+    review: ReviewSettings = ReviewSettings()
 
 
 def _load_read_key(env: Mapping[str, str]) -> str | None:
@@ -56,4 +59,5 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         read_key=_load_read_key(env),
         assistant=load_assistant(env),
         actions=load_actions(env),
+        review=load_review(env),
     )

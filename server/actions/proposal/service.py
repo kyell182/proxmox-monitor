@@ -18,6 +18,8 @@ from actions.proposal.reach import Reach
 from actions.proposal.store import ProposalStore
 from actions.rules.limits import MIN_PASSWORD_LENGTH, USERNAME_PATTERN
 from actions.rules.planning import Refusal
+from review.asking import Asking
+from review.gate import ReviewGate
 
 VALID_SECONDS = 600
 MAX_WAITING = 20
@@ -43,8 +45,10 @@ def expired(proposal: Proposal, now: float) -> Proposal:
 class ActionService:
     def __init__(self, writer: ProxmoxWriter, store: ProposalStore, now: Callable[[], float] = time.time,
                  access: GuestAccess | None = None, site: ActionSite | None = None,
-                 announce: Callable[[Proposal], None] | None = None, reach: Reach = Reach()) -> None:
+                 announce: Callable[[Proposal], None] | None = None, reach: Reach = Reach(),
+                 review: ReviewGate | None = None) -> None:
         self.reach = reach
+        self._review = review
         self._announce = announce
         self.writer = writer
         self.site = site
@@ -64,20 +68,27 @@ class ActionService:
             proposal.state = "failed"
             self._store.save(proposal)
 
-    def add(self, planned: dict, asked_by: str, location: str = "") -> Proposal:
+    async def add(self, planned: dict, asked_by: str, location: str = "", asking: Asking | None = None) -> Proposal:
         """Keeps what was planned until a person decides. Changes nothing in Proxmox."""
+        self._check_room(planned)
+        proposal = Proposal(id=secrets.token_urlsafe(9), asked_by=asked_by, location=location, created_at=int(self._now()),
+                            needs_password=planned["action"].needs_password,
+                            allows_username=planned["action"].allows_username, **planned)
+        if self._review:
+            proposal = await self._review.judged(proposal, asking)
+        self._store.add(proposal)
+        if proposal.state == "blocked":
+            raise Refusal(self._review.blocked_message(proposal.review))
+        if self._announce:
+            self._announce(proposal)
+        return proposal
+
+    def _check_room(self, planned: dict) -> None:
         most = self.writer.limits.machines
         if len(planned["names"]) > most:
             raise Refusal(f"Hoogstens {most} machines per voorstel. Een beheerder stelt dit in onder Instellingen → AI.")
         if sum(proposal.state == "waiting" for proposal in self.recent()) >= MAX_WAITING:
             raise Refusal("Er wachten al te veel voorstellen. Keur ze eerst goed of af.")
-        proposal = Proposal(id=secrets.token_urlsafe(9), asked_by=asked_by, location=location, created_at=int(self._now()),
-                            needs_password=planned["action"].needs_password,
-                            allows_username=planned["action"].allows_username, **planned)
-        self._store.add(proposal)
-        if self._announce:
-            self._announce(proposal)
-        return proposal
 
     def recent(self) -> list[Proposal]:
         return [expired(proposal, self._now()) for proposal in self._store.recent()]
@@ -93,6 +104,8 @@ class ActionService:
 
     def approve(self, proposal_id: str, approved_by: str, answers: Answers | None = None) -> Proposal:
         """Starts making exactly what was proposed. Works once, and only while it is fresh."""
+        if self._review:
+            self._review.require_passed(self.get(proposal_id))
         answers = self.checked(self.get(proposal_id), answers or Answers())
         proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
         self._store.save(proposal)

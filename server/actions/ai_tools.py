@@ -20,6 +20,7 @@ from actions.monitor.ai_monitor import AiMonitor
 from actions.proposal.service import ActionService
 from actions.rules import limits
 from actions.rules.planning import BYTES_PER_MB, Refusal
+from review.asking import Asking
 
 WAITING = "Er is nog niets veranderd. Een beheerder moet dit binnen 10 minuten goedkeuren in de webpagina, onder Voorstellen."
 INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine letters, cijfers en streepjes, geheugen "
@@ -29,7 +30,7 @@ INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine le
 
 STATES = {"waiting": "wacht op goedkeuring, nog niets gebeurd", "running": "goedgekeurd, bezig",
           "done": "goedgekeurd en uitgevoerd", "failed": "goedgekeurd maar mislukt", "rejected": "afgewezen",
-          "expired": "verlopen, niet uitgevoerd"}
+          "expired": "verlopen, niet uitgevoerd", "blocked": "afgekeurd door de controle, niet klaargezet"}
 KINDS = {"container": "nieuwe container", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
          "tags": "tags", "snapshot": "momentopname", "backup": "back-up",
          "disk": "schijf vergroten", "rollback": "momentopname terugzetten", "script": "script",
@@ -38,10 +39,14 @@ PROPOSALS_TOLD = 8
 
 
 class AiActions:
-    def __init__(self, service: ActionService, asked_by: str) -> None:
+    def __init__(self, service: ActionService, asked_by: str, asking: Asking | None = None) -> None:
         self._service = service
         self._asked_by = asked_by
-        self.monitor = AiMonitor(service, asked_by)
+        self._asking = asking
+        self.monitor = AiMonitor(service, asked_by, asking)
+
+    def for_question(self, asking: Asking) -> "AiActions":
+        return AiActions(self._service, self._asked_by, asking)
 
     def _limits_told(self) -> dict:
         allowed = self._service.writer.limits
@@ -148,5 +153,5 @@ class AiActions:
         """Plans a checked wish and keeps it until a person decides."""
         planned = await plan(wish, self._service.writer)
         site = await self._service.site.find() if self._service.site else None
-        proposal = self._service.add(planned, self._asked_by, site.name if site else "")
+        proposal = await self._service.add(planned, self._asked_by, site.name if site else "", self._asking)
         return {"voorstel": proposal.model_dump(by_alias=True), "letOp": WAITING}

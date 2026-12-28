@@ -3,7 +3,7 @@
 from actions.proposal.answers import Answers
 from actions.proposal.model import Proposal
 from actions.proposal.service import ActionService
-from actions.proposal.store import RECENT
+from actions.proposal.store import newest
 from actions.rules.planning import Refusal
 from remote.proposals import RemoteProposals
 
@@ -21,7 +21,7 @@ class ProposalDesk:
 
     def recent(self) -> list[Proposal]:
         found = [proposal for book in (self._local, self._remote) if book for proposal in book.recent()]
-        return sorted(found, key=lambda proposal: proposal.created_at, reverse=True)[:RECENT]
+        return newest(sorted(found, key=lambda proposal: proposal.created_at, reverse=True))
 
     async def approve(self, proposal_id: str, approved_by: str, answers: Answers) -> Proposal:
         if self._remote and self._remote.has(proposal_id):

@@ -3,6 +3,7 @@
 from actions.ai_tools import KINDS, PROPOSALS_TOLD, STATES, WAITING
 from actions.rules.planning import Refusal
 from remote.proposals import RemoteProposals
+from review.asking import Asking
 from sites.model import Site
 
 # Creating and deleting machines, scripts and tags are not offered at a distance.
@@ -14,10 +15,14 @@ TOOLS = frozenset({"beheerbare_machines", "voorstel_status", "momentopnames", "s
 class RemoteAiActions:
     tool_names = TOOLS
 
-    def __init__(self, proposals: RemoteProposals, site: Site, asked_by: str) -> None:
+    def __init__(self, proposals: RemoteProposals, site: Site, asked_by: str, asking: Asking | None = None) -> None:
         self._proposals = proposals
         self._site = site
         self._asked_by = asked_by
+        self._asking = asking
+
+    def for_question(self, asking: Asking) -> "RemoteAiActions":
+        return RemoteAiActions(self._proposals, self._site, self._asked_by, asking)
 
     async def machines(self) -> dict:
         return await self._call("machines", {})
@@ -64,5 +69,5 @@ class RemoteAiActions:
         planned = (await self._call(method, arguments)).get("voorstel")
         if not planned:
             raise Refusal("De agent stuurde geen voorstel terug.")
-        proposal = self._proposals.keep(self._site, planned, self._asked_by)
+        proposal = await self._proposals.keep(self._site, planned, self._asked_by, self._asking)
         return {"voorstel": proposal.model_dump(by_alias=True), "letOp": WAITING}

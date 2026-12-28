@@ -8,6 +8,15 @@ CREATE TABLE IF NOT EXISTS {table} (
     id TEXT PRIMARY KEY, created_at INTEGER NOT NULL, state TEXT NOT NULL, content TEXT NOT NULL)
 """
 RECENT = 20
+# Counted apart, so that rejected attempts never push waiting proposals out of sight.
+RECENT_BLOCKED = 10
+
+
+def newest(proposals: list[Proposal]) -> list[Proposal]:
+    """Of a list that is newest first."""
+    blocked = [proposal for proposal in proposals if proposal.state == "blocked"][:RECENT_BLOCKED]
+    others = [proposal for proposal in proposals if proposal.state != "blocked"][:RECENT]
+    return sorted([*others, *blocked], key=lambda proposal: proposal.created_at, reverse=True)
 
 
 class ProposalStore:
@@ -46,10 +55,11 @@ class ProposalStore:
         return [_read(row) for row in rows]
 
     def recent(self) -> list[Proposal]:
+        query = (f"SELECT state, content FROM {self._table} WHERE (state = 'blocked') = ? "
+                 "ORDER BY created_at DESC, rowid DESC LIMIT ?")
         with self.database.connect() as connection:
-            rows = connection.execute(
-                f"SELECT state, content FROM {self._table} ORDER BY created_at DESC, rowid DESC LIMIT ?", (RECENT,)).fetchall()
-        return [_read(row) for row in rows]
+            rows = [*connection.execute(query, (False, RECENT)), *connection.execute(query, (True, RECENT_BLOCKED))]
+        return sorted((_read(row) for row in rows), key=lambda proposal: proposal.created_at, reverse=True)
 
 
 def _read(row) -> Proposal:

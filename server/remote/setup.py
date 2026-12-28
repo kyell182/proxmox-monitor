@@ -17,7 +17,8 @@ DATABASE_FILE = "monitor.db"
 def _remote(app: FastAPI, settings: Settings) -> RemoteProposals:
     app.state.command_queue = queue = CommandQueue()
     database = Database(Path(settings.data_dir) / DATABASE_FILE)
-    app.state.remote_proposals = RemoteProposals(queue, database, announce=getattr(app.state, "proposal_notice", None))
+    app.state.remote_proposals = RemoteProposals(queue, database, announce=getattr(app.state, "proposal_notice", None),
+                                                 review=getattr(app.state, "review_gate", None))
     app.include_router(command_router)
     return app.state.remote_proposals
 

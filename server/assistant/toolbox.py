@@ -12,6 +12,7 @@ from assistant.action_definitions import ACTION_DEFINITIONS
 from insights import tools as insight_tools
 from insights.trends import InsightRefused, Trends
 from mcp_endpoint import summaries
+from review.asking import Asking
 from sites.snapshot import SiteSnapshot
 
 HIDDEN_FIELDS = frozenset({"ip", "address", "serial"})
@@ -94,6 +95,13 @@ class Toolbox:
     def narrowed(self, site_id: str | None, may_propose: bool, note: str, actions=None, utc_offset: int = 0) -> "Toolbox":
         """The same tools for one question, about one location; `actions` when that location has its own."""
         return Toolbox(self._snapshot, actions or self._ai_actions, site_id, may_propose, note, self._trends, utc_offset)
+
+    def asked(self, questions: list[str]) -> "Toolbox":
+        """The same tools, knowing what the person asked, which the reviewer holds proposals against."""
+        if not self._ai_actions:
+            return self
+        actions = self._ai_actions.for_question(Asking.about(questions))
+        return Toolbox(self._snapshot, actions, self._site_id, self._may_propose, self._note, self._trends, self._utc_offset)
 
     @property
     def proposes(self) -> bool:

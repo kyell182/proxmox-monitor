@@ -100,6 +100,7 @@ def add_management(app: FastAPI, settings: Settings) -> tuple[ConnectionsSource,
     app.state.pairing_book = PairingBook()
     app.state.agent_source = agents
     app.state.ai_store = AiStore(database, cipher)
+    app.state.cipher = cipher
     _add_alerts(app, database, cipher, settings.oidc.public_url if settings.oidc else "")
     for router in (connections_router, token_router, agent_router, screen_settings_router, screen_view_router, pairing_router, overview_router):
         app.include_router(router)

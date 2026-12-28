@@ -11,6 +11,7 @@ const STATES: Record<Proposal['state'], string> = {
   failed: 'Mislukt',
   rejected: 'Afgewezen',
   expired: 'Verlopen',
+  blocked: 'Afgekeurd door controle',
 }
 
 // What is over is one line until someone opens it.

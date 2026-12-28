@@ -14,6 +14,8 @@ from actions.proposal.store import ProposalStore
 from actions.rules.planning import Refusal
 from remote.command_queue import CommandQueue
 from remote.links import RemoteLinks
+from review.asking import Asking
+from review.gate import ReviewGate
 from shared.database import Database
 from sites.model import Site
 
@@ -24,8 +26,9 @@ FINISHED = ("running", "done", "failed")
 
 class RemoteProposals:
     def __init__(self, queue: CommandQueue, database: Database, now: Callable[[], float] = time.time,
-                 announce: Callable[[Proposal], None] | None = None) -> None:
+                 announce: Callable[[Proposal], None] | None = None, review: ReviewGate | None = None) -> None:
         self.queue = queue
+        self._review = review
         self._store = ProposalStore(database, TABLE)
         self._links = RemoteLinks(database)
         self._now = now
@@ -49,7 +52,7 @@ class RemoteProposals:
             raise Refusal(str(reply["refusal"]))
         return reply.get("result", {})
 
-    def keep(self, site: Site, planned: dict, asked_by: str) -> Proposal:
+    async def keep(self, site: Site, planned: dict, asked_by: str, asking: Asking | None = None) -> Proposal:
         """Stores what an agent planned. Who asked, where and when is the monitor's word, not the agent's."""
         if sum(proposal.state == "waiting" for proposal in self.recent()) >= MAX_WAITING:
             raise Refusal("Er wachten al te veel voorstellen. Keur ze eerst goed of af.")
@@ -59,14 +62,21 @@ class RemoteProposals:
             raise Refusal(UNREADABLE) from error
         proposal = sent.model_copy(update={"id": secrets.token_urlsafe(9), "asked_by": asked_by, "location": site.name,
                                            "created_at": int(self._now()), "state": "waiting", "approved_by": None,
-                                           "results": []})
+                                           "results": [], "review": None})
+        if self._review:
+            proposal = await self._review.judged(proposal, asking)
         self._store.add(proposal)
         self._links.add(proposal.id, site.id, sent.id)
+        if proposal.state == "blocked":
+            await self._withdraw(site.id, sent.id)
+            raise Refusal(self._review.blocked_message(proposal.review))
         if self._announce:
             self._announce(proposal)
         return proposal
 
     async def approve(self, proposal_id: str, approved_by: str, answers: Answers) -> Proposal:
+        if self._review:
+            self._review.require_passed(self.get(proposal_id))
         answers = ActionService.checked(self.get(proposal_id), answers)
         proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
         self._store.save(proposal)
@@ -82,11 +92,13 @@ class RemoteProposals:
 
     async def reject(self, proposal_id: str) -> None:
         self._claim(proposal_id, "rejected")
-        site_id, remote_id = self._links.target(proposal_id)
+        await self._withdraw(*self._links.target(proposal_id))
+
+    async def _withdraw(self, site_id: str, remote_id: str) -> None:
         try:
             await self.ask(site_id, {"type": "reject", "id": remote_id})
         except Refusal:
-            pass  # Rejected here is enough: without an approval from here the agent never carries it out.
+            pass  # Refusing here is enough: without an approval from here the agent never carries it out.
 
     def update(self, site_id: str, remote: Proposal) -> None:
         """How carrying out goes. Only that is taken over, never the text a person approved."""

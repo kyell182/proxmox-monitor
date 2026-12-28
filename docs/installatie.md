@@ -466,6 +466,9 @@ AI_KEY=de-sleutel
 
 Bovenaan verschijnt de knop **Assistent**, voor beheerders. Meer: [assistent.md](assistent.md).
 
+Met AI-opdrachten aan kan een tweede AI elk voorstel controleren, onder **Instellingen → AI** of met
+`REVIEW_MODEL`: [opdrachten.md](opdrachten.md#controle-door-een-tweede-ai-mag-hoeft-niet).
+
 ## 16. Vragen stellen via Claude (MCP)
 
 1. Maak een sleutel: `openssl rand -base64 48`.
@@ -597,6 +600,8 @@ docker compose up -d
 | `SESSION_SECRET` | Ondertekent de sessie, minstens 32 tekens | |
 | `READ_KEY` | Zet `/mcp` en lezen door programma's aan, minstens 32 tekens | uit |
 | `AI_URL`, `AI_MODEL`, `AI_KEY` | De assistent; kan ook in de browser | uit |
+| `REVIEW_MODEL`, `REVIEW_URL`, `REVIEW_KEY` | De [tweede AI](opdrachten.md#controle-door-een-tweede-ai-mag-hoeft-niet) die voorstellen controleert; kan ook in de browser. URL en sleutel leeg: die van `AI_URL` | uit |
+| `REVIEW_MAX_ATTEMPTS` | Hoe vaak die mag afkeuren voor de AI moet stoppen, 1 tot 10; gaat voor op de browser | 3 |
 | `ACTIONS_TOKEN_ID`, `ACTIONS_TOKEN_SECRET` | Tweede token; zet AI-opdrachten aan | uit |
 | `ACTIONS_PROXMOX_URL`, `ACTIONS_CA_FILE` | Alleen als ze afwijken van de `PROXMOX_`-waarden | |
 | `ACTIONS_POOL`, `ACTIONS_STORAGE`, `ACTIONS_TEMPLATE_STORAGE`, `ACTIONS_BRIDGE` | Waar nieuwe machines komen | `ai`, `local-lvm`, `local`, `vmbr0` |

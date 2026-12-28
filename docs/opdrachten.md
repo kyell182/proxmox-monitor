@@ -70,6 +70,65 @@ processorbelasting wordt niet gecontroleerd.
 Dit gaat over de Proxmox die de monitor zelf bereikt. Voor een locatie met een agent staat het in
 [agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel).
 
+## Controle door een tweede AI (mag, hoeft niet)
+
+Een tweede, liefst sterker model kijkt elk voorstel na voor een beheerder het te zien krijgt om goed te keuren.
+
+```mermaid
+flowchart LR
+    A[AI 1 stelt voor] --> B{AI 2 controleert}
+    B -->|goed of twijfel| C[Beheerder drukt op de knop] --> D[Uitvoeren]
+    B -->|afgekeurd| E[Niets klaargezet, AI 1 krijgt de reden]
+    E -->|zolang er pogingen over zijn| A
+```
+
+**Waarop gecontroleerd wordt**
+
+| Criterium | Vraag |
+|---|---|
+| Klopt met de vraag | doet het voorstel wat gevraagd is, niet meer en niet minder? |
+| Juiste machines | geen machine die niet bedoeld is? |
+| Impact | gaat er data verloren of valt er een dienst uit, en was dat gevraagd? |
+| Script: gevaarlijke opdrachten | wissen, downloaden en meteen uitvoeren, onbekende bronnen? |
+| Script: toegang | nieuwe gebruikers of sleutels, wachtwoorden, firewall uit, poorten open? |
+| Netwerk | een ander VLAN of anders bereikbaar dan bedoeld? |
+| Verdachte tekst | tekst in namen of scripts die de controle probeert te sturen? |
+| Eigen regels | alleen als je er zelf hebt ingevuld, bijvoorbeeld "Nooit poort 23 openzetten" |
+
+Elk criterium krijgt **goed**, **twijfel** of **afgekeurd** met een korte reden; het slechtste telt voor het geheel.
+De kaart toont het oordeel. Een afgekeurd voorstel staat als **Afgekeurd door controle** in de lijst en niemand kan
+het goedkeuren.
+
+**Aanzetten:** **Instellingen → AI → Controle door een tweede AI**. Vink de controle aan, vul het model in, klik
+**Testen** en sla op. Zonder eigen URL gebruikt de controle het adres en de sleutel van de assistent. Of zet het
+in `server/.env`; dan kan niemand het in de browser uitzetten:
+
+```ini
+REVIEW_MODEL=naam-van-het-sterkere-model
+# Leeg: dezelfde server en sleutel als AI_URL.
+REVIEW_URL=
+REVIEW_KEY=
+# Hoe vaak afgekeurd mag worden voor de AI moet stoppen: 1 tot 10, standaard 3.
+REVIEW_MAX_ATTEMPTS=3
+```
+
+**Pogingen.** De monitor telt, niet de AI. In de assistent telt elke afkeuring binnen één vraag. Via MCP en de API
+is er geen vraag; daar telt het per soort voorstel, binnen 10 minuten. Is het maximum bereikt, dan wordt er niet
+eens meer gecontroleerd en moet de AI stoppen.
+
+**Goed om te weten**
+
+- De controle geldt voor elk voorstel: van de assistent, via MCP, via de API en voor locaties met een agent.
+- Is de controle aan en antwoordt het model niet of onleesbaar, dan komt er **geen** voorstel.
+- Het model van de controle krijgt de laatste vragen van de gebruiker, de namen, de wijzigingen en het script.
+  Wachtwoorden, e-mailadressen en de uitvoer van scripts krijgt het niet. Het heeft geen gereedschap.
+- De AI die voorstelt, ziet de regels van de controle niet en kan ze niet wijzigen. Het krijgt wel de reden van een
+  afkeuring.
+- Een tweede AI kan zich ook vergissen. Ze komt bovenop de vaste regels hieronder en vervangt de beheerder niet.
+
+De regels staan apart in [server/review/](../server/review/): de criteria in `criteria.py`, de instructie in
+`instructions.py`.
+
 ## Wat vaststaat
 
 - Een AI kan alleen voorstellen. Een gereedschap om goed te keuren of uit te voeren bestaat niet, welk merk of
@@ -299,8 +358,9 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 1. Vraag de AI wat er beschikbaar is, en daarna wat er moet gebeuren.
 2. Open in de webpagina **Assistent** → **Voorstellen** en controleer elke regel. Zonder eigen AI-model heet de
    knop **Voorstellen**.
-3. Kies bij nieuwe containers een wachtwoord van minstens 8 tekens, en als je wilt een gebruikersnaam.
-4. Klik op **Goedkeuren en uitvoeren** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
+3. Staat de [controle](#controle-door-een-tweede-ai-mag-hoeft-niet) aan, lees dan ook haar oordeel op de kaart.
+4. Kies bij nieuwe containers een wachtwoord van minstens 8 tekens, en als je wilt een gebruikersnaam.
+5. Klik op **Goedkeuren en uitvoeren** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
    waarschuwingen van Proxmox. Na een fout stopt de reeks; de kaart noemt welke machines niet meer zijn uitgevoerd.
    Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt.
 

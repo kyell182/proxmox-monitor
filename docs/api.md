@@ -71,7 +71,9 @@ opnieuw.
 ## Iets voorstellen
 
 Met dezelfde sleutel kan een programma onder `/api/propose/…` iets voorstellen, als de AI-opdrachten aanstaan.
-Er verandert niets voordat een beheerder het goedkeurt. De adressen staan in [n8n.md](n8n.md#iets-voorstellen).
+Er verandert niets voordat een beheerder het goedkeurt. Staat de
+[controle door een tweede AI](opdrachten.md#controle-door-een-tweede-ai-mag-hoeft-niet) aan, dan geeft een
+afgekeurd voorstel status 409 met de reden. De adressen staan in [n8n.md](n8n.md#iets-voorstellen).
 
 ## De monitor laten melden (webhook)
 

@@ -8,7 +8,8 @@ from assistant.model import Message
 from assistant.proposal_check import ProposalCheck
 from assistant.toolbox import Toolbox
 
-MAX_ROUNDS = 8
+# Every attempt the reviewer rejects takes a round too.
+MAX_ROUNDS = 16
 log = logging.getLogger(__name__)
 INSTRUCTIONS = (
     "Je bent de assistent van Proxmox Monitor, dat Proxmox-servers op meerdere locaties in de gaten houdt. "
@@ -89,6 +90,7 @@ class Conversation:
 
     async def answer(self, model: str, messages: list[Message]) -> AsyncIterator[dict]:
         """Events for the page: `text` as it arrives, `tool` while looking something up, or `error`."""
+        self._toolbox = self._toolbox.asked([message.content for message in messages if message.role == "user"])
         history = [{"role": "system", "content": INSTRUCTIONS + self._toolbox.context()}, *map(_said, messages)]
         check, question = ProposalCheck(), messages[-1].content
         try:

@@ -16,9 +16,11 @@ from actions.kinds.tags import TagsAction
 from actions.kinds.vlan import VlanAction
 from actions.monitor.alert_rule import RuleAction
 from actions.monitor.thresholds import ThresholdAction
+from review.model import Review
 from shared.api_model import ApiModel
 
-State = Literal["waiting", "running", "done", "failed", "rejected", "expired"]
+# Blocked: the second AI did not let it through. Rejected: a person said no.
+State = Literal["waiting", "running", "done", "failed", "rejected", "expired", "blocked"]
 Action = Annotated[
     CloneAction | ContainerAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
     | DiskAction | RollbackAction | ExistingScriptAction | VlanAction | RuleAction | ThresholdAction,
@@ -55,4 +57,6 @@ class Proposal(ApiModel):
     created_at: int
     state: State = "waiting"
     approved_by: str | None = None
+    # What the second AI thought of it; none while reviewing is off.
+    review: Review | None = None
     results: list[Result] = []
