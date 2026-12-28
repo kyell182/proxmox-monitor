@@ -147,7 +147,7 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 | Beeld, besturingssysteem of sjabloon | wat in Proxmox klaarstaat. Zet je er een bij, dan staat het in de lijst |
 | Aantal en naam | meer dan één geeft `naam-01`, `naam-02`, ... |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
-| Pakketten | namen met een spatie ertussen, bv. `nginx git htop` |
+| Pakketten | namen met een spatie ertussen, bv. `nginx git htop`. Bij een vermoedelijke tikfout van een bekend pakket vraagt het formulier of je iets anders bedoelde |
 | Eigen script | draait als root, na de pakketten |
 
 Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 7 GB = 21 GB. De monitor houdt
