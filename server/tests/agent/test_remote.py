@@ -111,7 +111,8 @@ def test_an_approved_vlan_is_set_by_the_agent(tmp_path):
             return school.proxmox.changes, school.remote.get(proposed["id"])
 
     changes, done = asyncio.run(run())
-    assert changes == [("PUT", "/nodes/pve1/lxc/101/config", {"net0": CARD.replace("tag=10", "tag=20")})]
+    assert changes == [("PUT", "/nodes/pve1/lxc/101/config", {"net0": CARD.replace("tag=10", "tag=20")}),
+                       ("PUT", "/nodes/pve1/lxc/101/config", {"tags": "vlan20"})]
     assert done.state == "done"
 
 

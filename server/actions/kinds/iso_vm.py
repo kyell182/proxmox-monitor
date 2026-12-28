@@ -14,6 +14,7 @@ from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
 from actions.rules.planning import Refusal, check_size, numbered_names
+from actions.rules.vlan_tag import new_vlan_tags
 from shared.api_model import ApiModel
 
 DISK = "scsi0"
@@ -84,7 +85,7 @@ class IsoVmAction(ApiModel):
         return {"vmid": vmid, "name": name, "pool": pool, "ostype": "l26", "cpu": "x86-64-v2-AES",
                 "cores": self.cores, "memory": self.memory_mb, "net0": network, "scsihw": "virtio-scsi-pci",
                 DISK: f"{self.storage}:{self.disk_gb}", "ide2": f"{self.iso},media=cdrom",
-                "boot": f"order={DISK};ide2"}
+                "boot": f"order={DISK};ide2", **new_vlan_tags(self.vlan)}
 
 
 def _short(volume: str) -> str:

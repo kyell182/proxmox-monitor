@@ -4,6 +4,7 @@ from typing import Callable
 from actions.cluster.made_machines import MadeMachines
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestAccess
+from actions.install.desk import InstallDesk
 from actions.proposal.reach import Reach
 
 
@@ -17,3 +18,5 @@ class Backend:
     reach: Reach = Reach()
     # Says what is being done, so that a person can follow along.
     tell: Callable[[str], None] = lambda step: None
+    # None while installing by itself is off.
+    installs: InstallDesk | None = None

@@ -5,6 +5,7 @@ from actions.ai_tools import AiActions
 from actions.form.keyboard import keyboard_script
 from actions.form.order import Order
 from actions.form.packages import install_script
+from actions.kinds.auto_install import AutoInstallWish, plan_auto_install
 from actions.kinds.clone import CloneWish, plan_clone
 from actions.kinds.container import ContainerWish, plan_container
 from actions.kinds.iso_vm import IsoVmWish, plan_iso_vm
@@ -15,7 +16,8 @@ from review.asking import Asking
 
 ASKED_BY = "formulier"
 KINDS = {"vm": (VmWish, plan_vm, "image"), "container": (ContainerWish, plan_container, "os_template"),
-         "clone": (CloneWish, plan_clone, "template"), "iso": (IsoVmWish, plan_iso_vm, "iso")}
+         "clone": (CloneWish, plan_clone, "template"), "iso": (IsoVmWish, plan_iso_vm, "iso"),
+         "autoinstall": (AutoInstallWish, plan_auto_install, "iso")}
 
 
 def _script(order: Order) -> str:
@@ -26,13 +28,19 @@ def _script(order: Order) -> str:
     return "\n".join(part for part in (installing, keys, order.script.strip()) if part)
 
 
+def _kind(order: Order) -> str:
+    return "autoinstall" if order.kind == "iso" and order.auto else order.kind
+
+
 def _wish(order: Order):
-    wish_type, _, source_field = KINDS[order.kind]
-    values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard"}, exclude_none=True)
+    wish_type, _, source_field = KINDS[_kind(order)]
+    values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto"}, exclude_none=True)
     values[source_field] = order.source
     if order.kind in ("clone", "iso"):
         if order.packages or order.script.strip():
             raise Refusal("Pakketten en scripts kunnen niet bij een kopie of bij zelf installeren.")
+        if _kind(order) == "autoinstall":
+            values["keyboard"] = order.keyboard
         return wish_type(**values)
     return wish_type(**values, script=_script(order))
 
@@ -45,6 +53,8 @@ def _described(order: Order) -> str:
     filled += [f"processors {order.cores}"] if order.cores else []
     filled += [f"schijf {order.disk_gb} GB"] if order.disk_gb else []
     filled += [f"VLAN {order.vlan}" if order.vlan else "geen VLAN", "starten" if order.start else "niet starten"]
+    if _kind(order) == "autoinstall":
+        filled.append(f"Ubuntu automatisch installeren met toetsenbord {order.keyboard or 'us'}")
     if order.kind == "vm" and order.keyboard:
         filled.append(f"toetsenbord {order.keyboard} (daarvoor zet de monitor keyboard-configuration in het script)")
     if order.packages:
@@ -56,7 +66,7 @@ def _described(order: Order) -> str:
 
 async def propose_order(service: ActionService, order: Order) -> str:
     """The id of the proposal that now waits."""
-    planner = KINDS[order.kind][1]
+    planner = KINDS[_kind(order)][1]
 
     async def plan(wish, writer) -> dict:
         planned = await planner(wish, writer)

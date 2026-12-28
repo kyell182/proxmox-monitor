@@ -42,9 +42,9 @@ def test_changes_only_the_tag_and_only_after_approval(tmp_path):
     assert proxmox.changes == [] and proposal.confirm_name == "web"
     assert ("web", "VLAN 10 → VLAN 20") in proposal.changes
     assert carry_out(service, proposal, "web").state == "done"
-    [(method, path, data)] = proxmox.changes
+    [(method, path, data), tagged] = proxmox.changes
     assert (method, path) == ("PUT", "/nodes/pve1/lxc/101/config")
-    assert data == {"net0": CARD.replace("tag=10", "tag=20")}
+    assert data == {"net0": CARD.replace("tag=10", "tag=20")} and tagged[2] == {"tags": "vlan20"}
 
 
 def test_taking_a_machine_out_of_its_vlan_drops_the_tag(tmp_path):

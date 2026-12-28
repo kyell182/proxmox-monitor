@@ -32,6 +32,7 @@ class Allowed(ApiModel):
 class Options(ApiModel):
     vms: list[Source]
     isos: list[Source]
+    auto_install: bool
     containers: list[Source]
     clones: list[Source]
     rooms: list[Room]
@@ -54,6 +55,7 @@ async def read_options(writer: ProxmoxWriter) -> Options:
     return Options(
         vms=_volumes(await writer.images(resources)),
         isos=_volumes(await writer.isos(resources)),
+        auto_install=bool(writer.install_url),
         containers=_volumes(await writer.os_templates(resources)),
         clones=[Source(name=one.name, node=one.node, memory_mb=one.memory_mb, cores=one.cores)
                 for one in templates_in(resources, writer.pool)],

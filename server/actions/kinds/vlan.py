@@ -15,6 +15,7 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.planning import Refusal
+from actions.rules.vlan_tag import vlan_tag, with_vlan_tag
 from shared.api_model import ApiModel
 
 NEEDED = ("VM.Config.Network",)
@@ -51,7 +52,7 @@ class VlanAction(SeveralMachinesAction):
             raise Refusal("De netwerkkaart is intussen anders. Doe het voorstel opnieuw.")
         changes = {self.card: with_vlan(line, self.vlan)}
         await backend.writer.configure(item.machine.node, item.machine.guest_kind, vmid, changes)
-        return Outcome()
+        return Outcome(await _set_tag(backend.writer, item.machine, self.vlan))
 
 
 def with_vlan(line: str, vlan: int) -> str:
@@ -94,6 +95,21 @@ async def _card_line(writer: ProxmoxWriter, machine: Machine, card: str) -> str:
     return line
 
 
+async def _set_tag(writer: ProxmoxWriter, machine: Machine, vlan: int) -> list[str]:
+    """Keeps the tag that shows the VLAN in Proxmox in step. A call of its own: without the right for tags the
+    VLAN is still changed. Returns what to warn about."""
+    tags = (await writer.config(machine.node, machine.guest_kind, machine.vmid)).get("tags", "")
+    wanted = with_vlan_tag(tags, vlan)
+    if wanted == tags:
+        return []
+    change = {"tags": wanted} if wanted else {"delete": "tags"}
+    try:
+        await writer.configure(machine.node, machine.guest_kind, machine.vmid, change)
+    except RuntimeError:
+        return ["Het VLAN is aangepast, de vlan-tag niet: daarvoor is het recht VM.Config.Options nodig."]
+    return []
+
+
 async def _warnings(writer: ProxmoxWriter, machine: Machine, line: str, vlan: int) -> list[str]:
     options = _options(line)
     warnings = []
@@ -120,7 +136,8 @@ def _plan(wish: VlanWish, items: list[Rewired], warnings: list[str]) -> dict:
         reach = f"De switch en router moeten VLAN {wish.vlan} doorlaten, anders is de machine onbereikbaar."
     rows = [(item.machine.name, f"{_words(item.old)} → {_words(wish.vlan)}") for item in items]
     return {"action": VlanAction(card=wish.card, vlan=wish.vlan, machines=items), "names": names,
-            "changes": [("Actie", "VLAN aanpassen"), ("Netwerkkaart", wish.card), *rows],
+            "changes": [("Actie", "VLAN aanpassen"), ("Netwerkkaart", wish.card), *rows,
+                        ("Tag in Proxmox", vlan_tag(wish.vlan) or "vlan-tag weg")],
             "warnings": [reach, *dict.fromkeys(warnings)],
             # Cutting a machine off is easily done and hard to notice, so a name is typed.
             "confirm_name": names[0]}

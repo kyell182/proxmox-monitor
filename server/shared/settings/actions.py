@@ -1,3 +1,4 @@
+import re
 from dataclasses import dataclass, fields
 from typing import Mapping
 
@@ -32,6 +33,8 @@ class ActionSettings:
     image_storage: str = "local"
     # A cloud-init file of the administrator that installs the guest agent. Empty: no scripts in new VMs.
     vm_snippet: str = ""
+    # Where a VM fetches the answers for its installer, such as http://192.168.0.10:8099. Empty: off.
+    install_url: str = ""
     # The VLANs that may be chosen for a machine, 0 for none. Empty means none can be changed.
     vlans: frozenset[int] = frozenset()
     # How much one proposal may ask for. None when .env says nothing: the settings page does then.
@@ -61,6 +64,14 @@ def _load_limits(env: Mapping[str, str]) -> ActionLimits | None:
     return ActionLimits(**given) if given else None
 
 
+def _load_install_url(env: Mapping[str, str]) -> str:
+    """Typed into the boot menu key by key, so only what can be typed; plain http with its own port."""
+    url = env.get("INSTALL_URL", "").strip().rstrip("/")
+    if url and not re.fullmatch(r"http://[a-z0-9.\-]+:\d{2,5}", url):
+        raise ValueError("INSTALL_URL must look like http://192.168.0.10:8099")
+    return url
+
+
 def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
     token_id = env.get("ACTIONS_TOKEN_ID", "").strip()
     if not token_id:
@@ -83,6 +94,7 @@ def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         backup_storage=env.get("ACTIONS_BACKUP_STORAGE", "").strip(),
         image_storage=env.get("ACTIONS_IMAGE_STORAGE", "").strip() or "local",
         vm_snippet=env.get("ACTIONS_VM_SNIPPET", "").strip(),
+        install_url=_load_install_url(env),
         vlans=_load_vlans(env),
         limits=_load_limits(env),
     )

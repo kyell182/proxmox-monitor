@@ -23,8 +23,9 @@ export function CreatePanel({ kind, initial, onSubmit }: Props) {
   const [chosen, setChosen] = useState('')
   const source = options ? chosenSource(options, order) : undefined
   // The layout is set by a script, so it only goes along where one can run.
-  const keyboard = options?.vmScripts && order.start ? order.keyboard : ''
-  const complete: Order = { ...order, source: source?.name ?? '', keyboard }
+  const auto = order.kind === 'iso' && !!options?.autoInstall && order.auto
+  const hasKeyboard = auto || (order.kind === 'vm' && !!options?.vmScripts && order.start)
+  const complete: Order = { ...order, source: source?.name ?? '', auto, start: auto || order.start, keyboard: hasKeyboard ? order.keyboard : '' }
 
   function start(next: Order) {
     setOrder(next)

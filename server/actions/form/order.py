@@ -29,3 +29,5 @@ class Order(ApiModel):
     packages: list[str] = Field(default=[], max_length=MAX_PACKAGES)
     script: str = Field(default="", max_length=limits.MAX_SCRIPT_LENGTH)
     keyboard: Keyboard = ""
+    # An ISO installs by itself instead of being walked through.
+    auto: bool = False

@@ -11,6 +11,8 @@ from actions.cluster.location import ActionSite
 from actions.cluster.made_machines import MadeMachines
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestAccess
+from actions.install.answer_server import AnswerServer
+from actions.install.desk import InstallDesk
 from actions.proposal.accounts import Account, make_accounts, personal_result
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
@@ -26,7 +28,7 @@ VALID_SECONDS = 600
 MAX_WAITING = 20
 INTERRUPTED = "De monitor is herstart terwijl dit liep. Kijk in Proxmox wat er al gebeurd is."
 # Proxmox only hands out the next free number once the machine before it exists.
-MAKES_MACHINES = ("clone", "container", "vm", "iso")
+MAKES_MACHINES = ("clone", "container", "vm", "iso", "autoinstall")
 
 
 def _check_password(password: str) -> None:
@@ -35,6 +37,11 @@ def _check_password(password: str) -> None:
     # A line break would let the password set that of another user too.
     if not password.isprintable():
         raise Refusal("Een wachtwoord mag geen regeleinden of andere stuurtekens bevatten.")
+
+
+def _install_desk(url: str) -> InstallDesk | None:
+    # The monitor listens on the port of the address it hands out.
+    return InstallDesk(url, AnswerServer(int(url.rsplit(":", 1)[1]))) if url else None
 
 
 def expired(proposal: Proposal, now: float) -> Proposal:
@@ -52,6 +59,7 @@ class ActionService:
         self._review = review
         self._announce = announce
         self.writer = writer
+        self.installs = _install_desk(writer.install_url)
         self.site = site
         self.access = access or GuestAccess()
         self._store = store
@@ -124,6 +132,8 @@ class ActionService:
     async def close(self) -> None:
         for task in self._running:
             task.cancel()
+        if self.installs:
+            await self.installs.close()
         await self.writer.close()
 
     @staticmethod
@@ -182,9 +192,9 @@ class ActionService:
         name, vmid = proposal.names[position], None
         try:
             vmid = await proposal.action.target(self.writer, position)
-            backend = Backend(self.writer, self.access, self.made, self.reach, lambda step: self._tell(proposal, step))
+            backend = Backend(self.writer, self.access, self.made, self.reach, lambda step: self._tell(proposal, step), self.installs)
             outcome = await proposal.action.run(backend, vmid, name, answers)
         except Exception as error:  # Whatever goes wrong must end up on the screen, not vanish with the task.
             return Result(name=name, vmid=vmid, ok=False, message=str(error), output=getattr(error, "output", ""))
         return Result(name=name, vmid=vmid, ok=True, message=" ".join(outcome.warnings), output=outcome.output,
-                      console=outcome.console)
+                      console=outcome.console, address=outcome.address)

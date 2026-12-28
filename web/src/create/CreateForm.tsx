@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import type { Options, Order, Source } from './createApi'
 import { KeyboardField } from './KeyboardField'
+import { IsoInstall } from './IsoInstall'
 import { fitOf, KINDS, sourcesOf } from './order'
 import { SizeFields } from './SizeFields'
 import { SoftwareFields } from './SoftwareFields'
@@ -44,12 +45,12 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
       <SizeFields order={order} source={source} options={options} onChange={onChange} />
       {order.kind === 'vm' && canInstall && order.start && <KeyboardField value={order.keyboard} onChange={(keyboard) => onChange({ keyboard })} />}
       {canInstall && order.start && <SoftwareFields order={order} onChange={onChange} />}
-      {order.kind === 'iso' && <p className="muted">Je doorloopt de installatie zelf: op de kaart komt per VM een knop naar de console.</p>}
+      {order.kind === 'iso' && <IsoInstall order={order} canAuto={options.autoInstall} onChange={onChange} />}
       {!canInstall && (order.kind === 'vm' || order.kind === 'container') && <p className="muted">Pakketten en scripts staan uit op deze monitor.</p>}
-      <label className="create__check">
+      {!order.auto && <label className="create__check">
         <input type="checkbox" checked={order.start} onChange={(event) => onChange({ start: event.target.checked, ...(event.target.checked ? {} : { packages: [], script: '' }) })} />
         Meteen starten
-      </label>
+      </label>}
       {fit && <p className={fit.fits ? 'muted' : 'proposal__warning'}>{fit.text}</p>}
       <button className="primary" disabled={fit?.fits === false}>Voorstel maken</button>
     </form>

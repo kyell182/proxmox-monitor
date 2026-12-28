@@ -15,6 +15,8 @@ export interface Order {
   script: string
   /** Keyboard layout of a new VM; empty: as the image has it. */
   keyboard: string
+  /** An ISO installs by itself. */
+  auto: boolean
 }
 
 export interface Source {
@@ -33,6 +35,7 @@ export interface Room {
 export interface Options {
   vms: Source[]
   isos: Source[]
+  autoInstall: boolean
   containers: Source[]
   clones: Source[]
   rooms: Room[]

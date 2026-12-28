@@ -17,6 +17,7 @@ from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
 from actions.rules.planning import Refusal, check_size, numbered_names
 from actions.rules.script import clean_explanation, clean_script
+from actions.rules.vlan_tag import new_vlan_tags
 from shared.api_model import ApiModel
 
 DISK = "scsi0"
@@ -112,7 +113,7 @@ class VmAction(ApiModel):
                 "cores": self.cores, "memory": self.memory_mb, "net0": network, "scsihw": "virtio-scsi-pci",
                 DISK: f"{self.storage}:0,import-from={self.image}", "ide2": f"{self.storage}:cloudinit",
                 # Cloud images write what happens at the start to the serial port.
-                "boot": f"order={DISK}", "serial0": "socket"}
+                "boot": f"order={DISK}", "serial0": "socket", **new_vlan_tags(self.vlan)}
 
     async def _run_script(self, backend: Backend, vmid: int, key, username: str) -> str:
         try:

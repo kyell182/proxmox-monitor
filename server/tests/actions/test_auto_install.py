@@ -1,0 +1,106 @@
+import asyncio
+import json
+from dataclasses import replace
+from urllib.parse import parse_qsl
+
+import pytest
+
+from actions.form.order import Order
+from actions.form.proposing import propose_order
+from actions.install.answer_server import AnswerServer
+from actions.install.boot_keys import boot_lines, keys_for
+from actions.install.user_data import Answered, answer_files
+from actions.proposal.answers import Answers
+from actions.rules.planning import Refusal
+from tests.actions.test_actions import service_with
+from tests.actions.test_iso_vm import Isos
+from tests.actions.test_vms import SETTINGS as PROXMOX_SETTINGS, approve
+
+
+def test_every_boot_line_can_be_typed():
+    for line in boot_lines("http://192.168.0.106:8099/0a1b2c/"):
+        assert keys_for(line)
+
+
+def test_the_answers_are_yaml_that_a_name_cannot_break_out_of():
+    files = answer_files(Answered('les"\n  evil: 1', "an", "$6$hash", "be", "Europe/Brussels"))
+
+    header, body = files["user-data"].split("\n", 1)
+    answers = json.loads(body)["autoinstall"]
+    assert header == "#cloud-config" and answers["keyboard"] == {"layout": "be"}
+    assert answers["identity"]["hostname"] == 'les"\n  evil: 1' and "evil" not in answers
+
+
+async def _get(port: int, path: str) -> bytes:
+    reader, writer = await asyncio.open_connection("127.0.0.1", port)
+    writer.write(f"GET {path} HTTP/1.1\r\nHost: x\r\n\r\n".encode())
+    reply = await reader.read()
+    writer.close()
+    return reply
+
+
+def test_the_answers_are_only_there_under_their_secret_address_and_until_forgotten():
+    async def scenario():
+        server = AnswerServer(0, "127.0.0.1")
+        offer = await server.offer({"user-data": "geheim"})
+        found = await _get(server.port, f"/{offer.token}/user-data")
+        wrong = await _get(server.port, "/nope/user-data")
+        server.forget(offer)
+        gone = await _get(server.port, f"/{offer.token}/user-data")
+        await server.close()
+        return found, wrong, gone, offer.fetched.is_set()
+
+    found, wrong, gone, fetched = asyncio.run(scenario())
+
+    assert found.endswith(b"geheim") and fetched
+    assert b"404" in wrong and b"404" in gone
+
+
+ISO = "local:iso/ubuntu-26.04-live-server-amd64.iso"
+SETTINGS = replace(PROXMOX_SETTINGS, install_url="http://192.168.0.106:8099")
+
+
+class Installable(Isos):
+    """An installer that fetches its answers as soon as the last line was typed."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.keys: list[str] = []
+
+    def __call__(self, request):
+        if request.url.path.endswith("/sendkey"):
+            self.keys.append(dict(parse_qsl(request.content.decode()))["key"])
+            return self.answered(None)
+        if request.url.params.get("content") == "iso":
+            return self.answered([{"volid": ISO, "format": "iso"}])
+        return super().__call__(request)
+
+
+def test_an_order_with_auto_installs_by_itself_with_the_account_of_the_person(tmp_path):
+    proxmox = Installable()
+    service = service_with(proxmox, tmp_path, settings=SETTINGS)
+    order = Order(kind="iso", source="ubuntu", name="les", count=1, auto=True, keyboard="be")
+    proposal = service.get(asyncio.run(propose_order(service, order)))
+    offered = []
+
+    async def hand_over(writer, node, vmid, answered):
+        offered.append(answered)
+
+    async def hashing(password):
+        return "$6$hash"
+
+    service.installs.hand_over, service.installs.hash = hand_over, hashing
+    done = approve(service, proposal.id, Answers(username="jan", password="heel-geheim"))
+
+    made = next(data for method, path, data in proxmox.changes if path == "/nodes/pve1/qemu")
+    assert made["agent"] == "1" and made["ide2"] == f"{ISO},media=cdrom"
+    assert offered[0].username == "jan" and offered[0].password_hash == "$6$hash"
+    assert done.state == "done" and done.results[0].address
+
+
+def test_only_the_server_iso_of_ubuntu_can_install_by_itself(tmp_path):
+    service = service_with(Isos(), tmp_path, settings=SETTINGS)
+    order = Order(kind="iso", source="debian", name="les", auto=True)
+
+    with pytest.raises(Refusal, match="Ubuntu Server"):
+        asyncio.run(propose_order(service, order))

@@ -16,6 +16,7 @@ from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
 from actions.rules.planning import Refusal, check_size, numbered_names
 from actions.rules.script import clean_explanation, clean_script
+from actions.rules.vlan_tag import new_vlan_tags
 from shared.api_model import ApiModel
 
 
@@ -102,7 +103,7 @@ class ContainerAction(ApiModel):
         return {"vmid": vmid, "hostname": name, "ostemplate": self.os_template, "pool": pool, "unprivileged": 1,
                 "cores": self.cores, "memory": self.memory_mb, "rootfs": f"{self.storage}:{self.disk_gb}",
                 # Newer systems do not work without nesting; Proxmox itself turns it on for unprivileged containers.
-                "net0": network, "features": "nesting=1"}
+                "net0": network, "features": "nesting=1", **new_vlan_tags(self.vlan)}
 
     async def _set_up(self, backend: Backend, vmid: int, key, answers: Answers) -> str:
         work = GuestWork(username=answers.username, password=answers.password, script=self.script)

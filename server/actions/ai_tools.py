@@ -32,7 +32,7 @@ INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine le
 STATES = {"waiting": "wacht op goedkeuring, nog niets gebeurd", "running": "goedgekeurd, bezig",
           "done": "goedgekeurd en uitgevoerd", "failed": "goedgekeurd maar mislukt", "rejected": "afgewezen",
           "expired": "verlopen, niet uitgevoerd", "blocked": "afgekeurd door de controle, niet klaargezet"}
-KINDS = {"container": "nieuwe container", "vm": "nieuwe VM", "iso": "VM om te installeren", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
+KINDS = {"container": "nieuwe container", "vm": "nieuwe VM", "iso": "VM om te installeren", "autoinstall": "VM automatisch installeren", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
          "tags": "tags", "snapshot": "momentopname", "backup": "back-up",
          "disk": "schijf vergroten", "rollback": "momentopname terugzetten", "script": "script",
          "rule": "meldregel", "thresholds": "grenzen", "vlan": "VLAN"}

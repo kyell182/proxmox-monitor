@@ -2,6 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from actions.kinds.auto_install import AutoInstallAction
 from actions.kinds.backup import BackupAction
 from actions.kinds.change import ChangeAction
 from actions.kinds.clone import CloneAction
@@ -24,7 +25,7 @@ from shared.api_model import ApiModel
 # Blocked: the second AI did not let it through. Rejected: a person said no.
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired", "blocked"]
 Action = Annotated[
-    CloneAction | ContainerAction | VmAction | IsoVmAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
+    CloneAction | ContainerAction | VmAction | IsoVmAction | AutoInstallAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
     | DiskAction | RollbackAction | ExistingScriptAction | VlanAction | RuleAction | ThresholdAction,
     Field(discriminator="kind"),
 ]

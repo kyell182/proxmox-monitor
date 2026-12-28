@@ -48,6 +48,7 @@ class ProxmoxWriter:
         self._image_storage = settings.image_storage
         self.vm_snippet = settings.vm_snippet
         self._url = settings.url
+        self.install_url = settings.install_url
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",
             headers={"Authorization": f"PVEAPIToken={settings.token_id}={settings.token_secret}"},
@@ -131,9 +132,13 @@ class ProxmoxWriter:
     async def delete(self, node: str, kind: str, vmid: int) -> list[str]:
         return await self._finish(node, await self._call("DELETE", f"/nodes/{node}/{kind}/{vmid}"))
 
-    async def vm_address(self, node: str, vmid: int) -> str:
+    async def send_key(self, node: str, vmid: int, key: str) -> None:
+        """One key on the keyboard of a VM; needs VM.Console."""
+        await self._call("PUT", f"/nodes/{node}/qemu/{vmid}/sendkey", {"key": key})
+
+    async def vm_address(self, node: str, vmid: int, seconds: float = 0) -> str:
         """Asked of the guest agent, which first has to be installed at the first start."""
-        for _ in range(AGENT_POLLS):
+        for _ in range(int(seconds / TASK_POLL_SECONDS) if seconds else AGENT_POLLS):
             try:
                 answer = await self._call("GET", f"/nodes/{node}/qemu/{vmid}/agent/network-get-interfaces")
             except RuntimeError:  # Proxmox refuses as long as the agent does not answer.

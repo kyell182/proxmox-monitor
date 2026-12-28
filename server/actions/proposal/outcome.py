@@ -9,3 +9,4 @@ class Outcome:
     output: str = ""
     # Where a person goes on by hand, such as an installer.
     console: str = ""
+    address: str = ""

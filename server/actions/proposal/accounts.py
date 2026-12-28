@@ -76,5 +76,5 @@ async def _address(action, writer: ProxmoxWriter, vmid: int) -> str:
 async def personal_result(result: Result, account: Account, action, writer: ProxmoxWriter) -> Result:
     """The result without the username, which can be the name of a student and is nothing for an AI."""
     message = result.message.replace(f"Gebruiker {account.username} aangemaakt", "Eigen account aangemaakt")
-    address = await _address(action, writer, result.vmid) if result.ok else ""
+    address = result.address or (await _address(action, writer, result.vmid) if result.ok else "")
     return result.model_copy(update={"message": message, "address": address})
