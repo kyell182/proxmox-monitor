@@ -5,7 +5,7 @@ Ze toont wat er draait, waarschuwt als er iets mis is en mailt de juiste persoon
 
 De monitor **leest alleen** uit Proxmox en verandert daar niets. De enige uitzondering zijn
 [AI-opdrachten](docs/opdrachten.md): machines die een AI voorstelt aan te maken, aan of uit te zetten, aan te
-passen of (alleen eigen containers) te verwijderen. Die functie staat standaard uit en doet alleen iets na goedkeuring door een beheerder.
+passen of (alleen zelf aangemaakte containers en VM's) te verwijderen. Die functie staat standaard uit en doet alleen iets na goedkeuring door een beheerder.
 
 ![Het overzicht met drie locaties en wat aandacht nodig heeft](docs/screenshots/overview.png)
 
@@ -280,6 +280,7 @@ npm run dev          # http://localhost:5174
 | [docs/assistent.md](docs/assistent.md) | De knop Assistent, met een eigen AI-model |
 | [docs/opdrachten.md](docs/opdrachten.md) | Machines laten aanmaken of beheren: de AI stelt voor, een beheerder keurt goed |
 | [docs/voorstel-oefeningen.md](docs/voorstel-oefeningen.md) | Voorstel: oefeningen klaarzetten met AI, altijd met toestemming |
+| [docs/studie-vm-installatie.md](docs/studie-vm-installatie.md) | Studie en plan: VM's laten aanmaken en installeren door een AI |
 | [docs/screenshots/](docs/screenshots/) | De afbeeldingen van deze README |
 
 ### Instellen en starten

@@ -7,7 +7,7 @@ interface Props {
   onDecide: (decision: Decision) => void
 }
 
-export function DecisionForm({ proposal: { needsPassword, allowsUsername, confirmName }, onDecide }: Props) {
+export function DecisionForm({ proposal: { needsPassword, allowsUsername, requiresUsername, confirmName }, onDecide }: Props) {
   const [login, setLogin] = useState({ username: '', password: '', rootPassword: '' })
   const [typedName, setTypedName] = useState('')
 
@@ -18,7 +18,7 @@ export function DecisionForm({ proposal: { needsPassword, allowsUsername, confir
 
   return (
     <form className="proposal__decision" onSubmit={approve}>
-      {needsPassword && <LoginFields login={login} allowsUsername={allowsUsername} onChange={setLogin} />}
+      {needsPassword && <LoginFields login={login} allowsUsername={allowsUsername} requiresUsername={requiresUsername} onChange={setLogin} />}
       {confirmName && (
         <label>
           Typ {confirmName} om te bevestigen

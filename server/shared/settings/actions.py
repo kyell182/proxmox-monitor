@@ -28,6 +28,10 @@ class ActionSettings:
     site_id: str | None = None
     # Where a backup that is asked for goes. Empty means none can be asked for.
     backup_storage: str = ""
+    # Where the cloud images for new VMs are.
+    image_storage: str = "local"
+    # A cloud-init file of the administrator that installs the guest agent. Empty: no scripts in new VMs.
+    vm_snippet: str = ""
     # The VLANs that may be chosen for a machine, 0 for none. Empty means none can be changed.
     vlans: frozenset[int] = frozenset()
     # How much one proposal may ask for. None when .env says nothing: the settings page does then.
@@ -77,6 +81,8 @@ def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         scripts=env.get("ACTIONS_SCRIPTS", "").strip().lower() == "on",
         site_id=env.get("ACTIONS_SITE_ID", "").strip() or None,
         backup_storage=env.get("ACTIONS_BACKUP_STORAGE", "").strip(),
+        image_storage=env.get("ACTIONS_IMAGE_STORAGE", "").strip() or "local",
+        vm_snippet=env.get("ACTIONS_VM_SNIPPET", "").strip(),
         vlans=_load_vlans(env),
         limits=_load_limits(env),
     )

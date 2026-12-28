@@ -45,6 +45,17 @@ class GuestAccess:
                 own = key.export_public_key().decode().split()[1]
                 await connection.run(f"sed -i '\\|{own}|d' /root/.ssh/authorized_keys", check=True)
 
+    async def run_in_new_vm(self, address: str, username: str, key: asyncssh.SSHKey, script: str) -> str:
+        """A cloud image lets root not log in: the monitor comes in as the new user and uses sudo."""
+        async with await self._connect(address, key, username=username) as connection:
+            try:
+                # Cloud-init may still be installing; two package managers at once fail.
+                await connection.run("cloud-init status --wait", timeout=SCRIPT_TIMEOUT_SECONDS)
+                return await self._run_script(connection, script, f"sudo bash -c {shlex.quote(RUN_SCRIPT)}")
+            finally:
+                own = key.export_public_key().decode().split()[1]
+                await connection.run(f"sed -i '\\|{own}|d' ~/.ssh/authorized_keys", check=True)
+
     async def run_in(self, address: str, key: asyncssh.SSHKey, script: str, trusts: Callable[[str], bool]) -> str:
         """Runs a script in a machine that exists, but only when it is still the same machine that answers."""
         try:
@@ -61,9 +72,9 @@ class GuestAccess:
         # Over the input and not in the command, where other processes could read it.
         await connection.run("chpasswd", input=f"{work.username}:{work.password}\n", check=True)
 
-    async def _run_script(self, connection: asyncssh.SSHClientConnection, script: str) -> str:
+    async def _run_script(self, connection: asyncssh.SSHClientConnection, script: str, command: str = RUN_SCRIPT) -> str:
         try:
-            result = await connection.run(RUN_SCRIPT, input=script, timeout=SCRIPT_TIMEOUT_SECONDS, errors="replace")
+            result = await connection.run(command, input=script, timeout=SCRIPT_TIMEOUT_SECONDS, errors="replace")
         except asyncssh.TimeoutError as error:
             raise GuestError("Het script duurde te lang.", str(error.stdout or "")[-OUTPUT_KEPT:]) from error
         output = str(result.stdout or "")[-OUTPUT_KEPT:]
@@ -71,12 +82,13 @@ class GuestAccess:
             raise GuestError(f"Het script stopte met een fout (code {result.exit_status}).", output)
         return output
 
-    async def _connect(self, address: str, key: asyncssh.SSHKey, attempts: int = ATTEMPTS) -> asyncssh.SSHClientConnection:
+    async def _connect(self, address: str, key: asyncssh.SSHKey, attempts: int = ATTEMPTS,
+                       username: str = "root") -> asyncssh.SSHClientConnection:
         """A new machine needs a moment before it listens."""
         for attempt in range(attempts):
             try:
                 # Its host key cannot be known yet: Proxmox does not tell it.
-                return await asyncssh.connect(address, username="root", client_keys=[key], known_hosts=None,
+                return await asyncssh.connect(address, username=username, client_keys=[key], known_hosts=None,
                                               config=None, agent_path=None, connect_timeout=CONNECT_TIMEOUT_SECONDS)
             except (OSError, asyncssh.Error, TimeoutError):
                 if attempt == attempts - 1:

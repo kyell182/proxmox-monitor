@@ -59,6 +59,7 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 | `POST /api/propose/power` | `{"machines": ["web-01"], "command": "starten"}` (ook `afsluiten`, `herstarten`, `hard_uitzetten`) |
 | `POST /api/propose/change` | `{"machine": "web-01", "memoryMb": 2048, "cores": 2}` |
 | `POST /api/propose/containers` | `{"osTemplate": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `script`, `explanation`) |
+| `POST /api/propose/vms` | `{"image": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `script`, `explanation`) |
 | `POST /api/propose/copies` | `{"template": "klas-sjabloon", "count": 10, "name": "les"}` (ook `memoryMb`, `cores`, `start`) |
 | `POST /api/propose/delete` | `{"machines": ["les-01"]}` |
 | `POST /api/propose/tags` | `{"machines": ["web-01"], "add": ["klas-3a"], "remove": []}` |

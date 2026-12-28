@@ -30,6 +30,13 @@ ACTION_DEFINITIONS = [
                       "aanmaken als root draait. Niet interactief; op Debian eerst apt-get update."},
            "uitleg": {**TEXT, "description": "In gewone taal wat het script doet."}},
           ["besturingssysteem", "aantal", "naam"]),
+    _tool("stel_vms_voor", "Stelt voor om nieuwe Linux-VM's te maken uit een beeld (vmBeelden bij sjablonen). Gebruiker "
+          "en wachtwoord typt de beheerder bij het goedkeuren; vraag die niet. Maakt niets aan.",
+          {"beeld": {**TEXT, "description": "Bijvoorbeeld debian-13"}, **SHARED, "schijf_gb": NUMBER, "vlan": NUMBER,
+           "script": {**TEXT, "description": "Alleen als er iets geïnstalleerd moet worden: bash-script dat na de eerste "
+                      "start als root draait. Niet interactief; op Debian eerst apt-get update."},
+           "uitleg": {**TEXT, "description": "In gewone taal wat het script doet."}},
+          ["beeld", "aantal", "naam"]),
     _tool("voorstel_status", "Of een voorstel nog wacht, goedgekeurd is en wat er gemaakt is.", {"voorstel_id": TEXT}, ["voorstel_id"]),
     _tool("beheerbare_machines", "De bestaande machines die de AI mag voorstellen te beheren.", {}, []),
     _tool("stel_aan_uit_voor", "Stelt voor om bestaande machines te starten, af te sluiten, te herstarten of hard uit te zetten. Doet niets.",

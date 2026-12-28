@@ -17,6 +17,7 @@ from actions.kinds.rollback import RollbackWish, plan_rollback
 from actions.kinds.snapshot import SnapshotWish, plan_snapshot
 from actions.kinds.tags import TagsWish, plan_tags
 from actions.kinds.vlan import VlanWish, plan_vlan
+from actions.kinds.vm import VmWish, plan_vm
 from actions.monitor.alert_rule import RuleWish
 from actions.monitor.thresholds import ThresholdWish
 from actions.rules.planning import Refusal
@@ -59,6 +60,11 @@ async def copies(wish: CloneWish, actions: AiActions = Depends(_actions)) -> dic
 @router.post("/containers", status_code=201)
 async def containers(wish: ContainerWish, actions: AiActions = Depends(_actions)) -> dict:
     return await _answer(actions.propose(wish, plan_container))
+
+
+@router.post("/vms", status_code=201)
+async def vms(wish: VmWish, actions: AiActions = Depends(_actions)) -> dict:
+    return await _answer(actions.propose(wish, plan_vm))
 
 
 @router.post("/power", status_code=201)

@@ -22,7 +22,7 @@ Met [AI-opdrachten](opdrachten.md) aan komen er deze bij. Geen ervan voert iets 
 | Gereedschap | Doet |
 |---|---|
 | `sjablonen`, `beheerbare_machines` | Tonen wat er gekopieerd of beheerd kan worden |
-| `stel_containers_voor`, `stel_kopieen_voor` | Stellen nieuwe machines voor |
+| `stel_containers_voor`, `stel_vms_voor`, `stel_kopieen_voor` | Stellen nieuwe machines voor |
 | `stel_aan_uit_voor`, `stel_wijziging_voor`, `stel_verwijderen_voor` | Stellen een wijziging aan bestaande machines voor |
 | `stel_tags_voor`, `stel_momentopname_voor`, `stel_backup_voor` | Stellen tags, een momentopname of een back-up voor |
 | `stel_vlan_voor` | Stelt een ander VLAN voor, uit de toegelaten VLAN's |

@@ -25,7 +25,7 @@ VALID_SECONDS = 600
 MAX_WAITING = 20
 INTERRUPTED = "De monitor is herstart terwijl dit liep. Kijk in Proxmox wat er al gebeurd is."
 # Proxmox only hands out the next free number once the machine before it exists.
-MAKES_MACHINES = ("clone", "container")
+MAKES_MACHINES = ("clone", "container", "vm")
 
 
 def _check_password(password: str) -> None:
@@ -134,8 +134,10 @@ class ActionService:
         if root_password:
             _check_password(root_password)
         if username and not (proposal.allows_username and re.fullmatch(USERNAME_PATTERN, username)):
-            raise Refusal("Een gebruikersnaam kan alleen bij een nieuwe container die start: kleine letters, "
-                          "cijfers, - en _, en niet beginnend met een cijfer.")
+            raise Refusal("Een gebruikersnaam kan alleen bij een nieuwe machine: kleine letters, cijfers, - en _, "
+                          "en niet beginnend met een cijfer.")
+        if proposal.requires_username and not username:
+            raise Refusal("Kies een gebruikersnaam (niet root): met root kun je op deze VM niet inloggen.")
         if proposal.confirm_name and answers.confirm_name.strip() != proposal.confirm_name:
             raise Refusal(f"Typ '{proposal.confirm_name}' om dit te bevestigen.")
         return answers.model_copy(update={"username": username, "root_password": root_password})

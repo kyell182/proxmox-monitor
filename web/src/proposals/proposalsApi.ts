@@ -15,6 +15,8 @@ export interface Proposal {
   warnings: string[]
   needsPassword: boolean
   allowsUsername: boolean
+  /** A new VM has no root to log in with. */
+  requiresUsername?: boolean
   /** Runs as root in the new machines; empty without one. */
   script: string
   /** For something risky: the machine name the person has to type. */

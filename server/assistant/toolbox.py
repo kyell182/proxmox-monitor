@@ -44,6 +44,7 @@ ACTION_METHODS = {
     "sjablonen": "templates",
     "stel_kopieen_voor": "propose_copies",
     "stel_containers_voor": "propose_containers",
+    "stel_vms_voor": "propose_vms",
     "voorstel_status": "state",
     "beheerbare_machines": "machines",
     "stel_aan_uit_voor": "propose_power",

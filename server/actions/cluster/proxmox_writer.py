@@ -16,8 +16,22 @@ TASK_MAX_POLLS = 600
 BACKUP_MAX_POLLS = 4 * 3600
 TASK_LOG_LINES = 200
 ADDRESS_POLLS = 60
+IMPORT_MAX_POLLS = 1800
+# A new VM first installs the guest agent, which takes a few minutes on a slow line.
+AGENT_POLLS = 420
 # Proxmox also offers templates for other processors; those do not start on an ordinary server.
 FOREIGN_ARCHITECTURE = "_arm64"
+DISK_FORMATS = ("qcow2", "raw", "vmdk")
+
+
+def agent_ip(answer: dict | None) -> str | None:
+    """The first real IPv4 address in what the guest agent told."""
+    for card in (answer or {}).get("result", []):
+        for address in card.get("ip-addresses", []):
+            ip = address.get("ip-address", "")
+            if address.get("ip-address-type") == "ipv4" and not ip.startswith(("127.", "169.254.")):
+                return ip
+    return None
 
 
 class ProxmoxWriter:
@@ -29,6 +43,8 @@ class ProxmoxWriter:
         self.vlans = settings.vlans
         self.limits = settings.limits or ActionLimits()
         self._template_storage = settings.template_storage
+        self._image_storage = settings.image_storage
+        self.vm_snippet = settings.vm_snippet
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",
             headers={"Authorization": f"PVEAPIToken={settings.token_id}={settings.token_secret}"},
@@ -47,6 +63,16 @@ class ProxmoxWriter:
             path = f"/nodes/{node}/storage/{self._template_storage}/content?content=vztmpl"
             for entry in await self._call("GET", path):
                 if FOREIGN_ARCHITECTURE not in entry["volid"]:
+                    found.setdefault(entry["volid"], node)
+        return found
+
+    async def images(self, resources: list[dict]) -> dict[str, str]:
+        """Volume of every cloud image -> the first node that has it."""
+        found: dict[str, str] = {}
+        for node in sorted(item["node"] for item in resources if item.get("type") == "node"):
+            path = f"/nodes/{node}/storage/{self._image_storage}/content?content=import"
+            for entry in await self._call("GET", path):
+                if entry.get("format") in DISK_FORMATS and "arm64" not in entry["volid"]:
                     found.setdefault(entry["volid"], node)
         return found
 
@@ -73,8 +99,24 @@ class ProxmoxWriter:
     async def create_container(self, node: str, data: dict) -> list[str]:
         return await self._finish(node, await self._call("POST", f"/nodes/{node}/lxc", data))
 
-    async def delete_container(self, node: str, vmid: int) -> list[str]:
-        return await self._finish(node, await self._call("DELETE", f"/nodes/{node}/lxc/{vmid}"))
+    async def create_vm(self, node: str, data: dict) -> list[str]:
+        # Copying the image into the storage takes longer than making a container.
+        return await self._finish(node, await self._call("POST", f"/nodes/{node}/qemu", data), IMPORT_MAX_POLLS)
+
+    async def delete(self, node: str, kind: str, vmid: int) -> list[str]:
+        return await self._finish(node, await self._call("DELETE", f"/nodes/{node}/{kind}/{vmid}"))
+
+    async def vm_address(self, node: str, vmid: int) -> str:
+        """Asked of the guest agent, which first has to be installed at the first start."""
+        for _ in range(AGENT_POLLS):
+            try:
+                answer = await self._call("GET", f"/nodes/{node}/qemu/{vmid}/agent/network-get-interfaces")
+            except RuntimeError:  # Proxmox refuses as long as the agent does not answer.
+                answer = None
+            if address := agent_ip(answer):
+                return address
+            await asyncio.sleep(TASK_POLL_SECONDS)
+        raise RuntimeError("De VM gaf geen netwerkadres door. Controleer DHCP en het bestand uit ACTIONS_VM_SNIPPET.")
 
     async def clone(self, node: str, kind: str, template: int, new_id: int, name: str) -> list[str]:
         name_field = "name" if kind == "qemu" else "hostname"

@@ -9,7 +9,8 @@ SCHEMA = "CREATE TABLE IF NOT EXISTS ai_machines (vmid INTEGER PRIMARY KEY, name
 
 
 def mac_in(config: dict) -> str:
-    found = re.search(r"hwaddr=([0-9A-Fa-f:]+)", config.get("net0", ""))
+    # A container writes hwaddr=..., a VM names the kind of card: virtio=...
+    found = re.search(r"(?:hwaddr|virtio|e1000)=((?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})", config.get("net0", ""))
     return found.group(1).upper() if found else ""
 
 

@@ -490,7 +490,7 @@ flowchart LR
 ```
 
 Wat kan: containers aanmaken, sjablonen kopiëren, aan en uit, geheugen en processors, grotere schijf, een ander
-VLAN, tags, momentopname maken en terugzetten, back-up, eigen containers verwijderen, scripts, meldregels en
+VLAN, tags, momentopname maken en terugzetten, back-up, VM's uit een cloud-image, eigen containers en VM's verwijderen, scripts, meldregels en
 grenzen.
 
 1. **Proxmox:** maak de pool, de rol en het tweede token: [opdrachten.md](opdrachten.md#1-in-proxmox).
@@ -605,6 +605,7 @@ docker compose up -d
 | `ACTIONS_TOKEN_ID`, `ACTIONS_TOKEN_SECRET` | Tweede token; zet AI-opdrachten aan | uit |
 | `ACTIONS_PROXMOX_URL`, `ACTIONS_CA_FILE` | Alleen als ze afwijken van de `PROXMOX_`-waarden | |
 | `ACTIONS_POOL`, `ACTIONS_STORAGE`, `ACTIONS_TEMPLATE_STORAGE`, `ACTIONS_BRIDGE` | Waar nieuwe machines komen | `ai`, `local-lvm`, `local`, `vmbr0` |
+| `ACTIONS_VM_SNIPPET`, `ACTIONS_IMAGE_STORAGE` | [Nieuwe VM's uit een cloud-image](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet): het bestand voor de guest agent en de opslag met beelden | geen scripts in VM's, `local` |
 | `ACTIONS_BACKUP_STORAGE` | Opslag voor voorgestelde back-ups | geen back-ups |
 | `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`, `ACTIONS_MAX_DISK_GB` | [Grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) per voorstel en machine; gaan voor op de browser | 20, 8, 4, 64 |
 | `ACTIONS_VLANS` | VLAN's die een AI mag kiezen, `0` voor geen VLAN; gaat voor op de browser | leeg |

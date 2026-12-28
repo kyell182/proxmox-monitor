@@ -36,6 +36,15 @@ def add_action_tools(server: MCPServer, service: ActionService) -> None:
         aan: een beheerder keurt het voorstel eerst goed in de webpagina."""
         return await answer(actions.propose_copies(sjabloon, aantal, naam, geheugen_mb, processors, starten))
 
+    @server.tool(name="stel_vms_voor", annotations=PROPOSES)
+    async def propose_vms(beeld: str, aantal: int, naam: str, geheugen_mb: int = 2048, processors: int = 2,
+                          schijf_gb: int = 10, vlan: int | None = None, starten: bool = True, script: str = "",
+                          uitleg: str = "") -> dict:
+        """Stelt voor om nieuwe Linux-VM's te maken uit een beeld (vmBeelden bij sjablonen). Gebruiker en
+        wachtwoord typt de beheerder bij het goedkeuren. Maakt niets aan."""
+        return await answer(actions.propose_vms(beeld, aantal, naam, geheugen_mb, processors, schijf_gb, vlan,
+                                                starten, script, uitleg))
+
     @server.tool(name="stel_containers_voor", annotations=PROPOSES)
     async def propose_containers(besturingssysteem: str, aantal: int, naam: str, geheugen_mb: int = 1024,
                                  processors: int = 1, schijf_gb: int = 8, vlan: int | None = None, starten: bool = True,

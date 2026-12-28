@@ -1,4 +1,4 @@
-"""Removing containers again: only ones the monitor made, and only when they are off."""
+"""Removing containers and VMs again: only ones the monitor made, and only when they are off."""
 
 from typing import Literal
 
@@ -16,7 +16,7 @@ from actions.rules.planning import Refusal
 from shared.api_model import ApiModel
 
 NEEDED = ("VM.Allocate",)
-WARNING = "Dit wist de container met alle gegevens erin en kan niet ongedaan gemaakt worden. Back-ups blijven bestaan."
+WARNING = "Dit wist de machine met alle gegevens erin en kan niet ongedaan gemaakt worden. Back-ups blijven bestaan."
 
 
 class DeleteWish(ApiModel):
@@ -24,11 +24,11 @@ class DeleteWish(ApiModel):
 
 
 async def _check_may_go(writer: ProxmoxWriter, made: MadeMachines, machine: Machine, resource: dict) -> None:
-    if machine.guest_kind != "lxc":
-        raise Refusal(f"'{machine.name}' is een VM. Alleen containers kunnen zo verwijderd worden.")
+    if resource.get("template"):
+        raise Refusal(f"'{machine.name}' is een sjabloon en blijft staan.")
     if resource.get("status") != "stopped":
         raise Refusal(f"'{machine.name}' staat aan. Zet hem eerst uit.")
-    if not made.is_this(machine.vmid, machine.name, mac_in(await writer.config(machine.node, "lxc", machine.vmid))):
+    if not made.is_this(machine.vmid, machine.name, mac_in(await writer.config(machine.node, machine.guest_kind, machine.vmid))):
         raise Refusal(f"'{machine.name}' is niet door de monitor aangemaakt en blijft staan.")
 
 
@@ -40,7 +40,7 @@ class DeleteAction(SeveralMachinesAction):
         machine = self.entry(vmid)
         resource = await find_again(backend.writer, machine, NEEDED)
         await _check_may_go(backend.writer, backend.made, machine, resource)
-        warnings = await backend.writer.delete_container(machine.node, vmid)
+        warnings = await backend.writer.delete(machine.node, machine.guest_kind, vmid)
         backend.made.forget(vmid)
         return Outcome(warnings)
 

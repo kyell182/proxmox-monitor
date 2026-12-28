@@ -16,6 +16,7 @@ from actions.kinds.rollback import RollbackWish, moment, plan_rollback, snapshot
 from actions.kinds.snapshot import SnapshotWish, plan_snapshot
 from actions.kinds.tags import TagsWish, current_tags, plan_tags
 from actions.kinds.vlan import VlanWish, plan_vlan
+from actions.kinds.vm import VmWish, plan_vm
 from actions.monitor.ai_monitor import AiMonitor
 from actions.proposal.service import ActionService
 from actions.rules import limits
@@ -31,7 +32,7 @@ INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine le
 STATES = {"waiting": "wacht op goedkeuring, nog niets gebeurd", "running": "goedgekeurd, bezig",
           "done": "goedgekeurd en uitgevoerd", "failed": "goedgekeurd maar mislukt", "rejected": "afgewezen",
           "expired": "verlopen, niet uitgevoerd", "blocked": "afgekeurd door de controle, niet klaargezet"}
-KINDS = {"container": "nieuwe container", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
+KINDS = {"container": "nieuwe container", "vm": "nieuwe VM", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
          "tags": "tags", "snapshot": "momentopname", "backup": "back-up",
          "disk": "schijf vergroten", "rollback": "momentopname terugzetten", "script": "script",
          "rule": "meldregel", "thresholds": "grenzen", "vlan": "VLAN"}
@@ -60,6 +61,7 @@ class AiActions:
             "grenzen": self._limits_told(),
             "klaarSjablonen": [template.model_dump(by_alias=True) for template in templates_in(resources, writer.pool)],
             "besturingssystemen": sorted(volume.rsplit("/", 1)[-1] for volume in await writer.os_templates(resources)),
+            "vmBeelden": sorted(volume.rsplit("/", 1)[-1] for volume in await writer.images(resources)),
         }
 
     async def propose_copies(self, sjabloon: str, aantal: int, naam: str, geheugen_mb: int | None = None,
@@ -74,6 +76,13 @@ class AiActions:
                 "cores": processors, "disk_gb": schijf_gb, "vlan": vlan, "start": starten,
                 "script": script, "explanation": uitleg}
         return await self._propose(ContainerWish, plan_container, wish)
+
+    async def propose_vms(self, beeld: str, aantal: int, naam: str, geheugen_mb: int = 2048, processors: int = 2,
+                          schijf_gb: int = 10, vlan: int | None = None, starten: bool = True, script: str = "",
+                          uitleg: str = "") -> dict:
+        wish = {"image": beeld, "count": aantal, "name": naam, "memory_mb": geheugen_mb, "cores": processors,
+                "disk_gb": schijf_gb, "vlan": vlan, "start": starten, "script": script, "explanation": uitleg}
+        return await self._propose(VmWish, plan_vm, wish)
 
     def overview(self) -> str:
         """What became of the recent proposals, so that an AI does not rely on what was said earlier."""

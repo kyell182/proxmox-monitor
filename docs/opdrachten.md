@@ -22,10 +22,11 @@ Voorbeelden:
 | Voorstel | Wat de AI mag kiezen |
 |---|---|
 | Nieuwe containers | besturingssysteem, aantal, naam, geheugen, processors, schijf, VLAN, starten |
+| [Nieuwe Linux-VM's](#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) | beeld, aantal, naam, geheugen, processors, schijf, VLAN, starten, script |
 | Kopieën van een sjabloon (VM of container) | sjabloon, aantal, naam, geheugen, processors, starten |
 | Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
-| Containers verwijderen | alleen containers die de monitor zelf maakte en die uit staan |
+| Machines verwijderen | alleen containers en VM's die de monitor zelf aanmaakte en die uit staan |
 | [VLAN van bestaande machines](#vlans-laten-wijzigen-mag-hoeft-niet) | de machines en een VLAN uit de toegelaten lijst, of geen VLAN |
 | Tags van bestaande machines | toevoegen en weghalen, behalve tags die met `ai-` beginnen |
 | Momentopname (snapshot) | welke machines en de naam; verwijderen niet |
@@ -143,9 +144,9 @@ De regels staan apart in [server/review/](../server/review/): de criteria in `cr
   partitie daarna in de VM zelf nog vergroot worden.
 - Bij een grotere schijf, terugzetten naar een momentopname en een script in een bestaande container typt de
   beheerder eerst de naam van de machine. **Na terugzetten is alles van na die momentopname weg.**
-- **Verwijderen** kan alleen bij containers die de monitor zelf heeft aangemaakt en die uit staan. Jij typt bij
+- **Verwijderen** kan alleen bij containers en VM's die de monitor zelf heeft aangemaakt en die uit staan. Jij typt bij
   één container zijn naam, bij meer `verwijder` met het aantal (bijvoorbeeld `verwijder 12`). Dit kan niet
-  ongedaan gemaakt worden; back-ups blijven bestaan. De monitor herkent zijn eigen containers aan de netwerkkaart,
+  ongedaan gemaakt worden; back-ups blijven bestaan. De monitor herkent zijn eigen machines aan de netwerkkaart,
   zodat een andere machine die later hetzelfde nummer krijgt blijft staan.
 - Bij **hard uitzetten**, bij het uitzetten van een machine met de tag `always-on`, en bij het weghalen van die
   tag, typt de beheerder eerst de naam van de machine.
@@ -328,6 +329,49 @@ pveum role modify AiMachines --privs "VM.Snapshot VM.Backup" --append
 pveum role modify AiOperate --privs "VM.Config.Disk VM.Config.Network VM.Config.Options VM.Snapshot VM.Backup" --append
 ```
 
+### Nieuwe VM's uit een cloud-image (mag, hoeft niet)
+
+Een **cloud-image** is een schijf waarop Linux al geïnstalleerd is. Bij de eerste start stelt **cloud-init** de
+naam, de gebruiker, het wachtwoord en het netwerk in. Er valt niets te installeren of aan te klikken. Proxmox 8.4
+of nieuwer is nodig.
+
+1. **Datacenter → Storage → local → Edit:** bij Content ook **Import** en **Snippets** aanvinken.
+2. In de shell van de node: het beeld ophalen, het bestandje voor de guest agent maken en de rechten toevoegen.
+
+```sh
+mkdir -p /var/lib/vz/import /var/lib/vz/snippets
+wget -O /var/lib/vz/import/debian-13-generic-amd64.qcow2 \
+  https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2
+cat > /var/lib/vz/snippets/monitor-agent.yaml <<'EOF'
+#cloud-config
+# Alleen nodig om ook via SSH met een wachtwoord in te loggen.
+ssh_pwauth: true
+packages:
+  - qemu-guest-agent
+runcmd:
+  - systemctl start qemu-guest-agent
+EOF
+pveum role modify AiMachines --append 1 --privs "VM.Config.Cloudinit VM.Config.CDROM VM.Config.HWType VM.GuestAgent.Audit"
+```
+
+In Proxmox 8 heet het laatste recht `VM.Monitor`.
+
+3. In `server/.env`, en daarna de monitor herstarten:
+
+```ini
+ACTIONS_VM_SNIPPET=local:snippets/monitor-agent.yaml
+# Alleen als de beelden niet op de opslag local staan.
+ACTIONS_IMAGE_STORAGE=
+```
+
+Zonder `ACTIONS_VM_SNIPPET` worden VM's wel aangemaakt, maar zonder guest agent: er kan dan geen script in draaien.
+Het bestandje installeert de agent van het internet, dus de VM moet bij de eerste start naar buiten kunnen.
+
+Vraag daarna bijvoorbeeld: "Maak 2 Debian-VM's met nginx, namen web." Bij het goedkeuren kies je een
+**gebruikersnaam** (niet root, die kan op een cloud-image niet inloggen) en een wachtwoord. Die gebruiker mag
+`sudo` zonder wachtwoord. Een script draait als root via die gebruiker, met een sleutel die alleen voor die VM
+gemaakt wordt en daarna weer verwijderd is. Inloggen kan in Proxmox via **Console**.
+
 ## 2. Een eigen sjabloon (mag, hoeft niet)
 
 Maak een VM of container zoals de kopieën moeten beginnen, zet hem in de pool `ai`, geef hem de tag
@@ -359,15 +403,17 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 2. Open in de webpagina **Assistent** → **Voorstellen** en controleer elke regel. Zonder eigen AI-model heet de
    knop **Voorstellen**.
 3. Staat de [controle](#controle-door-een-tweede-ai-mag-hoeft-niet) aan, lees dan ook haar oordeel op de kaart.
-4. Kies bij nieuwe containers een wachtwoord van minstens 8 tekens, en als je wilt een gebruikersnaam.
+4. Kies bij nieuwe containers een wachtwoord van minstens 8 tekens, en als je wilt een gebruikersnaam. Bij nieuwe VM's
+   is een gebruikersnaam verplicht.
 5. Klik op **Goedkeuren en uitvoeren** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
    waarschuwingen van Proxmox. Na een fout stopt de reeks; de kaart noemt welke machines niet meer zijn uitgevoerd.
    Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt.
 
 ## Nog niet mogelijk
 
-- Iets inrichten in een VM.
-- Nieuwe VM's vanaf nul (een kopie van een VM-sjabloon kan wel).
+- Iets inrichten in een bestaande VM, of in een kopie van een VM-sjabloon.
+- VM's installeren vanaf een ISO. Wel kan een nieuwe VM uit een cloud-image, of een kopie van een VM-sjabloon.
+  Zie de [studie](studie-vm-installatie.md).
 - Een schijf verkleinen of toevoegen.
 - Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.
 - Een momentopname verwijderen, en een back-up terugzetten.

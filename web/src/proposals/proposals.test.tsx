@@ -83,3 +83,15 @@ it('shows what the second AI thought, and no button for what it rejected', async
   expect(screen.getByText('Zet de firewall uit.')).toBeTruthy()
   expect(screen.getAllByRole('button', { name: 'Goedkeuren en uitvoeren' })).toHaveLength(1)
 })
+
+it('asks a username for a new VM and no password for root', async () => {
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify([{ ...PROPOSAL, requiresUsername: true }])))
+  render(<AiPanel />)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Voorstellen (1)' }))
+  const name = screen.getByLabelText(/Gebruikersnaam/) as HTMLInputElement
+  expect(name.required).toBe(true)
+  await user.type(name, 'les')
+  expect(screen.getByLabelText(/wachtwoord voor les/)).toBeTruthy()
+  expect(screen.queryByLabelText(/Wachtwoord voor root/)).toBeNull()
+})

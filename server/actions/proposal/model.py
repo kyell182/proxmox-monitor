@@ -14,6 +14,7 @@ from actions.kinds.rollback import RollbackAction
 from actions.kinds.snapshot import SnapshotAction
 from actions.kinds.tags import TagsAction
 from actions.kinds.vlan import VlanAction
+from actions.kinds.vm import VmAction
 from actions.monitor.alert_rule import RuleAction
 from actions.monitor.thresholds import ThresholdAction
 from review.model import Review
@@ -22,7 +23,7 @@ from shared.api_model import ApiModel
 # Blocked: the second AI did not let it through. Rejected: a person said no.
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired", "blocked"]
 Action = Annotated[
-    CloneAction | ContainerAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
+    CloneAction | ContainerAction | VmAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
     | DiskAction | RollbackAction | ExistingScriptAction | VlanAction | RuleAction | ThresholdAction,
     Field(discriminator="kind"),
 ]
@@ -46,6 +47,8 @@ class Proposal(ApiModel):
     warnings: list[str] = []
     needs_password: bool = False
     allows_username: bool = False
+    # A cloud image has no root to log in with, so there a username is needed.
+    requires_username: bool = False
     # Shown in full before approving.
     script: str = ""
     # For something risky: the machine name the person has to type.
