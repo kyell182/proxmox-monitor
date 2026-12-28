@@ -12,6 +12,12 @@
   text-align: left;
 }
 
+/* Also in the glass themes hardly see-through and without a blur: redrawing that for every word makes it stutter. */
+:root[data-palette^='glass'] .ai-panel.card {
+  background: color-mix(in srgb, var(--panel-solid) 97%, transparent);
+  backdrop-filter: none;
+}
+
 .ai-panel.card.ai-panel--large {
   width: min(1100px, calc(100vw - 32px));
   height: calc(100vh - 88px);

@@ -12,17 +12,27 @@ export function useConversation() {
     const asked: Message[] = [...messages, { role: 'user', content: question }]
     let answer = ''
     let check: string | undefined
+    // Words can arrive faster than the screen is drawn: they are shown once per frame.
+    let frame = 0
+    const paint = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      setMessages([...asked, { role: 'assistant', content: answer, check }])
+    }
     const show = (event: AssistantEvent) => {
       if (event.type === 'tool') return setStatus(toolLabel(event.name))
       if (event.type === 'reset') {
         answer = ''
+        cancelAnimationFrame(frame)
+        frame = 0
         setMessages(asked)
         return setStatus('Controleert zichzelf…')
       }
       if (event.type === 'check') check = event.text
       else answer += event.type === 'text' ? event.text : event.message
       setStatus('')
-      setMessages([...asked, { role: 'assistant', content: answer, check }])
+      if (event.type !== 'text') paint()
+      else if (!frame) frame = requestAnimationFrame(paint)
     }
     setMessages(asked)
     setIsBusy(true)
@@ -38,6 +48,7 @@ export function useConversation() {
       const stopped = answer ? '\n\nGestopt.' : 'Gestopt.'
       show({ type: 'error', message: controller.signal.aborted ? stopped : failure })
     }
+    if (frame) paint()
     setStatus('')
     setIsBusy(false)
   }

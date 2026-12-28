@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { parseAnswer, parseInline, type Block, type Level, type Line } from './parseAnswer'
 
 const LABELS: Record<Level, string> = { error: 'Fout', warning: 'Let op', ok: 'Goed', advice: 'Advies' }
@@ -33,10 +34,11 @@ function BlockView({ block }: { block: Block }) {
   )
 }
 
-export function AnswerText({ text }: { text: string }) {
+// Kept while the text is the same: only the answer that is being written is read again.
+export const AnswerText = memo(function AnswerText({ text }: { text: string }) {
   return (
     <div className="answer">
       {parseAnswer(text).map((block, index) => <BlockView key={index} block={block} />)}
     </div>
   )
-}
+})

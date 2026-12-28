@@ -22,7 +22,8 @@ export function useProposals() {
     return () => clearInterval(timer)
   }, [refresh, isRunning])
 
-  async function decide(id: string, decision: Decision) {
+  // The same function every time, so that the cards are not drawn again for every word of an answer.
+  const decide = useCallback(async (id: string, decision: Decision) => {
     setError('')
     try {
       const made = await sendDecision(id, decision)
@@ -31,7 +32,7 @@ export function useProposals() {
       setError(failure instanceof Error ? failure.message : 'Onbekende fout')
     }
     await refresh()
-  }
+  }, [refresh])
 
   return { proposals, error, accounts, decide }
 }

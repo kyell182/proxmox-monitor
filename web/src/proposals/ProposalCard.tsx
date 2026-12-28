@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useState } from 'react'
 import { AccountList } from './AccountList'
 import { DecisionForm } from './DecisionForm'
 import { ProposalDetails } from './ProposalDetails'
@@ -26,7 +26,7 @@ interface Props {
 }
 
 /** Everything that will happen, so that a person approves what they see. */
-export function ProposalCard({ proposal, accounts, onDecide }: Props) {
+export const ProposalCard = memo(function ProposalCard({ proposal, accounts, onDecide }: Props) {
   // Kept after deciding, so that the result of what was just approved stays in sight.
   const [isOpen, setIsOpen] = useState(() => OPEN_AT_FIRST.includes(proposal.state))
   const { title, rows } = summarize(proposal)
@@ -47,4 +47,4 @@ export function ProposalCard({ proposal, accounts, onDecide }: Props) {
       </div>
     </details>
   )
-}
+})
