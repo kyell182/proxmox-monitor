@@ -14,7 +14,7 @@ interface Props {
 
 export function CreateForm({ order, source, options, onChange, onPropose }: Props) {
   const fit = fitOf(options, order, source)
-  const canInstall = { vm: options.vmScripts, container: options.containerScripts, clone: false }[order.kind]
+  const canInstall = { vm: options.vmScripts, container: options.containerScripts, clone: false, iso: false }[order.kind]
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -42,7 +42,8 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
       </div>
       <SizeFields order={order} source={source} options={options} onChange={onChange} />
       {canInstall && order.start && <SoftwareFields order={order} onChange={onChange} />}
-      {!canInstall && order.kind !== 'clone' && <p className="muted">Pakketten en scripts staan uit op deze monitor.</p>}
+      {order.kind === 'iso' && <p className="muted">Je doorloopt de installatie zelf: op de kaart komt per VM een knop naar de console.</p>}
+      {!canInstall && (order.kind === 'vm' || order.kind === 'container') && <p className="muted">Pakketten en scripts staan uit op deze monitor.</p>}
       <label className="create__check">
         <input type="checkbox" checked={order.start} onChange={(event) => onChange({ start: event.target.checked, ...(event.target.checked ? {} : { packages: [], script: '' }) })} />
         Meteen starten

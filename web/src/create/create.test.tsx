@@ -9,7 +9,7 @@ afterEach(() => {
 })
 
 const OPTIONS = {
-  vms: [{ name: 'debian-13.qcow2', node: 'pve1', memoryMb: null, cores: null }], containers: [], clones: [],
+  vms: [{ name: 'debian-13.qcow2', node: 'pve1', memoryMb: null, cores: null }], isos: [{ name: 'debian-13-netinst.iso', node: 'pve1', memoryMb: null, cores: null }], containers: [], clones: [],
   rooms: [{ node: 'pve1', memoryMb: 9216, diskGb: 23 }], storage: 'ai-vm', vlans: [],
   limits: { machines: 20, memoryGb: 16, cores: 8, diskGb: 100 }, containerScripts: true, vmScripts: true,
 }

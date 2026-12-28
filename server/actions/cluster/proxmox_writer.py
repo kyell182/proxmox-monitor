@@ -2,6 +2,8 @@
 
 import asyncio
 
+from urllib.parse import quote
+
 import httpx
 
 from proxmox.client import build_ssl_context
@@ -45,6 +47,7 @@ class ProxmoxWriter:
         self._template_storage = settings.template_storage
         self._image_storage = settings.image_storage
         self.vm_snippet = settings.vm_snippet
+        self._url = settings.url
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",
             headers={"Authorization": f"PVEAPIToken={settings.token_id}={settings.token_secret}"},
@@ -65,6 +68,20 @@ class ProxmoxWriter:
                 if FOREIGN_ARCHITECTURE not in entry["volid"]:
                     found.setdefault(entry["volid"], node)
         return found
+
+    async def isos(self, resources: list[dict]) -> dict[str, str]:
+        """Volume of every installation ISO -> the first node that has it."""
+        found: dict[str, str] = {}
+        for node in sorted(item["node"] for item in resources if item.get("type") == "node"):
+            path = f"/nodes/{node}/storage/{self._image_storage}/content?content=iso"
+            for entry in await self._call("GET", path):
+                if entry.get("format") == "iso" and "arm64" not in entry["volid"]:
+                    found.setdefault(entry["volid"], node)
+        return found
+
+    def console_url(self, node: str, vmid: int, name: str) -> str:
+        """The screen of a VM in Proxmox itself; the person logs in there with their own account."""
+        return f"{self._url}/?console=kvm&novnc=1&vmid={vmid}&vmname={quote(name)}&node={quote(node)}"
 
     async def images(self, resources: list[dict]) -> dict[str, str]:
         """Volume of every cloud image -> the first node that has it."""

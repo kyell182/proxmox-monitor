@@ -32,7 +32,7 @@ INVALID = (f"Ongeldige waarde: aantal 1-{limits.MAX_MACHINES}, naam in kleine le
 STATES = {"waiting": "wacht op goedkeuring, nog niets gebeurd", "running": "goedgekeurd, bezig",
           "done": "goedgekeurd en uitgevoerd", "failed": "goedgekeurd maar mislukt", "rejected": "afgewezen",
           "expired": "verlopen, niet uitgevoerd", "blocked": "afgekeurd door de controle, niet klaargezet"}
-KINDS = {"container": "nieuwe container", "vm": "nieuwe VM", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
+KINDS = {"container": "nieuwe container", "vm": "nieuwe VM", "iso": "VM om te installeren", "clone": "kopie", "power": "aan of uit", "change": "instellingen", "delete": "verwijderen",
          "tags": "tags", "snapshot": "momentopname", "backup": "back-up",
          "disk": "schijf vergroten", "rollback": "momentopname terugzetten", "script": "script",
          "rule": "meldregel", "thresholds": "grenzen", "vlan": "VLAN"}
@@ -148,7 +148,7 @@ class AiActions:
 
     async def state(self, voorstel_id: str) -> dict:
         # Without what scripts printed: that is for the person who approved.
-        hidden = {"results": {"__all__": {"output", "address"}}}
+        hidden = {"results": {"__all__": {"output", "address", "console"}}}
         return self._service.get(voorstel_id).model_dump(by_alias=True, exclude=hidden)
 
     async def _propose(self, wish_type, plan, values: dict) -> dict:

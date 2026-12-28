@@ -216,11 +216,12 @@
 }
 
 .proposal__bar span {
-  background: var(--accent);
+  background: var(--ok);
+  transition: width 0.4s ease;
 }
 
 .proposal__bar .proposal__bar-busy {
-  background: repeating-linear-gradient(45deg, var(--accent) 0 8px, transparent 8px 16px);
+  background: repeating-linear-gradient(45deg, var(--ok) 0 8px, transparent 8px 16px);
   /* One repeat of the slanted stripes, so that the movement has no jump. */
   background-size: 22.63px 100%;
   animation: proposal-busy 0.8s linear infinite;
@@ -265,4 +266,50 @@
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 2px 16px;
   line-height: 1.4;
+}
+
+.proposal__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.proposal__step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.proposal__step > span {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.proposal__step--done > span {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.proposal__step--busy {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.proposal__step--busy > span {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--panel-solid, #fff);
+}
+
+.proposal__console {
+  color: var(--accent);
 }

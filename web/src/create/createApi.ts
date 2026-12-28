@@ -1,4 +1,4 @@
-export type Kind = 'vm' | 'container' | 'clone'
+export type Kind = 'vm' | 'iso' | 'container' | 'clone'
 
 /** A filled-in form; a recipe is the same, kept by name. Sizes left out are as the template or the server has them. */
 export interface Order {
@@ -30,6 +30,7 @@ export interface Room {
 
 export interface Options {
   vms: Source[]
+  isos: Source[]
   containers: Source[]
   clones: Source[]
   rooms: Room[]

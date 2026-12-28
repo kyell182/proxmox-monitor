@@ -7,7 +7,7 @@ from pydantic import Field
 from actions.rules import limits
 from shared.api_model import ApiModel
 
-Kind = Literal["vm", "container", "clone"]
+Kind = Literal["vm", "iso", "container", "clone"]
 # Starts with a letter or digit, so that a name can never be read as an option of the package manager.
 PACKAGE_PATTERN = r"^[a-z0-9][a-z0-9+.\-]{0,60}$"
 MAX_PACKAGES = 20

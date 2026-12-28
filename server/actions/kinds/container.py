@@ -54,6 +54,11 @@ class ContainerAction(ApiModel):
     def allows_username(self) -> bool:
         return self.start
 
+    @property
+    def steps(self) -> list[str]:
+        setting_up = ["Inrichten"] if self.script else []
+        return ["Container aanmaken", *(["Starten", *setting_up] if self.start else [])]
+
     def demand(self, count: int) -> Demand:
         memory = count * self.memory_mb if self.start else 0
         return Demand(self.node, memory, self.storage, count * self.disk_gb)

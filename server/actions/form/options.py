@@ -31,6 +31,7 @@ class Allowed(ApiModel):
 
 class Options(ApiModel):
     vms: list[Source]
+    isos: list[Source]
     containers: list[Source]
     clones: list[Source]
     rooms: list[Room]
@@ -51,7 +52,9 @@ async def read_options(writer: ProxmoxWriter) -> Options:
     nodes = sorted(item["node"] for item in resources if item.get("type") == "node")
     limits = writer.limits
     return Options(
-        vms=_volumes(await writer.images(resources)), containers=_volumes(await writer.os_templates(resources)),
+        vms=_volumes(await writer.images(resources)),
+        isos=_volumes(await writer.isos(resources)),
+        containers=_volumes(await writer.os_templates(resources)),
         clones=[Source(name=one.name, node=one.node, memory_mb=one.memory_mb, cores=one.cores)
                 for one in templates_in(resources, writer.pool)],
         rooms=[Room(node=node, memory_mb=memory_room(resources, node), disk_gb=storage_room(resources, node, writer.storage))

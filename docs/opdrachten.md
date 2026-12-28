@@ -23,6 +23,7 @@ Voorbeelden:
 |---|---|
 | Nieuwe containers | besturingssysteem, aantal, naam, geheugen, processors, schijf, VLAN, starten |
 | [Nieuwe Linux-VM's](#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) | beeld, aantal, naam, geheugen, processors, schijf, VLAN, starten, script |
+| [Lege VM's om zelf te installeren](#zelf-installeren-vanaf-een-iso) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, starten |
 | Kopieën van een sjabloon (VM of container) | sjabloon, aantal, naam, geheugen, processors, starten |
 | Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
@@ -133,7 +134,7 @@ De regels staan apart in [server/review/](../server/review/): de criteria in `cr
 ## Zelf iets aanmaken met het formulier
 
 Voor nieuwe machines hoef je niets te typen aan de AI. Open **Assistent** → **Nieuw**, of klik in een leeg gesprek
-op **+ Linux-VM**, **+ Container** of **+ Kopie**.
+op **+ Linux-VM**, **+ Vanaf ISO**, **+ Container** of **+ Kopie**.
 
 ```mermaid
 flowchart LR
@@ -157,6 +158,22 @@ Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 
 `ACTIONS_VM_SNIPPET`). De monitor maakt van de pakketnamen zelf de opdracht: `apt-get` voor Debian en Ubuntu,
 `apk` voor Alpine, `dnf` voor Fedora, Rocky en Alma, `pacman` voor Arch. Ze staan als script op de kaart, dus je
 typt de machinenaam om te bevestigen.
+
+### Zelf installeren vanaf een ISO
+
+Voor wie het installeren zelf wil doen of laten doen, met alle stappen van het installatieprogramma.
+
+1. Zet in Proxmox een ISO klaar: **local** → **ISO Images** → **Download from URL** of **Upload**. Voor Debian is
+   de "netinst"-ISO van debian.org genoeg.
+2. Kies in het formulier **Vanaf ISO**, de ISO, het aantal en een naam, en keur de kaart goed.
+3. Elke VM start met een lege schijf vanaf de ISO. Op de kaart staat per VM een knop **Console van ... openen**.
+4. Loop in de console het installatieprogramma door. Gebruikersnaam en wachtwoord kies je daar, per VM.
+
+De console is die van Proxmox zelf: je moet daar aangemeld zijn met een account dat de console van de VM mag openen,
+en het adres van Proxmox moet vanaf je toestel bereikbaar zijn (thuis, of via een VPN).
+
+Dit is gemaakt voor Linux. Windows vraagt andere virtuele hardware (virtio-stuurprogramma's, en voor Windows 11 ook
+EFI en TPM) en werkt zo niet zonder meer.
 
 ### Voorinstellingen
 
@@ -475,13 +492,14 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 5. Klik op **Goedkeuren en uitvoeren** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
    waarschuwingen van Proxmox. Na een fout stopt de reeks; de kaart noemt welke machines niet meer zijn uitgevoerd.
    Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt. Zolang het loopt toont de kaart
-   een voortgangsbalk, met welke machine aan de beurt is, wat er gebeurt en welke nog wachten. Het venster mag dicht.
+   een groene voortgangsbalk, de stappen van de machine die aan de beurt is (afgevinkt, bezig of nog te doen) en welke
+   machines nog wachten. Het venster mag dicht.
 
 ## Nog niet mogelijk
 
 - Iets inrichten in een bestaande VM, of in een kopie van een VM-sjabloon.
-- VM's installeren vanaf een ISO. Wel kan een nieuwe VM uit een cloud-image, of een kopie van een VM-sjabloon.
-  Zie de [studie](studie-vm-installatie.md).
+- Een installatie vanaf een ISO vanzelf laten verlopen, en zo'n VM door een AI laten voorstellen. Zie de
+  [studie](studie-vm-installatie.md).
 - Een schijf verkleinen of toevoegen.
 - Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.
 - Een momentopname verwijderen, en een back-up terugzetten.

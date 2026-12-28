@@ -2,12 +2,14 @@ import type { Kind, Options, Order, Source } from './createApi'
 
 export const KINDS: { kind: Kind; label: string; source: string }[] = [
   { kind: 'vm', label: 'Linux-VM', source: 'Beeld' },
+  { kind: 'iso', label: 'Vanaf ISO', source: 'ISO' },
   { kind: 'container', label: 'Container', source: 'Besturingssysteem' },
   { kind: 'clone', label: 'Kopie', source: 'Sjabloon' },
 ]
 
 const SIZES: Record<Kind, Pick<Order, 'memoryMb' | 'cores' | 'diskGb'>> = {
   vm: { memoryMb: 2048, cores: 2, diskGb: 10 },
+  iso: { memoryMb: 2048, cores: 2, diskGb: 20 },
   container: { memoryMb: 1024, cores: 1, diskGb: 8 },
   clone: { memoryMb: null, cores: null, diskGb: null },
 }
@@ -15,7 +17,7 @@ const SIZES: Record<Kind, Pick<Order, 'memoryMb' | 'cores' | 'diskGb'>> = {
 export const emptyOrder = (kind: Kind): Order => ({ kind, source: '', count: 1, name: '', vlan: null, start: true, packages: [], script: '', ...SIZES[kind] })
 
 export const sourcesOf = (options: Options, kind: Kind): Source[] =>
-  ({ vm: options.vms, container: options.containers, clone: options.clones })[kind]
+  ({ vm: options.vms, iso: options.isos, container: options.containers, clone: options.clones })[kind]
 
 /** The chosen source, or the first one when the chosen one is not (or no longer) there. */
 export const chosenSource = (options: Options, order: Order): Source | undefined => {

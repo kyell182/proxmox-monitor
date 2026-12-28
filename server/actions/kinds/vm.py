@@ -19,6 +19,11 @@ from actions.rules.script import clean_explanation, clean_script
 from shared.api_model import ApiModel
 
 DISK = "scsi0"
+# The steps of one machine, as the card shows them.
+CREATING = "VM aanmaken"
+STARTING = "Starten"
+WAITING = "Wachten op het netwerk"
+INSTALLING = "Software installeren"
 # Smaller than this the image itself does not fit.
 MIN_VM_DISK_GB = 5
 
@@ -59,6 +64,12 @@ class VmAction(ApiModel):
     def allows_username(self) -> bool:
         return True
 
+    @property
+    def steps(self) -> list[str]:
+        if not self.start:
+            return [CREATING]
+        return [CREATING, STARTING, *([WAITING, INSTALLING] if self.script else [])]
+
     def demand(self, count: int) -> Demand:
         memory = count * self.memory_mb if self.start else 0
         return Demand(self.node, memory, self.storage, count * self.disk_gb)
@@ -73,16 +84,15 @@ class VmAction(ApiModel):
         # Again for every machine: the server may have filled up since the proposal.
         require_room(await writer.resources(), self.demand(1))
         key = backend.access.new_key() if self.script else None
-        backend.tell("VM aanmaken en beeld kopiëren")
+        backend.tell(CREATING)
         warnings = await self._create(backend, vmid, name, answers, key)
         done = [f"Gebruiker {answers.username} aangemaakt."]
         if not self.start:
             return Outcome([*warnings, *done])
-        backend.tell("Starten")
+        backend.tell(STARTING)
         warnings += await writer.start(self.node, "qemu", vmid)
         if not key:
             return Outcome([*warnings, *done])
-        backend.tell("Wachten op het netwerk en inrichten")
         output = await self._run_script(backend, vmid, key, answers.username)
         return Outcome([*warnings, "Script uitgevoerd.", *done], output)
 
@@ -105,7 +115,9 @@ class VmAction(ApiModel):
 
     async def _run_script(self, backend: Backend, vmid: int, key, username: str) -> str:
         try:
+            backend.tell(WAITING)
             address = await backend.writer.vm_address(self.node, vmid)
+            backend.tell(INSTALLING)
             return await backend.access.run_in_new_vm(address, username, key, self.script)
         except Exception as error:  # The VM exists by now, which the person has to know.
             message = f"De VM is aangemaakt, maar het inrichten lukte niet. Reden: {error}"

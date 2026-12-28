@@ -48,6 +48,9 @@ ze van hetzelfde beeld komen.
 
 ## B. Een ISO met de console
 
+Gebouwd op 28 december 2026, via het formulier (**Vanaf ISO**, zie de
+[handleiding](opdrachten.md#zelf-installeren-vanaf-een-iso)). De AI stelt dit soort VM nog niet voor.
+
 1. De AI stelt een VM voor met een ISO die **al op de server staat**. Zelf downloaden kan de AI niet.
 2. De tweede AI controleert, een beheerder keurt goed.
 3. De monitor maakt de VM, hangt de ISO eraan en start ze.

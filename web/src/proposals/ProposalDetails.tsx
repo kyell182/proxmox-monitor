@@ -20,6 +20,9 @@ export function ProposalDetails({ proposal, rows }: { proposal: Proposal; rows: 
       {proposal.results.map((result, index) => (
         <div key={index}>
           <p className={result.ok ? undefined : 'proposal__warning'}>{result.ok ? '✓' : '✗'} {result.name} {result.vmid} {result.message}</p>
+          {result.console && (
+            <a className="proposal__console" href={result.console} target="_blank" rel="noreferrer">Console van {result.name} openen</a>
+          )}
           {result.output && (
             <details className="proposal__output">
               <summary>Uitvoer van {result.name}</summary>

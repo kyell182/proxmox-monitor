@@ -9,6 +9,7 @@ from actions.kinds.container import ContainerAction
 from actions.kinds.delete import DeleteAction
 from actions.kinds.disk import DiskAction
 from actions.kinds.existing_script import ExistingScriptAction
+from actions.kinds.iso_vm import IsoVmAction
 from actions.kinds.power import PowerAction
 from actions.kinds.rollback import RollbackAction
 from actions.kinds.snapshot import SnapshotAction
@@ -23,7 +24,7 @@ from shared.api_model import ApiModel
 # Blocked: the second AI did not let it through. Rejected: a person said no.
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired", "blocked"]
 Action = Annotated[
-    CloneAction | ContainerAction | VmAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
+    CloneAction | ContainerAction | VmAction | IsoVmAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
     | DiskAction | RollbackAction | ExistingScriptAction | VlanAction | RuleAction | ThresholdAction,
     Field(discriminator="kind"),
 ]
@@ -38,6 +39,8 @@ class Result(ApiModel):
     output: str = ""
     # Where to log in; only looked up for accounts per machine.
     address: str = ""
+    # A link to the screen of the machine, when a person has to go on there.
+    console: str = ""
 
 
 class Proposal(ApiModel):
@@ -67,6 +70,8 @@ class Proposal(ApiModel):
     results: list[Result] = []
     # What is being done right now for the next machine; empty when nothing runs.
     step: str = ""
+    # All steps one machine goes through, to show how far it is.
+    steps: list[str] = []
 
 
 class AccountView(ApiModel):

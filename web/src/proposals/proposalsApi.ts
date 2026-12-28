@@ -31,7 +31,9 @@ export interface Proposal {
   approvedBy: string | null
   /** What is being done right now. */
   step?: string
-  results: { name: string; vmid: number | null; ok: boolean; message: string; output: string; address?: string }[]
+  /** All steps one machine goes through. */
+  steps?: string[]
+  results: { name: string; vmid: number | null; ok: boolean; message: string; output: string; address?: string; console?: string }[]
 }
 
 /** Made by the monitor for one machine; shown once. */

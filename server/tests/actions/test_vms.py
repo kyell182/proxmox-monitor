@@ -154,5 +154,5 @@ def test_the_steps_can_be_followed_and_are_gone_afterwards(tmp_path):
 
     done = approve(service, proposal["id"], Answers(username="les", password="geheim-wachtwoord", confirm_name="web-01"))
 
-    assert steps == ["VM aanmaken en beeld kopiëren", "Starten", "Wachten op het netwerk en inrichten"]
+    assert steps == ["VM aanmaken", "Starten", "Wachten op het netwerk", "Software installeren"] == done.steps
     assert done.state == "done" and done.step == ""

@@ -7,3 +7,5 @@ class Outcome:
 
     warnings: list[str] = field(default_factory=list)
     output: str = ""
+    # Where a person goes on by hand, such as an installer.
+    console: str = ""

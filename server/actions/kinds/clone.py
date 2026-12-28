@@ -44,6 +44,10 @@ class CloneAction(PlainAction):
     cores: int | None = None
     start: bool
 
+    @property
+    def steps(self) -> list[str]:
+        return ["Sjabloon kopiëren", *(["Starten"] if self.start else [])]
+
     def demand(self, count: int) -> Demand:
         """Only memory: a copy of a template takes hardly any disk at first."""
         memory = self.memory_mb or self.template.memory_mb

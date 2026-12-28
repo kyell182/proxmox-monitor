@@ -6,6 +6,7 @@ from actions.form.order import Order
 from actions.form.packages import install_script
 from actions.kinds.clone import CloneWish, plan_clone
 from actions.kinds.container import ContainerWish, plan_container
+from actions.kinds.iso_vm import IsoVmWish, plan_iso_vm
 from actions.kinds.vm import VmWish, plan_vm
 from actions.proposal.service import ActionService
 from actions.rules.planning import Refusal
@@ -13,7 +14,7 @@ from review.asking import Asking
 
 ASKED_BY = "formulier"
 KINDS = {"vm": (VmWish, plan_vm, "image"), "container": (ContainerWish, plan_container, "os_template"),
-         "clone": (CloneWish, plan_clone, "template")}
+         "clone": (CloneWish, plan_clone, "template"), "iso": (IsoVmWish, plan_iso_vm, "iso")}
 
 
 def _script(order: Order) -> str:
@@ -24,9 +25,9 @@ def _wish(order: Order):
     wish_type, _, source_field = KINDS[order.kind]
     values = order.model_dump(exclude={"kind", "source", "packages", "script"}, exclude_none=True)
     values[source_field] = order.source
-    if order.kind == "clone":
+    if order.kind in ("clone", "iso"):
         if order.packages or order.script.strip():
-            raise Refusal("Pakketten en scripts kunnen niet bij een kopie van een sjabloon.")
+            raise Refusal("Pakketten en scripts kunnen niet bij een kopie of bij zelf installeren.")
         return wish_type(**values)
     return wish_type(**values, script=_script(order))
 

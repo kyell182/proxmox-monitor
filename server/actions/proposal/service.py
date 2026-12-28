@@ -26,7 +26,7 @@ VALID_SECONDS = 600
 MAX_WAITING = 20
 INTERRUPTED = "De monitor is herstart terwijl dit liep. Kijk in Proxmox wat er al gebeurd is."
 # Proxmox only hands out the next free number once the machine before it exists.
-MAKES_MACHINES = ("clone", "container", "vm")
+MAKES_MACHINES = ("clone", "container", "vm", "iso")
 
 
 def _check_password(password: str) -> None:
@@ -74,7 +74,8 @@ class ActionService:
         self._check_room(planned)
         proposal = Proposal(id=secrets.token_urlsafe(9), asked_by=asked_by, location=location, created_at=int(self._now()),
                             needs_password=planned["action"].needs_password,
-                            allows_username=planned["action"].allows_username, **planned)
+                            allows_username=planned["action"].allows_username,
+                            steps=getattr(planned["action"], "steps", []), **planned)
         if self._review:
             proposal = await self._review.judged(proposal, asking)
         self._store.add(proposal)
@@ -185,4 +186,5 @@ class ActionService:
             outcome = await proposal.action.run(backend, vmid, name, answers)
         except Exception as error:  # Whatever goes wrong must end up on the screen, not vanish with the task.
             return Result(name=name, vmid=vmid, ok=False, message=str(error), output=getattr(error, "output", ""))
-        return Result(name=name, vmid=vmid, ok=True, message=" ".join(outcome.warnings), output=outcome.output)
+        return Result(name=name, vmid=vmid, ok=True, message=" ".join(outcome.warnings), output=outcome.output,
+                      console=outcome.console)
