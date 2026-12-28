@@ -158,16 +158,16 @@ Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 
 `apk` voor Alpine, `dnf` voor Fedora, Rocky en Alma, `pacman` voor Arch. Ze staan als script op de kaart, dus je
 typt de machinenaam om te bevestigen.
 
-### Recepten
+### Voorinstellingen
 
-Een recept is een ingevuld formulier met een naam, bijvoorbeeld *Webserver voor de les*.
+Een voorinstelling is een ingevuld formulier met een naam, bijvoorbeeld *Webserver voor de les*.
 
-- **Bewaren:** vul het formulier in, klik onderaan op **Dit formulier bewaren als recept**, typ een naam en klik **Bewaar**. Dezelfde naam vervangt
-  het oude recept.
+- **Bewaren:** vul het formulier in, klik onderaan op **Deze instellingen bewaren**, typ een naam en klik **Bewaar**. Dezelfde naam vervangt
+  de oude.
 - **Gebruiken:** kies het in de lijst, pas aan wat nodig is en klik **Voorstel maken**.
-- **Verwijderen:** kies het en klik **Verwijder recept**.
+- **Verwijderen:** kies het en klik **Verwijder voorinstelling**.
 
-Recepten staan op de server, dus elke beheerder ziet dezelfde. Er staat nooit een wachtwoord in. Zet ook geen
+Voorinstellingen staan op de server, dus elke beheerder ziet dezelfde. Er staat nooit een wachtwoord in. Zet ook geen
 wachtwoord in een eigen script, want dat wordt mee bewaard.
 
 ## Wat vaststaat

@@ -19,11 +19,11 @@ export function RecipePicker({ recipes, chosen, onChoose, onRemove }: Props) {
 
   return (
     <div className="create__recipes">
-      <select aria-label="Recept" value={isKept ? chosen : ''} onChange={(event) => choose(event.target.value)}>
-        <option value="">Kies een recept…</option>
+      <select aria-label="Voorinstelling" value={isKept ? chosen : ''} onChange={(event) => choose(event.target.value)}>
+        <option value="">Kies een voorinstelling…</option>
         {recipes.map((recipe) => <option key={recipe.name}>{recipe.name}</option>)}
       </select>
-      {isKept && <button type="button" className="small quiet" onClick={() => onRemove(chosen)}>Verwijder recept</button>}
+      {isKept && <button type="button" className="small quiet" onClick={() => onRemove(chosen)}>Verwijder voorinstelling</button>}
     </div>
   )
 }

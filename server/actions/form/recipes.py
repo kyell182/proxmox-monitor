@@ -29,10 +29,10 @@ class RecipeStore:
     def keep(self, name: str, order: Order) -> None:
         name = name.strip()
         if not name or len(name) > MAX_NAME_LENGTH or not name.isprintable():
-            raise Refusal(f"Geef het recept een naam van hoogstens {MAX_NAME_LENGTH} tekens.")
+            raise Refusal(f"Geef de voorinstelling een naam van hoogstens {MAX_NAME_LENGTH} tekens.")
         known = {recipe.name for recipe in self.all()}
         if name not in known and len(known) >= MAX_RECIPES:
-            raise Refusal(f"Er zijn al {MAX_RECIPES} recepten. Verwijder er eerst een.")
+            raise Refusal(f"Er zijn al {MAX_RECIPES} voorinstellingen. Verwijder er eerst een.")
         with self._database.connect() as connection:
             connection.execute("INSERT OR REPLACE INTO recipes (name, body) VALUES (?, ?)", (name, order.model_dump_json()))
 

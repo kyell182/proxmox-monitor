@@ -14,9 +14,9 @@ export function RecipeSave({ order, chosen, onKeep }: Props) {
 
   return (
     <details className="create__save">
-      <summary>Dit formulier bewaren als recept</summary>
+      <summary>Deze instellingen bewaren</summary>
       <div className="create__recipes">
-        <input aria-label="Naam van het recept" placeholder="bv. Webserver voor de les" value={name} maxLength={60}
+        <input aria-label="Naam van de voorinstelling" placeholder="bv. Webserver voor de les" value={name} maxLength={60}
           onChange={(event) => setName(event.target.value)} />
         <button type="button" className="small" disabled={!name.trim() || !order.name} onClick={() => onKeep(name.trim(), order)}>
           Bewaar
