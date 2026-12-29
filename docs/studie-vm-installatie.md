@@ -1,7 +1,7 @@
 # Studie: VM's laten aanmaken en installeren door een AI
 
 **Status (29 december 2026):** gebouwd zijn A (cloud-images), B (ISO met de console) en het automatisch installeren
-van Ubuntu Server, Debian (netinst), Fedora Server, Rocky en AlmaLinux (de laatste drie nog niet op een echte Proxmox beproefd). D (een AI die het scherm bedient) is niet gebouwd. Gebruik:
+van Ubuntu Server, Debian (netinst), Fedora Server, Rocky en AlmaLinux (AlmaLinux nog niet op een echte Proxmox beproefd, de andere wel). D (een AI die het scherm bedient) is niet gebouwd. Gebruik:
 [opdrachten.md](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet). De tekst hieronder is de studie zoals
 ze de keuzes onderbouwde.
 

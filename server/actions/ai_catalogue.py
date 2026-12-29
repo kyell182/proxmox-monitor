@@ -76,7 +76,8 @@ AI_TOOLS = (
            "Stelt voor om geheugen of processors van een bestaande machine te veranderen. Verandert niets.",
            {"machine": TEXT, "geheugen_mb": NUMBER, "processors": NUMBER}, ["machine"]),
     AiTool("stel_verwijderen_voor", "propose_delete", DESTROYS,
-           "Stelt voor om containers te verwijderen die de monitor zelf maakte en die uit staan. Doet niets.",
+           "Stelt voor om containers en VM's te verwijderen die de monitor zelf maakte en die uit staan. Of de "
+           "monitor een machine zelf maakte, weet je niet: stel het voor, dat wordt dan nagekeken. Doet niets.",
            {"machines": MACHINES}, ["machines"]),
     AiTool("stel_tags_voor", "propose_tags", PROPOSES,
            "Stelt voor om tags van bestaande machines toe te voegen of weg te halen. Doet niets. "
