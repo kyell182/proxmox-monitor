@@ -49,7 +49,7 @@ function MemoryField({ label, memoryMb, maxGb, isOptional, fromSource, onChange 
 }
 
 /** How big every machine becomes. A copy may leave a size empty, to keep that of the template. */
-export function SizeFields({ order, source, options: { limits, vlans }, onChange }: Props) {
+export function SizeFields({ order, source, options: { limits }, onChange }: Props) {
   const isClone = order.kind === 'clone'
   return (
     <div className="create__grid info-tip-area">
@@ -70,13 +70,6 @@ export function SizeFields({ order, source, options: { limits, vlans }, onChange
             Schijf (GB)
             <input type="number" min={order.kind === 'vm' ? 5 : 2} max={limits.diskGb} required value={order.diskGb ?? ''}
               onChange={(event) => onChange({ diskGb: numberOr(event.target.value) })} />
-          </label>
-          <label>
-            VLAN (apart netwerk)
-            <select value={order.vlan ?? ''} onChange={(event) => onChange({ vlan: numberOr(event.target.value) })}>
-              <option value="">geen</option>
-              {vlans.map((vlan) => <option key={vlan} value={vlan}>{vlan}</option>)}
-            </select>
           </label>
         </>
       )}
