@@ -7,6 +7,9 @@ import { fitOf, KINDS, sourcesOf } from './order'
 import { SizeFields } from './SizeFields'
 import { SoftwareFields } from './SoftwareFields'
 
+// A machine name is a host name: a space or underscore becomes a hyphen while typing.
+const hostName = (typed: string) => typed.toLowerCase().replace(/[\s_]+/g, '-')
+
 interface Props {
   order: Order
   source: Source
@@ -41,8 +44,8 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
         </label>
         <label>
           Naam
-          <input required value={order.name} maxLength={40} pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" title="" placeholder="bv. les"
-            autoComplete="off" onChange={(event) => onChange({ name: event.target.value.toLowerCase() })} />
+          <input required value={order.name} maxLength={32} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" title="" placeholder="bv. les"
+            autoComplete="off" onChange={(event) => onChange({ name: hostName(event.target.value) })} />
         </label>
       </div>
       <SizeFields order={order} source={source} options={options} onChange={onChange} />

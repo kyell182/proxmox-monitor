@@ -38,7 +38,11 @@ describe('Form', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Assistent' }))
     await user.click(await screen.findByRole('button', { name: '+ Linux-VM' }))
-    await user.type(await screen.findByLabelText('Naam'), 'les')
+    const name = await screen.findByLabelText<HTMLInputElement>('Naam')
+    await user.type(name, 'Debian test')
+    expect(name.value).toBe('debian-test')
+    await user.clear(name)
+    await user.type(name, 'les')
     await user.type(screen.getByLabelText('Pakketten'), 'nginx git')
     expect(screen.getByText('Past: 10 van 23 GB schijf op ai-vm, 2 van 9 GB geheugen')).toBeTruthy()
 
