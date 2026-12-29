@@ -13,6 +13,8 @@ from agent.actions.loop import CommandLoop
 from agent.monitor_client import MonitorClient
 from remote.form import OWN, FormDesk
 from tests.actions.test_actions import service_with
+from tests.actions.test_auto_install import SETTINGS as INSTALLING
+from tests.actions.test_auto_install import Installable, Recording
 from tests.actions.test_vms import SETTINGS, Images
 from tests.agent.test_remote import SCHOOL, Location, monitor
 
@@ -22,12 +24,12 @@ VMS = Order(kind="vm", source="debian-13", name="les", count=2)
 class School(Location):
     """An agent that was allowed to make machines, and the form of the monitor."""
 
-    def __init__(self, tmp_path, switched_on: set[str]) -> None:
+    def __init__(self, tmp_path, switched_on: set[str], proxmox=None, settings=None) -> None:
         self.app = monitor(tmp_path)
-        self.proxmox = Images()
+        self.proxmox = proxmox or Images()
         client = MonitorClient("http://localhost", self.app.state.token_store.create("school"),
                                transport=httpx.ASGITransport(app=self.app))
-        self.service = service_with(self.proxmox, tmp_path / "agent", settings=replace(SETTINGS, vm_snippet=""))
+        self.service = service_with(self.proxmox, tmp_path / "agent", settings=settings or replace(SETTINGS, vm_snippet=""))
         self.loop = CommandLoop(client, self.service, sleep=lambda _: asyncio.sleep(0.01),
                                 methods=allowed_methods(switched_on))
         self.remote = self.app.state.remote_proposals
@@ -68,3 +70,31 @@ def test_the_form_is_refused_while_the_location_did_not_turn_it_on(tmp_path):
                 await school.form.propose(OWN, VMS)
 
     asyncio.run(run())
+
+
+def test_an_automatic_installation_with_an_exercise_runs_through_the_agent(tmp_path):
+    order = Order(kind="iso", source="ubuntu", name="les", auto=True, script="chmod 777 /srv", exercise=True)
+    settings = replace(INSTALLING, scripts=True, exercises=True)
+    offered, scripts = [], Recording()
+
+    async def run():
+        async with School(tmp_path, {"ACTIONS_CREATE"}, Installable(), settings) as school:
+            async def hand_over(writer, node, vmid, answered):
+                offered.append(answered)
+
+            async def hashing(password):
+                return "$6$hash"
+
+            school.service.installs.hand_over, school.service.installs.hash = hand_over, hashing
+            school.service.access = scripts
+            proposed = school.remote.get(await school.form.propose("school", order))
+            answers = Answers(username="jan", password="heel-geheim", confirm_name="les-01")
+            await school.app.state.desk.approve(proposed.id, "beheer", answers)
+            await school.loop.finish()
+            return proposed, school.remote.get(proposed.id)
+
+    proposed, done = asyncio.run(run())
+
+    assert any(label == "Oefening" for label, _ in proposed.changes)
+    assert done.state == "done", done.results
+    assert offered[0].username == "jan" and "chmod 777 /srv" in scripts.ran[0]

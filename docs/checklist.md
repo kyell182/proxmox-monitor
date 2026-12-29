@@ -87,6 +87,15 @@ Op de monitor:
 - [ ] Optioneel: **Machines tegelijk aanmaken** verhogen onder **Instellingen → AI** (1 of 2 bij harde schijven)
 - [ ] Alleen op een school: `ACTIONS_EXERCISES=on` in `server/.env` voor oefeningen met bewuste fouten
 
+## Een locatie met een agent die ook machines maakt
+
+- [ ] De agent is bijgewerkt en meldt zich ([agent.md](agent.md))
+- [ ] Een tweede token op de Proxmox van de locatie, met de rol `AiMachines` op de pool, de opslag en de brug
+- [ ] In `agent.env`: `ACTIONS_TOKEN_*`, `ACTIONS_STORAGE`, `ACTIONS_BRIDGE` en alleen wat mag: `ACTIONS_MANAGE`,
+      `ACTIONS_CREATE`, `ACTIONS_SCRIPTS`, `ACTIONS_EXERCISES`
+- [ ] Voor automatisch installeren: `INSTALL_URL` en `docker-compose.agent.install.yml`
+- [ ] Proef: **Assistent → + Container**, kies de locatie, 1 container — controle: ze staat in de Proxmox dáár
+
 ## Daarna
 
 - [ ] Back-up van de volumes en de `.env`-bestanden ([installatie.md](installatie.md#19-bijwerken-en-back-up))

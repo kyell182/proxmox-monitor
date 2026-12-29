@@ -36,6 +36,8 @@ flowchart TD
 |---|---|
 | De locatie is leeg of toont weinig | Staat **PVEAuditor** op `/`, voor de gebruiker én zonder *Privilege Separation*? |
 | *Verbinding testen* meldt een certificaatfout | Plak het hele CA-bestand en gebruik de naam of het IP van Proxmox zelf |
+| *Dit staat op deze locatie uit* | Zet in `agent.env` de genoemde regel op `on` en start de agent opnieuw |
+| De locatie staat niet in de keuzelijst van het formulier | De agent luistert niet: draait hij, staat `ACTIONS_TOKEN_ID` erin en is hij bijgewerkt? |
 | Een locatie met agent is "stil" | Draait de agent? `docker compose -f docker-compose.agent.yml logs` op die machine |
 
 ## AI en formulier

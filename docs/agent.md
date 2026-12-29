@@ -94,10 +94,27 @@ sequenceDiagram
     A-->>M: resultaat
 ```
 
-**Kan op afstand:** aan en uit, geheugen en processors, momentopnames maken en terugzetten, back-ups starten, en
-het VLAN van een machine wijzigen.
-**Kan niet op afstand:** machines maken of verwijderen, schijven vergroten, tags en scripts. Voorstellen op een
-locatie met een agent doet alleen de assistent in de webpagina, niet `/mcp` of de HTTP-API.
+Een agent kan hetzelfde als de monitor zelf, maar de locatie beslist. Met alleen het token kan hij kleine
+wijzigingen; al het andere staat uit tot het in `agent.env` op die locatie aangezet wordt.
+
+| Instelling in `agent.env` | Wat er op die locatie kan |
+|---|---|
+| alleen `ACTIONS_TOKEN_*` | aan en uit, geheugen en processors, momentopnames, back-ups, VLAN |
+| `ACTIONS_MANAGE=on` | schijf vergroten, tags, verwijderen van containers die de agent zelf maakte |
+| `ACTIONS_CREATE=on` | containers, VM's en kopieën maken, en installeren vanaf een ISO |
+| `ACTIONS_SCRIPTS=on` | pakketten en scripts, ook in een bestaande container met de tag `ai-scripts` |
+| `ACTIONS_EXERCISES=on` | voor scholen: een oefening met bewuste fouten |
+| `INSTALL_URL=...` | Ubuntu Server installeert zichzelf |
+
+Meldregels en grenzen voor meldingen horen bij de monitor zelf. Voorstellen op een locatie met een agent doen de
+assistent en het formulier in de webpagina, niet `/mcp` of de HTTP-API.
+
+In het formulier kies je bovenaan de **Locatie**. Die keuze staat er zodra de monitor op meer dan één plaats
+machines kan maken.
+
+**Wachtwoorden:** je typt ze in de monitor, en ze gaan bij het goedkeuren over https naar de agent, die ze nodig
+heeft. De monitor houdt ze alleen in het geheugen tot de agent de opdracht ophaalt en bewaart ze niet. Een account
+per machine maakt de agent zelf; de lijst komt één keer terug op je scherm.
 
 Nodig: **login** op de monitor, en op de locatie een tweede token dat alleen aan de machines in de pool mag:
 
@@ -123,12 +140,50 @@ pveum user token add ai-actions@pve agent --privsep 0
 In de monitor staat bij **Instellingen → Verbindingen → Agents** dan *voert voorstellen uit*, en bij de assistent
 kan je op die locatie iets laten klaarzetten.
 
+### Machines maken, schijven, tags en scripts
+
+1. Geef het token op de locatie de rechten van de rol `AiMachines` uit
+   [opdrachten.md](opdrachten.md#1-in-proxmox), op de pool, de opslag en de brug. Voor VM's uit een cloud-image en
+   voor ISO's komen daar de rechten bij die daar bij
+   [cloud-images](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) en
+   [automatisch installeren](opdrachten.md#ubuntu-automatisch-installeren) staan.
+2. Zet in `agent.env` de onderdelen aan die hier mogen (zie de tabel hierboven) en de opslag en brug
+   (`ACTIONS_STORAGE`, `ACTIONS_BRIDGE`).
+3. Start de agent opnieuw.
+
+De agent bewaart in het volume `agent_data` welke machines hij maakte en zijn sleutel voor scripts. Gooi dat volume
+niet weg: daarna kan hij zijn eigen containers niet meer verwijderen.
+
+**Scripts in een bestaande container:** zet de publieke sleutel van de agent in `/root/.ssh/authorized_keys` van die
+container en geef ze de tag `ai-scripts`. De sleutel staat in het logboek van de agent:
+
+```sh
+docker compose -f docker-compose.agent.yml logs agent | grep "Key for scripts"
+```
+
+### Automatisch installeren op een locatie
+
+Zet in `agent.env` `INSTALL_URL=http://<adres-van-de-agent>:8099` en start met het extra bestand, dat die poort
+openzet:
+
+```sh
+docker compose -f docker-compose.agent.yml -f docker-compose.agent.install.yml up -d --build
+```
+
+Nieuwe VM's moeten dat adres kunnen bereiken. Draait er ook een script na de installatie, dan moet de agent de
+VM's via SSH (poort 22) bereiken. Zet poort 8099 nooit open naar het internet.
+
+### Veiligheid
+
 - De agent controleert zelf de pool, de rechten, de tags `ai-protected` en `ai-no-vlan` en zijn eigen lijst met VLAN's. Ook een aangepaste of gehackte monitor
   komt daar niet buiten. Wie de monitor beheerst, kan **binnen** de pool wel doen wat hierboven staat; zet er
   dus niet meer in dan nodig.
 - Er wordt uitgevoerd wat de agent zelf gepland had, één keer, binnen 10 minuten.
-- Geheugen en processors gaan hier standaard tot 8 GB en 4. Hoger kan met `ACTIONS_MAX_MEMORY_GB` en
-  `ACTIONS_MAX_CORES` in `agent.env`; de grenzen die in de monitor zelf zijn ingesteld, gelden niet op de locatie.
+- De grenzen zijn die van de locatie: standaard 20 machines per voorstel, 8 GB, 4 processors, 64 GB schijf en 1
+  machine tegelijk. Anders met `ACTIONS_MAX_...` in `agent.env`; de grenzen die in de monitor zelf zijn ingesteld,
+  gelden niet op de locatie.
+- Wie de monitor beheerst, kan op een locatie alles wat daar aanstaat. Met `ACTIONS_CREATE` en `ACTIONS_SCRIPTS`
+  is dat ook machines maken en daarin scripts als root draaien. Zet dus alleen aan wat de locatie nodig heeft.
 - Weer uitzetten: haal `ACTIONS_TOKEN_ID` uit `agent.env` en start de agent opnieuw, of verwijder het token in
   Proxmox.
 

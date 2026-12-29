@@ -1,0 +1,8 @@
+# Lets new VMs on this location fetch the answers for their installer (docs/agent.md, automatic installation).
+# Only this port is plain http; it serves nothing but those answers, under a secret address and only while
+# installing. Set INSTALL_URL in agent.env to http://<address-of-this-machine>:8099, then:
+#   docker compose -f docker-compose.agent.yml -f docker-compose.agent.install.yml up -d --build
+services:
+  agent:
+    ports:
+      - "8099:8099"

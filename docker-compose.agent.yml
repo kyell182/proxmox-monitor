@@ -12,3 +12,7 @@ services:
       PROXMOX_CA_FILE: /certs/${PROXMOX_CA_NAME:-pve-root-ca.pem}
     volumes:
       - ./certs:/certs:ro
+      - agent_data:/data
+
+volumes:
+  agent_data:

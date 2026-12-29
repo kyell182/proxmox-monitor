@@ -72,7 +72,7 @@ flowchart LR
 
 Een server op internet kan niet in een privénetwerk kijken. Op zo'n plaats draait een kleine **agent** in
 het netwerk, die de cijfers naar buiten stuurt. In de firewall hoeft niets open, en het Proxmox-token verlaat
-dat netwerk nooit. Wil je dat, dan voert de agent daar ook de voorstellen uit die een beheerder goedkeurt. Zie
+dat netwerk nooit. Wil je dat, dan voert de agent daar ook de voorstellen uit die een beheerder goedkeurt, tot en met machines maken als de locatie dat aanzet. Zie
 [docs/agent.md](docs/agent.md).
 
 ## Van dichtbij

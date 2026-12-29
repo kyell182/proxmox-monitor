@@ -427,7 +427,8 @@ docker compose -f docker-compose.agent.yml up -d --build
 
 `PROXMOX_SITE_ID` moet gelijk zijn aan de locatie-id van het token. In de firewall hoeft niets open. Meer:
 [agent.md](agent.md).
-Daar staat ook hoe de agent, als je dat wil, goedgekeurde voorstellen op die locatie uitvoert.
+Daar staat ook hoe de agent, als je dat wil, goedgekeurde voorstellen op die locatie uitvoert, tot en met machines
+maken en automatisch installeren.
 
 ## 14. Wie met wie praat op de kaart
 

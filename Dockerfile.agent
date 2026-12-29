@@ -5,6 +5,9 @@ WORKDIR /app
 COPY server/requirements.txt server/requirements.txt
 RUN pip install --no-cache-dir -r server/requirements.txt
 COPY server/ server/
+# What must survive a restart: which machines the agent made and its key for scripts.
+RUN mkdir /data && chown agent /data
+ENV AGENT_DATA_DIR=/data
 USER agent
 WORKDIR /app/server
 CMD ["python", "-m", "agent"]

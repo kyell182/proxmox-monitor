@@ -339,7 +339,7 @@ bewaard, en na het herladen van de pagina zijn ze weg. Geen van beide AI's krijg
 - Het IP-adres verschijnt in de lijst zodra de machine klaar is. Voor een VM is daarvoor de guest agent nodig
   (`ACTIONS_VM_SNIPPET`).
 - Bij containers beheer je `root` dan via `pct enter <nummer>` op de server.
-- Dit kan niet bij kopieën van een sjabloon, en niet op een locatie met een agent.
+- Dit kan niet bij kopieën van een sjabloon.
 
 ## Een machine meteen laten inrichten (scripts)
 
