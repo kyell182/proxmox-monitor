@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Options, Order, Source } from './createApi'
 
 interface Props {
@@ -9,18 +10,39 @@ interface Props {
 
 const numberOr = (text: string) => (text === '' ? null : Number(text))
 
+const toMb = (gb: string) => (gb === '' ? null : Math.round(Number(gb) * 1024))
+const toGb = (mb: number) => Math.round((mb / 1024) * 1000) / 1000
+
+interface MemoryProps {
+  memoryMb: number | null
+  maxGb: number
+  isOptional: boolean
+  fromSource: number | null | undefined
+  onChange: (memoryMb: number | null) => void
+}
+
+/** Keeps what was typed: writing the rounded megabytes back would turn 0,2 into 0,2001953125 while typing. */
+function MemoryField({ memoryMb, maxGb, isOptional, fromSource, onChange }: MemoryProps) {
+  const [typed, setTyped] = useState('')
+  // A preset or another kind of machine changes the size from outside; then that is shown.
+  const shown = toMb(typed) === memoryMb ? typed : memoryMb === null ? '' : toGb(memoryMb)
+  return (
+    <label>
+      Geheugen (GB)
+      <input type="number" min={0.125} max={maxGb} step="any" required={!isOptional} value={shown}
+        placeholder={fromSource ? `${toGb(fromSource)}` : ''}
+        onChange={(event) => { setTyped(event.target.value); onChange(toMb(event.target.value)) }} />
+    </label>
+  )
+}
+
 /** How big every machine becomes. A copy may leave a size empty, to keep that of the template. */
 export function SizeFields({ order, source, options: { limits, vlans }, onChange }: Props) {
   const isClone = order.kind === 'clone'
-  const memoryGb = order.memoryMb === null ? '' : order.memoryMb / 1024
   return (
     <div className="create__grid">
-      <label>
-        Geheugen (GB)
-        <input type="number" min={0.5} max={limits.memoryGb} step={0.5} required={!isClone} value={memoryGb}
-          placeholder={source.memoryMb ? `${source.memoryMb / 1024}` : ''}
-          onChange={(event) => onChange({ memoryMb: event.target.value === '' ? null : Math.round(Number(event.target.value) * 1024) })} />
-      </label>
+      <MemoryField memoryMb={order.memoryMb} maxGb={limits.memoryGb} isOptional={isClone} fromSource={source.memoryMb}
+        onChange={(memoryMb) => onChange({ memoryMb })} />
       <label>
         Processors
         <input type="number" min={1} max={limits.cores} required={!isClone} value={order.cores ?? ''} placeholder={`${source.cores ?? ''}`}

@@ -118,3 +118,20 @@ describe('Location', () => {
     expect(sent).toEqual(['school'])
   })
 })
+
+describe('Memory', () => {
+  it('keeps what is typed in GB and sends it in MB', async () => {
+    const sent: unknown[] = []
+    vi.stubGlobal('fetch', async (url: string) => new Response(url === '/api/create/recipes' ? '[]' : JSON.stringify(OPTIONS)))
+    render(<CreatePanel kind="vm" onSubmit={(order) => sent.push(order)} />)
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText('Naam'), 'les')
+    const field = screen.getByLabelText<HTMLInputElement>('Geheugen (GB)')
+    await user.clear(field)
+    await user.type(field, '0.2')
+    expect(field.value).toBe('0.2')
+    await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
+
+    expect(sent).toEqual([expect.objectContaining({ memoryMb: 205 })])
+  })
+})
