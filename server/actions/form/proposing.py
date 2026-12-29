@@ -67,7 +67,7 @@ def _described(order: Order) -> str:
     if order.packages:
         filled.append(f"pakketten: {', '.join(order.packages)} (daarvan maakt de monitor het installatiescript)")
     if order.script.strip():
-        filled.append("met een eigen script")
+        filled.append("met een eigen script, door de beheerder zelf in het formulier getypt of gekozen")
     if order.exercise:
         filled.append("als oefening met bewuste fouten")
     return f"Ingevuld in het formulier: {', '.join(filled)}."
