@@ -185,7 +185,7 @@ describe('Tags', () => {
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Naam'), 'les')
     await user.click(screen.getByText('Tags'))
-    await user.click(screen.getByRole('checkbox', { name: /ai-no-delete/ }))
+    await user.click(screen.getByRole('button', { name: 'ai-no-delete' }))
     await user.type(screen.getByLabelText('Eigen tags'), 'klas-3a')
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
 
