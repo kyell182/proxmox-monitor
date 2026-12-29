@@ -47,7 +47,7 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
         </label>
         <label>
           Naam
-          <input required value={order.name} maxLength={32} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" title="" placeholder="bv. les"
+          <input required value={order.name} maxLength={32} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" title="" placeholder="bv. web"
             autoComplete="off" onChange={(event) => onChange({ name: hostName(event.target.value) })} />
         </label>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { InfoTip } from '../../shared/InfoTip'
 import type { Options, Order, Source } from '../createApi'
 
@@ -14,8 +14,18 @@ const numberOr = (text: string) => (text === '' ? null : Number(text))
 const toMb = (gb: string) => (gb === '' ? null : Math.round(Number(gb) * 1024))
 const toGb = (mb: number) => Math.round((mb / 1024) * 1000) / 1000
 
+/** A tap on the question mark must not jump into the field it stands next to. */
+function MinimumTip() {
+  return (
+    <span onClick={(event) => event.preventDefault()}>
+      <InfoTip>Ballooning. Leeg: de VM houdt al haar geheugen. Met een minimum mag de server geheugen terugnemen als
+        het bij hem krap wordt, tot aan dat minimum. Bij een kopie alleen voor een VM.</InfoTip>
+    </span>
+  )
+}
+
 interface MemoryProps {
-  label: string
+  label: ReactNode
   memoryMb: number | null
   maxGb: number
   isOptional: boolean
@@ -42,16 +52,12 @@ function MemoryField({ label, memoryMb, maxGb, isOptional, fromSource, onChange 
 export function SizeFields({ order, source, options: { limits, vlans }, onChange }: Props) {
   const isClone = order.kind === 'clone'
   return (
-    <div className="create__grid">
+    <div className="create__grid info-tip-area">
       <MemoryField label="Geheugen (GB)" memoryMb={order.memoryMb} maxGb={limits.memoryGb} isOptional={isClone} fromSource={source.memoryMb}
         onChange={(memoryMb) => onChange({ memoryMb })} />
       {order.kind !== 'container' && (
-        <div className="info-tip-area">
-          <MemoryField label="Minimumgeheugen (GB)" memoryMb={order.minimumMemoryMb ?? null} maxGb={limits.memoryGb} isOptional
-            fromSource={null} onChange={(minimumMemoryMb) => onChange({ minimumMemoryMb })} />
-          <InfoTip label="ballooning">Leeg: de VM houdt al haar geheugen. Met een minimum mag de server geheugen
-            terugnemen als het bij hem krap wordt, tot aan dat minimum. Bij een kopie alleen voor een VM.</InfoTip>
-        </div>
+        <MemoryField label={<span>Minimum (GB) <MinimumTip /></span>} memoryMb={order.minimumMemoryMb ?? null}
+          maxGb={limits.memoryGb} isOptional fromSource={null} onChange={(minimumMemoryMb) => onChange({ minimumMemoryMb })} />
       )}
       <label>
         Processors
