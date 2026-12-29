@@ -19,6 +19,7 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules.tags import MAX_TAGS
 from actions.rules import limits
+from actions.rules.balloon import minimum_memory_field
 from actions.rules.capacity import require_room
 from actions.rules.fixed_address import WARNING as FIXED_WARNING, FixedAddress
 from actions.rules.planning import Refusal
@@ -49,6 +50,7 @@ class VmWish(ApiModel):
     fixed_address: FixedAddress | None = None
     script: str = ""
     explanation: str = ""
+    minimum_memory_mb: int | None = minimum_memory_field()
     first_id: int | None = first_id_field()
     tags: list[str] = Field(default=[], max_length=MAX_TAGS)
 
@@ -167,7 +169,7 @@ async def plan_vm(wish: VmWish, writer: ProxmoxWriter) -> dict:
     volume, node = _find(await writer.images(resources), wish.image)
     script = with_time_zone(script, await writer.time_zone(node))
     action = VmAction(node=node, image=volume, storage=writer.storage, bridge=writer.bridge, snippet=writer.vm_snippet,
-                      memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan,
+                      memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, minimum_memory_mb=wish.minimum_memory_mb,
                       start=wish.start, script=script)
     names, fit_warnings = names_that_fit(action.demand, wish, resources)
     action.fixed = await addressing_for(writer, wish.fixed_address, names, resources)

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { InfoTip } from '../../shared/InfoTip'
 import type { Options, Order, Source } from '../createApi'
 
 interface Props {
@@ -14,6 +15,7 @@ const toMb = (gb: string) => (gb === '' ? null : Math.round(Number(gb) * 1024))
 const toGb = (mb: number) => Math.round((mb / 1024) * 1000) / 1000
 
 interface MemoryProps {
+  label: string
   memoryMb: number | null
   maxGb: number
   isOptional: boolean
@@ -22,13 +24,13 @@ interface MemoryProps {
 }
 
 /** Keeps what was typed: writing the rounded megabytes back would turn 0,2 into 0,2001953125 while typing. */
-function MemoryField({ memoryMb, maxGb, isOptional, fromSource, onChange }: MemoryProps) {
+function MemoryField({ label, memoryMb, maxGb, isOptional, fromSource, onChange }: MemoryProps) {
   const [typed, setTyped] = useState('')
   // A preset or another kind of machine changes the size from outside; then that is shown.
   const shown = toMb(typed) === memoryMb ? typed : memoryMb === null ? '' : toGb(memoryMb)
   return (
     <label>
-      Geheugen (GB)
+      {label}
       <input type="number" min={0.125} max={maxGb} step="any" required={!isOptional} value={shown}
         placeholder={fromSource ? `${toGb(fromSource)}` : ''}
         onChange={(event) => { setTyped(event.target.value); onChange(toMb(event.target.value)) }} />
@@ -41,8 +43,16 @@ export function SizeFields({ order, source, options: { limits, vlans }, onChange
   const isClone = order.kind === 'clone'
   return (
     <div className="create__grid">
-      <MemoryField memoryMb={order.memoryMb} maxGb={limits.memoryGb} isOptional={isClone} fromSource={source.memoryMb}
+      <MemoryField label="Geheugen (GB)" memoryMb={order.memoryMb} maxGb={limits.memoryGb} isOptional={isClone} fromSource={source.memoryMb}
         onChange={(memoryMb) => onChange({ memoryMb })} />
+      {order.kind !== 'container' && (
+        <div className="info-tip-area">
+          <MemoryField label="Minimumgeheugen (GB)" memoryMb={order.minimumMemoryMb ?? null} maxGb={limits.memoryGb} isOptional
+            fromSource={null} onChange={(minimumMemoryMb) => onChange({ minimumMemoryMb })} />
+          <InfoTip label="ballooning">Leeg: de VM houdt al haar geheugen. Met een minimum mag de server geheugen
+            terugnemen als het bij hem krap wordt, tot aan dat minimum. Bij een kopie alleen voor een VM.</InfoTip>
+        </div>
+      )}
       <label>
         Processors
         <input type="number" min={1} max={limits.cores} required={!isClone} value={order.cores ?? ''} placeholder={`${source.cores ?? ''}`}

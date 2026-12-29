@@ -6,6 +6,7 @@ from pydantic import Field
 
 from actions.cluster.machine_numbers import first_id_field
 from actions.rules import limits
+from actions.rules.balloon import minimum_memory_field
 from actions.rules.tags import MAX_TAGS
 from actions.rules.fixed_address import FixedAddress
 from shared.api_model import ApiModel
@@ -26,6 +27,8 @@ class Order(ApiModel):
     name: str = Field(pattern=limits.NAME_PATTERN)
     memory_mb: int | None = Field(default=None, ge=limits.MIN_MEMORY_MB, le=limits.MAX_MEMORY_MB)
     cores: int | None = Field(default=None, ge=1, le=limits.MAX_CORES)
+    # VMs only: how far ballooning may take the memory down.
+    minimum_memory_mb: int | None = minimum_memory_field()
     disk_gb: int | None = Field(default=None, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True

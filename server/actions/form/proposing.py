@@ -33,6 +33,8 @@ def _wish(order: Order):
         raise Refusal("Bij zelf installeren vul je het adres in het installatieprogramma in.")
     if _kind(order) != "container":
         del values["nesting"]
+    elif order.minimum_memory_mb:
+        raise Refusal("Een minimumgeheugen kan alleen bij een VM, niet bij een container.")
     if _kind(order) in ("clone", "iso"):
         if order.packages or order.script.strip():
             raise Refusal("Pakketten en scripts kunnen niet bij een kopie of bij zelf installeren.")
@@ -47,6 +49,7 @@ def _described(order: Order) -> str:
     or it takes a size or a setting for something nobody asked."""
     filled = [f"{order.count} × {order.kind} van {order.source}", f"naam {order.name}"]
     filled += [f"geheugen {order.memory_mb} MB"] if order.memory_mb else []
+    filled += [f"minimumgeheugen {order.minimum_memory_mb} MB (ballooning)"] if order.minimum_memory_mb else []
     filled += [f"processors {order.cores}"] if order.cores else []
     filled += [f"schijf {order.disk_gb} GB"] if order.disk_gb else []
     filled += [f"VLAN {order.vlan}" if order.vlan else "geen VLAN", "starten" if order.start else "niet starten"]

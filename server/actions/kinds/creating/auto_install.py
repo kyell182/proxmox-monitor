@@ -23,6 +23,7 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules.tags import MAX_TAGS
 from actions.rules import limits
+from actions.rules.balloon import minimum_memory_field
 from actions.rules.capacity import require_room
 from actions.rules.fixed_address import WARNING as FIXED_WARNING, FixedAddress
 from actions.rules.planning import Refusal
@@ -54,6 +55,7 @@ class AutoInstallWish(ApiModel):
     fixed_address: FixedAddress | None = None
     script: str = ""
     explanation: str = ""
+    minimum_memory_mb: int | None = minimum_memory_field()
     first_id: int | None = first_id_field()
     tags: list[str] = Field(default=[], max_length=MAX_TAGS)
 
@@ -171,7 +173,7 @@ async def plan_auto_install(wish: AutoInstallWish, writer: ProxmoxWriter) -> dic
     resources = await writer.resources()
     volume, node = _find(await writer.isos(resources), wish.iso)
     action = AutoInstallAction(node=node, iso=volume, storage=writer.storage, bridge=writer.bridge,
-                               memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan,
+                               memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, minimum_memory_mb=wish.minimum_memory_mb,
                                keyboard=wish.keyboard, time_zone=await writer.time_zone(node), script=script)
     names, warnings = names_that_fit(action.demand, wish, resources)
     action.fixed = await addressing_for(writer, wish.fixed_address, names, resources)

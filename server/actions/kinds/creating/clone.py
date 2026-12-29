@@ -15,6 +15,7 @@ from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules import limits
+from actions.rules.balloon import balloon_settings, check_minimum, minimum_memory_field, minimum_text
 from actions.rules.capacity import Demand, capacity_warnings, require_room
 from actions.rules.fixed_address import WARNING as FIXED_WARNING, Addressing, FixedAddress
 from actions.rules.tags import MAX_TAGS, TEMPLATE_TAG, merged
@@ -36,6 +37,7 @@ class CloneWish(ApiModel):
     name: str = Field(pattern=limits.NAME_PATTERN)
     memory_mb: int | None = Field(default=None, ge=limits.MIN_MEMORY_MB, le=limits.MAX_MEMORY_MB)
     cores: int | None = Field(default=None, ge=1, le=limits.MAX_CORES)
+    minimum_memory_mb: int | None = minimum_memory_field()
     start: bool = True
     # Left out: the address stays as the template has it.
     fixed_address: FixedAddress | None = None
@@ -50,6 +52,7 @@ class CloneAction(PlainAction):
     template: Template
     memory_mb: int | None = None
     cores: int | None = None
+    minimum_memory_mb: int | None = None
     start: bool
     fixed: Addressing | None = None
     first_id: int | None = None
@@ -77,6 +80,7 @@ class CloneAction(PlainAction):
             backend.made.add(vmid, name, mac_in(await writer.config(template.node, "lxc", vmid)))
         backend.exists()
         changes = {key: value for key, value in (("memory", self.memory_mb), ("cores", self.cores)) if value}
+        changes.update(balloon_settings(self.minimum_memory_mb))
         if self.tags:
             # The copy has the tags of the template, and those stay.
             config = await writer.config(template.node, template.guest_kind, vmid)
@@ -118,7 +122,7 @@ def _changes(action: CloneAction, names: list[str]) -> list[tuple[str, str]]:
         ("Actie", "sjabloon kopiëren"),
         ("Machines", f"{len(names)} × {'VM' if template.guest_kind == 'qemu' else 'container'}: {', '.join(names)}"),
         ("Kopie van", f"{template.name} op {template.node}"),
-        ("Geheugen per machine", memory),
+        ("Geheugen per machine", memory + minimum_text(action.minimum_memory_mb)),
         ("Processors", str(action.cores) if action.cores else "zoals het sjabloon"),
         ("Netwerk", action.fixed.describe() if action.fixed else "zoals het sjabloon"),
         ("Starten", "ja" if action.start else "nee"),
@@ -129,7 +133,11 @@ async def plan_clone(wish: CloneWish, writer: ProxmoxWriter) -> dict:
     resources = await writer.resources()
     template = _find(templates_in(resources, writer.pool), wish.template)
     check_size(writer.limits, wish.memory_mb or template.memory_mb, wish.cores or template.cores)
-    action = CloneAction(template=template, memory_mb=wish.memory_mb, cores=wish.cores, start=wish.start)
+    if wish.minimum_memory_mb and template.guest_kind != "qemu":
+        raise Refusal("Een minimumgeheugen kan alleen bij een VM, niet bij een container.")
+    check_minimum(wish.minimum_memory_mb, wish.memory_mb or template.memory_mb)
+    action = CloneAction(template=template, memory_mb=wish.memory_mb, cores=wish.cores, start=wish.start,
+                         minimum_memory_mb=wish.minimum_memory_mb)
     names = numbered_names(wish.name, wish.count, resources)
     demand = action.demand(wish.count)
     require_room(resources, demand)

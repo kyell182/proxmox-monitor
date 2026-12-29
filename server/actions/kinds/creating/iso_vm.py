@@ -15,6 +15,7 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules.tags import MAX_TAGS
 from actions.rules import limits
+from actions.rules.balloon import minimum_memory_field
 from actions.rules.capacity import require_room
 from actions.rules.planning import Refusal
 from actions.rules.volumes import known_names, newest_match, short_name
@@ -33,6 +34,7 @@ class IsoVmWish(ApiModel):
     disk_gb: int = Field(default=20, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
+    minimum_memory_mb: int | None = minimum_memory_field()
     first_id: int | None = first_id_field()
     tags: list[str] = Field(default=[], max_length=MAX_TAGS)
 
@@ -96,7 +98,7 @@ async def plan_iso_vm(wish: IsoVmWish, writer: ProxmoxWriter) -> dict:
     resources = await writer.resources()
     volume, node = _find(await writer.isos(resources), wish.iso)
     action = IsoVmAction(node=node, iso=volume, storage=writer.storage, bridge=writer.bridge, memory_mb=wish.memory_mb,
-                         cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, start=wish.start)
+                         cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, minimum_memory_mb=wish.minimum_memory_mb, start=wish.start)
     names, warnings = names_that_fit(action.demand, wish, resources)
     return {"action": action, "names": names, "changes": _changes(action, names),
             "warnings": warnings + await bridge_warnings(writer, node, action.bridge, action.vlan)}

@@ -17,6 +17,8 @@ export interface Order {
   count: number
   name: string
   memoryMb: number | null
+  /** VMs only: how far ballooning may take the memory down; null: it keeps all of it. */
+  minimumMemoryMb: number | null
   cores: number | null
   diskGb: number | null
   vlan: number | null
