@@ -5,7 +5,8 @@ import re
 from dataclasses import dataclass
 
 ALLOWED_KEYS = frozenset({"up", "down", "left", "right", "ret", "tab", "shift-tab", "spc", "esc", "backspace",
-                          "delete", "home", "end", "pgup", "pgdn"})
+                          "delete", "home", "end", "pgup", "pgdn",
+                          "ctrl-alt-t"})
 MAX_KEYS = 30
 MAX_TEXT = 80
 MAX_NOTE = 100

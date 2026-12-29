@@ -38,6 +38,8 @@ class Options(ApiModel):
     auto_install: bool
     # Whether an AI may install from an ISO without an answer file.
     screen_install: bool = False
+    # Whether packages and a script can follow such an installation.
+    screen_scripts: bool = False
     containers: list[Source]
     clones: list[Source]
     rooms: list[Room]
@@ -68,6 +70,7 @@ async def read_options(writer: ProxmoxWriter) -> Options:
         isos=_isos(await writer.isos(resources)),
         auto_install=bool(writer.install_url),
         screen_install=bool(writer.screen_model),
+        screen_scripts=bool(writer.screen_model and writer.allows_scripts and writer.install_url),
         containers=_volumes(await writer.os_templates(resources)),
         clones=[Source(name=one.name, node=one.node, memory_mb=one.memory_mb, cores=one.cores)
                 for one in templates_in(resources, writer.pool)],

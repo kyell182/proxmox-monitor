@@ -23,9 +23,10 @@ interface Props {
 
 export function CreateForm({ order, source, options, onChange, onPropose }: Props) {
   const fit = fitOf(options, order, source)
-  // An ISO only takes software when it installs by itself.
-  const takesSoftware = order.kind === 'vm' || order.kind === 'container' || order.auto
-  const canInstall = takesSoftware && (order.kind === 'vm' ? options.vmScripts : options.containerScripts)
+  // An ISO only takes software when it installs by itself or an AI installs it.
+  const takesSoftware = order.kind === 'vm' || order.kind === 'container' || order.auto || order.byAi
+  const scripts = order.byAi ? !!options.screenScripts : order.kind === 'vm' ? options.vmScripts : options.containerScripts
+  const canInstall = takesSoftware && scripts
 
   function submit(event: FormEvent) {
     event.preventDefault()

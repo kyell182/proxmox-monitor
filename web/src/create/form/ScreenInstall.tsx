@@ -27,9 +27,13 @@ export function ScreenInstall({ order, onChange }: Props) {
             <input type="checkbox" checked={order.desktop} onChange={(event) => onChange({ desktop: event.target.checked })} />
             Met grafisch bureaublad
           </label>
+          <label className="create__check">
+            <input type="checkbox" checked={order.ssh} onChange={(event) => onChange({ ssh: event.target.checked })} />
+            SSH-server installeren
+          </label>
           <label>
             Extra aanwijzingen voor de AI
-            <textarea rows={3} maxLength={500} value={order.hints} placeholder="bv. installeer ook de SSH-server"
+            <textarea rows={3} maxLength={500} value={order.hints} placeholder="bv. kies Nederlands als taal"
               onChange={(event) => onChange({ hints: event.target.value })} />
           </label>
           <p className="muted">

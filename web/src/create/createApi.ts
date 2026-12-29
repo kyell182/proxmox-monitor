@@ -40,6 +40,7 @@ export interface Order {
   byAi: boolean
   /** With a graphical desktop, where the DVD leaves the choice. */
   desktop: boolean
+  ssh: boolean
   /** What the person wants from that AI; never a password. */
   hints: string
   /** A school exercise: the errors in the script are meant. */
@@ -67,6 +68,8 @@ export interface Options {
   autoInstall: boolean
   /** Whether an AI may install from an ISO. */
   screenInstall?: boolean
+  /** Whether packages and a script can follow an installation by an AI. */
+  screenScripts?: boolean
   containers: Source[]
   clones: Source[]
   rooms: Room[]

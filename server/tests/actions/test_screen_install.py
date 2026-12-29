@@ -5,14 +5,17 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
+from actions.install.answer_server import AnswerServer
 from actions.install.screen.answer import parse_step
 from actions.install.screen.console.keys import keys_for
 from actions.install.screen.console.rfb import Picture
 from actions.install.screen.pilot import Ending, Pilot
+from actions.install.screen.prompt import instructions_for
+from actions.install.screen.script_run import offer_script
 from actions.install.screen.systems import system_of
 from actions.install.screen.vision_check import require_vision
 from actions.proposal.answers import Answers
-from actions.kinds.creating.screen_install import ScreenInstallWish, plan_screen_install
+from actions.kinds.creating.screen_install import ScreenInstallWish, _script, plan_screen_install
 from actions.rules.planning import Refusal
 from tests.actions.test_actions import PROXMOX, FakeProxmox, service_with
 
@@ -134,7 +137,7 @@ class Desk:
     async def vision(self):
         return SimpleNamespace(close=lambda: _no_pause(0))
 
-    async def install(self, writer, node, vmid, vision, instructions, secrets):
+    async def install(self, writer, node, vmid, vision, instructions, secrets, reported=None):
         self.got = (instructions, secrets)
         return self.ending
 
@@ -159,3 +162,53 @@ def test_an_approved_proposal_makes_the_vm_and_lets_the_ai_work(tmp_path, ending
     assert desk.got[1] == {"USERNAME": "jan", "PASSWORD": "Geheim-123"}
     assert "kies Nederlands niet" in desk.got[0] and "Geheim-123" not in desk.got[0]
     assert any(path == "/nodes/pve1/qemu" and data["ide2"].startswith("local:iso/ubuntu") for _, path, data in proxmox.changes)
+
+
+def test_the_ai_is_asked_for_an_ssh_server_and_the_script_only_when_wanted():
+    assert "SSH server" not in instructions_for("", "web", True)
+    assert "SSH server" in instructions_for("", "web", True, ssh=True)
+    assert "SCRIPTLINE" not in instructions_for("", "web", True)
+    assert "SCRIPTLINE" in instructions_for("", "web", True, script=True)
+
+
+def test_a_machine_reports_how_the_script_ended():
+    async def scenario():
+        server = AnswerServer(0, "127.0.0.1")
+        run = await offer_script("http://monitor:8001", server, "true\n")
+        path = run.command.split()[2].removeprefix("http://monitor:8001")
+        async with httpx.AsyncClient(base_url=f"http://127.0.0.1:{server.port}") as client:
+            runner = (await client.get(path)).text
+            script = (await client.get(path.replace("/run", "/script"))).text
+            before = run.has_ended()
+            await client.get(path.replace("/run", "/failed"))
+        run.close()
+        await server.close()
+        return runner, script, before, run.has_ended(), run.has_failed()
+
+    runner, script, before, ended, failed = asyncio.run(scenario())
+
+    assert "bash -e" in runner and script == "true\n"
+    assert (before, ended, failed) == (False, True, True)
+
+
+def test_the_terminal_of_a_desktop_may_be_opened():
+    assert parse_step('{"keys": ["ctrl-alt-t"]}').keys == ("ctrl-alt-t",)
+
+
+@pytest.mark.parametrize("iso, scripted", [("ubuntu-desktop", True), ("debian", False)])
+def test_an_ssh_server_is_scripted_only_where_the_installer_has_no_choice(tmp_path, iso, scripted):
+    settings = replace(PROXMOX, screen_model="ziener", scripts=True, install_url="http://monitor:8001")
+    service = service_with(WithIso(), tmp_path, settings=settings)
+    wish = ScreenInstallWish(iso="ubuntu-desktop", name="web", ssh=True)
+
+    script = _script(wish, system_of(f"local:iso/{iso}.iso"), service.writer, f"local:iso/{iso}.iso")
+
+    assert ("openssh-server" in script) is scripted
+
+
+def test_a_script_is_refused_where_scripts_are_off(tmp_path):
+    service = service_with(WithIso(), tmp_path, settings=replace(PROXMOX, screen_model="ziener"))
+    wish = ScreenInstallWish(iso="ubuntu-desktop", name="web", script="apt-get update")
+
+    with pytest.raises(Refusal, match="INSTALL_URL"):
+        asyncio.run(plan_screen_install(wish, service.writer))

@@ -23,6 +23,8 @@ class System:
     instructions: str
     # Nothing to choose: this system only comes with a desktop.
     always_desktop: bool = False
+    # The installer has a choice for an SSH server, so no script is needed for one.
+    offers_ssh: bool = False
 
     def fits(self, iso: str) -> bool:
         name = iso.rsplit("/", 1)[-1].lower()
@@ -39,7 +41,8 @@ def systems_in(folder: Path) -> list[System]:
             data = tomllib.loads(one.read_text(encoding="utf-8"))
             words = tuple(str(word).lower() for word in data.get("match", []))
             found.append(System(str(data["label"]), words, str(data["instructions"]).strip(),
-                                data.get("always_desktop") is True))
+                                data.get("always_desktop") is True,
+                                data.get("offers_ssh") is True))
         except (OSError, ValueError, KeyError) as error:  # One wrong file must not stop the others.
             log.warning("Schermopdracht '%s' wordt overgeslagen: %s", one.name, error)
     # The most precise first, so that the general one comes last.

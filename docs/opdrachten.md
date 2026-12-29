@@ -459,19 +459,33 @@ van de nieuwe VM en bedient muis en toetsenbord.
    de verkeerde plaats aan, dan wordt er niets gemaakt.
 2. Kies bij **Nieuw → Vanaf ISO** de ISO en vink **De AI installeert** aan. Dat vinkje staat er alleen bij een ISO
    zonder automatische installatie.
-3. Kies of je een **grafisch bureaublad** wilt, en geef eventueel **extra aanwijzingen**.
+3. Kies of je een **grafisch bureaublad** en een **SSH-server** wilt, en geef eventueel **extra aanwijzingen**.
+   Een aanwijzing geldt alleen tijdens het installeren.
 4. Keur goed en typ de gebruikersnaam en het wachtwoord. Kijk mee in de console van Proxmox, zonder te typen.
 
 | Goed om te weten | |
 |---|---|
+| Pakketten en script | dezelfde velden als bij de andere manieren, zie hieronder |
 | Duur | al snel 20 tot 60 minuten; na 90 minuten of 250 stappen stopt de AI |
 | Wachtwoord | de monitor typt het zelf, de AI krijgt de tekst niet. Vinkt de AI toch "wachtwoord tonen" aan, dan staat het wel op een schermbeeld |
 | Privacy | de schermbeelden van die ene VM gaan naar je AI-server |
 | Stoppen | zet de VM uit in Proxmox; de AI houdt dan op |
 | Mislukt | de VM blijft staan: neem het over in de console of verwijder haar |
-| Niet mogelijk | meer dan 1 VM per voorstel, een vast adres, scripts en pakketten, locaties met een agent |
+| Niet mogelijk | meer dan 1 VM per voorstel, een vast adres, locaties met een agent |
 
-**Geprobeerd** (nog als proefscript, telkens één keer): Debian en Ubuntu Desktop. Windows en andere systemen zijn
+#### Pakketten, een eigen script en SSH
+
+Dit vraagt `ACTIONS_SCRIPTS=on` en `INSTALL_URL` (dezelfde als bij automatisch installeren). Na het herstarten
+meldt de AI zich aan en opent een terminal. Daar typt de monitor **één regel** die het script ophaalt en met `sudo`
+uitvoert; de AI noemt alleen de plaats en kent de regel niet.
+
+- Het script staat op de kaart, de reviewer controleert het en je typt de naam ter bevestiging.
+- De VM meldt zelf of het **gelukt of mislukt** is. De uitvoer blijft in de VM, in `/var/log/monitor-script.log`.
+- Een **SSH-server** vink je bij Debian aan in het installatieprogramma. Bij andere systemen zet de monitor ze in
+  het script.
+- De VM moet `INSTALL_URL` en de pakketbronnen kunnen bereiken.
+
+**Geprobeerd** (nog als proefscript, telkens één keer, zonder SSH-server of script): Debian en Ubuntu Desktop. Windows en andere systemen zijn
 niet geprobeerd.
 
 Eigen opdrachten per systeem zet je als `.toml` in `installers/screen/` (in Docker gemount door

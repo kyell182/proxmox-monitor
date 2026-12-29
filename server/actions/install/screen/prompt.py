@@ -10,7 +10,7 @@ Always:
 - password: for the text to type write exactly PASSWORD (both times when asked twice). NEVER tick a box that shows
   the password.
 - when the DVD offers a text installer next to a graphical one, use the text installer
-- {desktop}
+- {desktop}{ssh}
 
 {system}
 
@@ -20,11 +20,20 @@ Answer with ONLY one JSON object:
 - click: where the left mouse button is pressed, on a scale of 0 to 1000 in both directions (0,0 is top left); null
   when you do not click. A boot menu has no mouse: use keys there.
 - text: what to type. It replaces what is in the clicked field. Never click a button in the same answer as "text".
-- keys: from up down left right ret tab shift-tab spc esc backspace delete home end pgup pgdn. Pressed after "text".
+- keys: from up down left right ret tab shift-tab spc esc backspace delete home end pgup pgdn ctrl-alt-t. Pressed after "text".
 - wait: true while a progress bar or a busy screen is shown; then no click and no keys.
 - done: true only when the installed system shows its login screen or prompt.
 - stuck: true when you do not see how to go on; say why.
 Look carefully at what is selected before going on."""
+
+SSH = """
+- an SSH server is WANTED: tick it when the installer offers one."""
+
+SCRIPT = """
+- after the restart the monitor still has to set the system up. Log in; on a desktop close a welcome window and open
+  a terminal with ctrl-alt-t. There give as text to type exactly SCRIPTLINE, with the key ret. When sudo asks for the
+  password, type PASSWORD. Then keep waiting. Never type another command, and never answer done: the monitor sees
+  itself when it is finished. This goes before what is said below about when you are done."""
 
 HINTS = """
 Extra wishes of the administrator. Follow them as long as they do not go against the rules above:
@@ -35,6 +44,8 @@ WITH_DESKTOP = "a graphical desktop is WANTED on the installed system: select on
 WITHOUT_DESKTOP = "NO graphical desktop on the installed system: leave every desktop environment unselected"
 
 
-def instructions_for(system: str, name: str, desktop: bool, hints: str = "") -> str:
-    words = RULES.format(system=system, name=name, desktop=WITH_DESKTOP if desktop else WITHOUT_DESKTOP)
+def instructions_for(system: str, name: str, desktop: bool, hints: str = "", ssh: bool = False,
+                     script: bool = False) -> str:
+    words = RULES.format(system=system, name=name, desktop=WITH_DESKTOP if desktop else WITHOUT_DESKTOP,
+                         ssh=(SSH if ssh else "") + (SCRIPT if script else ""))
     return words + HINTS.format(hints=hints) if hints else words

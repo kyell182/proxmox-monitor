@@ -1,5 +1,6 @@
 label = "Debian"
 match = ["debian"]
+offers_ssh = true
 instructions = """
 Install Debian. Language English, location Belgium (under "other" > Europe).
 Root password: leave BOTH root password fields empty. Partitioning: guided, entire disk, all files in one partition,

@@ -47,6 +47,7 @@ class Order(ApiModel):
     # An AI installs from the ISO by looking at the screen, and what the person wants on top.
     by_ai: bool = False
     desktop: bool = False
+    ssh: bool = False
     hints: str = Field(default="", max_length=500)
     # A school exercise: the errors in the script are meant. Only when an administrator allows that.
     exercise: bool = False

@@ -31,6 +31,7 @@ class ScreenDesk:
         return vision
 
     async def install(self, writer: ProxmoxWriter, node: str, vmid: int, vision: Vision, instructions: str,
-                      secrets: dict[str, str]) -> Ending:
+                      secrets: dict[str, str],
+                      reported: Callable[[], bool] | None = None) -> Ending:
         pilot = Pilot(Console(writer, node, vmid), vision, instructions, secrets)
-        return await pilot.run(lambda: writer.is_running(node, vmid))
+        return await pilot.run(lambda: writer.is_running(node, vmid), reported)

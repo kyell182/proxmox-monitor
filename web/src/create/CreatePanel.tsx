@@ -28,7 +28,7 @@ export function CreatePanel({ kind, initial, initialLocation = '', onSubmit }: P
   const byAi = order.kind === 'iso' && !auto && !!options?.screenInstall && !source?.auto && !!order.byAi
   const hasKeyboard = auto || (order.kind === 'vm' && !!options?.vmScripts && order.start)
   // What was typed for an automatic installation does not go along once that is off.
-  const software = order.kind === 'iso' && !auto ? { packages: [], script: '', fixedAddress: null } : {}
+  const software = order.kind === 'iso' && !auto ? { fixedAddress: null, ...(byAi ? {} : { packages: [], script: '' }) } : {}
   const exercise = !!options?.exercises && order.script !== '' && order.exercise
   const complete: Order = { ...order, ...software, exercise, source: source?.name ?? '', auto, byAi, start: auto || byAi || order.start, keyboard: hasKeyboard ? order.keyboard : '' }
 

@@ -16,6 +16,9 @@ class Offer:
     # Once this file was read, the installer has its answers.
     wanted: str
     fetched: asyncio.Event = field(default_factory=asyncio.Event)
+    # Files by which a machine reports how something ended, and the first one it asked for.
+    endings: tuple[str, ...] = ()
+    ending: str = ""
 
 
 class AnswerServer:
@@ -26,12 +29,12 @@ class AnswerServer:
         self._server: asyncio.Server | None = None
         self._starting = asyncio.Lock()
 
-    async def offer(self, files: dict[str, str], wanted: str) -> Offer:
+    async def offer(self, files: dict[str, str], wanted: str, endings: tuple[str, ...] = ()) -> Offer:
         async with self._starting:
             if self._server is None:
                 self._server = await asyncio.start_server(self._answer, self._host, self._port)
         # Only lowercase letters and digits: the address is typed into the boot menu key by key.
-        offer = Offer(secrets.token_hex(12), files, wanted)
+        offer = Offer(secrets.token_hex(12), files, wanted, endings=endings)
         self._offers[offer.token] = offer
         return offer
 
@@ -74,6 +77,8 @@ class AnswerServer:
             return b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
         if name == offer.wanted:
             offer.fetched.set()
+        if name in offer.endings:
+            offer.ending = offer.ending or name
         data = body.encode()
         head = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(data)}\r\nConnection: close\r\n\r\n"
         return head.encode() + data

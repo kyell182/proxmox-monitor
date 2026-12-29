@@ -50,11 +50,15 @@ class Pilot:
         self._clock = clock
         self._history: list[str] = []
 
-    async def run(self, is_running: Callable[[], Awaitable[bool]]) -> Ending:
+    async def run(self, is_running: Callable[[], Awaitable[bool]],
+                  reported: Callable[[], bool] | None = None) -> Ending:
+        """With `reported` the end is what the machine reports, not what the AI thinks it sees."""
         began, failures = self._clock(), 0
         for number in range(1, MAX_STEPS + 1):
             if not await is_running():
                 return Ending(False, "De VM is uitgezet of verwijderd.")
+            if reported and reported():
+                return Ending(True)
             if self._clock() - began > MAX_SECONDS:
                 return Ending(False, "Het duurde te lang.")
             try:
@@ -66,6 +70,10 @@ class Pilot:
                 await self._pause(WHILE_BUSY)
                 continue
             failures = 0
+            if step.done and reported:
+                self._history.append(f"{number}. not done yet: the line SCRIPTLINE has not finished")
+                await self._pause(WHILE_BUSY)
+                continue
             if step.done or step.stuck:
                 return Ending(step.done, "" if step.done else f"De AI weet niet verder: {step.why or step.screen}")
             await self._carry_out(number, step)

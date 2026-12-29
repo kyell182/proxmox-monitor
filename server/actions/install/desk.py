@@ -9,6 +9,7 @@ from actions.install.answer_server import AnswerServer
 from actions.install.boot_keys import BETWEEN_KEYS, BETWEEN_LINES, MENU_SECONDS, keys_for
 from actions.install.password_hash import hash_password
 from actions.install.family import Answered, Family
+from actions.install.screen.script_run import ScriptRun, offer_script
 
 # The installer asks for its answers within a few minutes, also on slow disks.
 FETCH_SECONDS = 420
@@ -42,6 +43,9 @@ class InstallDesk:
             raise RuntimeError(NOT_FETCHED.format(url=self.url)) from error
         finally:
             self._server.forget(offer)
+
+    async def offer_script(self, script: str) -> ScriptRun:
+        return await offer_script(self.url, self._server, script)
 
     async def close(self) -> None:
         await self._server.close()
