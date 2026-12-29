@@ -300,6 +300,7 @@ npm run dev          # http://localhost:5174
 | [docker-compose.traefik.yml](docker-compose.traefik.yml) | Achter een Traefik die al draait, met https |
 | [docker-compose.install.yml](docker-compose.install.yml) | Erbij voor Ubuntu dat zichzelf installeert (poort 8099) |
 | [docker-compose.agent.yml](docker-compose.agent.yml) | Een agent op een andere locatie |
+| [docker-compose.agent.install.yml](docker-compose.agent.install.yml) | Erbij als Ubuntu zichzelf installeert op die locatie |
 | [Dockerfile](Dockerfile) · [Dockerfile.agent](Dockerfile.agent) | De images van de monitor en de agent |
 
 ### Code
@@ -320,6 +321,7 @@ npm run dev          # http://localhost:5174
 | [server/screens/](server/screens/) | Links voor tv en tweede scherm |
 | [server/assistant/](server/assistant/) · [web/src/assistant/](web/src/assistant/) | De assistent in de webpagina |
 | [server/actions/](server/actions/) · [web/src/proposals/](web/src/proposals/) · [web/src/ai-panel/](web/src/ai-panel/) | AI-opdrachten: voorstel, goedkeuring en aanmaken |
+| [server/remote/](server/remote/) | Voorstellen voor een locatie met een agent |
 | [server/review/](server/review/) | De tweede AI die elk voorstel controleert |
 | [server/mcp_endpoint/](server/mcp_endpoint/) | Vragen van Claude beantwoorden (`/mcp`) |
 | [server/auth/](server/auth/) | Inloggen en rollen |

@@ -53,7 +53,7 @@ Hoeveel in één voorstel kan, stelt een beheerder in onder **Instellingen → A
 | Schijf per machine, ook hoeveel een schijf in één keer groeit | 64 GB | 4096 GB |
 | Machines tegelijk aanmaken | 1 | 20 |
 
-Vastzetten kan in `server/.env` met `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES` en
+Vastzetten kan in `server/.env` met `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`,
 `ACTIONS_MAX_DISK_GB` en `ACTIONS_MAX_PARALLEL`; de app toont ze dan alleen nog. Een AI kan de grenzen niet
 veranderen.
 
@@ -63,12 +63,12 @@ rekenvoorbeeld: 20 VM's van elk 15 minuten duren één voor één 5 uur, met 5 t
 schijven dat aankunnen. Het nummer van elke machine wordt wel na elkaar uitgedeeld. Mislukt er een, dan maken de
 bezige machines hun werk af en begint er geen nieuwe.
 
-Los daarvan controleert de monitor bij nieuwe containers en kopieën of het past. Hij doet dat bij het voorstel en
+Los daarvan controleert de monitor bij nieuwe containers, VM's en kopieën of het past. Hij doet dat bij het voorstel en
 opnieuw vóór elke machine:
 
 - **Geheugen:** machines die starten moeten passen in het vrije geheugen van de server, met 10% over voor de
   server zelf.
-- **Schijf** (nieuwe containers): de schijven samen moeten passen op de opslag, met 10% over.
+- **Schijf** (niet bij kopieën): de schijven samen moeten passen op de opslag, met 10% over.
 - Krijgen alle machines samen meer geheugen dan de server heeft, dan staat er een waarschuwing op de kaart.
 
 Een kopie waarbij de AI geen geheugen of processors noemt, telt met die van het sjabloon: ook dat moet binnen de
@@ -343,18 +343,19 @@ bewaard, en na het herladen van de pagina zijn ze weg. Geen van beide AI's krijg
 
 ## Een machine meteen laten inrichten (scripts)
 
-Staan scripts aan, dan kan de AI bij **nieuwe containers** een script voorstellen dat na het aanmaken als
-`root` draait: software installeren, instellingen zetten, of een opgave met een fout erin klaarzetten.
+Staan scripts aan, dan kan de AI bij **nieuwe containers en VM's uit een cloud-image** een script voorstellen dat na
+het aanmaken als `root` draait (in het formulier ook na een automatische Ubuntu-installatie): software installeren, instellingen zetten, of een opgave met een fout erin klaarzetten.
 
 - Zet het aan met `ACTIONS_SCRIPTS=on` in `server/.env`. Standaard staat het uit.
 - Het **hele script** staat op de kaart. Wat daar staat, is exact wat draait. **Lees het**: de uitleg van de AI
   kan afwijken van wat het script doet.
 - Je typt de naam van de eerste machine om te bevestigen.
-- Bij meer machines gaat het één voor één. Stopt het script met een fout, dan komen de volgende niet.
+- Bij meer machines gaat het één voor één, of met zoveel tegelijk als bij de
+  [grenzen](#grenzen-en-controle-op-ruimte) staat. Stopt een script met een fout, dan begint er geen nieuwe machine.
 - Wat het script toont, zie alleen jij. De AI krijgt het niet, want er kunnen wachtwoorden in staan.
 - Het script en de uitvoer (de laatste 4000 tekens) blijven bewaard bij het voorstel.
 
-Een script kan alles binnen die container, ook het netwerk op waar de container in zit. Zet proefmachines
+Een script kan alles binnen die machine, ook het netwerk op waar ze in zit. Zet proefmachines
 liefst op een eigen VLAN.
 
 ## Een script in een bestaande container
@@ -583,19 +584,20 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
    is een gebruikersnaam verplicht.
 5. Klik op **Goedkeuren en uitvoeren** of **Afwijzen**. Per machine staat erbij of het gelukt is, met de
    waarschuwingen van Proxmox. Na een fout stopt de reeks; de kaart noemt welke machines niet meer zijn uitgevoerd.
-   Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt. Zolang het loopt toont de kaart
-   een groene voortgangsbalk, de stappen van de machine die aan de beurt is (afgevinkt, bezig of nog te doen) en welke
-   machines nog wachten. Het venster mag dicht.
+   Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt, of een paar
+   [tegelijk](#grenzen-en-controle-op-ruimte). Zolang het loopt toont de kaart een groene voortgangsbalk, waar elke
+   machine die bezig is staat (bij één tegelijk met alle stappen: afgevinkt, bezig of nog te doen) en welke machines
+   nog wachten. Het venster mag dicht.
 
 ## Nog niet mogelijk
 
-- Iets inrichten in een bestaande VM, of in een kopie van een VM-sjabloon.
+- Een script draaien in een bestaande VM, of in een kopie van een sjabloon.
 - Een andere ISO dan Ubuntu Server vanzelf laten installeren, en een VM vanaf een ISO door een AI laten
   voorstellen. Zie de [studie](studie-vm-installatie.md).
 - Een schijf verkleinen of toevoegen.
 - Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.
 - Een momentopname verwijderen, en een back-up terugzetten.
 - Meldregels verwijderen, en de mailserver, ontvangers of verbindingen instellen.
-- VM's verwijderen, en machines die niet door de monitor zijn aangemaakt: dat gebeurt met de hand in Proxmox.
-- Op een locatie met een agent: machines maken of verwijderen, schijven, tags en scripts. De rest kan daar wel, zie
-  [agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel).
+- Machines verwijderen die niet door de monitor zijn aangemaakt: dat gebeurt met de hand in Proxmox.
+- Op een locatie met een agent: meldregels en grenzen, en voorstellen via `/mcp` of de HTTP-API. Wat daar wel kan,
+  zie [agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel).

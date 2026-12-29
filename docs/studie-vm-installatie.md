@@ -1,7 +1,9 @@
 # Studie: VM's laten aanmaken en installeren door een AI
 
-**Status:** stap A (cloud-images) is gebouwd, de rest is studie. Gebruik:
-[opdrachten.md](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet).
+**Status (29 december 2026):** gebouwd zijn A (cloud-images), B (ISO met de console) en het automatisch installeren
+van Ubuntu Server. Debian met preseed en D (een AI die het scherm bedient) zijn niet gebouwd. Gebruik:
+[opdrachten.md](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet). De tekst hieronder is de studie zoals
+ze de keuzes onderbouwde.
 
 **De vraag:** kan de monitor ook VM's aanmaken en volledig installeren, ook in reeks, zoals nu met containers?
 
@@ -15,7 +17,7 @@ installeren of aan te klikken. Een installatie vanaf een ISO kan ook, met minder
 | Wat is het | een afgeschermd deel van de server, met de kernel van de server | een volledige virtuele computer met eigen kernel |
 | Nieuw maken | uit een kant-en-klaar sjabloon van Proxmox | leeg: er moet nog een besturingssysteem op |
 | Van buitenaf instellen | rechtstreeks via Proxmox | alleen via cloud-init of een programma in de VM (guest agent) |
-| Nu in de monitor | aanmaken, gebruiker, script, verwijderen | alleen kopiëren van een sjabloon en bestaande VM's beheren |
+| Nu in de monitor | aanmaken, gebruiker, script, verwijderen | hetzelfde bij cloud-images; ook vanaf een ISO |
 
 ## Vier manieren
 
@@ -56,7 +58,7 @@ opstartmenu via Proxmox (recht `VM.Console`) en biedt de antwoorden aan op een e
 ([handleiding](opdrachten.md#ubuntu-automatisch-installeren)). Eerst beproefd op een echte Proxmox op 29 december
 2026. Debian met een preseed-bestand en een AI die het scherm bedient, zijn niet gebouwd.
 
-1. De AI stelt een VM voor met een ISO die **al op de server staat**. Zelf downloaden kan de AI niet.
+1. De beheerder kiest in het formulier een ISO die **al op de server staat**.
 2. De tweede AI controleert, een beheerder keurt goed.
 3. De monitor maakt de VM, hangt de ISO eraan en start ze.
 4. De kaart krijgt een knop **Console openen** naar Proxmox. De beheerder logt daar in en installeert.
@@ -172,7 +174,7 @@ Het token ziet snippet-bestanden niet in de lijst van de opslag, maar mag ze wel
 niet vooraf nakijken of het bestand bestaat: de naam komt uit de instellingen en een fout van Proxmox komt op de
 kaart.
 
-Nog niet geprobeerd: inloggen met een wachtwoord of sleutel en een script uitvoeren.
+Daarna ook geslaagd: inloggen met een gekozen wachtwoord en een script uitvoeren.
 
 ### Wat er in de code verandert
 
@@ -189,7 +191,7 @@ Nog niet geprobeerd: inloggen met een wachtwoord of sleutel en een script uitvoe
 | `docs/`, `server/.env.example` | uitleg en instellingen |
 
 De controle door de tweede AI geldt vanzelf, want elk voorstel gaat langs dezelfde ingang. Er is geen nieuwe
-dependency nodig. Locaties met een agent vallen buiten stap A.
+dependency nodig. Locaties met een agent vielen buiten stap A; intussen [kan het daar ook](agent.md).
 
 ### Wat vaststaat
 

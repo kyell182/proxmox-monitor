@@ -21,7 +21,7 @@ uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een
 - Stuur je het formulier in, dan sta je meteen weer in het gesprek. Zolang de monitor en de tweede AI kijken,
   staat er een kaart met een bewegende balk; wordt het geweigerd, dan lees je daar waarom.
 - Van de controle zie je één regel, bv. `goed · 7/7 in orde`. Klik erop voor de criteria en de redenen.
-- Kan de monitor zelf iets aanmaken, dan staat er ook een tabblad **Nieuw** met een
+- Kunnen er machines gemaakt worden, hier of op een [locatie met een agent](agent.md), dan staat er ook een tabblad **Nieuw** met een
   [invulformulier](opdrachten.md#zelf-iets-aanmaken-met-het-formulier).
 - Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is
   de standaard.
@@ -67,6 +67,9 @@ pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster, op de k
 **Geschiedenis**. Ook tags, momentopnames (maken en terugzetten), back-ups, een grotere schijf, een ander VLAN, een script in een
 opengezette container en meldregels kunnen zo voorgesteld worden. Wat er precies mag staat in
 [opdrachten.md](opdrachten.md).
+
+Installeren vanaf een ISO (zelf of automatisch) en een oefening met bewuste fouten kunnen alleen via het
+[formulier](opdrachten.md#zelf-iets-aanmaken-met-het-formulier). Vraag je erom, dan wijst de assistent daarheen.
 
 Een AI-model kan beweren dat het iets heeft klaargezet of gedaan terwijl dat niet zo is. Daarom schrijft de
 monitor zelf onder zo'n antwoord wat er echt klaarstaat, onder een streep, met **Monitor:** ervoor.

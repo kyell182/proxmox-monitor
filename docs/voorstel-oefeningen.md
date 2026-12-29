@@ -3,10 +3,11 @@
 Een docent beschrijft in gewone taal welke oefening de klas nodig heeft. De AI maakt daarvan een voorstel, en
 pas na toestemming van de docent wordt het uitgevoerd in Proxmox.
 
-**Stand:** containers aanmaken, sjablonen kopiëren, machines beheren en eigen containers verwijderen is gebouwd,
-zie [opdrachten.md](opdrachten.md). In **nieuwe containers** kan ook een script draaien en een gebruiker gemaakt
-worden. Nog niet gebouwd: eerst één proefmachine met een tweede toestemming, scripts in VM's en een eigen
-wachtwoord per student. Alles is nog maar weinig op een echte Proxmox getest.
+**Stand (29 december 2026):** het grootste deel is gebouwd, zie [opdrachten.md](opdrachten.md): containers en VM's
+maken (ook Ubuntu dat zichzelf installeert), sjablonen kopiëren, een script erin, een eigen account per student,
+[oefeningen met bewuste fouten](opdrachten.md#oefeningen-met-bewuste-fouten-voor-scholen), eigen machines weer
+verwijderen en [locaties met een agent](agent.md). Nog niet gebouwd: eerst één proefmachine met een tweede
+toestemming, en de opdracht voor de studenten laten schrijven.
 
 ## De vaste regel
 
@@ -71,9 +72,8 @@ Ook na toestemming is de ruimte beperkt:
 1. **Klonen en instellen:** aantal, namen, geheugen, netwerk en starten. Dit is op zichzelf al bruikbaar.
 2. **Binnenin configureren:** de AI schrijft het script, met de proefmachine ertussen.
 
-In de eerste versie kan dit alleen op een Proxmox die de monitor rechtstreeks bereikt, niet op een locatie die
-via een agent gekoppeld is. Na de les kan de AI voorstellen de containers die de monitor maakte te verwijderen;
-VM's ruim je met de hand op in Proxmox.
+Nu maakt de monitor alle machines in één keer. Wie eerst wil proberen, stelt er eerst één voor en daarna de rest.
+Na de les kunnen de machines die de monitor maakte weer verwijderd worden.
 
 ## Wat er nodig is in Proxmox
 
@@ -85,8 +85,7 @@ VM's ruim je met de hand op in Proxmox.
 ## Vragen aan de docent
 
 1. Hoeveel studenten en hoeveel oefeningen tegelijk?
-2. Zijn virtuele machines nodig, of volstaan containers? Containers zijn lichter, en alleen daarin kan nu al een
-   script draaien.
+2. Zijn virtuele machines nodig, of volstaan containers? Containers zijn lichter en sneller klaar.
 3. Krijgt elke student een eigen wachtwoord, en hoe komt het bij de student?
 4. Op welke Proxmox komen de oefeningen, en is er een apart netwerk voor?
 5. Wie mag goedkeuren: alleen de docent, of ook anderen?

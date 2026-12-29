@@ -428,7 +428,8 @@ docker compose -f docker-compose.agent.yml up -d --build
 `PROXMOX_SITE_ID` moet gelijk zijn aan de locatie-id van het token. In de firewall hoeft niets open. Meer:
 [agent.md](agent.md).
 Daar staat ook hoe de agent, als je dat wil, goedgekeurde voorstellen op die locatie uitvoert, tot en met machines
-maken en automatisch installeren.
+maken en automatisch installeren. Alle instellingen van een agent (`agent.env`) staan daar, niet bij
+[20](#20-alle-instellingen).
 
 ## 14. Wie met wie praat op de kaart
 
@@ -522,8 +523,8 @@ per machine ([uitleg](opdrachten.md#bestaande-machines-laten-beheren-mag-hoeft-n
 
 ## 18. Scripts in containers
 
-Zet `ACTIONS_SCRIPTS=on` in `server/.env`. Een AI kan dan een script voorstellen: bij een nieuwe container, of
-in een bestaande die je zelf openzet. Het hele script staat op de kaart. **Lees het voor je goedkeurt.**
+Zet `ACTIONS_SCRIPTS=on` in `server/.env`. Een AI kan dan een script voorstellen: bij een nieuwe container of VM, of
+in een bestaande container die je zelf openzet. Het formulier heeft dan ook **Pakketten** en **Eigen script**. Het hele script staat op de kaart. **Lees het voor je goedkeurt.**
 
 Een bestaande container openzetten:
 
@@ -555,7 +556,8 @@ docker compose up -d --build
 
 Heb je locaties met een **agent**, werk die dan ook bij: dezelfde `git pull` op de machine van de agent, gevolgd door
 `docker compose -f docker-compose.agent.yml up -d --build`. Een oudere agent blijft melden, maar nieuwe mogelijkheden
-ontbreken dan op die locatie, zoals de tijdzone en het wijzigen van een VLAN.
+ontbreken dan op die locatie, zoals machines maken vanuit de monitor.
+Maakt een agent zelf machines, gooi dan zijn volume `agent_data` niet weg.
 
 Een **geïnstalleerde app** op een telefoon of pc hoef je niet opnieuw te installeren: sluit hem helemaal en open hem
 weer. Alleen als het icoon of de naam veranderd is, kan het een dag duren. Op een iPhone of iPad verwijder je de app

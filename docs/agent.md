@@ -51,6 +51,8 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
 | `AGENT_TOKEN` | Het token van stap 1. |
 | `PROXMOX_SITE_ID` | Moet gelijk zijn aan de locatie-id waarvoor het token is gemaakt. Anders weigert de monitor het (403). |
 | `MONITOR_CA_FILE` | Alleen als de monitor een certificaat van een eigen bedrijfs-CA heeft. |
+| `AGENT_INTERVAL_SECONDS` | Hoe vaak de stand gestuurd wordt, standaard 5. |
+| `AGENT_HISTORY_SECONDS` | Hoe vaak de grafieken van week, maand en jaar volgen, standaard 300. |
 | `HTTPS_PROXY` | Achter een bedrijfsproxy. |
 
 ## Wat de agent doet
@@ -70,8 +72,8 @@ git pull
 docker compose -f docker-compose.agent.yml up -d --build
 ```
 
-Een oudere agent blijft melden, maar nieuwe mogelijkheden ontbreken dan op die locatie, zoals de tijdzone en het
-wijzigen van een VLAN.
+Een oudere agent blijft melden, maar nieuwe mogelijkheden ontbreken dan op die locatie, zoals machines maken
+vanuit de monitor.
 
 ## Voorstellen uitvoeren op de locatie (optioneel)
 
@@ -100,7 +102,7 @@ wijzigingen; al het andere staat uit tot het in `agent.env` op die locatie aange
 | Instelling in `agent.env` | Wat er op die locatie kan |
 |---|---|
 | alleen `ACTIONS_TOKEN_*` | aan en uit, geheugen en processors, momentopnames, back-ups, VLAN |
-| `ACTIONS_MANAGE=on` | schijf vergroten, tags, verwijderen van containers die de agent zelf maakte |
+| `ACTIONS_MANAGE=on` | schijf vergroten, tags, verwijderen van containers en VM's die de agent zelf maakte |
 | `ACTIONS_CREATE=on` | containers, VM's en kopieën maken, en installeren vanaf een ISO |
 | `ACTIONS_SCRIPTS=on` | pakketten en scripts, ook in een bestaande container met de tag `ai-scripts` |
 | `ACTIONS_EXERCISES=on` | voor scholen: een oefening met bewuste fouten |
@@ -148,11 +150,11 @@ kan je op die locatie iets laten klaarzetten.
    [cloud-images](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) en
    [automatisch installeren](opdrachten.md#ubuntu-automatisch-installeren) staan.
 2. Zet in `agent.env` de onderdelen aan die hier mogen (zie de tabel hierboven) en de opslag en brug
-   (`ACTIONS_STORAGE`, `ACTIONS_BRIDGE`).
+   (`ACTIONS_STORAGE`, `ACTIONS_BRIDGE`). Voor VM's uit een cloud-image ook `ACTIONS_VM_SNIPPET`.
 3. Start de agent opnieuw.
 
 De agent bewaart in het volume `agent_data` welke machines hij maakte en zijn sleutel voor scripts. Gooi dat volume
-niet weg: daarna kan hij zijn eigen containers niet meer verwijderen.
+niet weg: daarna kan hij zijn eigen machines niet meer verwijderen.
 
 **Scripts in een bestaande container:** zet de publieke sleutel van de agent in `/root/.ssh/authorized_keys` van die
 container en geef ze de tag `ai-scripts`. De sleutel staat in het logboek van de agent:
