@@ -218,3 +218,13 @@ def test_a_wish_goes_before_what_is_said_about_the_system():
     words = instructions_for("Choose language English.", "web", True, hints="Nederlands als taal")
 
     assert "also where the instructions for the system say otherwise" in words and words.endswith("Nederlands als taal")
+
+
+def test_an_ai_that_keeps_doing_the_same_is_stopped():
+    console = Console()
+    pilot = Pilot(console, Seer(*['{"screen": "Taal", "click": [100, 100]}'] * 20), "doe", {}, pause=_no_pause)
+
+    ending = asyncio.run(pilot.run(lambda: _running()))
+
+    assert not ending.done and "steeds hetzelfde" in ending.reason
+    assert [one[0] for one in console.done].count("click") == 7

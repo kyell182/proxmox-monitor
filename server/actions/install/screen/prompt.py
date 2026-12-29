@@ -24,7 +24,7 @@ Answer with ONLY one JSON object:
 - wait: true while a progress bar or a busy screen is shown; then no click and no keys.
 - done: true only when the installed system shows its login screen or prompt.
 - stuck: true when you do not see how to go on; say why.
-Look carefully at what is selected before going on."""
+Look carefully at what is selected before going on. Never close the installer window."""
 
 SSH = """
 - an SSH server is WANTED: tick it when the installer offers one."""

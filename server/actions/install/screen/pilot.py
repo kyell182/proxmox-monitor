@@ -1,7 +1,9 @@
 """Looks, asks the AI and does what it says, until the system is installed or that will not happen."""
 
 import asyncio
+import logging
 import time
+from collections import Counter
 from dataclasses import dataclass
 from typing import Awaitable, Callable
 
@@ -16,12 +18,16 @@ MAX_STEPS = 250
 MAX_SECONDS = 5400
 MAX_FAILURES = 5
 REMEMBERED = 15
+# The same action on the same screen: after this often the AI is told so, after that it goes in circles.
+SAID_AGAIN, IN_CIRCLES = 3, 8
 # Seconds: after an action, while it is busy, and between two looks at whether the screen holds still.
 AFTER_ACTION, WHILE_BUSY, STEADY_PAUSE = 2, 20, 3
 STEADY_TRIES = 10
 # Share of the screen that may differ: a blinking cursor or a clock.
 STILL = 0.002
 SAMPLE = 28
+
+log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -49,6 +55,7 @@ class Pilot:
         self._pause = pause
         self._clock = clock
         self._history: list[str] = []
+        self._tried: Counter = Counter()
 
     async def run(self, is_running: Callable[[], Awaitable[bool]],
                   reported: Callable[[], bool] | None = None) -> Ending:
@@ -76,8 +83,22 @@ class Pilot:
                 continue
             if step.done or step.stuck:
                 return Ending(step.done, "" if step.done else f"De AI weet niet verder: {step.why or step.screen}")
+            # The words stand for the account and the script: what they are never reaches the log.
+            log.info("Stap %s op '%s': klik=%s tekst=%r toetsen=%s wachten=%s (%s)", number, step.screen, step.click,
+                     step.text, list(step.keys), step.wait, step.why)
+            if self._goes_in_circles(number, step):
+                return Ending(False, f"De AI doet op '{step.screen}' steeds hetzelfde en komt niet verder.")
             await self._carry_out(number, step)
         return Ending(False, "Te veel stappen nodig.")
+
+    def _goes_in_circles(self, number: int, step: Step) -> bool:
+        if step.wait:
+            return False
+        action = (step.screen, step.click, step.text, step.keys)
+        self._tried[action] += 1
+        if self._tried[action] == SAID_AGAIN:
+            self._history.append(f"{number}. you did this on '{step.screen}' {SAID_AGAIN} times now: try something else")
+        return self._tried[action] >= IN_CIRCLES
 
     async def _next_step(self) -> Step:
         picture = await self._steady()
