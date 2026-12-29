@@ -9,6 +9,7 @@ from actions.form.recipes import Recipe, RecipeStore
 from actions.rules.planning import Refusal
 from auth.dependencies import require_admin
 from remote.form import OWN, Place
+from review.gate import Blocked
 
 router = APIRouter(prefix="/api/create", dependencies=[Depends(require_admin)])
 CHANGES = [Depends(from_our_page)]
@@ -39,6 +40,9 @@ async def options(request: Request, location: str = OWN) -> Options:
 async def propose(order: Order, request: Request, location: str = OWN) -> dict:
     try:
         return {"id": await request.app.state.form.propose(location, order)}
+    except Blocked as blocked:
+        points = [item.model_dump(by_alias=True) for item in blocked.rejected]
+        raise HTTPException(status_code=409, detail={"rejected": points}) from blocked
     except (Refusal, RuntimeError) as error:
         raise _refused(error) from error
 

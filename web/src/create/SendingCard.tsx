@@ -1,3 +1,4 @@
+import { JudgedItem } from '../proposals/JudgedItem'
 import type { Sending } from './useSending'
 
 interface Props {
@@ -7,7 +8,7 @@ interface Props {
 }
 
 /** Stands where the proposal will appear, or says why there is none. */
-export function SendingCard({ sending: { order, error }, onRetry, onClose }: Props) {
+export function SendingCard({ sending: { order, error, rejected }, onRetry, onClose }: Props) {
   return (
     <div className="proposal proposal--sending" role="status">
       <p className="proposal__title">{order.count} × {order.name}</p>
@@ -22,6 +23,11 @@ export function SendingCard({ sending: { order, error }, onRetry, onClose }: Pro
       {error && (
         <>
           <p className="proposal__warning">{error}</p>
+          {rejected && (
+            <div className="review">
+              <ul>{rejected.map((judgement) => <JudgedItem key={judgement.criterion} judgement={judgement} />)}</ul>
+            </div>
+          )}
           <div className="actions">
             <button type="button" className="small" onClick={onRetry}>Terug naar het formulier</button>
             <button type="button" className="small quiet" onClick={onClose}>Weg</button>

@@ -3,6 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AiPanel } from '../ai-panel/AiPanel'
 import { CreatePanel } from '../create/CreatePanel'
+import { Blocked } from './createApi'
+import { emptyOrder } from './order'
+import { SendingCard } from './SendingCard'
 
 afterEach(() => {
   cleanup()
@@ -133,5 +136,17 @@ describe('Memory', () => {
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
 
     expect(sent).toEqual([expect.objectContaining({ memoryMb: 205 })])
+  })
+})
+
+describe('A refusal by the second AI', () => {
+  it('shows each rejected point, without the sentence meant for an AI', () => {
+    const rejected = [{ criterion: 'Script: gevaarlijke opdrachten', verdict: 'afgekeurd' as const, reason: 'Wist alle logboeken.' }]
+    render(<SendingCard sending={{ order: emptyOrder('container'), location: '', error: new Blocked(rejected).message, rejected }}
+      onRetry={() => {}} onClose={() => {}} />)
+
+    expect(screen.getByText('Afgekeurd door de controle, er is niets klaargezet.')).toBeTruthy()
+    expect(screen.getByText('Wist alle logboeken.')).toBeTruthy()
+    expect(screen.queryByText(/Verbeter alleen/)).toBeNull()
   })
 })

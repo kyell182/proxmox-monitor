@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { proposeOrder, type Order } from './createApi'
+import type { Review } from '../proposals/proposalsApi'
+import { Blocked, proposeOrder, type Order } from './createApi'
 
 export interface Sending {
   order: Order
   location: string
   /** Empty while the server is still at it. */
   error: string
+  /** The points the second AI rejected, when that is why. */
+  rejected?: Review['judgements']
 }
 
 /**
@@ -22,7 +25,8 @@ export function useSending(onProposed: () => Promise<unknown>) {
       await onProposed()
       setSending(null)
     } catch (failure) {
-      setSending({ order, location, error: failure instanceof Error ? failure.message : 'Onbekende fout' })
+      const rejected = failure instanceof Blocked ? failure.rejected : undefined
+      setSending({ order, location, rejected, error: failure instanceof Error ? failure.message : 'Onbekende fout' })
     }
   }
 

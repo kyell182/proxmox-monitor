@@ -21,6 +21,7 @@ from actions.proposal.reach import Reach
 from actions.proposal.store import ProposalStore
 from actions.rules.limits import MIN_PASSWORD_LENGTH, USERNAME_PATTERN
 from actions.rules.planning import Refusal
+from review.gate import Blocked
 from review.asking import Asking
 from review.gate import ReviewGate
 
@@ -88,7 +89,7 @@ class ActionService:
             proposal = await self._review.judged(proposal, asking)
         self._store.add(proposal)
         if proposal.state == "blocked":
-            raise Refusal(self._review.blocked_message(proposal.review))
+            raise Blocked(self._review.blocked_message(proposal.review), proposal.review)
         if self._announce:
             self._announce(proposal)
         return proposal

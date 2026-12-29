@@ -20,6 +20,14 @@ EXHAUSTED = ("De controle heeft dit al {most} keer afgekeurd. Stel hiervoor niet
 NOT_PASSED = "Dit voorstel is niet door de controle gekomen en kan niet goedgekeurd worden. Vraag het opnieuw."
 
 
+class Blocked(Refusal):
+    """The reviewer said no. A page can show each point; an AI gets the sentence."""
+
+    def __init__(self, message: str, review: Review) -> None:
+        super().__init__(message)
+        self.rejected = [item for item in review.judgements if item.verdict == "afgekeurd"]
+
+
 class ReviewGate:
     def __init__(self, setting: ReviewSetting, tallies: RecentTallies | None = None) -> None:
         self.setting = setting

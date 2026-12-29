@@ -13,7 +13,7 @@ from assistant.chat_client import ChatError
 from review.asking import Asking
 from review.configuration.setting import ReviewSetting
 from review.criteria import CRITERIA, OWN_RULES
-from review.gate import ReviewGate
+from review.gate import Blocked, ReviewGate
 from shared.database import Database
 from shared.settings import AssistantSettings, load_settings
 from shared.settings.review import ReviewSettings
@@ -185,3 +185,13 @@ def test_only_the_flag_of_the_form_makes_the_reviewer_accept_intended_errors(tmp
 
     plain, exercise = (messages[0]["content"] for messages in judge.seen)
     assert "om van te leren" not in plain and "om van te leren" in exercise
+
+
+def test_a_rejection_names_only_the_rejected_points(tmp_path):
+    service = reviewed_service(tmp_path, gate_with(Judge("afgekeurd")))
+
+    with pytest.raises(Blocked) as refused:
+        propose(service)
+
+    assert refused.value.rejected and all(item.verdict == "afgekeurd" for item in refused.value.rejected)
+    assert str(refused.value).startswith("Afgekeurd door de controle")

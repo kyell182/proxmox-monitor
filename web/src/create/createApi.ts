@@ -1,3 +1,5 @@
+import type { Review } from '../proposals/proposalsApi'
+
 export type Kind = 'vm' | 'iso' | 'container' | 'clone'
 
 /** A filled-in form; a recipe is the same, kept by name. Sizes left out are as the template or the server has them. */
@@ -57,6 +59,16 @@ export interface Recipe {
   order: Order
 }
 
+/** The second AI said no; each point it rejected. */
+export class Blocked extends Error {
+  readonly rejected: Review['judgements']
+
+  constructor(rejected: Review['judgements']) {
+    super('Afgekeurd door de controle, er is niets klaargezet.')
+    this.rejected = rejected
+  }
+}
+
 async function call(path: string, method: string, body?: unknown): Promise<Response> {
   const response = await fetch(`/api/create${path}`, {
     method,
@@ -66,6 +78,7 @@ async function call(path: string, method: string, body?: unknown): Promise<Respo
   })
   if (response.ok) return response
   const detail = (await response.json().catch(() => null))?.detail
+  if (Array.isArray(detail?.rejected)) throw new Blocked(detail.rejected)
   throw new Error(typeof detail === 'string' ? detail : `De server antwoordde met status ${response.status}`)
 }
 

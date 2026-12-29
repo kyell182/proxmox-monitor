@@ -14,6 +14,7 @@ from actions.proposal.store import ProposalStore
 from actions.rules.planning import Refusal
 from remote.command_queue import CommandQueue
 from remote.links import RemoteLinks
+from review.gate import Blocked
 from review.asking import Asking
 from review.gate import ReviewGate
 from shared.database import Database
@@ -69,7 +70,7 @@ class RemoteProposals:
         self._links.add(proposal.id, site.id, sent.id)
         if proposal.state == "blocked":
             await self._withdraw(site.id, sent.id)
-            raise Refusal(self._review.blocked_message(proposal.review))
+            raise Blocked(self._review.blocked_message(proposal.review), proposal.review)
         if self._announce:
             self._announce(proposal)
         return proposal
