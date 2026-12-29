@@ -124,6 +124,14 @@ class ProxmoxWriter:
         except RuntimeError:
             return []
 
+    async def dns_server(self, node: str) -> str:
+        """The first one the server uses; empty when the token may not look."""
+        try:
+            told = await self._call("GET", f"/nodes/{node}/dns")
+        except RuntimeError:
+            return ""
+        return str(told.get("dns1", "")) if isinstance(told, dict) else ""
+
     async def next_id(self) -> int:
         return int(await self._call("GET", "/cluster/nextid"))
 

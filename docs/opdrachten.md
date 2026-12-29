@@ -158,7 +158,7 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 | Aantal en naam | meer dan één geeft `naam-01`, `naam-02`, ... |
 | Nesting aan | alleen bij een container, standaard aan. Uitzetten is strenger, maar dan werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet. Een AI-model kiest dit niet |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
-| Adres | alleen bij een container en een Linux-VM: **Automatisch (DHCP)** of **Vast adres**, zie [hieronder](#een-vast-adres-geven) |
+| Adres | **Automatisch (DHCP)** of **Vast adres**, zie [hieronder](#een-vast-adres-geven). Niet bij zelf installeren vanaf een ISO: daar vul je het in het installatieprogramma in |
 | Pakketten | namen met een spatie ertussen, bv. `nginx git htop`. Bij een vermoedelijke tikfout van een bekend pakket vraagt het formulier of je iets anders bedoelde |
 | Toetsenbord | alleen bij een Linux-VM, standaard Belgisch (azerty). Geldt voor de console en de desktop. Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf, behalve bij automatisch installeren |
 | Eigen script | draait als root, na de pakketten en het toetsenbord |
@@ -201,7 +201,20 @@ flowchart LR
 De monitor weigert een adres dat de Proxmox-server zelf heeft, of dat vast staat ingesteld bij een machine die het
 token van de monitor mag bekijken. Andere toestellen en machines met DHCP ziet hij niet.
 
-Een workflow geeft hetzelfde mee als `fixedAddress` in de [voorstel-API](n8n.md). Een AI-model kiest geen adres.
+Dit werkt voor:
+
+| Machine | Zo komt het adres erop |
+|---|---|
+| Container | in de netwerkkaart, door Proxmox |
+| Linux-VM uit een cloud-image | via cloud-init bij de eerste start |
+| Kopie van een sjabloon | een container altijd; een VM alleen als het sjabloon een cloud-init-schijf heeft |
+| Automatisch installeren | het geïnstalleerde systeem krijgt het adres. **Tijdens** het installeren is nog DHCP nodig |
+
+Bij automatisch installeren zonder DNS-server neemt de monitor die van de Proxmox-server.
+
+Een workflow geeft hetzelfde mee als `fixedAddress` in de [voorstel-API](n8n.md). Aan de assistent of via MCP kun je
+het adres en de gateway erbij zeggen; een AI-model kiest zelf nooit een adres. Het adres van een **bestaande**
+machine wijzigen kan niet.
 Werkt de monitor met een agent op een andere locatie, werk die agent dan ook bij; anders staat er *adres via DHCP*
 op de kaart.
 

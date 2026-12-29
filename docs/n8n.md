@@ -60,7 +60,7 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 | `POST /api/propose/change` | `{"machine": "web-01", "memoryMb": 2048, "cores": 2}` |
 | `POST /api/propose/containers` | `{"osTemplate": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `nesting`, `script`, `explanation`; `nesting` staat aan, `false` zet het uit; `fixedAddress`, zie onder) |
 | `POST /api/propose/vms` | `{"image": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `script`, `explanation`, `fixedAddress`) |
-| `POST /api/propose/copies` | `{"template": "klas-sjabloon", "count": 10, "name": "les"}` (ook `memoryMb`, `cores`, `start`) |
+| `POST /api/propose/copies` | `{"template": "klas-sjabloon", "count": 10, "name": "les"}` (ook `memoryMb`, `cores`, `start`, `fixedAddress`) |
 | `POST /api/propose/delete` | `{"machines": ["les-01"]}` |
 | `POST /api/propose/tags` | `{"machines": ["web-01"], "add": ["klas-3a"], "remove": []}` |
 | `POST /api/propose/vlan` | `{"machines": ["web-01"], "vlan": 20}` (0 = geen VLAN; ook `card`, standaard `net0`) |

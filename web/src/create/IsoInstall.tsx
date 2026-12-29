@@ -15,7 +15,7 @@ export function IsoInstall({ order, canAuto, onChange }: Props) {
     <>
       {canAuto && (
         <label className="create__check">
-          <input type="checkbox" checked={order.auto} onChange={(event) => onChange({ auto: event.target.checked, start: true })} />
+          <input type="checkbox" checked={order.auto} onChange={(event) => onChange({ auto: event.target.checked, start: true, ...(event.target.checked ? {} : { fixedAddress: null }) })} />
           Automatisch installeren (Ubuntu Server of Debian netinst)
         </label>
       )}

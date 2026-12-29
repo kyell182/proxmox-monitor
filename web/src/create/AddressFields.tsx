@@ -3,19 +3,20 @@ import type { FixedAddress } from './createApi'
 interface Props {
   fixed: FixedAddress | null
   count: number
+  isCopy?: boolean
   onChange: (fixed: FixedAddress | null) => void
 }
 
 const EMPTY: FixedAddress = { ip: '', gateway: '', dns: '' }
 
-export function AddressFields({ fixed, count, onChange }: Props) {
+export function AddressFields({ fixed, count, isCopy, onChange }: Props) {
   const change = (changes: Partial<FixedAddress>) => onChange({ ...EMPTY, ...fixed, ...changes })
   return (
     <>
       <label>
         Adres
         <select value={fixed ? 'fixed' : 'dhcp'} onChange={(event) => onChange(event.target.value === 'fixed' ? EMPTY : null)}>
-          <option value="dhcp">Automatisch (DHCP)</option>
+          <option value="dhcp">{isCopy ? 'Zoals het sjabloon' : 'Automatisch (DHCP)'}</option>
           <option value="fixed">Vast adres</option>
         </select>
       </label>

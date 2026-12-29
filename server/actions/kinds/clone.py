@@ -5,6 +5,8 @@ from typing import Literal
 from pydantic import Field
 
 from actions.bases.plain import PlainAction
+from actions.cluster.addresses import addressing_for
+from actions.cluster.clone_address import require_settable, set_address
 from actions.cluster.machines import tags_of
 from actions.cluster.made_machines import mac_in
 from actions.cluster.proxmox_writer import ProxmoxWriter
@@ -13,6 +15,7 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
+from actions.rules.fixed_address import WARNING as FIXED_WARNING, Addressing, FixedAddress
 from actions.rules.planning import BYTES_PER_MB, Refusal, check_size, numbered_names
 from shared.api_model import ApiModel
 
@@ -35,6 +38,8 @@ class CloneWish(ApiModel):
     memory_mb: int | None = Field(default=None, ge=limits.MIN_MEMORY_MB, le=limits.MAX_MEMORY_MB)
     cores: int | None = Field(default=None, ge=1, le=limits.MAX_CORES)
     start: bool = True
+    # Left out: the address stays as the template has it.
+    fixed_address: FixedAddress | None = None
 
 
 class CloneAction(PlainAction):
@@ -43,6 +48,7 @@ class CloneAction(PlainAction):
     memory_mb: int | None = None
     cores: int | None = None
     start: bool
+    fixed: Addressing | None = None
 
     @property
     def steps(self) -> list[str]:
@@ -68,6 +74,8 @@ class CloneAction(PlainAction):
         changes = {key: value for key, value in (("memory", self.memory_mb), ("cores", self.cores)) if value}
         if changes:
             await writer.configure(template.node, template.guest_kind, vmid, changes)
+        if self.fixed:
+            await set_address(writer, template.node, template.guest_kind, vmid, self.fixed, name)
         if self.start:
             backend.tell("Starten")
             warnings += await writer.start(template.node, template.guest_kind, vmid)
@@ -103,6 +111,7 @@ def _changes(action: CloneAction, names: list[str]) -> list[tuple[str, str]]:
         ("Kopie van", f"{template.name} op {template.node}"),
         ("Geheugen per machine", memory),
         ("Processors", str(action.cores) if action.cores else "zoals het sjabloon"),
+        ("Netwerk", action.fixed.describe() if action.fixed else "zoals het sjabloon"),
         ("Starten", "ja" if action.start else "nee"),
     ]
 
@@ -115,5 +124,8 @@ async def plan_clone(wish: CloneWish, writer: ProxmoxWriter) -> dict:
     names = numbered_names(wish.name, wish.count, resources)
     demand = action.demand(wish.count)
     require_room(resources, demand)
+    if wish.fixed_address:
+        await require_settable(writer, template.node, template.guest_kind, template.vmid)
+    action.fixed = await addressing_for(writer, wish.fixed_address, names, resources)
     return {"action": action, "names": names, "changes": _changes(action, names),
-            "warnings": capacity_warnings(resources, demand)}
+            "warnings": capacity_warnings(resources, demand) + ([FIXED_WARNING] if action.fixed else [])}

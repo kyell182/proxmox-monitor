@@ -38,8 +38,8 @@ def _wish(order: Order):
     wish_type, _, source_field = KINDS[_kind(order)]
     values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto", "exercise"}, exclude_none=True)
     values[source_field] = order.source
-    if order.fixed_address and _kind(order) not in ("vm", "container"):
-        raise Refusal("Een vast adres kan bij een container en bij een VM uit een cloud-image.")
+    if order.fixed_address and _kind(order) == "iso":
+        raise Refusal("Bij zelf installeren vul je het adres in het installatieprogramma in.")
     if _kind(order) != "container":
         del values["nesting"]
     if _kind(order) in ("clone", "iso"):

@@ -6,6 +6,14 @@ from typing import Callable
 
 
 @dataclass(frozen=True)
+class StaticNetwork:
+    # With the size of the network, such as 192.168.0.50/24.
+    address: str
+    gateway: str
+    dns: str
+
+
+@dataclass(frozen=True)
 class Answered:
     hostname: str
     username: str
@@ -14,6 +22,8 @@ class Answered:
     time_zone: str
     # Lets the monitor in as root afterwards, to run a script. Empty: no script.
     public_key: str = ""
+    # The installation itself asks DHCP; this is for the installed system. None: that asks DHCP too.
+    network: StaticNetwork | None = None
 
 
 @dataclass(frozen=True)

@@ -27,7 +27,7 @@ class Order(ApiModel):
     disk_gb: int | None = Field(default=None, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
-    # Containers and VMs from a cloud image. Left out: DHCP.
+    # Not for an ISO that is walked through by hand. Left out: DHCP, or as the template has it.
     fixed_address: FixedAddress | None = None
     # Containers only.
     nesting: bool = True

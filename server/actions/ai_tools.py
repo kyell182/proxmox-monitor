@@ -39,6 +39,13 @@ KINDS = {"container": "nieuwe container", "vm": "nieuwe VM", "iso": "VM om te in
 PROPOSALS_TOLD = 8
 
 
+def _fixed(vast_ip: str, gateway: str, dns: str) -> dict | None:
+    """None: DHCP. Anything filled in is checked when the proposal is planned."""
+    if not (vast_ip or gateway or dns):
+        return None
+    return {"ip": vast_ip, "gateway": gateway, "dns": dns}
+
+
 class AiActions:
     def __init__(self, service: ActionService, asked_by: str, asking: Asking | None = None) -> None:
         self._service = service
@@ -65,23 +72,27 @@ class AiActions:
         }
 
     async def propose_copies(self, sjabloon: str, aantal: int, naam: str, geheugen_mb: int | None = None,
-                             processors: int | None = None, starten: bool = True) -> dict:
-        wish = {"template": sjabloon, "count": aantal, "name": naam, "memory_mb": geheugen_mb, "cores": processors, "start": starten}
+                             processors: int | None = None, starten: bool = True,
+                             vast_ip: str = "", gateway: str = "", dns: str = "") -> dict:
+        wish = {"template": sjabloon, "count": aantal, "name": naam, "memory_mb": geheugen_mb, "cores": processors, "start": starten,
+                "fixed_address": _fixed(vast_ip, gateway, dns)}
         return await self._propose(CloneWish, plan_clone, wish)
 
     async def propose_containers(self, besturingssysteem: str, aantal: int, naam: str, geheugen_mb: int = 1024,
                                  processors: int = 1, schijf_gb: int = 8, vlan: int | None = None, starten: bool = True,
-                                 script: str = "", uitleg: str = "") -> dict:
+                                 script: str = "", uitleg: str = "", vast_ip: str = "", gateway: str = "",
+                                 dns: str = "") -> dict:
         wish = {"os_template": besturingssysteem, "count": aantal, "name": naam, "memory_mb": geheugen_mb,
                 "cores": processors, "disk_gb": schijf_gb, "vlan": vlan, "start": starten,
-                "script": script, "explanation": uitleg}
+                "script": script, "explanation": uitleg, "fixed_address": _fixed(vast_ip, gateway, dns)}
         return await self._propose(ContainerWish, plan_container, wish)
 
     async def propose_vms(self, beeld: str, aantal: int, naam: str, geheugen_mb: int = 2048, processors: int = 2,
                           schijf_gb: int = 10, vlan: int | None = None, starten: bool = True, script: str = "",
-                          uitleg: str = "") -> dict:
+                          uitleg: str = "", vast_ip: str = "", gateway: str = "", dns: str = "") -> dict:
         wish = {"image": beeld, "count": aantal, "name": naam, "memory_mb": geheugen_mb, "cores": processors,
-                "disk_gb": schijf_gb, "vlan": vlan, "start": starten, "script": script, "explanation": uitleg}
+                "disk_gb": schijf_gb, "vlan": vlan, "start": starten, "script": script, "explanation": uitleg,
+                "fixed_address": _fixed(vast_ip, gateway, dns)}
         return await self._propose(VmWish, plan_vm, wish)
 
     def overview(self) -> str:

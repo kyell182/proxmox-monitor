@@ -21,7 +21,7 @@ export interface Order {
   diskGb: number | null
   vlan: number | null
   start: boolean
-  /** Containers and VMs from a cloud image; null: DHCP. */
+  /** Null: DHCP, or as the template has it. Not for an ISO walked through by hand. */
   fixedAddress: FixedAddress | null
   /** Containers only. */
   nesting: boolean

@@ -5,18 +5,20 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.cluster.addresses import addressing_for
 from actions.cluster.made_machines import mac_in
 from actions.cluster.network import bridge_warnings
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
 from actions.install.families import family_of
-from actions.install.family import Answered, Family
+from actions.install.family import Answered, Family, StaticNetwork
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
+from actions.rules.fixed_address import WARNING as FIXED_WARNING, Addressing, FixedAddress
 from actions.rules.planning import Refusal, check_size, numbered_names
 from actions.rules.script import clean_explanation, clean_script
 from actions.rules.script_rows import script_rows
@@ -30,6 +32,8 @@ STEPS = ["VM aanmaken", "Starten", "Antwoorden doorgeven"]
 SCRIPT_STEP = "Software installeren"
 # The installation itself, with the security updates, on slow disks: an hour of asking every few seconds.
 INSTALL_SECONDS = 3600
+INSTALLS_WITH_DHCP = ("Tijdens het installeren heeft de VM nog DHCP nodig; het vaste adres geldt vanaf de eerste start "
+                      "van het geïnstalleerde systeem.")
 
 
 class AutoInstallWish(ApiModel):
@@ -41,6 +45,8 @@ class AutoInstallWish(ApiModel):
     disk_gb: int = Field(default=20, ge=MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     keyboard: str = Field(default="be", pattern=r"^[a-z]{0,2}$")
+    # Left out: the installed system asks DHCP.
+    fixed_address: FixedAddress | None = None
     script: str = ""
     explanation: str = ""
 
@@ -58,6 +64,7 @@ class AutoInstallAction(ApiModel):
     keyboard: str
     time_zone: str
     start: bool = True
+    fixed: Addressing | None = None
     script: str = ""
 
     @property
@@ -96,7 +103,7 @@ class AutoInstallAction(ApiModel):
         key = backend.access.new_key() if self.script else None
         public = key.export_public_key().decode().strip() if key else ""
         answered = Answered(name, answers.username, await desk.hash(answers.password), self.keyboard, self.time_zone,
-                            public)
+                            public, self._network_of(name))
         backend.tell(STEPS[0])
         warnings = await writer.create_vm(self.node, self._settings(vmid, name, writer.pool))
         backend.made.add(vmid, name, mac_in(await writer.config(self.node, "qemu", vmid)))
@@ -113,6 +120,11 @@ class AutoInstallAction(ApiModel):
         output = await self._run_script(backend, address, key) if key else ""
         return Outcome([*done, "Script uitgevoerd."] if key else done, output,
                        console=writer.console_url(self.node, vmid, name), address=address)
+
+    def _network_of(self, name: str) -> StaticNetwork | None:
+        if not self.fixed:
+            return None
+        return StaticNetwork(self.fixed.by_name[name], self.fixed.gateway, self.fixed.dns)
 
     async def _run_script(self, backend: Backend, address: str, key) -> str:
         try:
@@ -156,7 +168,8 @@ def _changes(action: AutoInstallAction, names: list[str], at_once: int) -> list[
         ("Geheugen per machine", f"{action.memory_mb} MB"),
         ("Processors", str(action.cores)),
         ("Schijf", f"{action.disk_gb} GB op {action.storage}"),
-        ("Netwerk", f"{action.bridge}, {f'VLAN {action.vlan}' if action.vlan else 'geen VLAN'}, adres via DHCP"),
+        ("Netwerk", f"{action.bridge}, {f'VLAN {action.vlan}' if action.vlan else 'geen VLAN'}, "
+                    f"{action.fixed.describe() if action.fixed else 'adres via DHCP'}"),
         ("Installatie", f"vanzelf, met OpenSSH; toetsenbord {action.keyboard or 'us'}, tijdzone {action.time_zone or 'UTC'}"),
         ("Duur", f"reken op een kwartier per machine, {_duration(at_once)}"),
     ]
@@ -182,10 +195,15 @@ async def plan_auto_install(wish: AutoInstallWish, writer: ProxmoxWriter) -> dic
                                memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan,
                                keyboard=wish.keyboard, time_zone=await writer.time_zone(node), script=script)
     names = numbered_names(wish.name, wish.count, resources)
+    action.fixed = await addressing_for(writer, wish.fixed_address, names, resources)
+    # A new system does not take over the DNS server of Proxmox by itself.
+    if action.fixed and not action.fixed.dns:
+        action.fixed.dns = await writer.dns_server(node) or action.fixed.gateway
     demand = action.demand(wish.count)
     require_room(resources, demand)
     warnings = capacity_warnings(resources, demand) + await bridge_warnings(writer, node, action.bridge, action.vlan)
     warnings += [action.family.warning] if action.family.warning else []
+    warnings += [FIXED_WARNING, INSTALLS_WITH_DHCP] if action.fixed else []
     if action.vlan:
         warnings.append(f"De VM moet vanuit VLAN {action.vlan} de monitor op {writer.install_url} kunnen bereiken.")
     changes = _changes(action, names, writer.limits.parallel) + script_rows(script, clean_explanation(wish.explanation))

@@ -3,7 +3,7 @@ can break out of its place."""
 
 import json
 
-from actions.install.family import Answered, Family, root_key_commands
+from actions.install.family import Answered, Family, StaticNetwork, root_key_commands
 
 
 def _matches(iso: str) -> bool:
@@ -13,6 +13,12 @@ def _matches(iso: str) -> bool:
 def _boot_lines(source: str, answered: Answered) -> list[str]:
     """First `c` for the command line of GRUB, then start the installer with where its answers are."""
     return ["c", f'linux /casper/vmlinuz autoinstall "ds=nocloud;s={source}" ---\n', "initrd /casper/initrd\n", "boot\n"]
+
+
+def _network(network: StaticNetwork) -> dict:
+    card = {"match": {"name": "en*"}, "addresses": [network.address],
+            "routes": [{"to": "default", "via": network.gateway}], "nameservers": {"addresses": [network.dns]}}
+    return {"version": 2, "ethernets": {"card": card}}
 
 
 def _answer_files(answered: Answered) -> dict[str, str]:
@@ -29,6 +35,8 @@ def _answer_files(answered: Answered) -> dict[str, str]:
         "packages": ["qemu-guest-agent"],
         "shutdown": "reboot",
     }
+    if network := answered.network:
+        autoinstall["network"] = _network(network)
     if answered.public_key:
         autoinstall["late-commands"] = root_key_commands(answered.public_key)
     return {"user-data": "#cloud-config\n" + json.dumps({"autoinstall": autoinstall}, indent=2) + "\n",
