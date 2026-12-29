@@ -95,4 +95,4 @@ def test_a_new_container_is_remembered_as_made(tmp_path):
         return service, service.get(proposal_id)
 
     service, done = asyncio.run(run())
-    assert service.made.is_this(done.results[0].vmid, "nieuw-01", MAC)
+    assert service.made.is_this(done.results[0].vmid, "nieuw", MAC)

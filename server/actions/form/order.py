@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.cluster.machine_numbers import first_id_field
 from actions.rules import limits
 from actions.rules.fixed_address import FixedAddress
 from shared.api_model import ApiModel
@@ -27,6 +28,8 @@ class Order(ApiModel):
     disk_gb: int | None = Field(default=None, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
+    # Left out: Proxmox picks the numbers.
+    first_id: int | None = first_id_field()
     # Not for an ISO that is walked through by hand. Left out: DHCP, or as the template has it.
     fixed_address: FixedAddress | None = None
     # Containers only.

@@ -3,6 +3,7 @@ import { AddressFields } from './AddressFields'
 import type { Options, Order, Source } from '../createApi'
 import { KeyboardField } from './KeyboardField'
 import { NestingField } from './NestingField'
+import { NumberField } from './NumberField'
 import { IsoInstall } from './IsoInstall'
 import { fitOf, KINDS, sourcesOf } from '../order'
 import { SizeFields } from './SizeFields'
@@ -50,6 +51,7 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
         </label>
       </div>
       <SizeFields order={order} source={source} options={options} onChange={onChange} />
+      <NumberField kind={order.kind} count={order.count} firstId={order.firstId} onChange={(firstId) => onChange({ firstId })} />
       {(order.kind !== 'iso' || order.auto) && <AddressFields fixed={order.fixedAddress} count={order.count} isCopy={order.kind === 'clone'} onChange={(fixedAddress) => onChange({ fixedAddress })} />}
       {order.kind === 'vm' && canInstall && order.start && <KeyboardField value={order.keyboard} onChange={(keyboard) => onChange({ keyboard })} />}
       {order.kind === 'container' && <NestingField isOn={order.nesting} onChange={(nesting) => onChange({ nesting })} />}

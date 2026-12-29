@@ -20,7 +20,8 @@ def check_size(allowed: ActionLimits, memory_mb: int | None = None, cores: int |
 
 
 def numbered_names(name: str, count: int, resources: list[dict]) -> list[str]:
-    names = [f"{name}-{number:02d}" for number in range(1, count + 1)]
+    """One machine is called as typed; more get a number behind the name."""
+    names = [name] if count == 1 else [f"{name}-{number:02d}" for number in range(1, count + 1)]
     if clash := sorted({item.get("name") for item in resources}.intersection(names)):
         raise Refusal(f"Deze namen bestaan al: {', '.join(clash)}. Kies een andere naam.")
     return names

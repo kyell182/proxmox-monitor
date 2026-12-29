@@ -4,6 +4,7 @@ from typing import ClassVar, Literal
 
 from pydantic import Field
 
+from actions.cluster.machine_numbers import first_id_field
 from actions.bases.new_machine_plan import check_choices, names_that_fit
 from actions.bases.new_vm import DISK, NewVmAction
 from actions.cluster.addresses import addressing_for
@@ -46,6 +47,7 @@ class VmWish(ApiModel):
     fixed_address: FixedAddress | None = None
     script: str = ""
     explanation: str = ""
+    first_id: int | None = first_id_field()
 
 
 class VmAction(NewVmAction):

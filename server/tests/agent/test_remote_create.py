@@ -88,7 +88,7 @@ def test_an_automatic_installation_with_an_exercise_runs_through_the_agent(tmp_p
             school.service.installs.hand_over, school.service.installs.hash = hand_over, hashing
             school.service.access = scripts
             proposed = school.remote.get(await school.form.propose("school", order))
-            answers = Answers(username="jan", password="heel-geheim", confirm_name="les-01")
+            answers = Answers(username="jan", password="heel-geheim", confirm_name="les")
             await school.app.state.desk.approve(proposed.id, "beheer", answers)
             await school.loop.finish()
             return proposed, school.remote.get(proposed.id)

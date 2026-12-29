@@ -161,9 +161,9 @@ def test_packages_and_a_script_run_after_the_installation(tmp_path):
         return "$6$hash"
 
     service.installs.hand_over, service.installs.hash, service.access = hand_over, hashing, Recording()
-    done = approve(service, proposal.id, Answers(username="jan", password="heel-geheim", confirm_name="les-01"))
+    done = approve(service, proposal.id, Answers(username="jan", password="heel-geheim", confirm_name="les"))
 
-    assert proposal.confirm_name == "les-01" and "install -y nginx" in proposal.script
+    assert proposal.confirm_name == "les" and "install -y nginx" in proposal.script
     assert done.state == "done", done.results
     assert service.access.ran[0].startswith("cloud-init status --wait") and "echo les" in service.access.ran[0]
     late = json.loads(UBUNTU.answer_files(offered[0])["user-data"].split("\n", 1)[1])["autoinstall"]["late-commands"]

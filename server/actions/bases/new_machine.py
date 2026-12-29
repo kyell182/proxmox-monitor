@@ -2,6 +2,7 @@
 
 from typing import ClassVar
 
+from actions.cluster.machine_numbers import number_for
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.rules.capacity import Demand
 from actions.rules.fixed_address import Addressing
@@ -21,13 +22,15 @@ class NewMachineAction(ApiModel):
     start: bool = True
     # None: the machine asks DHCP.
     fixed: Addressing | None = None
+    # None: Proxmox picks the numbers.
+    first_id: int | None = None
 
     def demand(self, count: int) -> Demand:
         memory = count * self.memory_mb if self.start else 0
         return Demand(self.node, memory, self.storage, count * self.disk_gb)
 
     async def target(self, writer: ProxmoxWriter, position: int) -> int:
-        return await writer.next_id()
+        return await number_for(writer, self.first_id, position)
 
     def network_card(self, first: str, address: str = "") -> str:
         """As Proxmox writes it; `first` is the model or the name of the card."""

@@ -67,7 +67,7 @@ def test_sends_back_a_claim_that_needs_no_order_or_copies_the_monitor(tmp_path, 
 def test_names_what_was_really_proposed(tmp_path):
     call = ToolCall("1", "stel_containers_voor", '{"besturingssysteem": "debian-13", "aantal": 1, "naam": "web"}')
     noted = checks(tmp_path, Model(call, "Staat klaar."), ask("Maak een container"))
-    assert noted == ["Klaargezet op een kaart (containers: web-01). Er gebeurt pas iets na goedkeuring."]
+    assert noted == ["Klaargezet op een kaart (containers: web). Er gebeurt pas iets na goedkeuring."]
 
 
 def test_adds_nothing_to_an_ordinary_answer(tmp_path):

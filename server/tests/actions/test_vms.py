@@ -91,7 +91,7 @@ def test_a_script_runs_as_the_new_user_at_the_address_of_the_guest_agent(tmp_pat
     proxmox = Images()
     service, proposal = made(tmp_path, proxmox, script="apt-get update")
 
-    done = approve(service, proposal["id"], LOGIN.model_copy(update={"confirm_name": "web-01"}))
+    done = approve(service, proposal["id"], LOGIN.model_copy(update={"confirm_name": "web"}))
 
     assert done.state == "done", done.results
     assert service.access.ran == [("10.0.0.7", "les", "apt-get update\n")]
@@ -152,7 +152,7 @@ def test_the_steps_can_be_followed_and_are_gone_afterwards(tmp_path):
     told = service._carry_out._tell
     service._carry_out._tell = lambda running, name, step: (steps.append(step), told(running, name, step))
 
-    done = approve(service, proposal["id"], Answers(username="les", password="geheim-wachtwoord", confirm_name="web-01"))
+    done = approve(service, proposal["id"], Answers(username="les", password="geheim-wachtwoord", confirm_name="web"))
 
     assert [step for step in steps if step] == ["VM aanmaken", "Starten", "Wachten op het netwerk", "Software installeren"] == done.steps
     assert done.state == "done" and done.busy == {}

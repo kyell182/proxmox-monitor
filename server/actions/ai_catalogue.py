@@ -28,10 +28,12 @@ TEXT, NUMBER, SWITCH = {"type": "string"}, {"type": "integer"}, {"type": "boolea
 MACHINES = {"type": "array", "items": TEXT, "description": "Namen of nummers"}
 SHARED = {
     "aantal": {**NUMBER, "description": "Hoeveel machines; de grens staat bij sjablonen"},
-    "naam": {**TEXT, "description": "Kleine letters, cijfers en streepjes; de machines heten naam-01, naam-02, ..."},
+    "naam": {**TEXT, "description": "Kleine letters, cijfers en streepjes; bij één machine is dit de naam, bij meer heten ze naam-01, naam-02, ..."},
     "geheugen_mb": NUMBER,
     "processors": NUMBER,
     "starten": SWITCH,
+    "eerste_nummer": {**NUMBER, "description": "Alleen als de gebruiker een CT- of VM-nummer vraagt: dat van de eerste; "
+                      "de volgende tellen door. Weglaten = vanzelf."},
 }
 ADDRESS = {
     "vast_ip": {**TEXT, "description": "Alleen als de gebruiker een vast adres vraagt: het eerste, zoals 192.168.0.50/24. "

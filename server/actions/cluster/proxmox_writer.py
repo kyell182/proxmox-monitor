@@ -135,6 +135,14 @@ class ProxmoxWriter:
     async def next_id(self) -> int:
         return int(await self._call("GET", "/cluster/nextid"))
 
+    async def is_free(self, vmid: int) -> bool:
+        """Also sees machines outside the pool, which the token cannot list."""
+        try:
+            await self._call("GET", f"/cluster/nextid?vmid={vmid}")
+        except RuntimeError:  # Proxmox refuses a number that is taken.
+            return False
+        return True
+
     async def create_container(self, node: str, data: dict) -> list[str]:
         return await self._finish(node, await self._call("POST", f"/nodes/{node}/lxc", data))
 

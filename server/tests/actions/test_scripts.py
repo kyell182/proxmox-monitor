@@ -14,13 +14,13 @@ from tests.attention.test_attention import guest, site
 
 SCRIPTS_ON = replace(PROXMOX, scripts=True)
 SCRIPT = {"script": "apt-get update\r\napt-get install -y nginx", "uitleg": "Installeert een webserver."}
-ANSWERS = Answers(password="heel-geheim", confirm_name="web-01")
+ANSWERS = Answers(password="heel-geheim", confirm_name="web")
 
 
 def test_runs_exactly_the_shown_script_after_the_name_is_typed(tmp_path):
     proxmox, access = Container(), FakeAccess(output="klaar")
     state, done = run_proposal(tmp_path, ANSWERS, access, proxmox, SCRIPT, SCRIPTS_ON)
-    assert done.confirm_name == "web-01" and done.script == "apt-get update\napt-get install -y nginx\n"
+    assert done.confirm_name == "web" and done.script == "apt-get update\napt-get install -y nginx\n"
     assert access.done[0][1].script == done.script and done.results[0].output == "klaar"
     assert ("Volgens de AI", "Installeert een webserver.") in done.changes
     # Root keeps the typed password, and the AI does not get to read the output.
@@ -29,7 +29,7 @@ def test_runs_exactly_the_shown_script_after_the_name_is_typed(tmp_path):
 
 def test_needs_the_name(tmp_path):
     proxmox = Container()
-    with pytest.raises(Refusal, match="web-01"):
+    with pytest.raises(Refusal, match="web"):
         run_proposal(tmp_path, Answers(password="heel-geheim"), FakeAccess(), proxmox, SCRIPT, SCRIPTS_ON)
     assert proxmox.changes == []
 
@@ -50,7 +50,7 @@ def test_refuses_characters_that_could_hide_what_runs(hidden):
 
 def test_stops_after_the_first_machine_that_fails(tmp_path):
     access = FakeAccess(GuestError("Het script stopte met een fout (code 1).", "E: pakket niet gevonden"))
-    state, done = run_proposal(tmp_path, ANSWERS, access, Container(), {**SCRIPT, "aantal": 3}, SCRIPTS_ON)
+    state, done = run_proposal(tmp_path, ANSWERS.model_copy(update={"confirm_name": "web-01"}), access, Container(), {**SCRIPT, "aantal": 3}, SCRIPTS_ON)
     assert done.state == "failed" and len(done.results) == 1
     assert done.results[0].output == "E: pakket niet gevonden" and "output" not in state["results"][0]
 

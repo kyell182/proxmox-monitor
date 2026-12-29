@@ -4,6 +4,7 @@ from typing import ClassVar, Literal
 
 from pydantic import Field
 
+from actions.cluster.machine_numbers import first_id_field
 from actions.bases.new_machine import NewMachineAction
 from actions.bases.new_machine_plan import check_choices, names_that_fit
 from actions.cluster.addresses import addressing_for
@@ -41,6 +42,7 @@ class ContainerWish(ApiModel):
     fixed_address: FixedAddress | None = None
     script: str = ""
     explanation: str = ""
+    first_id: int | None = first_id_field()
 
 
 class ContainerAction(NewMachineAction):

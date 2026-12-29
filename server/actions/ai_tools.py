@@ -3,6 +3,7 @@ that approves or carries out a proposal."""
 
 from pydantic import ValidationError
 
+from actions.cluster.machine_numbers import numbered
 from actions.cluster.machines import find_machine, manageable
 from actions.kinds.upkeep.backup import BackupWish, plan_backup
 from actions.kinds.adjusting.change import ChangeWish, plan_change
@@ -69,26 +70,29 @@ class AiActions:
 
     async def propose_copies(self, sjabloon: str, aantal: int, naam: str, geheugen_mb: int | None = None,
                              processors: int | None = None, starten: bool = True,
-                             vast_ip: str = "", gateway: str = "", dns: str = "") -> dict:
+                             vast_ip: str = "", gateway: str = "", dns: str = "", eerste_nummer: int | None = None) -> dict:
         wish = {"template": sjabloon, "count": aantal, "name": naam, "memory_mb": geheugen_mb, "cores": processors, "start": starten,
-                "fixed_address": _fixed(vast_ip, gateway, dns)}
+                "fixed_address": _fixed(vast_ip, gateway, dns),
+                "first_id": eerste_nummer}
         return await self._propose(CloneWish, plan_clone, wish)
 
     async def propose_containers(self, besturingssysteem: str, aantal: int, naam: str, geheugen_mb: int = 1024,
                                  processors: int = 1, schijf_gb: int = 8, vlan: int | None = None, starten: bool = True,
                                  script: str = "", uitleg: str = "", vast_ip: str = "", gateway: str = "",
-                                 dns: str = "") -> dict:
+                                 dns: str = "", eerste_nummer: int | None = None) -> dict:
         wish = {"os_template": besturingssysteem, "count": aantal, "name": naam, "memory_mb": geheugen_mb,
                 "cores": processors, "disk_gb": schijf_gb, "vlan": vlan, "start": starten,
-                "script": script, "explanation": uitleg, "fixed_address": _fixed(vast_ip, gateway, dns)}
+                "script": script, "explanation": uitleg, "fixed_address": _fixed(vast_ip, gateway, dns),
+                "first_id": eerste_nummer}
         return await self._propose(ContainerWish, plan_container, wish)
 
     async def propose_vms(self, beeld: str, aantal: int, naam: str, geheugen_mb: int = 2048, processors: int = 2,
                           schijf_gb: int = 10, vlan: int | None = None, starten: bool = True, script: str = "",
-                          uitleg: str = "", vast_ip: str = "", gateway: str = "", dns: str = "") -> dict:
+                          uitleg: str = "", vast_ip: str = "", gateway: str = "", dns: str = "", eerste_nummer: int | None = None) -> dict:
         wish = {"image": beeld, "count": aantal, "name": naam, "memory_mb": geheugen_mb, "cores": processors,
                 "disk_gb": schijf_gb, "vlan": vlan, "start": starten, "script": script, "explanation": uitleg,
-                "fixed_address": _fixed(vast_ip, gateway, dns)}
+                "fixed_address": _fixed(vast_ip, gateway, dns),
+                "first_id": eerste_nummer}
         return await self._propose(VmWish, plan_vm, wish)
 
     def overview(self) -> str:
@@ -167,7 +171,8 @@ class AiActions:
 
     async def propose(self, wish, plan) -> dict:
         """Plans a checked wish and keeps it until a person decides."""
-        planned = await plan(wish, self._service.writer)
+        writer = self._service.writer
+        planned = await numbered(await plan(wish, writer), getattr(wish, "first_id", None), writer)
         site = await self._service.site.find() if self._service.site else None
         proposal = await self._service.add(planned, self._asked_by, site.name if site else "", self._asking)
         return {"voorstel": proposal.model_dump(by_alias=True), "letOp": WAITING}

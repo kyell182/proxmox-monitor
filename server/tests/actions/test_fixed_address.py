@@ -99,7 +99,7 @@ def test_an_ai_can_propose_the_address_it_was_told(tmp_path):
         "debian-13", 1, "les", vast_ip="192.168.0.50/24", gateway="192.168.0.1"))
 
     proposal = service.get(told["voorstel"]["id"])
-    assert any("les-01 192.168.0.50/24" in value for _, value in proposal.changes)
+    assert any("les 192.168.0.50/24" in value for _, value in proposal.changes)
 
 
 def test_a_vm_without_cloud_init_cannot_be_copied_with_a_fixed_address(tmp_path):

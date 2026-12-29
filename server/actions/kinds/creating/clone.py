@@ -7,6 +7,7 @@ from pydantic import Field
 from actions.bases.plain import PlainAction
 from actions.cluster.addresses import addressing_for
 from actions.cluster.clone_address import require_settable, set_address
+from actions.cluster.machine_numbers import first_id_field, number_for
 from actions.cluster.machines import tags_of
 from actions.cluster.made_machines import mac_in
 from actions.cluster.proxmox_writer import ProxmoxWriter
@@ -40,6 +41,7 @@ class CloneWish(ApiModel):
     start: bool = True
     # Left out: the address stays as the template has it.
     fixed_address: FixedAddress | None = None
+    first_id: int | None = first_id_field()
 
 
 class CloneAction(PlainAction):
@@ -51,6 +53,7 @@ class CloneAction(PlainAction):
     cores: int | None = None
     start: bool
     fixed: Addressing | None = None
+    first_id: int | None = None
 
     @property
     def steps(self) -> list[str]:
@@ -62,7 +65,7 @@ class CloneAction(PlainAction):
         return Demand(self.template.node, count * memory if self.start else 0)
 
     async def target(self, writer: ProxmoxWriter, position: int) -> int:
-        return await writer.next_id()
+        return await number_for(writer, self.first_id, position)
 
     async def run(self, backend: Backend, vmid: int, name: str, answers: Answers) -> Outcome:
         writer = backend.writer

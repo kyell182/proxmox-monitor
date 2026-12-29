@@ -50,6 +50,7 @@ def _described(order: Order) -> str:
     filled += [f"processors {order.cores}"] if order.cores else []
     filled += [f"schijf {order.disk_gb} GB"] if order.disk_gb else []
     filled += [f"VLAN {order.vlan}" if order.vlan else "geen VLAN", "starten" if order.start else "niet starten"]
+    filled += [f"nummers vanaf {order.first_id}"] if order.first_id else []
     if fixed := order.fixed_address:
         filled.append(f"vast adres vanaf {fixed.ip}, gateway {fixed.gateway}" + (f", DNS {fixed.dns}" if fixed.dns else ""))
     if order.kind == "container" and not order.nesting:

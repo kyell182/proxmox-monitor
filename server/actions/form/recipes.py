@@ -1,4 +1,5 @@
-"""Filled-in forms kept under a name. An order holds no password, so a recipe never does."""
+"""Filled-in forms kept under a name. An order holds no password, so a recipe never does. A number for the
+first machine is not kept: it is taken after one use."""
 
 from actions.form.order import Order
 from actions.rules.planning import Refusal
@@ -34,7 +35,7 @@ class RecipeStore:
         if name not in known and len(known) >= MAX_RECIPES:
             raise Refusal(f"Er zijn al {MAX_RECIPES} voorinstellingen. Verwijder er eerst een.")
         with self._database.connect() as connection:
-            connection.execute("INSERT OR REPLACE INTO recipes (name, body) VALUES (?, ?)", (name, order.model_dump_json()))
+            connection.execute("INSERT OR REPLACE INTO recipes (name, body) VALUES (?, ?)", (name, order.model_copy(update={"first_id": None}).model_dump_json()))
 
     def remove(self, name: str) -> None:
         with self._database.connect() as connection:

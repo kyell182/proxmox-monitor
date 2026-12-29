@@ -164,8 +164,8 @@ def test_the_assistant_is_told_what_became_of_the_proposals(tmp_path):
         return waiting, toolbox.context()
 
     waiting, done = asyncio.run(run())
-    assert "web-01 (nieuwe container): wacht op goedkeuring" in waiting
-    assert "web-01 (nieuwe container): goedgekeurd en uitgevoerd" in done and "heel-geheim" not in done
+    assert "web (nieuwe container): wacht op goedkeuring" in waiting
+    assert "web (nieuwe container): goedgekeurd en uitgevoerd" in done and "heel-geheim" not in done
 
 
 def test_the_assistant_can_propose_and_has_no_way_to_approve(tmp_path):

@@ -5,6 +5,7 @@ from typing import ClassVar, Literal
 
 from pydantic import Field
 
+from actions.cluster.machine_numbers import first_id_field
 from actions.bases.new_machine_plan import check_choices, names_that_fit
 from actions.bases.new_vm import DISK, NewVmAction
 from actions.cluster.network import bridge_warnings
@@ -31,6 +32,7 @@ class IsoVmWish(ApiModel):
     disk_gb: int = Field(default=20, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
+    first_id: int | None = first_id_field()
 
 
 class IsoVmAction(NewVmAction):
