@@ -122,7 +122,8 @@ class ActionService:
             self._review.require_passed(self.get(proposal_id))
         answers = self.checked(self.get(proposal_id), answers or Answers())
         accounts = make_accounts(self.get(proposal_id).names, answers.usernames) if answers.per_machine else []
-        proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
+        proposal = self._claim(proposal_id, "running").model_copy(
+            update={"state": "running", "approved_by": approved_by, "started_at": int(self._now())})
         self._store.save(proposal)
         task = asyncio.create_task(self._carry_out.run(Job(proposal, answers, accounts, self._backend())))
         self._running.add(task)

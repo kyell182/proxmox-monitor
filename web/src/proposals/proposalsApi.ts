@@ -25,6 +25,7 @@ export interface Proposal {
   /** Where it will happen; empty when the monitor could not tell. */
   location?: string
   createdAt: number
+  startedAt?: number
   state: 'waiting' | 'running' | 'done' | 'failed' | 'rejected' | 'expired' | 'blocked'
   /** Missing while reviewing is off. */
   review?: Review | null

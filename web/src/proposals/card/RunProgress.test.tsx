@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, expect, it } from 'vitest'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
 import type { Proposal } from '../proposalsApi'
 import { RunProgress } from './RunProgress'
 
@@ -31,4 +31,17 @@ it('lists every machine that is being made side by side', () => {
   expect(text).toContain('0 van 3 klaar, 2 tegelijk bezig')
   expect(text).toContain('les-02 — VM aanmaken')
   expect(text).toContain('Wacht nog: les-03')
+})
+
+it('counts how long it is busy', () => {
+  vi.useFakeTimers()
+  vi.setSystemTime(1_000_000_000)
+  const proposal = { names: ['les-01'], results: [], startedAt: 1_000_000 - 65 } as unknown as Proposal
+  render(<RunProgress proposal={proposal} />)
+  expect(screen.getByText('Al 1:05 bezig')).toBeTruthy()
+
+  act(() => void vi.advanceTimersByTime(3_600_000))
+
+  expect(screen.getByText('Al 1:01:05 bezig')).toBeTruthy()
+  vi.useRealTimers()
 })

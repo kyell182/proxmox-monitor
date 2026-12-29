@@ -46,6 +46,8 @@ class Proposal(ApiModel):
     created_at: int
     state: State = "waiting"
     approved_by: str | None = None
+    # When it was approved and the work began.
+    started_at: int = 0
     # What the second AI thought of it; none while reviewing is off.
     review: Review | None = None
     results: list[Result] = []

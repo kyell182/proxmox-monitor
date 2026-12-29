@@ -79,7 +79,8 @@ class RemoteProposals:
         if self._review:
             self._review.require_passed(self.get(proposal_id))
         answers = ActionService.checked(self.get(proposal_id), answers)
-        proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
+        proposal = self._claim(proposal_id, "running").model_copy(
+            update={"state": "running", "approved_by": approved_by, "started_at": int(self._now())})
         self._store.save(proposal)
         site_id, remote_id = self._links.target(proposal_id)
         # The agent makes the machines, so it needs what was typed. Held in memory until fetched, never stored.
