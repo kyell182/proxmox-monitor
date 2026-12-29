@@ -38,6 +38,8 @@ def _wish(order: Order):
     wish_type, _, source_field = KINDS[_kind(order)]
     values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto", "exercise"}, exclude_none=True)
     values[source_field] = order.source
+    if _kind(order) != "container":
+        del values["nesting"]
     if _kind(order) in ("clone", "iso"):
         if order.packages or order.script.strip():
             raise Refusal("Pakketten en scripts kunnen niet bij een kopie of bij zelf installeren.")
@@ -55,6 +57,8 @@ def _described(order: Order) -> str:
     filled += [f"processors {order.cores}"] if order.cores else []
     filled += [f"schijf {order.disk_gb} GB"] if order.disk_gb else []
     filled += [f"VLAN {order.vlan}" if order.vlan else "geen VLAN", "starten" if order.start else "niet starten"]
+    if order.kind == "container" and not order.nesting:
+        filled.append("nesting uit")
     if _kind(order) == "autoinstall":
         filled.append(f"Ubuntu automatisch installeren met toetsenbord {order.keyboard or 'us'} (hoort er altijd bij: "
                       "OpenSSH-server, guest agent en de hele schijf)")

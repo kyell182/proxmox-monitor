@@ -11,6 +11,8 @@ export interface Order {
   diskGb: number | null
   vlan: number | null
   start: boolean
+  /** Containers only. */
+  nesting: boolean
   packages: string[]
   script: string
   /** Keyboard layout of a new VM; empty: as the image has it. */

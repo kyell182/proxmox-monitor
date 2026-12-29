@@ -29,6 +29,8 @@ class ContainerWish(ApiModel):
     disk_gb: int = Field(default=8, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
+    # Only the form offers turning it off.
+    nesting: bool = True
     script: str = ""
     explanation: str = ""
 
@@ -45,6 +47,8 @@ class ContainerAction(ApiModel):
     disk_gb: int
     vlan: int | None = None
     start: bool
+    # True for proposals from before this was a choice.
+    nesting: bool = True
     script: str = ""
 
     @property
@@ -101,10 +105,11 @@ class ContainerAction(ApiModel):
     def _settings(self, vmid: int, name: str, pool: str) -> dict:
         network = f"name=eth0,bridge={self.bridge},ip=dhcp" + (f",tag={self.vlan}" if self.vlan else "")
         # Always unprivileged and without mounts or devices: that is the wall to the host.
+        features = {"features": "nesting=1"} if self.nesting else {}
         return {"vmid": vmid, "hostname": name, "ostemplate": self.os_template, "pool": pool, "unprivileged": 1,
                 "cores": self.cores, "memory": self.memory_mb, "rootfs": f"{self.storage}:{self.disk_gb}",
-                # Newer systems do not work without nesting; Proxmox itself turns it on for unprivileged containers.
-                "net0": network, "features": "nesting=1", **new_vlan_tags(self.vlan)}
+                # Newer systems do not work without nesting, so it is on unless a person unticks it.
+                "net0": network, **features, **new_vlan_tags(self.vlan)}
 
     async def _set_up(self, backend: Backend, vmid: int, key, answers: Answers) -> str:
         work = GuestWork(username=answers.username, password=answers.password, script=self.script)
@@ -141,7 +146,7 @@ def _changes(action: ContainerAction, names: list[str]) -> list[tuple[str, str]]
     return [
         ("Actie", "containers aanmaken"),
         ("Machines", f"{len(names)} × nieuwe container: {', '.join(names)}"),
-        ("Beveiliging", "afgeschermd van de server (unprivileged), nesting aan"),
+        ("Beveiliging", f"afgeschermd van de server (unprivileged), nesting {'aan' if action.nesting else 'uit'}"),
         ("Besturingssysteem", f"{_short(action.os_template)} op {action.node}"),
         ("Geheugen per machine", f"{action.memory_mb} MB"),
         ("Processors", str(action.cores)),
@@ -186,7 +191,8 @@ async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
     resources = await writer.resources()
     volume, node = _find(await writer.os_templates(resources), wish.os_template)
     action = ContainerAction(node=node, os_template=volume, storage=writer.storage, bridge=writer.bridge, memory_mb=wish.memory_mb,
-                             cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, start=wish.start, script=script)
+                             cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, start=wish.start,
+                             nesting=wish.nesting, script=script)
     names = numbered_names(wish.name, wish.count, resources)
     demand = action.demand(wish.count)
     require_room(resources, demand)

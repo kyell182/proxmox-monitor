@@ -156,6 +156,7 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 |---|---|
 | Beeld, besturingssysteem of sjabloon | wat in Proxmox klaarstaat. Zet je er een bij, dan staat het in de lijst |
 | Aantal en naam | meer dan één geeft `naam-01`, `naam-02`, ... |
+| Nesting aan | alleen bij een container, standaard aan. Uitzetten is strenger, maar dan werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet. Een AI-model kiest dit niet |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
 | Pakketten | namen met een spatie ertussen, bv. `nginx git htop`. Bij een vermoedelijke tikfout van een bekend pakket vraagt het formulier of je iets anders bedoelde |
 | Toetsenbord | alleen bij een Linux-VM, standaard Belgisch (azerty). Geldt voor de console en de desktop. Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf, behalve bij automatisch installeren |
@@ -281,7 +282,8 @@ wachtwoord in een eigen script, want dat wordt mee bewaard.
 - Goedkeuren kan alleen een ingelogde beheerder, met de knop. Zonder login staat de functie uit.
 - Uitgevoerd wordt precies wat in het voorstel staat, één keer, binnen 10 minuten.
 - Nieuwe containers zijn altijd **unprivileged**, zonder koppelingen met de server. `nesting` staat aan, zoals
-  Proxmox zelf standaard doet; nieuwere systemen zoals Debian 13 hebben dat nodig.
+  Proxmox zelf standaard doet; nieuwere systemen zoals Debian 13 hebben dat nodig. Alleen in het formulier kan een
+  beheerder het uitvinken.
 - De gebruikersnaam en het wachtwoord typt de beheerder bij het goedkeuren. De AI ziet ze niet en de monitor
   bewaart het wachtwoord niet.
 - Een schijf van een bestaande machine wordt alleen **groter**, nooit kleiner of verwijderd. Bij een VM moet de

@@ -6,11 +6,12 @@ from actions.form.options import read_options
 from actions.form.order import Order
 from actions.form.packages import install_script
 from actions.form.proposing import propose_order
+from actions.proposal.answers import Answers
 from actions.form.recipes import RecipeStore
 from actions.rules.planning import Refusal
 from shared.database import Database
 from shared.settings import load_actions
-from tests.actions.test_actions import service_with
+from tests.actions.test_actions import FakeProxmox, service_with
 from tests.actions.test_vms import SETTINGS, Images
 
 VM = Order(kind="vm", source="debian-13-generic-amd64.qcow2", name="les", count=2, packages=["nginx", "git"])
@@ -84,3 +85,19 @@ def test_the_school_functions_are_off_unless_env_says_on():
     env = {"ACTIONS_TOKEN_ID": "ai@pve!a", "ACTIONS_TOKEN_SECRET": "s", "PROXMOX_URL": "https://pve:8006"}
     assert not load_actions(env).exercises
     assert load_actions({**env, "ACTIONS_EXERCISES": "on"}).exercises
+
+
+@pytest.mark.parametrize("nesting, shown", [(True, "nesting aan"), (False, "nesting uit")])
+def test_nesting_is_on_unless_the_form_turns_it_off(tmp_path, nesting, shown):
+    async def run():
+        service = service_with(proxmox, tmp_path)
+        order = Order(kind="container", source="debian-13", name="les", nesting=nesting)
+        proposal = service.get(await propose_order(service, order))
+        service.approve(proposal.id, "beheer", Answers(password="heel-geheim"))
+        await service.finish()
+        return proposal
+
+    proxmox = FakeProxmox()
+    proposal = asyncio.run(run())
+    assert any(shown in value for _, value in proposal.changes)
+    assert proxmox.changes[0][2].get("features") == ("nesting=1" if nesting else None)

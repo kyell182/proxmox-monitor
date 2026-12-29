@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import type { Options, Order, Source } from './createApi'
 import { KeyboardField } from './KeyboardField'
+import { NestingField } from './NestingField'
 import { IsoInstall } from './IsoInstall'
 import { fitOf, KINDS, sourcesOf } from './order'
 import { SizeFields } from './SizeFields'
@@ -46,6 +47,7 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
       </div>
       <SizeFields order={order} source={source} options={options} onChange={onChange} />
       {order.kind === 'vm' && canInstall && order.start && <KeyboardField value={order.keyboard} onChange={(keyboard) => onChange({ keyboard })} />}
+      {order.kind === 'container' && <NestingField isOn={order.nesting} onChange={(nesting) => onChange({ nesting })} />}
       {order.kind === 'iso' && <IsoInstall order={order} canAuto={options.autoInstall} onChange={onChange} />}
       {canInstall && order.start && <SoftwareFields order={order} canExercise={options.exercises} onChange={onChange} />}
       {takesSoftware && !canInstall && <p className="muted">Pakketten en scripts staan uit op deze monitor.</p>}

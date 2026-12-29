@@ -26,6 +26,8 @@ class Order(ApiModel):
     disk_gb: int | None = Field(default=None, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
+    # Containers only.
+    nesting: bool = True
     packages: list[str] = Field(default=[], max_length=MAX_PACKAGES)
     script: str = Field(default="", max_length=limits.MAX_SCRIPT_LENGTH)
     keyboard: Keyboard = ""
