@@ -2,7 +2,7 @@ label = "Debian"
 match = ["debian"]
 offers_ssh = true
 instructions = """
-Install Debian. Language English, location Belgium (under "other" > Europe).
+Install Debian. Language: the language the administrator wishes for, otherwise English; location Belgium (under "other" > Europe).
 Root password: leave BOTH root password fields empty. Partitioning: guided, entire disk, all files in one partition,
 then confirm writing the changes. Keep the proposed mirror, no proxy, no popularity contest. Software selection: "SSH server"
 and "standard system utilities"; a desktop environment only when one is wanted. Install GRUB to /dev/sda. After the reboot you are done at the login

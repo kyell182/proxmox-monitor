@@ -4,7 +4,7 @@ always_desktop = true
 instructions = """
 Install Ubuntu Desktop. The DVD starts a live desktop with the installer; open it with the "Install Ubuntu" icon when
 it is not open. When the installer is open, leave that icon alone and go on with the button at the bottom right
-(Next, or what it is called in the chosen language). Language English, on the accessibility page change nothing and press Next (never
+(Next, or what it is called in the chosen language). Language: the language the administrator wishes for, otherwise English; on the accessibility page change nothing and press Next (never
 the cross of the window), wired network, when an update of the installer is offered choose the button that skips it. Install Ubuntu
 (not "try"), interactive installation, default selection of apps, no third-party software, erase the disk, no
 encryption, require the password to log in, time zone Brussels. At the end choose "Restart now"; if asked to remove

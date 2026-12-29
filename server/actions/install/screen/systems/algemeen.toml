@@ -2,6 +2,6 @@ label = "het systeem van deze ISO"
 match = []
 instructions = """
 Install the operating system of this DVD on the empty disk, with the settings the installer proposes where nothing
-else is asked. Choose language English. Erase the disk, without encryption. You are done when the login screen of the
+else is asked. Choose the language the administrator wishes for, otherwise English. Erase the disk, without encryption. You are done when the login screen of the
 installed system is shown.
 """
