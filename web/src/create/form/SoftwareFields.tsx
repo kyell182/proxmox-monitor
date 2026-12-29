@@ -45,6 +45,7 @@ export function SoftwareFields({ order, onChange, canExercise }: Props) {
         Eigen script (draait als root, na de pakketten)
       </label>
       <ScriptFile onRead={readScript} />
+      <p className="muted">Eerst wordt de machine gemaakt en gestart, daarna komen de pakketten en het script erop.</p>
       {hasScript && (
         <textarea aria-label="Eigen script" rows={5} spellCheck={false} value={order.script} onChange={(event) => onChange({ script: event.target.value })} />
       )}

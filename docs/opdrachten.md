@@ -179,6 +179,26 @@ Een installatiescript krijgt 30 minuten; een desktop installeren duurt op harde 
 typt de machinenaam om te bevestigen. Bij **Vanaf ISO** staan pakketten en scripts alleen als je automatisch
 installeren aanvinkt.
 
+### Volgorde: eerst de machine, dan het script
+
+Pakketten en scripts zitten niet in de installatie zelf. De monitor maakt eerst de machine en past ze daarna aan.
+
+```mermaid
+flowchart LR
+    A[Goedkeuren] --> B[CT of VM<br/>aanmaken] --> C[Starten] --> D{Wat voor<br/>machine?}
+    D -- container --> F[Script draaien]
+    D -- "VM uit cloud-image" --> E[Eerste start<br/>en adres afwachten] --> F
+    D -- "VM vanaf ISO" --> G[Besturingssysteem<br/>installeren] --> E
+    F --> H[Klaar]
+```
+
+In die volgorde staan op de machine: eerst je pakketten, dan het toetsenbord (alleen Linux-VM), dan je eigen script.
+
+- Een script vraagt **Meteen starten**: op een machine die uit staat kan niets draaien.
+- **Mislukt het script, dan blijft de machine bestaan**, deels ingericht. De uitvoer staat op de kaart. Pas het
+  script aan en verwijder de machine voor je opnieuw probeert. Bij meerdere machines begint er geen nieuwe.
+- Een kopie van een sjabloon en een ISO die je met de hand doorloopt, krijgen geen script.
+
 ### Een vast adres geven
 
 Kies bij **Adres** voor **Vast adres** en vul in:
