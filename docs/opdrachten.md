@@ -264,7 +264,8 @@ Voor wie het installeren zelf wil doen of laten doen, met alle stappen van het i
 
 1. Zet in Proxmox een ISO klaar: **local** → **ISO Images** → **Download from URL** of **Upload**. Voor Debian is
    de "netinst"-ISO van debian.org genoeg.
-2. Kies in het formulier **Vanaf ISO**, de ISO, het aantal en een naam, en keur de kaart goed.
+2. Kies in het formulier **Vanaf ISO**, de ISO, het aantal en een naam. Vink **Automatisch installeren** uit (bij een
+   ISO die de monitor kent staat het aan) en keur de kaart goed.
 3. Elke VM start met een lege schijf vanaf de ISO. Op de kaart staat per VM een knop **Console van ... openen**.
 4. Loop in de console het installatieprogramma door. Gebruikersnaam en wachtwoord kies je daar, per VM.
 
@@ -276,7 +277,24 @@ EFI en TPM) en werkt zo niet zonder meer.
 
 ### Automatisch installeren
 
-Dezelfde installatie van nul, maar zonder te klikken, voor meerdere VM's, na elkaar of een paar tegelijk.
+Dezelfde installatie van nul, maar zonder te klikken, voor meerdere VM's, na elkaar of een paar tegelijk. Bij een
+ISO die de monitor kent, staat dit **standaard aan**.
+
+#### Zo werkt het: opstarten van de ISO, niet via PXE
+
+De monitor gebruikt **geen PXE-boot**. Je hoeft niets aan je DHCP-server te veranderen en er is geen TFTP-server.
+
+1. De VM start **van de ISO** in Proxmox, zoals bij een installatie met de hand.
+2. In het opstartmenu **typt de monitor** een paar regels, via de toetsaanslagen van Proxmox (`sendkey`). Daarin
+   staat het adres van het antwoordbestand.
+3. De installer **haalt dat bestand over http** bij de monitor (poort 8099): naam, gebruiker, netwerk, toetsenbord.
+4. Hij installeert zichzelf en herstart. De guest agent meldt daarna het adres.
+
+| | Zoals de monitor het doet | PXE-boot |
+|---|---|---|
+| Waar start de VM van | de ISO in Proxmox | het netwerk |
+| Wat moet er in je netwerk | niets extra, gewoon DHCP | DHCP-instellingen en een TFTP-server |
+| Hoe weet de installer wat hij moet doen | ingetypt in het opstartmenu | in het bestand van de PXE-server |
 
 ```mermaid
 sequenceDiagram
@@ -314,7 +332,8 @@ pveum role modify AiMachines --append 1 --privs "VM.Config.CDROM VM.Config.HWTyp
 3. In `server/.env`: `INSTALL_URL=http://<adres-van-de-monitor>:8099`.
 4. In `.env`: `:docker-compose.install.yml` achteraan `COMPOSE_FILE`, en daarna `docker compose up -d`.
 
-**Gebruiken:** **Vanaf ISO** → vink **Automatisch installeren** aan → kies het toetsenbord → **Voorstel maken**. Op
+**Gebruiken:** **Vanaf ISO** → kies de ISO (**Automatisch installeren** staat aan) → kies het toetsenbord →
+**Voorstel maken**. Blijf in de console van het toetsenbord af terwijl de monitor typt. Op
 de kaart kies je het account: zelf een naam en wachtwoord, of **een account per machine** met een lijst om te
 downloaden. Die gebruiker mag `sudo`; `root` krijgt geen wachtwoord.
 

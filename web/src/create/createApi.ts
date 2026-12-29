@@ -42,6 +42,8 @@ export interface Source {
   node: string
   memoryMb: number | null
   cores: number | null
+  /** An ISO that can install by itself. */
+  auto?: boolean
 }
 
 export interface Room {

@@ -224,3 +224,8 @@ def test_the_kickstart_locks_root_takes_one_disk_and_sets_a_fixed_address():
 def test_a_value_for_kickstart_cannot_add_a_command_of_its_own():
     with pytest.raises(ValueError):
         ENTERPRISE.answer_files(replace(ANSWERED, username="jan\n%post"))
+
+
+def test_fedora_asks_for_a_group_it_still_has():
+    assert "\n@core\n" in FEDORA.answer_files(ANSWERED)["ks.cfg"]
+    assert "\n@^minimal-environment\n" in ENTERPRISE.answer_files(ANSWERED)["ks.cfg"]

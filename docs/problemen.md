@@ -55,7 +55,7 @@ flowchart TD
 
 | Wat je ziet | Oplossing |
 |---|---|
-| Geen vinkje **Automatisch installeren** | `INSTALL_URL` staat niet in `server/.env`, of de monitor is niet herstart |
+| Geen vinkje **Automatisch installeren** | `INSTALL_URL` staat niet in `server/.env`, de monitor is niet herstart, of de [naam van de ISO](opdrachten.md#automatisch-installeren) wordt niet herkend |
 | Een ISO of beeld staat niet in de lijst | Staat het op de opslag `local` (of `ACTIONS_IMAGE_STORAGE`)? Open het formulier opnieuw |
 | *Pakketten en scripts staan uit* | `ACTIONS_SCRIPTS=on`, en voor een VM ook `ACTIONS_VM_SNIPPET` |
 | Geen vinkje **Oefening met bewuste fouten** | `ACTIONS_EXERCISES=on` in `server/.env`, monitor herstarten, en kies **Eigen script** |

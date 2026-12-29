@@ -1,6 +1,7 @@
 """What the form can offer: what Proxmox has ready, what still fits and what is allowed. Changes nothing."""
 
 from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.install.families import family_of
 from actions.kinds.creating.clone import templates_in
 from actions.rules.capacity import memory_room, storage_room
 from shared.api_model import ApiModel
@@ -12,6 +13,8 @@ class Source(ApiModel):
     # Only a template has settings of its own.
     memory_mb: int | None = None
     cores: int | None = None
+    # An ISO the monitor can let install by itself.
+    auto: bool = False
 
 
 class Room(ApiModel):
@@ -50,13 +53,17 @@ def _volumes(found: dict[str, str]) -> list[Source]:
                   key=lambda source: source.name)
 
 
+def _isos(found: dict[str, str]) -> list[Source]:
+    return [source.model_copy(update={"auto": family_of(source.name) is not None}) for source in _volumes(found)]
+
+
 async def read_options(writer: ProxmoxWriter) -> Options:
     resources = await writer.resources()
     nodes = sorted(item["node"] for item in resources if item.get("type") == "node")
     limits = writer.limits
     return Options(
         vms=_volumes(await writer.images(resources)),
-        isos=_volumes(await writer.isos(resources)),
+        isos=_isos(await writer.isos(resources)),
         auto_install=bool(writer.install_url),
         containers=_volumes(await writer.os_templates(resources)),
         clones=[Source(name=one.name, node=one.node, memory_mb=one.memory_mb, cores=one.cores)

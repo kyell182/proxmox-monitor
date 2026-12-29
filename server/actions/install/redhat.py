@@ -12,6 +12,8 @@ KERNEL = "/images/pxeboot/vmlinuz"
 INITRD = "/images/pxeboot/initrd.img"
 # From version 10 the system needs a newer processor than Proxmox gives a VM by default.
 NEW_PROCESSOR = "x86-64-v3"
+# Fedora no longer has the environment `minimal-environment`; the group `core` is the small system there.
+FEDORA_SYSTEM, ENTERPRISE_SYSTEM = "@core", "@^minimal-environment"
 INTERNET = "De guest agent komt van het internet: de VM moet de pakketbronnen kunnen bereiken."
 NEEDS_NEW_PROCESSOR = ("Versie 10 vraagt een processor van het niveau x86-64-v3; op een oudere server start de VM niet. "
                        + INTERNET)
@@ -72,19 +74,19 @@ def _after(answered: Answered) -> list[str]:
     return lines
 
 
-def _kickstart(answered: Answered, source: list[str]) -> dict[str, str]:
-    lines = [*source, *_commands(answered), "%packages", "@^minimal-environment", "openssh-server", "%end",
+def _kickstart(answered: Answered, system: str, source: list[str]) -> dict[str, str]:
+    lines = [*source, *_commands(answered), "%packages", system, "openssh-server", "%end",
              "%post", *_after(answered), "%end"]
     return {ANSWERS: "\n".join(lines) + "\n"}
 
 
 def _from_the_disc(answered: Answered) -> dict[str, str]:
-    return _kickstart(answered, ["cdrom"])
+    return _kickstart(answered, ENTERPRISE_SYSTEM, ["cdrom"])
 
 
 def _from_the_default(answered: Answered) -> dict[str, str]:
     """A DVD of Fedora has the packages itself, a netinst ISO fetches them from a mirror it knows."""
-    return _kickstart(answered, [])
+    return _kickstart(answered, FEDORA_SYSTEM, [])
 
 
 FEDORA = Family("Fedora", _is_fedora, _grub_lines, _from_the_default, ANSWERS, warning=INTERNET)

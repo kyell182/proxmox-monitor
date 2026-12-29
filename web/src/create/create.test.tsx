@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 const OPTIONS = {
-  vms: [{ name: 'debian-13.qcow2', node: 'pve1', memoryMb: null, cores: null }], autoInstall: true, isos: [{ name: 'debian-13-netinst.iso', node: 'pve1', memoryMb: null, cores: null }], containers: [], clones: [],
+  vms: [{ name: 'debian-13.qcow2', node: 'pve1', memoryMb: null, cores: null }], autoInstall: true, isos: [{ name: 'debian-13-netinst.iso', node: 'pve1', memoryMb: null, cores: null, auto: true }, { name: 'mint-22.iso', node: 'pve1', memoryMb: null, cores: null, auto: false }], containers: [], clones: [],
   rooms: [{ node: 'pve1', memoryMb: 9216, diskGb: 23 }], storage: 'ai-vm', vlans: [],
   limits: { machines: 20, memoryGb: 16, cores: 8, diskGb: 100 }, containerScripts: true, vmScripts: true,
 }
@@ -58,7 +58,7 @@ describe('Form', () => {
 })
 
 describe('Automatic installation', () => {
-  it('sends the keyboard and always starts, only when chosen', async () => {
+  it('is on for an ISO the monitor knows, and gone for another one', async () => {
     const sent: unknown[] = []
     vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
       if (url === '/api/create/recipes') return new Response('[]')
@@ -68,10 +68,13 @@ describe('Automatic installation', () => {
     render(<CreatePanel kind="iso" onSubmit={(order) => sent.push(order)} />)
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Naam'), 'les')
-    await user.click(screen.getByLabelText('Automatisch installeren (Ubuntu, Debian, Fedora, Rocky of Alma)'))
+    await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
+    await user.selectOptions(screen.getByLabelText('ISO'), 'mint-22.iso')
+    expect(screen.queryByLabelText('Automatisch installeren (Ubuntu, Debian, Fedora, Rocky of Alma)')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
 
-    expect(sent).toEqual([expect.objectContaining({ kind: 'iso', auto: true, start: true, keyboard: 'be' })])
+    expect(sent).toEqual([expect.objectContaining({ kind: 'iso', auto: true, start: true, keyboard: 'be' }),
+      expect.objectContaining({ kind: 'iso', source: 'mint-22.iso', auto: false, keyboard: '' })])
   })
 })
 
