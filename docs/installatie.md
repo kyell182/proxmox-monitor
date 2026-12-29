@@ -241,7 +241,8 @@ Je instellingen blijven bewaard.
 
 ## 9. Tags in Proxmox
 
-Zet ze in Proxmox bij een VM of container. De monitor leest ze alleen.
+Zet ze in Proxmox bij een VM of container, of geef ze mee bij het aanmaken ([opdrachten.md](opdrachten.md#zelf-iets-aanmaken-met-het-formulier)).
+Bij bestaande machines past de monitor ze alleen aan na een goedgekeurd voorstel.
 
 | Tag | Gevolg |
 |---|---|
@@ -564,11 +565,11 @@ Een **geïnstalleerde app** op een telefoon of pc hoef je niet opnieuw te instal
 weer. Alleen als het icoon of de naam veranderd is, kan het een dag duren. Op een iPhone of iPad verwijder je de app
 daarvoor en zet je hem opnieuw op het beginscherm.
 
-**Back-up** van de instellingen, de sleutel die de geheimen leest en de `.env`-bestanden. Wie dit bestand
+**Back-up** van de instellingen, de sleutel die de geheimen leest, de `.env`-bestanden en je [eigen installers](installers.md). Wie dit bestand
 heeft, heeft ook je tokens.
 
 ```sh
-docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v "$PWD":/backup debian:trixie-slim tar czf /backup/monitor-backup.tar.gz /data /keys /backup/.env /backup/server/.env /backup/server/certs
+docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v "$PWD":/backup debian:trixie-slim tar czf /backup/monitor-backup.tar.gz /data /keys /backup/.env /backup/server/.env /backup/server/certs /backup/installers
 ```
 
 **Terugzetten**, ook op een nieuwe machine na stap 1 tot 4:

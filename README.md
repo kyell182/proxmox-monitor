@@ -4,8 +4,8 @@ Een webpagina die Proxmox-servers op meerdere plaatsen in de gaten houdt: thuis,
 Ze toont wat er draait, waarschuwt als er iets mis is en mailt de juiste persoon.
 
 De monitor **leest alleen** uit Proxmox en verandert daar niets. De enige uitzondering zijn
-[AI-opdrachten](docs/opdrachten.md): machines die een AI voorstelt aan te maken, aan of uit te zetten, aan te
-passen of (alleen zelf aangemaakte containers en VM's) te verwijderen. Die functie staat standaard uit en doet alleen iets na goedkeuring door een beheerder.
+[AI-opdrachten](docs/opdrachten.md): machines die een AI voorstelt, of die je in een formulier invult, om aan te
+maken, aan of uit te zetten, aan te passen of (alleen zelf aangemaakte containers en VM's) te verwijderen. Die functie staat standaard uit en doet alleen iets na goedkeuring door een beheerder.
 
 ![Het overzicht met drie locaties en wat aandacht nodig heeft](docs/screenshots/overview.png)
 
@@ -43,7 +43,7 @@ passen of (alleen zelf aangemaakte containers en VM's) te verwijderen. Die funct
 - **AI, als je dat wil**: vragen stellen in de webpagina of via Claude, en wijzigingen laten klaarzetten die een
   beheerder goedkeurt.
 - **Machines maken met een formulier**: containers, VM's met pakketten, meerdere tegelijk met een eigen account
-  per persoon, of vanaf een ISO, ook met een Ubuntu, Debian, Fedora, Rocky of Alma die zichzelf installeert en meteen met een script wordt ingericht.
+  per persoon, of vanaf een ISO, ook met een Ubuntu, Debian, Fedora, Rocky of Alma (of een [eigen installer](docs/installers.md)) die zichzelf installeert en meteen met een script wordt ingericht.
 - **Koppelen met n8n**: een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)).
 - **Schermen** voor een tv of tweede monitor: zelf in te delen, per machine te kiezen en op de tv te koppelen met
   een code.
@@ -185,7 +185,7 @@ versturen.
 
 ### Tags in Proxmox
 
-De monitor leest deze tags; je zet ze in Proxmox zelf.
+De monitor leest deze tags. Je zet ze in Proxmox, of geeft ze mee als je een machine aanmaakt.
 
 | Tag | Gevolg |
 |---|---|
@@ -323,6 +323,7 @@ npm run dev          # http://localhost:5174
 | [server/assistant/](server/assistant/) · [web/src/assistant/](web/src/assistant/) | De assistent in de webpagina |
 | [server/actions/](server/actions/) · [web/src/proposals/](web/src/proposals/) · [web/src/ai-panel/](web/src/ai-panel/) | AI-opdrachten: voorstel, goedkeuring en aanmaken |
 | [server/remote/](server/remote/) | Voorstellen voor een locatie met een agent |
+| [server/actions/install/](server/actions/install/) · [installers/](installers/) | Automatisch installeren: de meegeleverde en je eigen installers |
 | [server/review/](server/review/) | De tweede AI die elk voorstel controleert |
 | [server/mcp_endpoint/](server/mcp_endpoint/) | Vragen van Claude beantwoorden (`/mcp`) |
 | [server/auth/](server/auth/) | Inloggen en rollen |

@@ -80,7 +80,8 @@ flowchart TD
 
 ## Automatisch installeren
 
-Een eigen installer die niet verschijnt of blijft hangen: zie [installers.md](installers.md#problemen).
+Zegt de kaart *De installer haalde haar antwoorden niet op*, dan kon de VM de monitor niet bereiken of kwamen de
+toetsen niet aan. Een eigen installer die niet verschijnt of blijft hangen: zie [installers.md](installers.md#problemen).
 
 Open de **Console** van de VM en kijk wat er staat.
 
@@ -88,10 +89,10 @@ Open de **Console** van de VM en kijk wat er staat.
 flowchart TD
     A{"Wat toont de console?"}
     A -- "het taalscherm<br/>of opstartmenu" --> T["De toetsen kwamen niet aan:<br/>verwijder de VM en probeer opnieuw"]
-    A -- "grub> met een foutmelding" --> G["Verkeerde ISO: gebruik<br/>Ubuntu Server (live-server)"]
+    A -- "grub> met een foutmelding" --> G["De ISO past niet bij de installer:<br/>kijk de bestandsnaam na"]
     A -- "kernel panic, of meteen<br/>herstarten (Rocky 10)" --> V["Processor te oud voor versie 10:<br/>gebruik versie 9"]
     A -- "Debian stelt een vraag<br/>(blauw scherm)" --> Q["Geen internet, of een antwoord<br/>ontbreekt: noteer de vraag"]
-    A -- "cloud-init-network blijft lopen" --> U["De VM bereikt INSTALL_URL niet:<br/>adres, poort 8099, VLAN, firewall"]
+    A -- "cloud-init-network blijft lopen,<br/>of Fedora/Rocky vraagt om keuzes" --> U["De VM bereikt INSTALL_URL niet:<br/>adres, poort 8099, VLAN, firewall"]
     A -- "installatieregels lopen voorbij" --> W["Alles goed. Een kwartier is normaal,<br/>op harde schijven langer"]
 ```
 

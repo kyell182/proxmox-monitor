@@ -15,7 +15,9 @@ Voorbeelden:
 - "Zet test-01 op VLAN 10."
 - "Verwijder test-01 en test-02."
 
-> Nog maar weinig getest op een echte Proxmox. Probeer het eerst met één kleine machine.
+> **Op een echte Proxmox beproefd:** containers en VM's maken (ook meerdere tegelijk), automatisch installeren,
+> scripts, verwijderen en een locatie met een agent. **Nog niet:** een sjabloon kopiëren, een grotere schijf en
+> terugzetten naar een momentopname. Probeer die eerst op een proefmachine.
 
 ## Wat de AI kan voorstellen
 
@@ -30,7 +32,7 @@ Voorbeelden:
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
 | Machines verwijderen | alleen containers en VM's die de monitor zelf aanmaakte en die uit staan |
 | [VLAN van bestaande machines](#vlans-laten-wijzigen-mag-hoeft-niet) | de machines en een VLAN uit de toegelaten lijst, of geen VLAN |
-| Tags van bestaande machines | toevoegen en weghalen, behalve tags die met `ai-` beginnen |
+| Tags van bestaande machines | toevoegen en weghalen; een tag die met `ai-` begint alleen toevoegen |
 | Momentopname (snapshot) | welke machines en de naam; verwijderen niet |
 | Terugzetten naar een momentopname | de machine en een momentopname die er al is |
 | Nu een back-up maken | welke machines; de opslag komt uit de instellingen, oudere back-ups blijven staan |
@@ -570,8 +572,8 @@ ACTIONS_VLANS=0,10
 ```
 
 Een nieuwe container kan alleen in een VLAN uit deze lijst, of in geen VLAN. Is de lijst leeg, dan kan de AI geen
-enkel VLAN wijzigen en komt een nieuwe container in geen VLAN. Geef een machine de tag `ai-no-vlan` om haar netwerk met rust te laten; de AI kan die tag zelf niet
-zetten of weghalen.
+enkel VLAN wijzigen en komt een nieuwe container in geen VLAN. Geef een machine de tag `ai-no-vlan` om haar netwerk met rust te laten; de AI kan die tag nooit
+weghalen.
 
 - De monitor zet in Proxmox ook de tag `vlan10` (met het nummer) op de machine, en past die aan bij een wijziging,
   zodat het VLAN daar zichtbaar is. Nieuwe machines in een VLAN krijgen de tag meteen. Daarvoor is `VM.Config.Options`
@@ -691,14 +693,14 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
    waarschuwingen van Proxmox. Na een fout stopt de reeks; de kaart noemt welke machines niet meer zijn uitgevoerd.
    Grote reeksen lopen op de achtergrond: nieuwe machines worden één voor één gemaakt, of een paar
    [tegelijk](#grenzen-en-controle-op-ruimte). Zolang het loopt toont de kaart een groene voortgangsbalk, waar elke
-   machine die bezig is staat (bij één tegelijk met alle stappen: afgevinkt, bezig of nog te doen) en welke machines
-   nog wachten. Het venster mag dicht.
+   machine die bezig is staat (bij één tegelijk met alle stappen: afgevinkt, bezig of nog te doen), welke machines
+   nog wachten en **hoelang het al bezig is**. Het venster mag dicht.
 
 ## Nog niet mogelijk
 
 - Een script draaien in een bestaande VM, of in een kopie van een sjabloon.
-- Een andere ISO dan die van Ubuntu Server, Debian netinst, Fedora Server, Rocky en AlmaLinux vanzelf laten installeren, en een VM vanaf een ISO door een AI laten
-  voorstellen. Zie de [studie](studie-vm-installatie.md).
+- Een ISO vanzelf laten installeren waarvoor geen installer is (zelf toevoegen kan: [installers.md](installers.md)),
+  en een VM vanaf een ISO door een AI laten voorstellen. Zie de [studie](studie-vm-installatie.md).
 - Een schijf verkleinen of toevoegen.
 - Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.
 - Een momentopname verwijderen, en een back-up terugzetten.

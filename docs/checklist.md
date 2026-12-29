@@ -77,13 +77,13 @@ Op de monitor:
 ## 7. Automatisch installeren
 
 - [ ] De ISO **Ubuntu Server** (`ubuntu` en `live-server` in de naam) of **Debian netinst** (`debian` en `netinst`), **Fedora Server**, **Rocky** of **AlmaLinux** (minimal of dvd), of een ISO waarvoor je [een eigen installer](installers.md) maakte
-- [ ] Behalve bij Ubuntu en Debian van eigen ISO: de nieuwe VM kan op het internet (Debian, Fedora, Rocky, Alma)
+- [ ] De nieuwe VM kan op het internet (Debian en Fedora netinst, en overal voor de guest agent)
 - [ ] Extra rechten op de rol: `VM.Console VM.GuestAgent.Audit`
 - [ ] In `.env`: `:docker-compose.install.yml` achteraan `COMPOSE_FILE`
 - [ ] In `server/.env`: `INSTALL_URL=http://<adres-van-de-monitor>:8099`
 - [ ] De VM's kunnen dat adres bereiken (zelfde netwerk of VLAN, geen firewall ertussen)
 - [ ] `docker compose up -d` — controle: bij **Vanaf ISO** staat het vinkje **Automatisch installeren**
-- [ ] Proef: 1 VM — controle: na een kwartier staat op de kaart *... is geïnstalleerd*, met een adres
+- [ ] Proef: 1 VM — controle: na ongeveer een kwartier (hangt af van je hardware) staat op de kaart *... is geïnstalleerd*, met een adres
 - [ ] Met een script: `ACTIONS_SCRIPTS=on`, en de monitor bereikt de VM op poort 22
 - [ ] Optioneel: **Machines tegelijk aanmaken** verhogen onder **Instellingen → AI** (1 of 2 bij harde schijven)
 - [ ] Alleen op een school: `ACTIONS_EXERCISES=on` in `server/.env` voor oefeningen met bewuste fouten
