@@ -257,6 +257,7 @@ Zet ze in Proxmox bij een VM of container. De monitor leest ze alleen.
 | `owner-jan` | Toont van wie de gast is |
 | `no-monitor` | De monitor en de AI slaan de gast helemaal over; server en opslag tellen hem wel mee |
 | `ai-protected` | Een AI kan er niet aan |
+| `ai-no-delete` | De monitor en de AI verwijderen de machine niet |
 | `ai-no-vlan` | Een AI wijzigt het VLAN niet |
 | `ai-template` | Sjabloon dat een AI mag kopiëren |
 | `ai-scripts` | Staat open voor scripts, zie [18](#18-scripts-in-containers) |

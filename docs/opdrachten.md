@@ -157,6 +157,7 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 | Beeld, besturingssysteem of sjabloon | wat in Proxmox klaarstaat. Zet je er een bij, dan staat het in de lijst |
 | Aantal en naam | één machine heet precies zoals je typt; meer dan één geeft `naam-01`, `naam-02`, ... |
 | CT- of VM-nummer | leeg = Proxmox kiest. Vul je er een in (100 of hoger), dan krijgt de eerste machine dat nummer en tellen de volgende door; een bezet nummer wordt geweigerd |
+| Tags | vink aan (`always-on`, `important`, `ai-no-delete`, `ai-protected`, ...) of typ eigen tags. Ze staan op de kaart en komen bij de tags van het VLAN of het sjabloon |
 | Nesting aan | alleen bij een container, standaard aan. Uitzetten is strenger, maar dan werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet. Een AI-model kiest dit niet |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
 | Adres | **Automatisch (DHCP)** of **Vast adres**, zie [hieronder](#een-vast-adres-geven). Niet bij zelf installeren vanaf een ISO: daar vul je het in het installatieprogramma in |
@@ -391,6 +392,11 @@ wachtwoord in een eigen script, want dat wordt mee bewaard.
 - Bij **hard uitzetten**, bij het uitzetten van een machine met de tag `always-on`, en bij het weghalen van die
   tag, typt de beheerder eerst de naam van de machine.
 - Een machine met de tag `ai-protected` blijft altijd buiten bereik. Bij tags maken hoofdletters niet uit.
+- Een machine met de tag `ai-no-delete` kan niet verwijderd worden via de monitor. Aan/uit, back-up en de rest
+  blijven werken. In Proxmox zelf kun je ze wel verwijderen; wil je dat ook tegenhouden, zet dan bij de machine
+  **Options → Protection** aan.
+- Tags die met `ai-` beginnen, kan een AI **geven** (op de kaart, die jij goedkeurt), maar nooit **weghalen**.
+  Andere tags haalt ze weg als je erom vraagt.
 - Een VLAN wijzigen kan alleen naar de [toegelaten VLAN's](#vlans-laten-wijzigen-mag-hoeft-niet), nooit bij de tag
   `ai-no-vlan`, en de beheerder typt eerst de naam van de machine.
 - Is er tussen voorstel en goedkeuring iets veranderd aan de machine, dan wordt er niets uitgevoerd.
@@ -463,7 +469,7 @@ in een container die jij zelf openzet. Begin met een container waar niets belang
    de regel met de publieke sleutel van de monitor.
 2. Plak die in de shell van de Proxmox-server die erbij staat. In de container moet een SSH-server draaien, zoals in
    de Debian-templates.
-3. Geef de container in Proxmox de tag `ai-scripts`. Een AI kan die tag niet zelf zetten.
+3. Geef de container in Proxmox de tag `ai-scripts`. Een AI kan die tag alleen voorstellen (jij keurt goed) en nooit weghalen.
 4. Geef het token rechten op de container, zie [Bestaande machines laten beheren](#bestaande-machines-laten-beheren-mag-hoeft-niet).
 
 Daarna kun je vragen: "installeer nginx op test-01". Het hele script staat op de kaart, je typt de naam van de

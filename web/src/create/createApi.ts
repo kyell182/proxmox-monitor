@@ -22,6 +22,7 @@ export interface Order {
   vlan: number | null
   /** Number of the first machine; null: Proxmox picks them. */
   firstId: number | null
+  tags: string[]
   start: boolean
   /** Null: DHCP, or as the template has it. Not for an ISO walked through by hand. */
   fixedAddress: FixedAddress | null

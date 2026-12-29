@@ -8,6 +8,7 @@ import { IsoInstall } from './IsoInstall'
 import { fitOf, KINDS, sourcesOf } from '../order'
 import { SizeFields } from './SizeFields'
 import { SoftwareFields } from './SoftwareFields'
+import { TagsField } from './TagsField'
 
 // A machine name is a host name: a space or underscore becomes a hyphen while typing.
 const hostName = (typed: string) => typed.toLowerCase().replace(/[\s_]+/g, '-')
@@ -62,6 +63,7 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
         <input type="checkbox" checked={order.start} onChange={(event) => onChange({ start: event.target.checked, ...(event.target.checked ? {} : { packages: [], script: '' }) })} />
         Meteen starten
       </label>}
+      <TagsField kind={order.kind} tags={order.tags} onChange={(tags) => onChange({ tags })} />
       {fit && <p className={fit.fits ? 'muted' : 'proposal__warning'}>{fit.text}</p>}
       <button className="primary" disabled={fit?.fits === false}>Voorstel maken</button>
     </form>

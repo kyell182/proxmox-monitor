@@ -36,6 +36,7 @@ export const KNOWN_TAGS: KnownTag[] = [
   { tag: 'owner-naam', group: 'upkeep', color: '#6366f1', prefix: 'owner-', label: 'van', does: 'Van wie de machine is. Te gebruiken als filter in de meldregels en bij het zoeken op de kaart.' },
   { tag: 'ai-template', group: 'ai', color: '#8b5cf6', label: 'sjabloon', does: 'De AI mag voorstellen om er kopieën van te maken.' },
   { tag: 'ai-protected', group: 'ai', color: '#ec4899', label: 'AI blijft eraf', does: 'De AI kan niets voorstellen voor deze machine.' },
+  { tag: 'ai-no-delete', group: 'ai', color: '#fb7185', label: 'niet verwijderen', does: 'De monitor en de AI kunnen de machine niet verwijderen. De rest blijft werken.' },
   { tag: 'ai-no-vlan', group: 'ai', color: '#f43f5e', label: 'vast netwerk', does: 'De AI kan het VLAN van deze machine niet wijzigen.' },
   { tag: 'ai-scripts', group: 'ai', color: '#22c55e', label: 'scripts mogen', does: 'De AI mag een script voorstellen voor deze container. Een beheerder keurt elk script goed.' },
 ]

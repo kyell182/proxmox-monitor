@@ -5,14 +5,10 @@ from typing import Literal
 
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.rules.planning import Refusal
+from actions.rules.tags import FIXED_VLAN_TAG, PROTECTED_TAG, SCRIPT_TAG
 from proxmox.translator import is_followed, resource_tags
 from shared.api_model import ApiModel
 
-PROTECTED_TAG = "ai-protected"
-# Only a person can set it; without it no script goes into an existing container.
-SCRIPT_TAG = "ai-scripts"
-# The machine can be managed, but its network stays as a person set it.
-FIXED_VLAN_TAG = "ai-no-vlan"
 # What a right in Proxmox lets the AI propose, in words.
 ABILITIES = {"VM.PowerMgmt": "aan en uit", "VM.Config.Memory": "geheugen", "VM.Config.CPU": "processors",
              "VM.Config.Options": "tags", "VM.Config.Disk": "schijf vergroten",

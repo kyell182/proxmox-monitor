@@ -6,6 +6,7 @@ from pydantic import Field
 
 from actions.cluster.machine_numbers import first_id_field
 from actions.rules import limits
+from actions.rules.tags import MAX_TAGS
 from actions.rules.fixed_address import FixedAddress
 from shared.api_model import ApiModel
 
@@ -30,6 +31,7 @@ class Order(ApiModel):
     start: bool = True
     # Left out: Proxmox picks the numbers.
     first_id: int | None = first_id_field()
+    tags: list[str] = Field(default=[], max_length=MAX_TAGS)
     # Not for an ISO that is walked through by hand. Left out: DHCP, or as the template has it.
     fixed_address: FixedAddress | None = None
     # Containers only.

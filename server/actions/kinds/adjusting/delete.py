@@ -5,7 +5,7 @@ from typing import ClassVar, Literal
 from pydantic import Field
 
 from actions.bases.several_machines import SeveralMachinesAction
-from actions.cluster.machines import Machine, find_again, find_machines
+from actions.cluster.machines import Machine, find_again, find_machines, tags_of
 from actions.cluster.made_machines import MadeMachines, mac_in
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.proposal.answers import Answers
@@ -13,6 +13,7 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.planning import Refusal
+from actions.rules.tags import NO_DELETE_TAG
 from shared.api_model import ApiModel
 
 NEEDED = ("VM.Allocate",)
@@ -28,6 +29,8 @@ async def _check_may_go(writer: ProxmoxWriter, made: MadeMachines, machine: Mach
         raise Refusal(f"'{machine.name}' is een sjabloon en blijft staan.")
     if resource.get("status") != "stopped":
         raise Refusal(f"'{machine.name}' staat aan. Zet hem eerst uit.")
+    if NO_DELETE_TAG in tags_of(resource):
+        raise Refusal(f"'{machine.name}' heeft de tag {NO_DELETE_TAG} en blijft staan.")
     if not made.is_this(machine.vmid, machine.name, mac_in(await writer.config(machine.node, machine.guest_kind, machine.vmid))):
         raise Refusal(f"'{machine.name}' is niet door de monitor aangemaakt en blijft staan.")
 

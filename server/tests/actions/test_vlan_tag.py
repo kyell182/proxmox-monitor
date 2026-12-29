@@ -1,4 +1,5 @@
-from actions.rules.vlan_tag import new_vlan_tags, with_vlan_tag
+from actions.rules.tags import tag_settings
+from actions.rules.vlan_tag import with_vlan_tag
 
 
 def test_the_tag_follows_the_vlan_and_the_other_tags_stay():
@@ -8,5 +9,5 @@ def test_the_tag_follows_the_vlan_and_the_other_tags_stay():
 
 
 def test_a_new_machine_without_a_vlan_gets_no_tag():
-    assert new_vlan_tags(None) == {}
-    assert new_vlan_tags(10) == {"tags": "vlan10"}
+    assert tag_settings([], None) == {}
+    assert tag_settings([], 10) == {"tags": "vlan10"}

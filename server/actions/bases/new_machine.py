@@ -24,6 +24,7 @@ class NewMachineAction(ApiModel):
     fixed: Addressing | None = None
     # None: Proxmox picks the numbers.
     first_id: int | None = None
+    tags: list[str] = []
 
     def demand(self, count: int) -> Demand:
         memory = count * self.memory_mb if self.start else 0

@@ -20,6 +20,7 @@ from actions.kinds.adjusting.vlan import VlanWish, plan_vlan
 from actions.kinds.creating.vm import VmWish, plan_vm
 from actions.monitor.ai_monitor import AiMonitor
 from actions.proposal.service import ActionService
+from actions.rules.tags import tagged
 from actions.rules import limits
 from actions.rules.planning import BYTES_PER_MB, Refusal
 from review.asking import Asking
@@ -70,29 +71,32 @@ class AiActions:
 
     async def propose_copies(self, sjabloon: str, aantal: int, naam: str, geheugen_mb: int | None = None,
                              processors: int | None = None, starten: bool = True,
-                             vast_ip: str = "", gateway: str = "", dns: str = "", eerste_nummer: int | None = None) -> dict:
+                             vast_ip: str = "", gateway: str = "", dns: str = "", eerste_nummer: int | None = None,
+                             tags: list[str] | None = None) -> dict:
         wish = {"template": sjabloon, "count": aantal, "name": naam, "memory_mb": geheugen_mb, "cores": processors, "start": starten,
                 "fixed_address": _fixed(vast_ip, gateway, dns),
-                "first_id": eerste_nummer}
+                "first_id": eerste_nummer, "tags": tags or []}
         return await self._propose(CloneWish, plan_clone, wish)
 
     async def propose_containers(self, besturingssysteem: str, aantal: int, naam: str, geheugen_mb: int = 1024,
                                  processors: int = 1, schijf_gb: int = 8, vlan: int | None = None, starten: bool = True,
                                  script: str = "", uitleg: str = "", vast_ip: str = "", gateway: str = "",
-                                 dns: str = "", eerste_nummer: int | None = None) -> dict:
+                                 dns: str = "", eerste_nummer: int | None = None,
+                             tags: list[str] | None = None) -> dict:
         wish = {"os_template": besturingssysteem, "count": aantal, "name": naam, "memory_mb": geheugen_mb,
                 "cores": processors, "disk_gb": schijf_gb, "vlan": vlan, "start": starten,
                 "script": script, "explanation": uitleg, "fixed_address": _fixed(vast_ip, gateway, dns),
-                "first_id": eerste_nummer}
+                "first_id": eerste_nummer, "tags": tags or []}
         return await self._propose(ContainerWish, plan_container, wish)
 
     async def propose_vms(self, beeld: str, aantal: int, naam: str, geheugen_mb: int = 2048, processors: int = 2,
                           schijf_gb: int = 10, vlan: int | None = None, starten: bool = True, script: str = "",
-                          uitleg: str = "", vast_ip: str = "", gateway: str = "", dns: str = "", eerste_nummer: int | None = None) -> dict:
+                          uitleg: str = "", vast_ip: str = "", gateway: str = "", dns: str = "", eerste_nummer: int | None = None,
+                             tags: list[str] | None = None) -> dict:
         wish = {"image": beeld, "count": aantal, "name": naam, "memory_mb": geheugen_mb, "cores": processors,
                 "disk_gb": schijf_gb, "vlan": vlan, "start": starten, "script": script, "explanation": uitleg,
                 "fixed_address": _fixed(vast_ip, gateway, dns),
-                "first_id": eerste_nummer}
+                "first_id": eerste_nummer, "tags": tags or []}
         return await self._propose(VmWish, plan_vm, wish)
 
     def overview(self) -> str:
@@ -173,6 +177,8 @@ class AiActions:
         """Plans a checked wish and keeps it until a person decides."""
         writer = self._service.writer
         planned = await numbered(await plan(wish, writer), getattr(wish, "first_id", None), writer)
+        # Only a wish for new machines has tags of its own.
+        planned = tagged(planned, getattr(wish, "tags", [])) if hasattr(wish, "first_id") else planned
         site = await self._service.site.find() if self._service.site else None
         proposal = await self._service.add(planned, self._asked_by, site.name if site else "", self._asking)
         return {"voorstel": proposal.model_dump(by_alias=True), "letOp": WAITING}

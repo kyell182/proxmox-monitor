@@ -17,11 +17,9 @@ from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
 from actions.rules.fixed_address import WARNING as FIXED_WARNING, Addressing, FixedAddress
+from actions.rules.tags import MAX_TAGS, TEMPLATE_TAG, merged
 from actions.rules.planning import BYTES_PER_MB, Refusal, check_size, numbered_names
 from shared.api_model import ApiModel
-
-TEMPLATE_TAG = "ai-template"
-
 
 class Template(ApiModel):
     vmid: int
@@ -42,6 +40,7 @@ class CloneWish(ApiModel):
     # Left out: the address stays as the template has it.
     fixed_address: FixedAddress | None = None
     first_id: int | None = first_id_field()
+    tags: list[str] = Field(default=[], max_length=MAX_TAGS)
 
 
 class CloneAction(PlainAction):
@@ -54,6 +53,7 @@ class CloneAction(PlainAction):
     start: bool
     fixed: Addressing | None = None
     first_id: int | None = None
+    tags: list[str] = []
 
     @property
     def steps(self) -> list[str]:
@@ -77,6 +77,10 @@ class CloneAction(PlainAction):
             backend.made.add(vmid, name, mac_in(await writer.config(template.node, "lxc", vmid)))
         backend.exists()
         changes = {key: value for key, value in (("memory", self.memory_mb), ("cores", self.cores)) if value}
+        if self.tags:
+            # The copy has the tags of the template, and those stay.
+            config = await writer.config(template.node, template.guest_kind, vmid)
+            changes["tags"] = merged(config.get("tags", ""), self.tags)
         if changes:
             await writer.configure(template.node, template.guest_kind, vmid, changes)
         if self.fixed:

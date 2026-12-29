@@ -32,6 +32,8 @@ SHARED = {
     "geheugen_mb": NUMBER,
     "processors": NUMBER,
     "starten": SWITCH,
+    "tags": {"type": "array", "items": TEXT, "description": "Alleen als de gebruiker tags vraagt. Tags met ai- "
+             "(ai-no-delete, ai-protected, ai-no-vlan, ai-scripts, ai-template) kan je geven, nooit weghalen."},
     "eerste_nummer": {**NUMBER, "description": "Alleen als de gebruiker een CT- of VM-nummer vraagt: dat van de eerste; "
                       "de volgende tellen door. Weglaten = vanzelf."},
 }
@@ -81,7 +83,7 @@ AI_TOOLS = (
            {"machines": MACHINES}, ["machines"]),
     AiTool("stel_tags_voor", "propose_tags", PROPOSES,
            "Stelt voor om tags van bestaande machines toe te voegen of weg te halen. Doet niets. "
-           "Tags die met ai- beginnen kunnen niet.",
+           "Tags die met ai- beginnen kan je toevoegen als de gebruiker het vraagt, maar nooit weghalen.",
            {"machines": MACHINES, "toevoegen": {"type": "array", "items": TEXT}, "weghalen": {"type": "array", "items": TEXT}},
            ["machines"]),
     AiTool("stel_vlan_voor", "propose_vlan", DESTROYS,

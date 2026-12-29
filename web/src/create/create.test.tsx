@@ -176,3 +176,19 @@ function AddressHarness() {
   const [fixed, setFixed] = useState<FixedAddress | null>(null)
   return <AddressFields fixed={fixed} count={1} onChange={setFixed} />
 }
+
+describe('Tags', () => {
+  it('sends the chosen and the typed tags', async () => {
+    const sent: unknown[] = []
+    vi.stubGlobal('fetch', async (url: string) => new Response(JSON.stringify(url === '/api/create/recipes' ? [] : OPTIONS)))
+    render(<CreatePanel kind="vm" onSubmit={(order) => sent.push(order)} />)
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText('Naam'), 'les')
+    await user.click(screen.getByText('Tags'))
+    await user.click(screen.getByRole('checkbox', { name: /ai-no-delete/ }))
+    await user.type(screen.getByLabelText('Eigen tags'), 'klas-3a')
+    await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
+
+    expect(sent).toEqual([expect.objectContaining({ tags: ['ai-no-delete', 'klas-3a'] })])
+  })
+})

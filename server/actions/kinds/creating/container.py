@@ -22,7 +22,7 @@ from actions.rules.fixed_address import WARNING as FIXED_WARNING, FixedAddress
 from actions.rules.planning import Refusal
 from actions.rules.script import clean_explanation, clean_script
 from actions.rules.script_rows import script_rows
-from actions.rules.vlan_tag import new_vlan_tags
+from actions.rules.tags import MAX_TAGS, tag_settings
 from actions.rules.volumes import known_names, newest_match, short_name
 from shared.api_model import ApiModel
 
@@ -43,6 +43,7 @@ class ContainerWish(ApiModel):
     script: str = ""
     explanation: str = ""
     first_id: int | None = first_id_field()
+    tags: list[str] = Field(default=[], max_length=MAX_TAGS)
 
 
 class ContainerAction(NewMachineAction):
@@ -107,7 +108,7 @@ class ContainerAction(NewMachineAction):
         return {"vmid": vmid, "hostname": name, "ostemplate": self.os_template, "pool": pool, "unprivileged": 1,
                 "cores": self.cores, "memory": self.memory_mb, "rootfs": f"{self.storage}:{self.disk_gb}",
                 # Newer systems do not work without nesting, so it is on unless a person unticks it.
-                "net0": network, **dns, **features, **new_vlan_tags(self.vlan)}
+                "net0": network, **dns, **features, **tag_settings(self.tags, self.vlan)}
 
     async def _set_up(self, backend: Backend, vmid: int, key, answers: Answers) -> str:
         work = GuestWork(username=answers.username, password=answers.password, script=self.script)

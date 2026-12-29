@@ -96,3 +96,22 @@ def test_a_new_container_is_remembered_as_made(tmp_path):
 
     service, done = asyncio.run(run())
     assert service.made.is_this(done.results[0].vmid, "nieuw", MAC)
+
+
+def test_the_no_delete_tag_keeps_a_machine_also_when_it_comes_after_the_proposal(tmp_path):
+    proxmox = Containers()
+    service = made_by_the_monitor(proxmox, tmp_path)
+    proxmox.resources[0]["tags"] = "ai-no-delete"
+    with pytest.raises(Refusal, match="ai-no-delete"):
+        delete(service, "proef-01")
+
+    proxmox.resources[0]["tags"] = ""
+
+    async def run():
+        proposal_id = (await AiActions(service, "test").propose_delete(["proef-01"]))["voorstel"]["id"]
+        proxmox.resources[0]["tags"] = "ai-no-delete"
+        service.approve(proposal_id, "beheer", Answers(confirm_name="proef-01"))
+        await service.finish()
+        return service.get(proposal_id)
+
+    assert asyncio.run(run()).state == "failed" and proxmox.changes == []

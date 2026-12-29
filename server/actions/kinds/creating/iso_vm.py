@@ -13,6 +13,7 @@ from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
+from actions.rules.tags import MAX_TAGS
 from actions.rules import limits
 from actions.rules.capacity import require_room
 from actions.rules.planning import Refusal
@@ -33,6 +34,7 @@ class IsoVmWish(ApiModel):
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
     first_id: int | None = first_id_field()
+    tags: list[str] = Field(default=[], max_length=MAX_TAGS)
 
 
 class IsoVmAction(NewVmAction):

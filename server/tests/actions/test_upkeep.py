@@ -40,7 +40,7 @@ def test_taking_the_last_tag_away_asks_for_the_name(tmp_path):
 
 
 @pytest.mark.parametrize("machines, add, remove", [
-    (["web"], ["ai-template"], []), (["web"], [], ["ai-protected"]), (["geheim"], ["x"], []),
+    (["web"], ["ai-zelfbedacht"], []), (["web"], [], ["ai-protected"]), (["geheim"], ["x"], []),
     (["web"], ["twee woorden"], []), (["web"], [], []), (["vreemd"], ["x"], []),
 ])
 def test_refuses_tags_it_may_not_touch(tmp_path, machines, add, remove):

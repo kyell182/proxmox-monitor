@@ -1,6 +1,5 @@
-"""Other tags on existing machines. The tags that fence in the AI itself are out of its reach."""
+"""Other tags on existing machines. A tag that fences in the AI can be given here, never taken away."""
 
-import re
 from typing import ClassVar, Literal
 
 from pydantic import Field
@@ -13,16 +12,10 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.planning import Refusal
+from actions.rules.tags import MAX_TAGS, SCRIPT_TAG, checked_new, checked_removed, warnings_for
 from shared.api_model import ApiModel
 
 NEEDED = ("VM.Config.Options",)
-OWN_PREFIX = "ai-"
-TAG_PATTERN = r"^[a-z0-9_][a-z0-9_+.-]{0,29}$"
-MAX_TAGS = 10
-WARNINGS = {
-    ("add", "no-alerts"): "Met no-alerts geeft deze machine nooit meer een melding.",
-    ("add", "no-backup"): "Met no-backup meldt de monitor niet meer dat er geen back-up is.",
-}
 
 
 class TagsWish(ApiModel):
@@ -56,26 +49,24 @@ def current_tags(resource: dict) -> list[str]:
     return sorted({tag.strip().lower() for tag in tags_of(resource) if tag.strip()})
 
 
-def _checked(tags: list[str]) -> list[str]:
-    cleaned = [tag.strip().lower() for tag in tags]
-    for tag in cleaned:
-        if tag.startswith(OWN_PREFIX):
-            raise Refusal(f"Tags die met '{OWN_PREFIX}' beginnen regelen wat de AI mag. Die zet alleen een mens, in Proxmox.")
-        if not re.fullmatch(TAG_PATTERN, tag):
-            raise Refusal(f"'{tag}' is geen geldige tag: kleine letters, cijfers, - _ + en punt, zonder spaties.")
-    return cleaned
-
-
 def _retagged(machine: Machine, resource: dict, add: list[str], remove: list[str]) -> Retagged:
     old = current_tags(resource)
     return Retagged(machine=machine, old=old, new=sorted(set(old) - set(remove) | set(add)))
 
 
 def _warnings(items: list[Retagged], add: list[str], remove: list[str], always_on_tag: str) -> list[str]:
-    warnings = [text for (_, tag), text in WARNINGS.items() if tag in add]
+    warnings = warnings_for(add)
     if always_on_tag in remove and any(always_on_tag in item.old for item in items):
         warnings.append(f"Zonder {always_on_tag} is het niet meer ernstig als de machine uitvalt.")
     return warnings
+
+
+def _risky(items: list[Retagged], always_on_tag: str) -> list[Retagged]:
+    """Ask for the name: without the always-on tag turning it off later no longer does, and the script tag
+    opens a container that was closed."""
+    return [item for item in items
+            if (always_on_tag in item.old and always_on_tag not in item.new)
+            or (SCRIPT_TAG in item.new and SCRIPT_TAG not in item.old)]
 
 
 def _plan(items: list[Retagged], add: list[str], remove: list[str], always_on_tag: str) -> dict:
@@ -83,18 +74,18 @@ def _plan(items: list[Retagged], add: list[str], remove: list[str], always_on_ta
     if not changed:
         raise Refusal("Deze tags staan al zo.")
     unprotects = [item for item in changed if always_on_tag in item.old and always_on_tag not in item.new]
-    # Without the tag, turning it off later no longer asks for its name, so this does.
-    if unprotects and len(changed) > 1:
-        raise Refusal(f"Haal {always_on_tag} van '{unprotects[0].machine.name}' apart weg: het vraagt een eigen bevestiging.")
+    risky = _risky(changed, always_on_tag)
+    if risky and len(changed) > 1:
+        raise Refusal(f"Doe '{risky[0].machine.name}' apart: deze wijziging vraagt een eigen bevestiging.")
     rows = [(item.machine.name, f"{', '.join(item.old) or 'geen tags'} → {', '.join(item.new) or 'geen tags'}") for item in changed]
     return {"action": TagsAction(machines=changed), "names": [item.machine.name for item in changed],
             "changes": [("Actie", "tags aanpassen"), *rows],
             "warnings": _warnings(changed, add, remove, always_on_tag),
-            "confirm_name": unprotects[0].machine.name if unprotects else None}
+            "confirm_name": risky[0].machine.name if risky else None}
 
 
 async def plan_tags(wish: TagsWish, writer: ProxmoxWriter) -> dict:
-    add, remove = _checked(wish.add), _checked(wish.remove)
+    add, remove = checked_new(wish.add), checked_removed(wish.remove)
     if not add and not remove:
         raise Refusal("Noem minstens één tag om toe te voegen of weg te halen.")
     resources = await writer.resources()

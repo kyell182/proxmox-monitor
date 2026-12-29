@@ -17,6 +17,7 @@ from actions.guest.time_zone import with_time_zone
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
+from actions.rules.tags import MAX_TAGS
 from actions.rules import limits
 from actions.rules.capacity import require_room
 from actions.rules.fixed_address import WARNING as FIXED_WARNING, FixedAddress
@@ -49,6 +50,7 @@ class VmWish(ApiModel):
     script: str = ""
     explanation: str = ""
     first_id: int | None = first_id_field()
+    tags: list[str] = Field(default=[], max_length=MAX_TAGS)
 
 
 class VmAction(NewVmAction):

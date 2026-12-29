@@ -202,7 +202,7 @@ De monitor leest deze tags; je zet ze in Proxmox zelf.
 | `no-monitor` | De monitor en de AI slaan de gast helemaal over; server en opslag tellen hem wel mee. |
 | een andere, zoals `klas-3a` | Een regel kan beperkt worden tot gasten met die tag. |
 
-De tags waarmee je regelt wat een AI mag (`ai-protected`, `ai-no-vlan`, `ai-template` en `ai-scripts`) staan in
+De tags waarmee je regelt wat een AI mag (`ai-protected`, `ai-no-delete`, `ai-no-vlan`, `ai-template` en `ai-scripts`) staan in
 [docs/installatie.md](docs/installatie.md#9-tags-in-proxmox).
 
 Een regel kan ook **elke** gast mailen die uitgaat. Wat al uit stond, wordt niet gemaild.
