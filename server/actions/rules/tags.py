@@ -18,7 +18,7 @@ TEMPLATE_TAG = "ai-template"
 # A made-up `ai-` tag would look like a fence and do nothing.
 KNOWN_OWN_TAGS = (PROTECTED_TAG, NO_DELETE_TAG, SCRIPT_TAG, FIXED_VLAN_TAG, TEMPLATE_TAG)
 TAG_PATTERN = r"^[a-z0-9_][a-z0-9_+.-]{0,29}$"
-MAX_TAGS = 10
+MAX_TAGS = 20
 WARNINGS = {
     "no-alerts": "Met no-alerts geeft een machine nooit meer een melding.",
     "no-backup": "Met no-backup meldt de monitor niet meer dat er geen back-up is.",

@@ -157,7 +157,7 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 | Beeld, besturingssysteem of sjabloon | wat in Proxmox klaarstaat. Zet je er een bij, dan staat het in de lijst |
 | Aantal en naam | één machine heet precies zoals je typt; meer dan één geeft `naam-01`, `naam-02`, ... |
 | CT- of VM-nummer | leeg = Proxmox kiest. Vul je er een in (100 of hoger), dan krijgt de eerste machine dat nummer en tellen de volgende door; een bezet nummer wordt geweigerd |
-| Tags | vink aan (`always-on`, `important`, `ai-no-delete`, `ai-protected`, ...) of typ eigen tags. Ze staan op de kaart en komen bij de tags van het VLAN of het sjabloon |
+| Tags | klik aan (`always-on`, `important`, `no-backup`, `ai-no-delete`, `ai-protected`, ...), vul **Mag weg na** (`until-`) of **Van wie** (`owner-`) in, of typ eigen tags zoals `klas-3a`. Ze staan op de kaart en komen bij de tags van het VLAN of het sjabloon |
 | Nesting aan | alleen bij een container, standaard aan. Uitzetten is strenger, maar dan werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet. Een AI-model kiest dit niet |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
 | Adres | **Automatisch (DHCP)** of **Vast adres**, zie [hieronder](#een-vast-adres-geven). Niet bij zelf installeren vanaf een ISO: daar vul je het in het installatieprogramma in |

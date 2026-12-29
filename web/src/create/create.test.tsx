@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AddressFields } from './form/AddressFields'
 import type { FixedAddress } from './createApi'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AiPanel } from '../ai-panel/AiPanel'
@@ -186,9 +186,11 @@ describe('Tags', () => {
     await user.type(await screen.findByLabelText('Naam'), 'les')
     await user.click(screen.getByText('Tags'))
     await user.click(screen.getByRole('button', { name: 'ai-no-delete' }))
+    await user.type(screen.getByLabelText('Van wie'), 'Jan Peeters')
+    fireEvent.change(screen.getByLabelText('Mag weg na'), { target: { value: '2027-06-30' } })
     await user.type(screen.getByLabelText('Eigen tags'), 'klas-3a')
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
 
-    expect(sent).toEqual([expect.objectContaining({ tags: ['ai-no-delete', 'klas-3a'] })])
+    expect(sent).toEqual([expect.objectContaining({ tags: ['ai-no-delete', 'owner-jan-peeters', 'until-2027-06-30', 'klas-3a'] })])
   })
 })
