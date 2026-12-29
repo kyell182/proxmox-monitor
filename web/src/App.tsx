@@ -100,7 +100,9 @@ export function App({ loadUser = fetchCurrentUser, openStream = openSiteStream, 
   return (
     <HistoryProvider loader={loadHistory}>
       <Header viewedSiteId={openSiteId} user={state.status === 'ready' ? state.user : null} onLogOut={onLogOut} onOpenSettings={() => setIsInSettings(true)} />
-      <Content state={state} openStream={openStream} view={{ openSiteId, setOpenSiteId }} isInSettings={isInSettings} onCloseSettings={() => setIsInSettings(false)} />
+      <main>
+        <Content state={state} openStream={openStream} view={{ openSiteId, setOpenSiteId }} isInSettings={isInSettings} onCloseSettings={() => setIsInSettings(false)} />
+      </main>
     </HistoryProvider>
   )
 }

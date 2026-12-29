@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { worstSeverity } from '../attention/collectAttention'
 import type { AttentionItem } from '../attention/attention'
 import { Meter } from '../guests/Meter'
@@ -31,17 +32,20 @@ function LabeledMeter({ caption, label, fraction }: { caption: string; label: st
   )
 }
 
+/** The card is one button: its name says what it does, its description what is on it. */
 export function SiteCard({ site, attention, onOpen }: SiteCardProps) {
   const summary = summarizeSite(site)
+  const contentId = useId()
   return (
-    <button className={`site-card site-card--${toneOf(site, attention)}`} onClick={onOpen} aria-label={`Open ${site.name}`}>
+    <button className={`site-card site-card--${toneOf(site, attention)}`} onClick={onOpen} aria-label={`Open ${site.name}`}
+      aria-describedby={`${contentId}-state ${contentId}-counts ${contentId}-body`}>
       <span className="site-card__head">
         <strong>{site.name}</strong>
-        <AttentionCount count={attention.length} />
+        <span id={`${contentId}-state`}><AttentionCount count={attention.length} /></span>
       </span>
-      <span className="site-card__counts">{site.nodes.length} {site.nodes.length === 1 ? 'server' : 'servers'} · {summary.running} aan · {summary.stopped} uit</span>
+      <span id={`${contentId}-counts`} className="site-card__counts">{site.nodes.length} {site.nodes.length === 1 ? 'server' : 'servers'} · {summary.running} aan · {summary.stopped} uit</span>
       {site.agentOnline ? (
-        <span className="site-card__body">
+        <span id={`${contentId}-body`} className="site-card__body">
           <LabeledMeter caption="Processor" label={`Processor van ${site.name}`} fraction={summary.cpu} />
           <LabeledMeter caption="Geheugen" label={`Geheugen van ${site.name}`} fraction={summary.memory} />
           <LabeledMeter caption="Opslag" label={`Opslag van ${site.name}`} fraction={summary.storage} />
@@ -49,7 +53,7 @@ export function SiteCard({ site, attention, onOpen }: SiteCardProps) {
           <span className="muted mono">↓ {formatRate(summary.downloadBitsPerSecond)} ↑ {formatRate(summary.uploadBitsPerSecond)}</span>
         </span>
       ) : (
-        <span className="muted">Laatste meting {formatAge(site.secondsSinceReport)}</span>
+        <span id={`${contentId}-body`} className="muted">Laatste meting {formatAge(site.secondsSinceReport)}</span>
       )}
     </button>
   )
