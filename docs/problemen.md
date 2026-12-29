@@ -71,6 +71,7 @@ flowchart TD
 | Een netwerk dat soms wegvalt bij een vast adres | Een ander toestel heeft hetzelfde adres: het ligt in het DHCP-bereik |
 | *De container kreeg geen netwerkadres* | Geen DHCP op dat netwerk of VLAN, of de brug staat niet op **VLAN aware** |
 | *De VM gaf geen netwerkadres door* | De guest agent kwam er niet: controleer `ACTIONS_VM_SNIPPET` en of de VM bij de eerste start op internet kan |
+| *De VM is verwijderd of uitgezet terwijl de monitor erop wachtte* | Klopt als jij of iemand anders dat deed. Zo niet: kijk in Proxmox onder **Tasks** waarom de VM stopte (bijvoorbeeld te weinig geheugen) |
 | Een installatiescript stopt na 30 minuten | Minder pakketten tegelijk, of snellere schijven. Maak je er meerdere tegelijk, verlaag dat aantal |
 | *... is geïnstalleerd, maar het inrichten lukte niet* | Bereikt de monitor de VM op poort 22 (VLAN, firewall)? Lees anders de uitvoer op de kaart: daar staat de opdracht die stopte |
 | Alles gaat traag sinds **tegelijk aanmaken** verhoogd is | De schijven kunnen het niet aan: zet het terug op 1 of 2 |

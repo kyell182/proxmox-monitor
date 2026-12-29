@@ -344,6 +344,10 @@ een oudere server start ze niet. Neem daar versie 9. Reken op een kwartier per V
 installeren, stel je in bij de [grenzen](#grenzen-en-controle-op-ruimte). De monitor wordt in die tijd beter niet
 herstart.
 
+**Verwijder of stop je een VM tijdens het installeren**, dan merkt de monitor dat na ongeveer een halve minuut. De
+kaart zegt wat er gebeurde en de volgende machines van dat voorstel worden niet meer gemaakt. Ook een Linux-VM uit
+een cloud-image met een script wordt zo bewaakt.
+
 **Pakketten en een script erbij** (met `ACTIONS_SCRIPTS=on`): zo bouw je een oefenomgeving vanaf nul. De installer
 zet dan een tijdelijke sleutel van de monitor bij `root`. Na de herstart logt de monitor daarmee in via SSH,
 voert het script als root uit en haalt de sleutel weer weg. De monitor moet de VM dus via SSH (poort 22) kunnen

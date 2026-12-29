@@ -4,6 +4,7 @@ from typing import ClassVar, Literal
 
 from pydantic import Field
 
+from actions.cluster.presence import while_running
 from actions.cluster.machine_numbers import first_id_field
 from actions.bases.new_machine_plan import check_choices, names_that_fit
 from actions.bases.new_vm import DISK, NewVmAction
@@ -108,7 +109,7 @@ class VmAction(NewVmAction):
     async def _run_script(self, backend: Backend, vmid: int, key, username: str) -> str:
         try:
             backend.tell(WAITING)
-            address = await backend.writer.vm_address(self.node, vmid)
+            address = await while_running(backend.writer, self.node, vmid, backend.writer.vm_address(self.node, vmid))
             backend.tell(INSTALLING)
             return await backend.access.run_in_new_vm(address, username, key, self.script)
         except Exception as error:  # The VM exists by now, which the person has to know.

@@ -3,6 +3,7 @@
 import asyncio
 from typing import Awaitable, Callable
 
+from actions.cluster.presence import while_running
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.install.answer_server import AnswerServer
 from actions.install.boot_keys import BETWEEN_KEYS, BETWEEN_LINES, MENU_SECONDS, keys_for
@@ -33,7 +34,8 @@ class InstallDesk:
         try:
             await self._pause(MENU_SECONDS)
             await self._type(writer, node, vmid, family.boot_lines(f"{self.url}/{offer.token}/", answered))
-            await asyncio.wait_for(offer.fetched.wait(), self._fetch_seconds)
+            fetching = asyncio.wait_for(offer.fetched.wait(), self._fetch_seconds)
+            await while_running(writer, node, vmid, fetching)
             # Ubuntu reads two more files right after; leave them a moment.
             await self._pause(BETWEEN_LINES)
         except TimeoutError as error:

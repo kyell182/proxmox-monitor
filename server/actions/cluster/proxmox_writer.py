@@ -153,6 +153,13 @@ class ProxmoxWriter:
     async def delete(self, node: str, kind: str, vmid: int) -> list[str]:
         return await self._finish(node, await self._call("DELETE", f"/nodes/{node}/{kind}/{vmid}"))
 
+    async def is_running(self, node: str, vmid: int) -> bool:
+        try:
+            told = await self._call("GET", f"/nodes/{node}/qemu/{vmid}/status/current")
+        except RuntimeError:  # Also when it no longer exists.
+            return False
+        return told.get("status") == "running"
+
     async def send_key(self, node: str, vmid: int, key: str) -> None:
         """One key on the keyboard of a VM; needs VM.Console."""
         await self._call("PUT", f"/nodes/{node}/qemu/{vmid}/sendkey", {"key": key})

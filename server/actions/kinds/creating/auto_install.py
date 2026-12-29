@@ -10,6 +10,7 @@ from actions.bases.new_machine_plan import check_choices, names_that_fit
 from actions.bases.new_vm import DISK, NewVmAction
 from actions.cluster.addresses import addressing_for
 from actions.cluster.network import bridge_warnings
+from actions.cluster.presence import while_running
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
@@ -102,7 +103,7 @@ class AutoInstallAction(NewVmAction):
         await desk.hand_over(writer, self.node, vmid, answered, family)
         backend.tell(f"{family.label} installeren")
         # The guest agent only answers from the installed system, after the reboot.
-        address = await writer.vm_address(self.node, vmid, INSTALL_SECONDS)
+        address = await while_running(writer, self.node, vmid, writer.vm_address(self.node, vmid, INSTALL_SECONDS))
         done = [*warnings, f"{family.label} is geïnstalleerd."]
         output = await self._run_script(backend, address, key) if key else ""
         return Outcome([*done, "Script uitgevoerd."] if key else done, output,
