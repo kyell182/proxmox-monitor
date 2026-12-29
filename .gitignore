@@ -22,3 +22,8 @@ server/agent-tokens/
 # settings made in the browser and the key that encrypts their secrets
 server/data/
 server/keys/
+
+# notes of the design tool, kept on this computer
+PRODUCT.md
+DESIGN.md
+.impeccable/
