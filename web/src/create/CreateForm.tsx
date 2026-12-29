@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react'
+import { AddressFields } from './AddressFields'
 import type { Options, Order, Source } from './createApi'
 import { KeyboardField } from './KeyboardField'
 import { NestingField } from './NestingField'
@@ -49,6 +50,7 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
         </label>
       </div>
       <SizeFields order={order} source={source} options={options} onChange={onChange} />
+      {(order.kind === 'vm' || order.kind === 'container') && <AddressFields fixed={order.fixedAddress} count={order.count} onChange={(fixedAddress) => onChange({ fixedAddress })} />}
       {order.kind === 'vm' && canInstall && order.start && <KeyboardField value={order.keyboard} onChange={(keyboard) => onChange({ keyboard })} />}
       {order.kind === 'container' && <NestingField isOn={order.nesting} onChange={(nesting) => onChange({ nesting })} />}
       {order.kind === 'iso' && <IsoInstall order={order} canAuto={options.autoInstall} onChange={onChange} />}

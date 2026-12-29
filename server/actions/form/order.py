@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import Field
 
 from actions.rules import limits
+from actions.rules.fixed_address import FixedAddress
 from shared.api_model import ApiModel
 
 Kind = Literal["vm", "iso", "container", "clone"]
@@ -26,6 +27,8 @@ class Order(ApiModel):
     disk_gb: int | None = Field(default=None, ge=limits.MIN_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
+    # Containers and VMs from a cloud image. Left out: DHCP.
+    fixed_address: FixedAddress | None = None
     # Containers only.
     nesting: bool = True
     packages: list[str] = Field(default=[], max_length=MAX_PACKAGES)

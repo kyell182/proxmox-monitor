@@ -2,6 +2,14 @@ import type { Review } from '../proposals/proposalsApi'
 
 export type Kind = 'vm' | 'iso' | 'container' | 'clone'
 
+export interface FixedAddress {
+  /** The first one, with the size of the network: 192.168.0.50/24. */
+  ip: string
+  gateway: string
+  /** Empty: as the server has it. */
+  dns: string
+}
+
 /** A filled-in form; a recipe is the same, kept by name. Sizes left out are as the template or the server has them. */
 export interface Order {
   kind: Kind
@@ -13,6 +21,8 @@ export interface Order {
   diskGb: number | null
   vlan: number | null
   start: boolean
+  /** Containers and VMs from a cloud image; null: DHCP. */
+  fixedAddress: FixedAddress | null
   /** Containers only. */
   nesting: boolean
   packages: string[]

@@ -58,8 +58,8 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 | --- | --- |
 | `POST /api/propose/power` | `{"machines": ["web-01"], "command": "starten"}` (ook `afsluiten`, `herstarten`, `hard_uitzetten`) |
 | `POST /api/propose/change` | `{"machine": "web-01", "memoryMb": 2048, "cores": 2}` |
-| `POST /api/propose/containers` | `{"osTemplate": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `nesting`, `script`, `explanation`; `nesting` staat aan, `false` zet het uit) |
-| `POST /api/propose/vms` | `{"image": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `script`, `explanation`) |
+| `POST /api/propose/containers` | `{"osTemplate": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `nesting`, `script`, `explanation`; `nesting` staat aan, `false` zet het uit; `fixedAddress`, zie onder) |
+| `POST /api/propose/vms` | `{"image": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `script`, `explanation`, `fixedAddress`) |
 | `POST /api/propose/copies` | `{"template": "klas-sjabloon", "count": 10, "name": "les"}` (ook `memoryMb`, `cores`, `start`) |
 | `POST /api/propose/delete` | `{"machines": ["les-01"]}` |
 | `POST /api/propose/tags` | `{"machines": ["web-01"], "add": ["klas-3a"], "remove": []}` |
@@ -76,6 +76,14 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 | `GET /api/propose/templates` | welke sjablonen en besturingssystemen er zijn |
 | `GET /api/propose/machines` | welke machines te beheren zijn |
 | `GET /api/propose/status/{id}` | of een voorstel nog wacht, uitgevoerd of afgewezen is |
+
+Zonder `fixedAddress` krijgt een nieuwe machine haar adres via DHCP. Met een vast adres
+([buiten het DHCP-bereik](opdrachten.md#een-vast-adres-geven)) tellen meerdere machines door vanaf het eerste:
+
+```json
+{"image": "debian-13", "count": 2, "name": "les",
+ "fixedAddress": {"ip": "192.168.0.50/24", "gateway": "192.168.0.1", "dns": "192.168.0.1"}}
+```
 
 Een geslaagd voorstel geeft status `201` met `voorstel` (met onder meer `id` en `state`) en `letOp`. Status `409` met `detail` betekent geweigerd (bijvoorbeeld een onbekende machine), `422` een ongeldige waarde, `401` een verkeerde sleutel. Dezelfde grenzen gelden als voor een AI, en er kunnen hoogstens 20 voorstellen tegelijk wachten.
 

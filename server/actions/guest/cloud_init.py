@@ -3,8 +3,11 @@
 from urllib.parse import quote
 
 
-def cloud_init_settings(username: str, password: str, public_key: str, snippet: str) -> dict:
-    settings = {"ciuser": username, "cipassword": password, "ipconfig0": "ip=dhcp"}
+def cloud_init_settings(username: str, password: str, public_key: str, snippet: str, address: str = "ip=dhcp",
+                        dns: str = "") -> dict:
+    settings = {"ciuser": username, "cipassword": password, "ipconfig0": address}
+    if dns:
+        settings["nameserver"] = dns
     if public_key:
         # Proxmox wants the key encoded once more than the request already does.
         settings["sshkeys"] = quote(public_key, safe="")

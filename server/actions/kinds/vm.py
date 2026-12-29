@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.cluster.addresses import addressing_for
 from actions.cluster.made_machines import mac_in
 from actions.cluster.network import bridge_warnings
 from actions.cluster.proxmox_writer import ProxmoxWriter
@@ -15,6 +16,7 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
+from actions.rules.fixed_address import WARNING as FIXED_WARNING, Addressing, FixedAddress
 from actions.rules.planning import Refusal, check_size, numbered_names
 from actions.rules.script import clean_explanation, clean_script
 from actions.rules.script_rows import script_rows
@@ -40,6 +42,8 @@ class VmWish(ApiModel):
     disk_gb: int = Field(default=10, ge=MIN_VM_DISK_GB, le=limits.MAX_DISK_GB)
     vlan: int | None = Field(default=None, ge=1, le=4094)
     start: bool = True
+    # Left out: the address comes from DHCP.
+    fixed_address: FixedAddress | None = None
     script: str = ""
     explanation: str = ""
 
@@ -57,6 +61,7 @@ class VmAction(ApiModel):
     disk_gb: int
     vlan: int | None = None
     start: bool
+    fixed: Addressing | None = None
     script: str = ""
 
     @property
@@ -102,7 +107,9 @@ class VmAction(ApiModel):
     async def _create(self, backend: Backend, vmid: int, name: str, answers: Answers, key) -> list[str]:
         writer = backend.writer
         public = key.export_public_key().decode().strip() if key else ""
-        login = cloud_init_settings(answers.username, answers.password, public, self.snippet)
+        address = self.fixed.interface(name) if self.fixed else "ip=dhcp"
+        dns = self.fixed.dns if self.fixed else ""
+        login = cloud_init_settings(answers.username, answers.password, public, self.snippet, address, dns)
         warnings = await writer.create_vm(self.node, {**self._settings(vmid, name, writer.pool), **login})
         # Right away, so that a machine of which the rest fails can be cleared too.
         backend.made.add(vmid, name, mac_in(await writer.config(self.node, "qemu", vmid)))
@@ -150,7 +157,8 @@ def _changes(action: VmAction, names: list[str]) -> list[tuple[str, str]]:
         ("Geheugen per machine", f"{action.memory_mb} MB"),
         ("Processors", str(action.cores)),
         ("Schijf", f"{action.disk_gb} GB op {action.storage}"),
-        ("Netwerk", f"{action.bridge}, {f'VLAN {action.vlan}' if action.vlan else 'geen VLAN'}, adres via DHCP"),
+        ("Netwerk", f"{action.bridge}, {f'VLAN {action.vlan}' if action.vlan else 'geen VLAN'}, "
+                    f"{action.fixed.describe() if action.fixed else 'adres via DHCP'}"),
         ("Bij de eerste start", f"gebruiker en wachtwoord{f', {_short(action.snippet)}' if action.snippet else ''}"),
         ("Starten", "ja" if action.start else "nee"),
     ]
@@ -171,7 +179,8 @@ def _checked_script(wish: VmWish, writer: ProxmoxWriter) -> str:
 
 async def _network_warnings(writer: ProxmoxWriter, action: VmAction) -> list[str]:
     warnings = await bridge_warnings(writer, action.node, action.bridge, action.vlan)
-    if action.vlan and action.start:
+    warnings += [FIXED_WARNING] if action.fixed else []
+    if action.vlan and action.start and not action.fixed:
         warnings.append(f"Het adres komt via DHCP. Deelt niemand in VLAN {action.vlan} adressen uit, dan blijft de "
                         "VM zonder netwerk.")
     return warnings
@@ -189,6 +198,7 @@ async def plan_vm(wish: VmWish, writer: ProxmoxWriter) -> dict:
                       memory_mb=wish.memory_mb, cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan,
                       start=wish.start, script=script)
     names = numbered_names(wish.name, wish.count, resources)
+    action.fixed = await addressing_for(writer, wish.fixed_address, names, resources)
     demand = action.demand(wish.count)
     require_room(resources, demand)
     changes = _changes(action, names) + script_rows(script, clean_explanation(wish.explanation))

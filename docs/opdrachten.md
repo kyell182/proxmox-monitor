@@ -158,6 +158,7 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 | Aantal en naam | meer dan één geeft `naam-01`, `naam-02`, ... |
 | Nesting aan | alleen bij een container, standaard aan. Uitzetten is strenger, maar dan werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet. Een AI-model kiest dit niet |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
+| Adres | alleen bij een container en een Linux-VM: **Automatisch (DHCP)** of **Vast adres**, zie [hieronder](#een-vast-adres-geven) |
 | Pakketten | namen met een spatie ertussen, bv. `nginx git htop`. Bij een vermoedelijke tikfout van een bekend pakket vraagt het formulier of je iets anders bedoelde |
 | Toetsenbord | alleen bij een Linux-VM, standaard Belgisch (azerty). Geldt voor de console en de desktop. Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf, behalve bij automatisch installeren |
 | Eigen script | draait als root, na de pakketten en het toetsenbord |
@@ -176,6 +177,33 @@ Een installatiescript krijgt 30 minuten; een desktop installeren duurt op harde 
 `apk` voor Alpine, `dnf` voor Fedora, Rocky en Alma, `pacman` voor Arch. Ze staan als script op de kaart, dus je
 typt de machinenaam om te bevestigen. Bij **Vanaf ISO** staan pakketten en scripts alleen als je automatisch
 installeren aanvinkt.
+
+### Een vast adres geven
+
+Kies bij **Adres** voor **Vast adres** en vul in:
+
+| Veld | Voorbeeld | Uitleg |
+|---|---|---|
+| IP-adres (bij meerdere: eerste adres) | `192.168.0.50/24` | met de grootte van het netwerk erachter. `/24` = adressen van `.1` tot `.254` |
+| Gateway | `192.168.0.1` | het adres van de router, in hetzelfde netwerk |
+| DNS-server | leeg | leeg = dezelfde als de Proxmox-server |
+
+Bij meerdere machines telt de monitor door: 3 machines vanaf `.50` krijgen `.50`, `.51` en `.52`.
+
+> **Kies adressen buiten het DHCP-bereik van je router.** Deelt de router `.100` tot `.200` uit, neem dan bijvoorbeeld
+> `.50`. Anders kan de router hetzelfde adres later aan een ander toestel geven. De monitor kan dat bereik niet zien.
+
+```mermaid
+flowchart LR
+    A[".1<br/>router"] --- B[".2 tot .99<br/>vrij voor vaste adressen"] --- C[".100 tot .200<br/>DHCP van de router"]
+```
+
+De monitor weigert een adres dat de Proxmox-server zelf heeft, of dat vast staat ingesteld bij een machine die het
+token van de monitor mag bekijken. Andere toestellen en machines met DHCP ziet hij niet.
+
+Een workflow geeft hetzelfde mee als `fixedAddress` in de [voorstel-API](n8n.md). Een AI-model kiest geen adres.
+Werkt de monitor met een agent op een andere locatie, werk die agent dan ook bij; anders staat er *adres via DHCP*
+op de kaart.
 
 ### Oefeningen met bewuste fouten (voor scholen)
 

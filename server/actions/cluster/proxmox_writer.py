@@ -113,12 +113,16 @@ class ProxmoxWriter:
 
     async def is_vlan_aware(self, node: str, bridge: str) -> bool | None:
         """None when the token may not look at the network of the server."""
-        try:
-            cards = await self._call("GET", f"/nodes/{node}/network")
-        except RuntimeError:
-            return None
+        cards = await self.network_cards(node)
         found = next((card for card in cards if card.get("iface") == bridge), None)
         return bool(found.get("bridge_vlan_aware")) if found else None
+
+    async def network_cards(self, node: str) -> list[dict]:
+        """Empty when the token may not look at the network of the server."""
+        try:
+            return await self._call("GET", f"/nodes/{node}/network") or []
+        except RuntimeError:
+            return []
 
     async def next_id(self) -> int:
         return int(await self._call("GET", "/cluster/nextid"))

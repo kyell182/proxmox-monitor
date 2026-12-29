@@ -66,6 +66,9 @@ flowchart TD
 | Wat er op de kaart staat | Oorzaak en oplossing |
 |---|---|
 | *Proxmox weigerde (HTTP 403 ...)* | Een recht ontbreekt op de rol, de opslag of de brug. Zie [checklist.md](checklist.md) |
+| *Het adres ... is al van ...* | Kies een ander eerste adres, [buiten het DHCP-bereik](opdrachten.md#een-vast-adres-geven) |
+| Een machine met vast adres heeft geen netwerk | Kloppen de gateway, de `/24` en het VLAN bij elkaar? |
+| Een netwerk dat soms wegvalt bij een vast adres | Een ander toestel heeft hetzelfde adres: het ligt in het DHCP-bereik |
 | *De container kreeg geen netwerkadres* | Geen DHCP op dat netwerk of VLAN, of de brug staat niet op **VLAN aware** |
 | *De VM gaf geen netwerkadres door* | De guest agent kwam er niet: controleer `ACTIONS_VM_SNIPPET` en of de VM bij de eerste start op internet kan |
 | Een installatiescript stopt na 30 minuten | Minder pakketten tegelijk, of snellere schijven. Maak je er meerdere tegelijk, verlaag dat aantal |

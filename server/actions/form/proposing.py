@@ -38,6 +38,8 @@ def _wish(order: Order):
     wish_type, _, source_field = KINDS[_kind(order)]
     values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto", "exercise"}, exclude_none=True)
     values[source_field] = order.source
+    if order.fixed_address and _kind(order) not in ("vm", "container"):
+        raise Refusal("Een vast adres kan bij een container en bij een VM uit een cloud-image.")
     if _kind(order) != "container":
         del values["nesting"]
     if _kind(order) in ("clone", "iso"):
@@ -57,6 +59,8 @@ def _described(order: Order) -> str:
     filled += [f"processors {order.cores}"] if order.cores else []
     filled += [f"schijf {order.disk_gb} GB"] if order.disk_gb else []
     filled += [f"VLAN {order.vlan}" if order.vlan else "geen VLAN", "starten" if order.start else "niet starten"]
+    if fixed := order.fixed_address:
+        filled.append(f"vast adres vanaf {fixed.ip}, gateway {fixed.gateway}" + (f", DNS {fixed.dns}" if fixed.dns else ""))
     if order.kind == "container" and not order.nesting:
         filled.append("nesting uit")
     if _kind(order) == "autoinstall":

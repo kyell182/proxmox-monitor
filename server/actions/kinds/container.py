@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
+from actions.cluster.addresses import addressing_for
 from actions.cluster.made_machines import mac_in
 from actions.cluster.network import bridge_warnings
 from actions.cluster.proxmox_writer import ProxmoxWriter
@@ -14,6 +15,7 @@ from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
 from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
+from actions.rules.fixed_address import WARNING as FIXED_WARNING, Addressing, FixedAddress
 from actions.rules.planning import Refusal, check_size, numbered_names
 from actions.rules.script import clean_explanation, clean_script
 from actions.rules.script_rows import script_rows
@@ -32,6 +34,8 @@ class ContainerWish(ApiModel):
     start: bool = True
     # Only the form offers turning it off.
     nesting: bool = True
+    # Left out: the address comes from DHCP.
+    fixed_address: FixedAddress | None = None
     script: str = ""
     explanation: str = ""
 
@@ -50,6 +54,7 @@ class ContainerAction(ApiModel):
     start: bool
     # True for proposals from before this was a choice.
     nesting: bool = True
+    fixed: Addressing | None = None
     script: str = ""
 
     @property
@@ -104,13 +109,15 @@ class ContainerAction(ApiModel):
         return login
 
     def _settings(self, vmid: int, name: str, pool: str) -> dict:
-        network = f"name=eth0,bridge={self.bridge},ip=dhcp" + (f",tag={self.vlan}" if self.vlan else "")
+        address = self.fixed.interface(name) if self.fixed else "ip=dhcp"
+        network = f"name=eth0,bridge={self.bridge},{address}" + (f",tag={self.vlan}" if self.vlan else "")
+        dns = {"nameserver": self.fixed.dns} if self.fixed and self.fixed.dns else {}
         # Always unprivileged and without mounts or devices: that is the wall to the host.
         features = {"features": "nesting=1"} if self.nesting else {}
         return {"vmid": vmid, "hostname": name, "ostemplate": self.os_template, "pool": pool, "unprivileged": 1,
                 "cores": self.cores, "memory": self.memory_mb, "rootfs": f"{self.storage}:{self.disk_gb}",
                 # Newer systems do not work without nesting, so it is on unless a person unticks it.
-                "net0": network, **features, **new_vlan_tags(self.vlan)}
+                "net0": network, **dns, **features, **new_vlan_tags(self.vlan)}
 
     async def _set_up(self, backend: Backend, vmid: int, key, answers: Answers) -> str:
         work = GuestWork(username=answers.username, password=answers.password, script=self.script)
@@ -152,7 +159,8 @@ def _changes(action: ContainerAction, names: list[str]) -> list[tuple[str, str]]
         ("Geheugen per machine", f"{action.memory_mb} MB"),
         ("Processors", str(action.cores)),
         ("Schijf", f"{action.disk_gb} GB op {action.storage}"),
-        ("Netwerk", f"{action.bridge}, {f'VLAN {action.vlan}' if action.vlan else 'geen VLAN'}, adres via DHCP"),
+        ("Netwerk", f"{action.bridge}, {f'VLAN {action.vlan}' if action.vlan else 'geen VLAN'}, "
+                    f"{action.fixed.describe() if action.fixed else 'adres via DHCP'}"),
         ("Starten", "ja" if action.start else "nee"),
     ]
 
@@ -167,10 +175,11 @@ def _checked_script(wish: ContainerWish, writer: ProxmoxWriter) -> str:
 
 
 async def _network_warnings(writer: ProxmoxWriter, action: ContainerAction) -> list[str]:
+    fixed = [FIXED_WARNING] if action.fixed else []
     if not action.vlan:
-        return []
-    warnings = await bridge_warnings(writer, action.node, action.bridge, action.vlan)
-    if action.start:
+        return fixed
+    warnings = fixed + await bridge_warnings(writer, action.node, action.bridge, action.vlan)
+    if action.start and not action.fixed:
         warnings.append(f"Het adres komt via DHCP. Deelt niemand in VLAN {action.vlan} adressen uit, dan blijft de "
                         "container zonder netwerk en lukt het inrichten niet.")
     return warnings
@@ -188,6 +197,7 @@ async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
                              cores=wish.cores, disk_gb=wish.disk_gb, vlan=wish.vlan, start=wish.start,
                              nesting=wish.nesting, script=script)
     names = numbered_names(wish.name, wish.count, resources)
+    action.fixed = await addressing_for(writer, wish.fixed_address, names, resources)
     demand = action.demand(wish.count)
     require_room(resources, demand)
     changes = _changes(action, names) + script_rows(script, clean_explanation(wish.explanation))

@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { AddressFields } from './AddressFields'
+import type { FixedAddress } from './createApi'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -154,3 +157,19 @@ describe('A refusal by the second AI', () => {
     expect(screen.queryByText(/Verbeter alleen/)).toBeNull()
   })
 })
+
+it('offers a fixed address with a warning about the DHCP range', async () => {
+  const user = userEvent.setup()
+  render(<AddressHarness />)
+
+  await user.selectOptions(screen.getByLabelText('Adres'), 'fixed')
+  await user.type(screen.getByLabelText('IP-adres'), '192.168.0.50/24')
+
+  expect(screen.getByText(/buiten het DHCP-bereik/)).toBeTruthy()
+  expect(screen.getByLabelText<HTMLInputElement>('IP-adres').value).toBe('192.168.0.50/24')
+})
+
+function AddressHarness() {
+  const [fixed, setFixed] = useState<FixedAddress | null>(null)
+  return <AddressFields fixed={fixed} count={1} onChange={setFixed} />
+}

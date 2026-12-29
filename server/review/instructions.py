@@ -16,7 +16,7 @@ OPENING = (
     "Dit doet de monitor bij nieuwe machines altijd zelf, het is niet ongevraagd: een nieuwe container is altijd "
     "unprivileged, en nesting staat standaard aan (dat hoeft niet gevraagd te zijn); een gebruiker en wachtwoord die "
     "de beheerder pas bij het goedkeuren kiest; bij een VM het instelbestand van de beheerder bij de eerste start "
-    "(voor de guest agent); de opslag en de netwerkbrug uit de instellingen, met een adres via DHCP; en als eerste scriptregel het zetten van de tijdzone van de Proxmox-server "
+    "(voor de guest agent); de opslag en de netwerkbrug uit de instellingen, met een adres via DHCP (een vast adres alleen als daarom gevraagd is); en als eerste scriptregel het zetten van de tijdzone van de Proxmox-server "
     "(een link van /usr/share/zoneinfo naar /etc/localtime). Standaardmaten voor geheugen, processors en schijf "
     "die niet in de vraag staan, zijn gewoon.\n"
 )
