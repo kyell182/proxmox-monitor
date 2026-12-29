@@ -6,6 +6,7 @@ from actions.cluster.machine_numbers import number_for
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.rules.capacity import Demand
 from actions.rules.fixed_address import Addressing
+from actions.rules.tags import tag_settings
 from shared.api_model import ApiModel
 
 
@@ -32,6 +33,17 @@ class NewMachineAction(ApiModel):
 
     async def target(self, writer: ProxmoxWriter, position: int) -> int:
         return await number_for(writer, self.first_id, position)
+
+    async def give_tags(self, writer: ProxmoxWriter, kind: str, vmid: int) -> None:
+        """Right after making it, not while making it: the machine is not in the pool yet then, and Proxmox
+        refuses the whole machine to a token that may only set tags on the machines of the pool."""
+        settings = tag_settings(self.tags, self.vlan)
+        if not settings:
+            return
+        try:
+            await writer.configure(self.node, kind, vmid, settings)
+        except RuntimeError as error:  # A missing tag such as ai-no-delete has to be noticed.
+            raise RuntimeError(f"De machine is aangemaakt, maar de tags zetten lukte niet: {error}") from error
 
     def network_card(self, first: str, address: str = "") -> str:
         """As Proxmox writes it; `first` is the model or the name of the card."""
