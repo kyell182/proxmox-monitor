@@ -23,16 +23,15 @@
   flex-direction: row;
   align-items: center;
   gap: 8px;
-}
-
-.create__check input {
-  width: auto;
+  min-height: 32px;
 }
 
 .create__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 12px;
+  /* A label with a question mark is a little higher; the fields still line up. */
+  align-items: end;
 }
 
 .create__form input,
@@ -43,10 +42,11 @@
 }
 
 .create__form .create__check input {
-  width: auto;
+  width: 18px;
 }
 
-.create__form textarea {
+/* The script is code; wishes in words are not. */
+.create__form textarea[spellcheck='false'] {
   font-family: ui-monospace, monospace;
   font-size: 14px;
   resize: vertical;
@@ -131,6 +131,8 @@
 /* Room for the focus ring, which a scrolling box would cut off. */
 .create {
   padding: 2px 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted) transparent;
 }
 
 .create__recipes input {

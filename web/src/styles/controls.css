@@ -89,6 +89,35 @@ textarea {
   font-weight: 400;
 }
 
+/* A tick box is small; its label is what is pressed. */
+input[type='checkbox'],
+input[type='radio'] {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  flex: none;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+input[type='file'] {
+  padding: 5px;
+}
+
+input::file-selector-button {
+  min-height: 32px;
+  margin-right: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--neutral-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 textarea {
   min-height: 84px;
   padding: 10px 12px;

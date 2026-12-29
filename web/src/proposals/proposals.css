@@ -171,13 +171,13 @@
 .review__item--twijfel,
 .review__item--afgekeurd {
   padding: 8px 10px;
-  border-left: 3px solid var(--warn-text);
+  border: 1px solid var(--warn-text);
   border-radius: 6px;
   background: var(--neutral-soft);
 }
 
 .review__item--afgekeurd {
-  border-left-color: var(--danger);
+  border-color: var(--danger);
 }
 
 .review__item--twijfel .review__reason,
@@ -251,11 +251,6 @@
   flex-direction: row;
   align-items: center;
   gap: 8px;
-}
-
-.proposal__decision input[type='radio'] {
-  width: auto;
-  min-height: 0;
 }
 
 .proposal__progress {

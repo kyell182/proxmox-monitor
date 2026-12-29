@@ -40,12 +40,6 @@
   overflow-wrap: anywhere;
 }
 
-/* A small box in front of the name, not a field of the full width. */
 .line-picker__section input[type='checkbox'] {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  min-height: 0;
   margin: 0;
-  accent-color: var(--accent);
 }
