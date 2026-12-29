@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { AttemptMessage } from '../AttemptMessage'
+import { useAttempt } from '../useAttempt'
 import { useValue } from '../useValue'
 import { parseVlans, readVlans, saveVlans, type AllowedVlans } from './vlans'
 
@@ -6,24 +8,18 @@ const HELP = 'Nummers met een komma ertussen, bijvoorbeeld 0, 10. Met 0 mag een 
 
 function VlanForm({ allowed, onSaved }: { allowed: AllowedVlans; onSaved: () => void }) {
   const [text, setText] = useState(allowed.vlans.join(', '))
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
-  const save = async (event: FormEvent) => {
+  const { message, clear, refuse, attempt } = useAttempt()
+  const save = (event: FormEvent) => {
     event.preventDefault()
     const vlans = parseVlans(text)
-    if (!vlans) return setMessage({ text: 'Gebruik alleen nummers van 0 tot 4094.', isError: true })
-    try {
-      await saveVlans(vlans)
-      setMessage({ text: 'Opgeslagen.', isError: false })
-      onSaved()
-    } catch (failure) {
-      setMessage({ text: (failure as Error).message, isError: true })
-    }
+    if (!vlans) return refuse('Gebruik alleen nummers van 0 tot 4094.')
+    void attempt(async () => { await saveVlans(vlans); onSaved() }, 'Opgeslagen.')
   }
   return (
-    <form className="form" onSubmit={(event) => void save(event)}>
-      <label>Toegelaten VLAN's<input value={text} inputMode="numeric" placeholder="geen" onChange={(event) => { setText(event.target.value); setMessage(null) }} /></label>
+    <form className="form" onSubmit={save}>
+      <label>Toegelaten VLAN's<input value={text} inputMode="numeric" placeholder="geen" onChange={(event) => { setText(event.target.value); clear() }} /></label>
       <p className="muted">{HELP}</p>
-      {message && <p className={message.isError ? 'alert' : 'settings__ok'} role="status">{message.text}</p>}
+      <AttemptMessage message={message} />
       <div className="actions"><button type="submit" className="primary small">VLAN's opslaan</button></div>
     </form>
   )

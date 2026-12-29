@@ -12,6 +12,8 @@ from shared.api_model import ApiModel
 
 class NewMachineAction(ApiModel):
     makes_machines: ClassVar[bool] = True
+    # Whether the person approving types a password, and may name a user.
+    asks_account: ClassVar[bool] = True
     node: str
     # From the settings, never chosen by the AI.
     storage: str
@@ -26,6 +28,14 @@ class NewMachineAction(ApiModel):
     # None: Proxmox picks the numbers.
     first_id: int | None = None
     tags: list[str] = []
+
+    @property
+    def needs_password(self) -> bool:
+        return self.asks_account
+
+    @property
+    def allows_username(self) -> bool:
+        return self.asks_account
 
     def demand(self, count: int) -> Demand:
         memory = count * self.memory_mb if self.start else 0

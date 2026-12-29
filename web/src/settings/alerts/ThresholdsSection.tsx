@@ -1,19 +1,16 @@
 import { useState, type FormEvent } from 'react'
+import { AttemptMessage } from '../AttemptMessage'
+import { useAttempt } from '../useAttempt'
 import { useValue } from '../useValue'
 import type { Thresholds } from './alerts'
 import { readThresholds, saveThresholds } from './alertsApi'
 
 function ThresholdsForm({ stored }: { stored: Thresholds }) {
   const [fields, setFields] = useState(stored)
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
-  const submit = async (event: FormEvent) => {
+  const { message, attempt } = useAttempt()
+  const submit = (event: FormEvent) => {
     event.preventDefault()
-    try {
-      await saveThresholds(fields)
-      setMessage({ text: 'Opgeslagen', isError: false })
-    } catch (failure) {
-      setMessage({ text: (failure as Error).message, isError: true })
-    }
+    void attempt(() => saveThresholds(fields), 'Opgeslagen')
   }
   const field = (label: string, key: keyof Thresholds) => (
     <label>{label}<input required type="number" min={50} max={100} value={fields[key]} onChange={(event) => setFields({ ...fields, [key]: Number(event.target.value) })} /></label>
@@ -24,7 +21,7 @@ function ThresholdsForm({ stored }: { stored: Thresholds }) {
         {field('Geheugen vol vanaf (%)', 'memoryPercent')}
         {field('Opslag vol vanaf (%)', 'storagePercent')}
       </div>
-      {message && <p className={message.isError ? 'alert' : 'settings__ok'}>{message.text}</p>}
+      <AttemptMessage message={message} />
       <div className="actions"><button type="submit" className="small">Grenzen opslaan</button></div>
     </form>
   )

@@ -1,27 +1,23 @@
 import { useState, type FormEvent } from 'react'
+import { AttemptMessage } from '../AttemptMessage'
+import { useAttempt } from '../useAttempt'
 import { useValue } from '../useValue'
 import { LIMIT_FIELDS, readLimits, saveLimits, type Limits, type LimitsView } from './limits'
 
 function LimitsForm({ allowed, onSaved }: { allowed: LimitsView; onSaved: () => void }) {
   const [limits, setLimits] = useState<Limits>(allowed)
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
-  const change = (key: keyof Limits, value: number) => { setLimits({ ...limits, [key]: value }); setMessage(null) }
-  const save = async (event: FormEvent) => {
+  const { message, clear, attempt } = useAttempt()
+  const change = (key: keyof Limits, value: number) => { setLimits({ ...limits, [key]: value }); clear() }
+  const save = (event: FormEvent) => {
     event.preventDefault()
-    try {
-      await saveLimits(limits)
-      setMessage({ text: 'Opgeslagen.', isError: false })
-      onSaved()
-    } catch (failure) {
-      setMessage({ text: (failure as Error).message, isError: true })
-    }
+    void attempt(async () => { await saveLimits(limits); onSaved() }, 'Opgeslagen.')
   }
   return (
-    <form className="form" onSubmit={(event) => void save(event)}>
+    <form className="form" onSubmit={save}>
       {LIMIT_FIELDS.map(({ key, label }) => (
         <label key={key}>{label}<input type="number" required min={1} max={allowed.highest[key]} value={limits[key] || ''} onChange={(event) => change(key, Number(event.target.value))} /></label>
       ))}
-      {message && <p className={message.isError ? 'alert' : 'settings__ok'} role="status">{message.text}</p>}
+      <AttemptMessage message={message} />
       <div className="actions"><button type="submit" className="primary small">Grenzen opslaan</button></div>
     </form>
   )

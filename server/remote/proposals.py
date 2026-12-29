@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from actions.proposal.answers import Answers
 from actions.proposal.model import AccountView, Approved, Proposal, Result
-from actions.proposal.service import MAX_WAITING, ActionService, expired
+from actions.proposal.service import MAX_WAITING, ActionService, found_in, recent_in
 from actions.proposal.store import ProposalStore
 from actions.rules.planning import Refusal
 from remote.command_queue import CommandQueue
@@ -36,13 +36,10 @@ class RemoteProposals:
         self._announce = announce
 
     def recent(self) -> list[Proposal]:
-        return [expired(proposal, self._now()) for proposal in self._store.recent()]
+        return recent_in(self._store, self._now())
 
     def get(self, proposal_id: str) -> Proposal:
-        proposal = self._store.get(proposal_id)
-        if proposal is None:
-            raise Refusal("Dit voorstel bestaat niet.")
-        return expired(proposal, self._now())
+        return found_in(self._store, proposal_id, self._now())
 
     def has(self, proposal_id: str) -> bool:
         return self._links.target(proposal_id) is not None

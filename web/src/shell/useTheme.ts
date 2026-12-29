@@ -15,15 +15,18 @@ const paletteChoice = createPreference<Palette>('palette', isPalette, () => 'def
 
 const toggleTheme = () => themeChoice.set(themeChoice.get() === 'dark' ? 'light' : 'dark')
 
+/** Also for pages without the menu, such as a screen: the styles go by what stands on <html>. */
+export function applyTheme() {
+  document.documentElement.dataset.theme = themeChoice.get()
+  document.documentElement.dataset.palette = paletteChoice.get()
+}
+
 /** The chosen theme, or the system's when nothing was chosen. The choice is remembered. */
 export function useTheme() {
   const theme = useSyncExternalStore(themeChoice.subscribe, themeChoice.get)
   const palette = useSyncExternalStore(paletteChoice.subscribe, paletteChoice.get)
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.documentElement.dataset.palette = palette
-  }, [theme, palette])
+  useEffect(applyTheme, [theme, palette])
 
   return { theme, toggle: toggleTheme, palette, choosePalette: paletteChoice.set }
 }

@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { AttemptMessage } from '../AttemptMessage'
+import { useAttempt } from '../useAttempt'
 import { saveAi, testAi, type AiFields, type AiModel } from './aiApi'
 
 interface AiFormProps {
@@ -6,26 +8,12 @@ interface AiFormProps {
   onSaved: () => void
 }
 
-interface Message {
-  text: string
-  isError: boolean
-}
-
 export function AiForm({ model, onSaved }: AiFormProps) {
   const [fields, setFields] = useState<AiFields>({ url: model?.url ?? '', model: model?.model ?? '', key: '' })
-  const [message, setMessage] = useState<Message | null>(null)
+  const { message, clear, attempt } = useAttempt()
   const change = (changes: Partial<AiFields>) => {
     setFields((current) => ({ ...current, ...changes }))
-    setMessage(null)
-  }
-  const attempt = async (action: () => Promise<unknown>, done: string) => {
-    setMessage({ text: 'Bezig…', isError: false })
-    try {
-      await action()
-      setMessage({ text: done, isError: false })
-    } catch (failure) {
-      setMessage({ text: (failure as Error).message, isError: true })
-    }
+    clear()
   }
   const save = (event: FormEvent) => {
     event.preventDefault()
@@ -33,7 +21,7 @@ export function AiForm({ model, onSaved }: AiFormProps) {
       await saveAi(fields)
       setFields((current) => ({ ...current, key: '' }))
       onSaved()
-    }, 'Opgeslagen. Herlaad de pagina om de knop voor de assistent te zien.')
+    }, 'Opgeslagen. Herlaad de pagina om de knop voor de assistent te zien.', 'Bezig…')
   }
   return (
     <form className="form" onSubmit={save}>
@@ -43,9 +31,9 @@ export function AiForm({ model, onSaved }: AiFormProps) {
         Sleutel (leeg als de server er geen vraagt)
         <input type="password" autoComplete="new-password" value={fields.key} placeholder={model?.hasKey ? 'Bewaard; leeg laten houdt hem' : ''} onChange={(event) => change({ key: event.target.value })} />
       </label>
-      {message && <p className={message.isError ? 'alert' : 'settings__ok'} role="status">{message.text}</p>}
+      <AttemptMessage message={message} />
       <div className="actions">
-        <button type="button" className="small" disabled={!fields.url || !fields.model} onClick={() => void attempt(() => testAi(fields), 'Het model antwoordt')}>Testen</button>
+        <button type="button" className="small" disabled={!fields.url || !fields.model} onClick={() => void attempt(() => testAi(fields), 'Het model antwoordt', 'Bezig…')}>Testen</button>
         <button type="submit" className="primary small">Model opslaan</button>
       </div>
     </form>

@@ -19,6 +19,7 @@ import { PREVIEW_HASH } from './screens/preview/messages'
 import { PreviewScreen } from './screens/preview/PreviewScreen'
 import { screenTokenFrom } from './screens/screen'
 import { ScreenView } from './screens/ScreenView'
+import { applyTheme } from './shell/useTheme'
 import './styles/theme.css'
 import './styles/base.css'
 import './styles/controls.css'
@@ -38,4 +39,5 @@ function content() {
   return screenToken ? <ScreenView token={screenToken} /> : <App />
 }
 
+applyTheme()
 createRoot(document.getElementById('root')!).render(<StrictMode>{content()}</StrictMode>)

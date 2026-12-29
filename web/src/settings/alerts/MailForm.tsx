@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react'
+import { AttemptMessage } from '../AttemptMessage'
+import { useAttempt } from '../useAttempt'
 import type { MailFields, MailServer, Security } from './alerts'
 import { saveMail } from './alertsApi'
 
@@ -56,29 +58,26 @@ interface MailFormProps {
 
 export function MailForm({ server, onSaved, onUnsaved }: MailFormProps) {
   const [fields, setFields] = useState(() => fieldsOf(server))
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
+  const { message, clear, attempt } = useAttempt()
   const change = (changes: Partial<MailFields>) => {
     setFields((current) => ({ ...current, ...changes }))
-    setMessage(null)
+    clear()
     onUnsaved(true)
   }
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault()
-    try {
+    void attempt(async () => {
       await saveMail(fields)
       setFields((current) => ({ ...current, password: '' }))
       onUnsaved(false)
-      setMessage({ text: 'Opgeslagen', isError: false })
       onSaved()
-    } catch (failure) {
-      setMessage({ text: (failure as Error).message, isError: true })
-    }
+    }, 'Opgeslagen')
   }
   return (
     <form className="form" onSubmit={submit}>
       <ServerFields fields={fields} onChange={change} />
       <AccountFields fields={fields} hasPassword={server?.hasPassword ?? false} onChange={change} />
-      {message && <p className={message.isError ? 'alert' : 'settings__ok'}>{message.text}</p>}
+      <AttemptMessage message={message} />
       <div className="actions"><button type="submit" className="primary small">Mailserver opslaan</button></div>
     </form>
   )

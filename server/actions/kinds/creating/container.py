@@ -56,10 +56,6 @@ class ContainerAction(NewMachineAction):
     script: str = ""
 
     @property
-    def needs_password(self) -> bool:
-        return True
-
-    @property
     def allows_username(self) -> bool:
         return self.start
 

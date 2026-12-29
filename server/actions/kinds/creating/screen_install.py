@@ -76,14 +76,6 @@ class ScreenInstallAction(NewVmAction):
     script: str = ""
 
     @property
-    def needs_password(self) -> bool:
-        return True
-
-    @property
-    def allows_username(self) -> bool:
-        return True
-
-    @property
     def steps(self) -> list[str]:
         return [*STEPS, SCRIPT_STEP] if self.script else STEPS
 

@@ -51,6 +51,17 @@ def expired(proposal: Proposal, now: float) -> Proposal:
     return proposal.model_copy(update={"state": "expired"})
 
 
+def recent_in(store: ProposalStore, now: float) -> list[Proposal]:
+    return [expired(proposal, now) for proposal in store.recent()]
+
+
+def found_in(store: ProposalStore, proposal_id: str, now: float) -> Proposal:
+    proposal = store.get(proposal_id)
+    if proposal is None:
+        raise Refusal("Dit voorstel bestaat niet.")
+    return expired(proposal, now)
+
+
 class ActionService:
     def __init__(self, writer: ProxmoxWriter, store: ProposalStore, now: Callable[[], float] = time.time,
                  access: GuestAccess | None = None, site: ActionSite | None = None,
@@ -109,13 +120,10 @@ class ActionService:
             raise Refusal("Er wachten al te veel voorstellen. Keur ze eerst goed of af.")
 
     def recent(self) -> list[Proposal]:
-        return [expired(proposal, self._now()) for proposal in self._store.recent()]
+        return recent_in(self._store, self._now())
 
     def get(self, proposal_id: str) -> Proposal:
-        proposal = self._store.get(proposal_id)
-        if proposal is None:
-            raise Refusal("Dit voorstel bestaat niet.")
-        return expired(proposal, self._now())
+        return found_in(self._store, proposal_id, self._now())
 
     def reject(self, proposal_id: str) -> None:
         self._claim(proposal_id, "rejected")

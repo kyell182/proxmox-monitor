@@ -64,14 +64,6 @@ class VmAction(NewVmAction):
     script: str = ""
 
     @property
-    def needs_password(self) -> bool:
-        return True
-
-    @property
-    def allows_username(self) -> bool:
-        return True
-
-    @property
     def steps(self) -> list[str]:
         if not self.start:
             return [CREATING]

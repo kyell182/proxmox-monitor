@@ -45,13 +45,7 @@ class IsoVmAction(NewVmAction):
     kind: Literal["iso"] = "iso"
     iso: str
 
-    @property
-    def needs_password(self) -> bool:
-        return False
-
-    @property
-    def allows_username(self) -> bool:
-        return False
+    asks_account: ClassVar[bool] = False
 
     @property
     def steps(self) -> list[str]:
