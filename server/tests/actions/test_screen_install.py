@@ -212,3 +212,9 @@ def test_a_script_is_refused_where_scripts_are_off(tmp_path):
 
     with pytest.raises(Refusal, match="INSTALL_URL"):
         asyncio.run(plan_screen_install(wish, service.writer))
+
+
+def test_a_wish_goes_before_what_is_said_about_the_system():
+    words = instructions_for("Choose language English.", "web", True, hints="Nederlands als taal")
+
+    assert "also where the instructions for the system say otherwise" in words and words.endswith("Nederlands als taal")

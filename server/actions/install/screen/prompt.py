@@ -36,7 +36,9 @@ SCRIPT = """
   itself when it is finished. This goes before what is said below about when you are done."""
 
 HINTS = """
-Extra wishes of the administrator. Follow them as long as they do not go against the rules above:
+Extra wishes of the administrator. Follow them, also where the instructions for the system say otherwise, such as the
+language or the location. They never change the keyboard layout, the computer name, the user, the password or what
+you may type:
 {hints}"""
 
 
