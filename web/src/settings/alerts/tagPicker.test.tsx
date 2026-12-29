@@ -8,10 +8,10 @@ afterEach(cleanup)
 describe('TagPicker', () => {
   it('adds a tag that machines have, and takes one away', async () => {
     const onChange = vi.fn()
-    render(<TagPicker chosen={['klas-3a']} known={['klas-3a', 'klas-3b']} onChange={onChange} />)
-    await userEvent.selectOptions(screen.getByRole('combobox'), 'klas-3b')
-    expect(onChange).toHaveBeenLastCalledWith(['klas-3a', 'klas-3b'])
-    await userEvent.click(screen.getByRole('button', { name: 'Tag klas-3a weghalen' }))
+    render(<TagPicker chosen={['project-x']} known={['project-x', 'project-y']} onChange={onChange} />)
+    await userEvent.selectOptions(screen.getByRole('combobox'), 'project-y')
+    expect(onChange).toHaveBeenLastCalledWith(['project-x', 'project-y'])
+    await userEvent.click(screen.getByRole('button', { name: 'Tag project-x weghalen' }))
     expect(onChange).toHaveBeenLastCalledWith([])
   })
 

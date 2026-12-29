@@ -437,7 +437,7 @@ Maak je meer dan één container of VM in één voorstel, dan kies je op de kaar
 machines** en **Een account per machine**.
 
 Bij een account per machine plak je de namen, één per regel en evenveel als er machines zijn. `Zoë Van den Berg`
-wordt de gebruiker `zoe-van-den-berg`. Laat je het veld leeg, dan zijn het `student01`, `student02`, ...
+wordt de gebruiker `zoe-van-den-berg`. Laat je het veld leeg, dan zijn het `gebruiker01`, `gebruiker02`, ...
 
 De monitor maakt voor elke gebruiker een wachtwoord van 12 tekens en toont na het goedkeuren **één keer** een
 lijst met machine, IP-adres, gebruiker en wachtwoord. **Download die meteen:** de wachtwoorden worden nergens

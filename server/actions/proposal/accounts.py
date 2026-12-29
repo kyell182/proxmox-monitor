@@ -1,4 +1,4 @@
-"""An account for every new machine, such as one per student. The monitor makes the passwords; they are shown
+"""An account for every new machine, such as one per person. The monitor makes the passwords; they are shown
 once to the person who approves and are kept nowhere."""
 
 import re
@@ -11,7 +11,7 @@ from actions.proposal.answers import Answers
 from actions.proposal.model import Result
 from actions.rules.planning import Refusal
 
-NUMBERED = "student"
+NUMBERED = "gebruiker"
 PASSWORD_LENGTH = 12
 # Without characters that look alike on paper.
 ALPHABET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -74,7 +74,7 @@ async def _address(action, writer: ProxmoxWriter, vmid: int) -> str:
 
 
 async def personal_result(result: Result, account: Account, action, writer: ProxmoxWriter) -> Result:
-    """The result without the username, which can be the name of a student and is nothing for an AI."""
+    """The result without the username, which can be the name of a person and is nothing for an AI."""
     message = result.message.replace(f"Gebruiker {account.username} aangemaakt", "Eigen account aangemaakt")
     address = result.address or (await _address(action, writer, result.vmid) if result.ok else "")
     return result.model_copy(update={"message": message, "address": address})

@@ -25,7 +25,7 @@ function OtherTag({ onAdd }: { onAdd: (tags: string[]) => void }) {
   }
   return (
     <span className="tag-picker__other">
-      <input aria-label="Nieuwe tag" autoFocus value={text} placeholder="klas-3a" onChange={(event) => setText(event.target.value)} onKeyDown={addOnEnter} />
+      <input aria-label="Nieuwe tag" autoFocus value={text} placeholder="project-x" onChange={(event) => setText(event.target.value)} onKeyDown={addOnEnter} />
       <button type="button" className="small" disabled={!text.trim()} onClick={add}>Toevoegen</button>
     </span>
   )

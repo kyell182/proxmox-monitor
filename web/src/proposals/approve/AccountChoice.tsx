@@ -2,7 +2,7 @@ import { LoginFields, type Login } from './LoginFields'
 
 export interface Choice extends Login {
   perMachine: boolean
-  /** One name per line; empty gives student01, student02, ... */
+  /** One name per line; empty gives gebruiker01, gebruiker02, ... */
   names: string
 }
 
@@ -30,7 +30,7 @@ export function AccountChoice({ choice, machines, allowsUsername, requiresUserna
       )}
       {choice.perMachine && (
         <label>
-          Namen, één per regel ({machines} in totaal; leeg: student01, student02, …)
+          Namen, één per regel ({machines} in totaal; leeg: gebruiker01, gebruiker02, …)
           <textarea rows={Math.min(machines, 8)} value={choice.names} onChange={(event) => onChange({ ...choice, names: event.target.value })} />
         </label>
       )}

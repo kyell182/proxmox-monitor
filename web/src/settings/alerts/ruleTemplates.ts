@@ -31,7 +31,7 @@ export const TEMPLATES: RuleTemplate[] = [
     rule: { name: 'Raakt vol', reasons: ['memory_high', 'storage_high'], delayMinutes: 60, sendResolved: true },
   },
   {
-    description: "Elke VM of container die uitgaat. Kies hieronder een tag (bv. van een klas), anders komt er een mail voor iedere machine.",
+    description: "Elke VM of container die uitgaat. Kies hieronder een tag (bv. van een project), anders komt er een mail voor iedere machine.",
     rule: { name: 'Machine gaat uit', reasons: ['guest_stopped'], delayMinutes: 5, sendResolved: true },
   },
   {

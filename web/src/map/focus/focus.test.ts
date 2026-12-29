@@ -6,9 +6,9 @@ import { applyFocus } from './applyFocus'
 import { findMatches } from './findMatches'
 import { findPath } from './findPath'
 
-const school = SAMPLE_SITES.find((site) => site.id === 'school') as Site
-const graph = buildMap(school)
-const lab4 = `guest:${school.guests.find((guest) => guest.name === 'student-lab-04')?.id}`
+const office = SAMPLE_SITES.find((site) => site.id === 'vestiging') as Site
+const graph = buildMap(office)
+const lab4 = `guest:${office.guests.find((guest) => guest.name === 'lab-04')?.id}`
 
 describe('findPath', () => {
   it('follows a guest up to its server and leaves the other server out', () => {
@@ -20,12 +20,12 @@ describe('findPath', () => {
 
   it('follows a server down to all its guests', () => {
     const { nodes } = findPath(graph, ['node:node-b'])
-    const own = school.guests.filter((guest) => guest.node === 'node-b')
+    const own = office.guests.filter((guest) => guest.node === 'node-b')
     expect(own.every((guest) => nodes.has(`guest:${guest.id}`))).toBe(true)
   })
 
   it('reaches the server of a guest inside a group, without its neighbours', () => {
-    const grouped = buildMap(school, { groupBy: 'vlan', hideStopped: false })
+    const grouped = buildMap(office, { groupBy: 'vlan', hideStopped: false })
     const { nodes } = findPath(grouped, [lab4])
     expect(nodes).toContain('node:node-b')
     expect([...nodes].filter((id) => id.startsWith('guest:'))).toEqual([lab4])

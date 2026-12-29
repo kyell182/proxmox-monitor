@@ -53,7 +53,7 @@ export function TagsField({ kind, tags, onChange }: Props) {
         <TagDetails tags={picked} onSet={set} />
         <label>
           Eigen tags
-          <input value={text} placeholder="bv. klas-3a owner-jan" autoComplete="off" onChange={(event) => type(event.target.value)} />
+          <input value={text} placeholder="bv. project-x owner-jan" autoComplete="off" onChange={(event) => type(event.target.value)} />
         </label>
         {/* Pointing does not exist on a phone, so what is chosen is also explained here. */}
         {chosen.map((tag) => <p key={tag} className="muted"><code>{tag}</code>: {does(tag)}</p>)}

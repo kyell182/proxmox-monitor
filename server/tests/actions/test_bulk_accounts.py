@@ -14,7 +14,7 @@ from tests.actions.test_vms import SETTINGS, Access, Images
 
 def test_names_become_usernames_and_are_numbered_without_names():
     assert linux_username("Zoë Van den Berg") == "zoe-van-den-berg"
-    assert [one.username for one in make_accounts(["a", "b"], [])] == ["student01", "student02"]
+    assert [one.username for one in make_accounts(["a", "b"], [])] == ["gebruiker01", "gebruiker02"]
     assert [one.username for one in make_accounts(["a", "b"], ["Jan", "jan"])] == ["jan", "jan-2"]
     first, second = make_accounts(["a", "b"], [])
     assert len(first.password) == 12 and first.password != second.password

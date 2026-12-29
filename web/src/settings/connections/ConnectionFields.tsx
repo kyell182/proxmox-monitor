@@ -30,7 +30,7 @@ export function ConnectionFields({ fields, isNew, onChange }: ConnectionFieldsPr
   return (
     <>
       <div className="form-grid">
-        <label>Naam<input required value={fields.name} placeholder="School" onChange={(event) => onChange({ name: event.target.value })} /></label>
+        <label>Naam<input required value={fields.name} placeholder="Kantoor" onChange={(event) => onChange({ name: event.target.value })} /></label>
         <label>Token-id<input required value={fields.tokenId} placeholder="monitor@pve!web" onChange={(event) => onChange({ tokenId: event.target.value })} /></label>
         <label>
           Token-geheim

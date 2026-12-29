@@ -6,20 +6,20 @@ import type { GuestData, HostData } from '../mapTypes'
 import { ROW_GAP } from './spread'
 import { vlanColor } from '../lines/vlanColor'
 
-const school = SAMPLE_SITES.find((site) => site.id === 'school') as Site
+const office = SAMPLE_SITES.find((site) => site.id === 'vestiging') as Site
 const homelab = SAMPLE_SITES.find((site) => site.id === 'homelab') as Site
 
 describe('buildMap', () => {
   it('has a box for every server, bridge and guest', () => {
-    const { nodes } = buildMap(school)
+    const { nodes } = buildMap(office)
     expect(nodes.filter((node) => node.type === 'host')).toHaveLength(2)
     expect(nodes.filter((node) => node.type === 'bridge')).toHaveLength(2)
-    expect(nodes.filter((node) => node.type === 'guest')).toHaveLength(school.guests.length)
+    expect(nodes.filter((node) => node.type === 'guest')).toHaveLength(office.guests.length)
   })
 
   it('plugs every guest into the bridge of its own server', () => {
-    const { edges } = buildMap(school)
-    const lab4 = school.guests.find((guest) => guest.name === 'student-lab-04') as Guest
+    const { edges } = buildMap(office)
+    const lab4 = office.guests.find((guest) => guest.name === 'lab-04') as Guest
     const line = edges.find((edge) => edge.target === `guest:${lab4.id}`)
     expect(line?.source).toBe('bridge:node-b/vmbr0')
     expect(line?.data?.vlan).toBe(20)
@@ -56,7 +56,7 @@ describe('buildMap', () => {
   })
 
   it('never lets two boxes of a column overlap', () => {
-    const rows = buildMap(school).nodes.filter((node) => node.type === 'bridge').map((node) => node.position.y)
+    const rows = buildMap(office).nodes.filter((node) => node.type === 'bridge').map((node) => node.position.y)
     expect(Math.abs(rows[0] - rows[1])).toBeGreaterThanOrEqual(ROW_GAP)
   })
 })
@@ -80,7 +80,7 @@ describe('what the boxes tell', () => {
   })
 
   it('marks a guest with full memory as a warning', () => {
-    expect(box<GuestData>(school, 'guest:s5').problem?.severity).toBe('warning')
+    expect(box<GuestData>(office, 'guest:s5').problem?.severity).toBe('warning')
   })
 })
 
@@ -120,12 +120,12 @@ describe('vlanColor', () => {
 })
 
 describe('grouping and hiding', () => {
-  const grouped = buildMap(school, { groupBy: 'vlan', hideStopped: false })
+  const grouped = buildMap(office, { groupBy: 'vlan', hideStopped: false })
   const groups = grouped.nodes.filter((node) => node.type === 'guestGroup')
 
   it('puts every guest in a box with one line to its bridge', () => {
     const guests = grouped.nodes.filter((node) => node.type === 'guest')
-    expect(guests).toHaveLength(school.guests.length)
+    expect(guests).toHaveLength(office.guests.length)
     expect(guests.every((guest) => groups.some((group) => group.id === guest.parentId))).toBe(true)
     expect(grouped.edges.filter((edge) => edge.target.startsWith('group:'))).toHaveLength(groups.length)
     expect(grouped.edges.some((edge) => edge.target.startsWith('guest:') && edge.type === 'traffic')).toBe(false)
@@ -139,9 +139,9 @@ describe('grouping and hiding', () => {
   })
 
   it('puts a guest with a trunk card in a group of its own', () => {
-    const [first, ...rest] = school.guests
+    const [first, ...rest] = office.guests
     const router = { ...first, nics: [{ bridge: 'vmbr0', vlan: null, ip: null, trunks: '10;20' }] }
-    const graph = buildMap({ ...school, guests: [router, ...rest] }, { groupBy: 'vlan', hideStopped: false })
+    const graph = buildMap({ ...office, guests: [router, ...rest] }, { groupBy: 'vlan', hideStopped: false })
     const box = graph.nodes.find((node) => node.id === `guest:${router.id}`)
     expect(box?.parentId).toContain(':Trunk')
     expect(box?.data.vlans).toEqual([{ text: 'Trunk 10 · 20', color: 'var(--accent)' }])
@@ -149,7 +149,7 @@ describe('grouping and hiding', () => {
   })
 
   it('groups by tag as well', () => {
-    const titles = buildMap(school, { groupBy: 'tag', hideStopped: false }).nodes.filter((node) => node.type === 'guestGroup').map((node) => node.data.title)
+    const titles = buildMap(office, { groupBy: 'tag', hideStopped: false }).nodes.filter((node) => node.type === 'guestGroup').map((node) => node.data.title)
     expect(titles).toContain('Zonder tag')
   })
 

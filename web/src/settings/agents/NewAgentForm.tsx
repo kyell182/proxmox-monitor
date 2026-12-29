@@ -18,7 +18,7 @@ export function NewAgentForm({ onIssued }: { onIssued: (issued: IssuedToken) => 
     <form className="form" onSubmit={submit}>
       <label>
         Locatie-id (kleine letters, cijfers, - en _)
-        <input required pattern="[a-z0-9][a-z0-9_\-]*" maxLength={40} value={siteId} placeholder="school" onChange={(event) => setSiteId(event.target.value)} />
+        <input required pattern="[a-z0-9][a-z0-9_\-]*" maxLength={40} value={siteId} placeholder="kantoor" onChange={(event) => setSiteId(event.target.value)} />
       </label>
       {error && <p className="alert">{error}</p>}
       <div className="actions"><button type="submit" className="small">Token maken</button></div>

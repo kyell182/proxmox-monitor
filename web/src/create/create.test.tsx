@@ -188,9 +188,9 @@ describe('Tags', () => {
     await user.click(screen.getByRole('button', { name: 'ai-no-delete' }))
     await user.type(screen.getByLabelText('Van wie'), 'Jan Peeters')
     fireEvent.change(screen.getByLabelText('Mag weg na'), { target: { value: '2027-06-30' } })
-    await user.type(screen.getByLabelText('Eigen tags'), 'klas-3a')
+    await user.type(screen.getByLabelText('Eigen tags'), 'project-x')
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
 
-    expect(sent).toEqual([expect.objectContaining({ tags: ['ai-no-delete', 'owner-jan-peeters', 'until-2027-06-30', 'klas-3a'] })])
+    expect(sent).toEqual([expect.objectContaining({ tags: ['ai-no-delete', 'owner-jan-peeters', 'until-2027-06-30', 'project-x'] })])
   })
 })

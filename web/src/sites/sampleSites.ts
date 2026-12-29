@@ -85,9 +85,9 @@ const homelab = withProblems({
   ],
 }, [{ reason: 'always_on_stopped', severity: 'error', subjectId: 'h5', title: 'proxy staat uit' }])
 
-const school = withProblems({
-  id: 'school',
-  name: 'School: mechatronica',
+const office = withProblems({
+  id: 'vestiging',
+  name: 'Vestiging Noord',
   agentOnline: true,
   secondsSinceReport: 11,
   nodes: [node('node-a', 96, 0.38, 0.64), node('node-b', 12, 0.44, 0.71)],
@@ -95,22 +95,22 @@ const school = withProblems({
   bridges: [bridge('node-a', 'vmbr0', '10.20.0.11/24'), bridge('node-b', 'vmbr0', '10.20.0.12/24')],
   flows: [],
   guests: onVlan([
-    running('s1', 'student-lab-01', 'node-a', { cpu: 0.42, memory: 0.61, disk: 0.35, down: 12_000_000, up: 3_000_000 }),
-    running('s2', 'student-lab-02', 'node-a', { cpu: 0.37, memory: 0.58, disk: 0.35, down: 9_500_000, up: 2_100_000 }),
-    running('s3', 'student-lab-03', 'node-a', { cpu: 0.55, memory: 0.66, disk: 0.36, down: 15_000_000, up: 4_800_000 }),
-    running('s4', 'student-lab-04', 'node-b', { cpu: 0.29, memory: 0.49, disk: 0.34, down: 6_000_000, up: 1_200_000 }),
-    running('s5', 'student-lab-05', 'node-b', { cpu: 0.48, memory: 0.93, disk: 0.37, down: 11_000_000, up: 2_600_000 }),
+    running('s1', 'lab-01', 'node-a', { cpu: 0.42, memory: 0.61, disk: 0.35, down: 12_000_000, up: 3_000_000 }),
+    running('s2', 'lab-02', 'node-a', { cpu: 0.37, memory: 0.58, disk: 0.35, down: 9_500_000, up: 2_100_000 }),
+    running('s3', 'lab-03', 'node-a', { cpu: 0.55, memory: 0.66, disk: 0.36, down: 15_000_000, up: 4_800_000 }),
+    running('s4', 'lab-04', 'node-b', { cpu: 0.29, memory: 0.49, disk: 0.34, down: 6_000_000, up: 1_200_000 }),
+    running('s5', 'lab-05', 'node-b', { cpu: 0.48, memory: 0.93, disk: 0.37, down: 11_000_000, up: 2_600_000 }),
     running('s6', 'plc-simulator', 'node-b', { cpu: 0.62, memory: 0.71, disk: 0.52, down: 2_000_000, up: 2_000_000 }, true),
     running('s7', 'dhcp-dns', 'node-a', { cpu: 0.02, memory: 0.22, disk: 0.18, down: 300_000, up: 280_000 }, true, 'container'),
     running('s8', 'fileserver', 'node-b', { cpu: 0.09, memory: 0.4, disk: 0.91, down: 22_000_000, up: 31_000_000 }, true),
-    stopped('s9', 'student-lab-06', 'node-a', 0.35),
-    stopped('s10', 'student-lab-07', 'node-b', 0.35),
+    stopped('s9', 'lab-06', 'node-a', 0.35),
+    stopped('s10', 'lab-07', 'node-b', 0.35),
     stopped('s11', 'exam-environment', 'node-a', 0.6, true),
-  ], ['student-lab-01', 'student-lab-02', 'student-lab-03', 'student-lab-04', 'student-lab-05', 'student-lab-06', 'student-lab-07'], 20),
+  ], ['lab-01', 'lab-02', 'lab-03', 'lab-04', 'lab-05', 'lab-06', 'lab-07'], 20),
 }, [
   { reason: 'always_on_stopped', severity: 'error', subjectId: 's11', title: 'exam-environment staat uit' },
   { reason: 'storage_high', severity: 'warning', subjectId: 's-files', title: 'Opslag fileserver-data 91% vol' },
-  { reason: 'memory_high', severity: 'warning', subjectId: 's5', title: 'student-lab-05: geheugen 93% vol' },
+  { reason: 'memory_high', severity: 'warning', subjectId: 's5', title: 'lab-05: geheugen 93% vol' },
 ])
 
 const customer = withProblems({
@@ -130,4 +130,4 @@ const customer = withProblems({
   ],
 }, [{ reason: 'agent_offline', severity: 'error', subjectId: '', title: 'Geen meting meer ontvangen' }])
 
-export const SAMPLE_SITES: Site[] = [homelab, school, customer]
+export const SAMPLE_SITES: Site[] = [homelab, office, customer]
