@@ -5,9 +5,9 @@ from typing import Awaitable, Callable
 
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.install.answer_server import AnswerServer
-from actions.install.boot_keys import BETWEEN_KEYS, BETWEEN_LINES, MENU_SECONDS, boot_lines, keys_for
+from actions.install.boot_keys import BETWEEN_KEYS, BETWEEN_LINES, MENU_SECONDS, keys_for
 from actions.install.password_hash import hash_password
-from actions.install.user_data import Answered, answer_files
+from actions.install.family import Answered, Family
 
 # The installer asks for its answers within a few minutes, also on slow disks.
 FETCH_SECONDS = 420
@@ -27,14 +27,14 @@ class InstallDesk:
     async def hash(self, password: str) -> str:
         return await self._hashing(password)
 
-    async def hand_over(self, writer: ProxmoxWriter, node: str, vmid: int, answered: Answered) -> None:
+    async def hand_over(self, writer: ProxmoxWriter, node: str, vmid: int, answered: Answered, family: Family) -> None:
         """For a VM that was just started from the ISO."""
-        offer = await self._server.offer(answer_files(answered))
+        offer = await self._server.offer(family.answer_files(answered), family.answers_file)
         try:
             await self._pause(MENU_SECONDS)
-            await self._type(writer, node, vmid, f"{self.url}/{offer.token}/")
+            await self._type(writer, node, vmid, family.boot_lines(f"{self.url}/{offer.token}/", answered))
             await asyncio.wait_for(offer.fetched.wait(), self._fetch_seconds)
-            # The other two files are read right after; leave them a moment.
+            # Ubuntu reads two more files right after; leave them a moment.
             await self._pause(BETWEEN_LINES)
         except TimeoutError as error:
             raise RuntimeError(NOT_FETCHED.format(url=self.url)) from error
@@ -44,8 +44,8 @@ class InstallDesk:
     async def close(self) -> None:
         await self._server.close()
 
-    async def _type(self, writer: ProxmoxWriter, node: str, vmid: int, source: str) -> None:
-        for line in boot_lines(source):
+    async def _type(self, writer: ProxmoxWriter, node: str, vmid: int, lines: list[str]) -> None:
+        for line in lines:
             for key in keys_for(line):
                 await writer.send_key(node, vmid, key)
                 await self._pause(BETWEEN_KEYS)

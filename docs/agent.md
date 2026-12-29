@@ -106,7 +106,7 @@ wijzigingen; al het andere staat uit tot het in `agent.env` op die locatie aange
 | `ACTIONS_CREATE=on` | containers, VM's en kopieën maken, en installeren vanaf een ISO |
 | `ACTIONS_SCRIPTS=on` | pakketten en scripts, ook in een bestaande container met de tag `ai-scripts` |
 | `ACTIONS_EXERCISES=on` | voor scholen: een oefening met bewuste fouten |
-| `INSTALL_URL=...` | Ubuntu Server installeert zichzelf |
+| `INSTALL_URL=...` | Ubuntu Server of Debian installeert zichzelf |
 
 Meldregels en grenzen voor meldingen horen bij de monitor zelf. Voorstellen op een locatie met een agent doen de
 assistent en het formulier in de webpagina, niet `/mcp` of de HTTP-API.
@@ -148,7 +148,7 @@ kan je op die locatie iets laten klaarzetten.
    [opdrachten.md](opdrachten.md#1-in-proxmox), op de pool, de opslag en de brug. Voor VM's uit een cloud-image en
    voor ISO's komen daar de rechten bij die daar bij
    [cloud-images](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) en
-   [automatisch installeren](opdrachten.md#ubuntu-automatisch-installeren) staan.
+   [automatisch installeren](opdrachten.md#automatisch-installeren) staan.
 2. Zet in `agent.env` de onderdelen aan die hier mogen (zie de tabel hierboven) en de opslag en brug
    (`ACTIONS_STORAGE`, `ACTIONS_BRIDGE`). Voor VM's uit een cloud-image ook `ACTIONS_VM_SNIPPET`.
 3. Start de agent opnieuw.

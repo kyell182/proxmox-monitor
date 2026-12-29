@@ -7,14 +7,14 @@ from dataclasses import dataclass, field
 
 READ_SECONDS = 10
 MOST_HEADER_LINES = 50
-# The file the installer cannot do without; once it was read, it has its answers.
-ANSWERS = "user-data"
 
 
 @dataclass
 class Offer:
     token: str
     files: dict[str, str]
+    # Once this file was read, the installer has its answers.
+    wanted: str
     fetched: asyncio.Event = field(default_factory=asyncio.Event)
 
 
@@ -26,12 +26,12 @@ class AnswerServer:
         self._server: asyncio.Server | None = None
         self._starting = asyncio.Lock()
 
-    async def offer(self, files: dict[str, str]) -> Offer:
+    async def offer(self, files: dict[str, str], wanted: str) -> Offer:
         async with self._starting:
             if self._server is None:
                 self._server = await asyncio.start_server(self._answer, self._host, self._port)
         # Only lowercase letters and digits: the address is typed into the boot menu key by key.
-        offer = Offer(secrets.token_hex(12), files)
+        offer = Offer(secrets.token_hex(12), files, wanted)
         self._offers[offer.token] = offer
         return offer
 
@@ -72,7 +72,7 @@ class AnswerServer:
         body = offer.files.get(name) if offer else None
         if body is None:
             return b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-        if name == ANSWERS:
+        if name == offer.wanted:
             offer.fetched.set()
         data = body.encode()
         head = f"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: {len(data)}\r\nConnection: close\r\n\r\n"

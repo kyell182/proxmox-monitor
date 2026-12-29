@@ -8,7 +8,7 @@ interface Props {
   onChange: (changes: Partial<Order>) => void
 }
 
-/** Walk through the installer yourself, or let Ubuntu Server install by itself. */
+/** Walk through the installer yourself, or let Ubuntu Server or Debian install by itself. */
 export function IsoInstall({ order, canAuto, onChange }: Props) {
   const auto = canAuto && order.auto
   return (
@@ -16,7 +16,7 @@ export function IsoInstall({ order, canAuto, onChange }: Props) {
       {canAuto && (
         <label className="create__check">
           <input type="checkbox" checked={order.auto} onChange={(event) => onChange({ auto: event.target.checked, start: true })} />
-          Automatisch installeren (alleen Ubuntu Server)
+          Automatisch installeren (Ubuntu Server of Debian netinst)
         </label>
       )}
       {auto && <KeyboardField value={order.keyboard} onChange={(keyboard) => onChange({ keyboard })} />}

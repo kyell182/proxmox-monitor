@@ -1,4 +1,4 @@
-"""VMs that install Ubuntu Server from its ISO by themselves. The person gives the account when approving;
+"""VMs that install Linux from its ISO by themselves. The person gives the account when approving;
 the installer gets its answers from the monitor."""
 
 from typing import Literal
@@ -10,7 +10,8 @@ from actions.cluster.network import bridge_warnings
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
-from actions.install.user_data import Answered
+from actions.install.families import family_of
+from actions.install.family import Answered, Family
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
 from actions.proposal.outcome import Outcome
@@ -25,10 +26,8 @@ from shared.api_model import ApiModel
 DISK = "scsi0"
 MIN_MEMORY_MB = 2048
 MIN_DISK_GB = 10
-STEPS = ["VM aanmaken", "Starten", "Antwoorden doorgeven", "Ubuntu installeren"]
+STEPS = ["VM aanmaken", "Starten", "Antwoorden doorgeven"]
 SCRIPT_STEP = "Software installeren"
-# The first start may still be busy; a package manager would fail then.
-FIRST_START = "cloud-init status --wait >/dev/null || true\n"
 # The installation itself, with the security updates, on slow disks: an hour of asking every few seconds.
 INSTALL_SECONDS = 3600
 
@@ -71,7 +70,15 @@ class AutoInstallAction(ApiModel):
 
     @property
     def steps(self) -> list[str]:
-        return [*STEPS, SCRIPT_STEP] if self.script else STEPS
+        steps = [*STEPS, f"{self.family.label} installeren"]
+        return [*steps, SCRIPT_STEP] if self.script else steps
+
+    @property
+    def family(self) -> Family:
+        found = family_of(self.iso)
+        if found is None:
+            raise Refusal("Voor deze ISO is er geen automatische installatie.")
+        return found
 
     def demand(self, count: int) -> Demand:
         return Demand(self.node, count * self.memory_mb, self.storage, count * self.disk_gb)
@@ -97,11 +104,12 @@ class AutoInstallAction(ApiModel):
         backend.tell(STEPS[1])
         warnings += await writer.start(self.node, "qemu", vmid)
         backend.tell(STEPS[2])
-        await desk.hand_over(writer, self.node, vmid, answered)
-        backend.tell(STEPS[3])
+        family = self.family
+        await desk.hand_over(writer, self.node, vmid, answered, family)
+        backend.tell(f"{family.label} installeren")
         # The guest agent only answers from the installed system, after the reboot.
         address = await writer.vm_address(self.node, vmid, INSTALL_SECONDS)
-        done = [*warnings, "Ubuntu is geïnstalleerd."]
+        done = [*warnings, f"{family.label} is geïnstalleerd."]
         output = await self._run_script(backend, address, key) if key else ""
         return Outcome([*done, "Script uitgevoerd."] if key else done, output,
                        console=writer.console_url(self.node, vmid, name), address=address)
@@ -109,9 +117,9 @@ class AutoInstallAction(ApiModel):
     async def _run_script(self, backend: Backend, address: str, key) -> str:
         try:
             backend.tell(SCRIPT_STEP)
-            return await backend.access.set_up(address, key, GuestWork(script=FIRST_START + self.script))
-        except Exception as error:  # Ubuntu is on it by now, which the person has to know.
-            message = f"Ubuntu is geïnstalleerd, maar het inrichten lukte niet. Reden: {error}"
+            return await backend.access.set_up(address, key, GuestWork(script=self.family.first_start + self.script))
+        except Exception as error:  # The system is on it by now, which the person has to know.
+            message = f"{self.family.label} is geïnstalleerd, maar het inrichten lukte niet. Reden: {error}"
             raise GuestError(message, getattr(error, "output", "")) from error
 
     def _settings(self, vmid: int, name: str, pool: str) -> dict:
@@ -127,13 +135,12 @@ def _short(volume: str) -> str:
 
 
 def _find(found: dict[str, str], wanted: str) -> tuple[str, str]:
-    # Only this ISO has the boot menu and the installer the monitor knows.
-    usable = {volume: node for volume, node in found.items()
-              if "ubuntu" in _short(volume).lower() and "live-server" in _short(volume).lower()}
+    # Only these ISO's have an installer the monitor knows.
+    usable = {volume: node for volume, node in found.items() if family_of(volume)}
     matches = sorted(volume for volume in usable if wanted.strip().lower() in _short(volume).lower())
     if not matches:
         known = ", ".join(sorted(map(_short, usable))) or "geen"
-        raise Refusal(f"Automatisch installeren kan alleen met een Ubuntu Server-ISO. Aanwezig: {known}.")
+        raise Refusal(f"Automatisch installeren kan alleen met een Ubuntu Server- of Debian netinst-ISO. Aanwezig: {known}.")
     return matches[-1], usable[matches[-1]]
 
 
@@ -178,6 +185,7 @@ async def plan_auto_install(wish: AutoInstallWish, writer: ProxmoxWriter) -> dic
     demand = action.demand(wish.count)
     require_room(resources, demand)
     warnings = capacity_warnings(resources, demand) + await bridge_warnings(writer, node, action.bridge, action.vlan)
+    warnings += [action.family.warning] if action.family.warning else []
     if action.vlan:
         warnings.append(f"De VM moet vanuit VLAN {action.vlan} de monitor op {writer.install_url} kunnen bereiken.")
     changes = _changes(action, names, writer.limits.parallel) + script_rows(script, clean_explanation(wish.explanation))

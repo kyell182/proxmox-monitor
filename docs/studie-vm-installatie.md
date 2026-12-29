@@ -1,7 +1,7 @@
 # Studie: VM's laten aanmaken en installeren door een AI
 
 **Status (29 december 2026):** gebouwd zijn A (cloud-images), B (ISO met de console) en het automatisch installeren
-van Ubuntu Server. Debian met preseed en D (een AI die het scherm bedient) zijn niet gebouwd. Gebruik:
+van Ubuntu Server en van Debian (netinst). D (een AI die het scherm bedient) is niet gebouwd. Gebruik:
 [opdrachten.md](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet). De tekst hieronder is de studie zoals
 ze de keuzes onderbouwde.
 
@@ -55,8 +55,9 @@ Gebouwd op 28 december 2026, via het formulier (**Vanaf ISO**, zie de
 
 Ook gebouwd: **Ubuntu Server dat zichzelf installeert** (autoinstall). De monitor typt drie regels in het
 opstartmenu via Proxmox (recht `VM.Console`) en biedt de antwoorden aan op een eigen poort
-([handleiding](opdrachten.md#ubuntu-automatisch-installeren)). Eerst beproefd op een echte Proxmox op 29 december
-2026. Debian met een preseed-bestand en een AI die het scherm bedient, zijn niet gebouwd.
+([handleiding](opdrachten.md#automatisch-installeren)). Eerst beproefd op een echte Proxmox op 29 december
+2026. Daarnaast is **Debian** met een preseed-bestand gebouwd, nog niet op een echte Proxmox beproefd. Een AI die
+het scherm bedient, is niet gebouwd.
 
 1. De beheerder kiest in het formulier een ISO die **al op de server staat**.
 2. De tweede AI controleert, een beheerder keurt goed.

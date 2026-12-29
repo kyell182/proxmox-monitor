@@ -69,7 +69,7 @@ flowchart TD
 | *De container kreeg geen netwerkadres* | Geen DHCP op dat netwerk of VLAN, of de brug staat niet op **VLAN aware** |
 | *De VM gaf geen netwerkadres door* | De guest agent kwam er niet: controleer `ACTIONS_VM_SNIPPET` en of de VM bij de eerste start op internet kan |
 | Een installatiescript stopt na 30 minuten | Minder pakketten tegelijk, of snellere schijven. Maak je er meerdere tegelijk, verlaag dat aantal |
-| *Ubuntu is geïnstalleerd, maar het inrichten lukte niet* | Bereikt de monitor de VM op poort 22 (VLAN, firewall)? Lees anders de uitvoer op de kaart: daar staat de opdracht die stopte |
+| *... is geïnstalleerd, maar het inrichten lukte niet* | Bereikt de monitor de VM op poort 22 (VLAN, firewall)? Lees anders de uitvoer op de kaart: daar staat de opdracht die stopte |
 | Alles gaat traag sinds **tegelijk aanmaken** verhoogd is | De schijven kunnen het niet aan: zet het terug op 1 of 2 |
 | *De monitor is herstart terwijl dit liep* | Kijk in Proxmox wat er al bestaat. Werk de monitor niet bij terwijl een voorstel loopt |
 | *Het VLAN is aangepast, de vlan-tag niet* | Geef de rol het recht `VM.Config.Options` |
@@ -81,8 +81,9 @@ Open de **Console** van de VM en kijk wat er staat.
 ```mermaid
 flowchart TD
     A{"Wat toont de console?"}
-    A -- "het taalscherm<br/>van Ubuntu" --> T["De toetsen kwamen niet aan:<br/>verwijder de VM en probeer opnieuw"]
+    A -- "het taalscherm<br/>of opstartmenu" --> T["De toetsen kwamen niet aan:<br/>verwijder de VM en probeer opnieuw"]
     A -- "grub> met een foutmelding" --> G["Verkeerde ISO: gebruik<br/>Ubuntu Server (live-server)"]
+    A -- "Debian stelt een vraag<br/>(blauw scherm)" --> Q["Geen internet, of een antwoord<br/>ontbreekt: noteer de vraag"]
     A -- "cloud-init-network blijft lopen" --> U["De VM bereikt INSTALL_URL niet:<br/>adres, poort 8099, VLAN, firewall"]
     A -- "installatieregels lopen voorbij" --> W["Alles goed. Een kwartier is normaal,<br/>op harde schijven langer"]
 ```

@@ -10,8 +10,11 @@ import pytest
 from actions.form.order import Order
 from actions.form.proposing import propose_order
 from actions.install.answer_server import AnswerServer
-from actions.install.boot_keys import boot_lines, keys_for
-from actions.install.user_data import Answered, answer_files
+from actions.install.boot_keys import keys_for
+from actions.install.debian import DEBIAN
+from actions.install.families import family_of
+from actions.install.family import Answered
+from actions.install.ubuntu import UBUNTU
 from actions.proposal.answers import Answers
 from actions.rules.planning import Refusal
 from tests.actions.test_actions import service_with
@@ -19,13 +22,35 @@ from tests.actions.test_iso_vm import Isos
 from tests.actions.test_vms import SETTINGS as PROXMOX_SETTINGS, approve
 
 
-def test_every_boot_line_can_be_typed():
-    for line in boot_lines("http://192.168.0.106:8099/0a1b2c/"):
+ANSWERED = Answered("les-01", "jan", "$6$hash", "be", "Europe/Brussels")
+
+
+@pytest.mark.parametrize("family", [UBUNTU, DEBIAN])
+def test_every_boot_line_can_be_typed(family):
+    for line in family.boot_lines("http://192.168.0.106:8099/0a1b2c/", ANSWERED):
         assert keys_for(line)
 
 
+def test_the_family_follows_from_the_name_of_the_iso():
+    assert family_of("local:iso/debian-13.1.0-amd64-netinst.iso") is DEBIAN
+    assert family_of("ubuntu-26.04.1-live-server-amd64.iso") is UBUNTU
+    assert family_of("ubuntu-26.04-desktop-amd64.iso") is None and family_of("Win11.iso") is None
+
+
+def test_the_answers_for_debian_take_the_whole_disk_and_no_root_password():
+    answers = DEBIAN.answer_files(ANSWERED)["preseed.cfg"]
+
+    assert "d-i passwd/root-login boolean false" in answers and "d-i passwd/username string jan" in answers
+    assert "d-i partman-auto/disk string /dev/sda" in answers and "late_command" not in answers
+
+
+def test_a_value_for_debian_cannot_add_an_answer_of_its_own():
+    with pytest.raises(ValueError):
+        DEBIAN.answer_files(replace(ANSWERED, username="jan\nd-i preseed/late_command string reboot"))
+
+
 def test_the_answers_are_yaml_that_a_name_cannot_break_out_of():
-    files = answer_files(Answered('les"\n  evil: 1', "an", "$6$hash", "be", "Europe/Brussels"))
+    files = UBUNTU.answer_files(Answered('les"\n  evil: 1', "an", "$6$hash", "be", "Europe/Brussels"))
 
     header, body = files["user-data"].split("\n", 1)
     answers = json.loads(body)["autoinstall"]
@@ -44,7 +69,7 @@ async def _get(port: int, path: str) -> bytes:
 def test_the_answers_are_only_there_under_their_secret_address_and_until_forgotten():
     async def scenario():
         server = AnswerServer(0, "127.0.0.1")
-        offer = await server.offer({"user-data": "geheim"})
+        offer = await server.offer({"user-data": "geheim"}, "user-data")
         found = await _get(server.port, f"/{offer.token}/user-data")
         wrong = await _get(server.port, "/nope/user-data")
         server.forget(offer)
@@ -85,7 +110,7 @@ def test_an_order_with_auto_installs_by_itself_with_the_account_of_the_person(tm
     proposal = service.get(asyncio.run(propose_order(service, order)))
     offered = []
 
-    async def hand_over(writer, node, vmid, answered):
+    async def hand_over(writer, node, vmid, answered, family):
         offered.append(answered)
 
     async def hashing(password):
@@ -100,9 +125,9 @@ def test_an_order_with_auto_installs_by_itself_with_the_account_of_the_person(tm
     assert done.state == "done" and done.results[0].address
 
 
-def test_only_the_server_iso_of_ubuntu_can_install_by_itself(tmp_path):
+def test_only_a_known_installer_can_run_by_itself(tmp_path):
     service = service_with(Isos(), tmp_path, settings=SETTINGS)
-    order = Order(kind="iso", source="debian", name="les", auto=True)
+    order = Order(kind="iso", source="windows", name="les", auto=True)
 
     with pytest.raises(Refusal, match="Ubuntu Server"):
         asyncio.run(propose_order(service, order))
@@ -128,7 +153,7 @@ def test_packages_and_a_script_run_after_the_installation(tmp_path):
     proposal = service.get(asyncio.run(propose_order(service, order)))
     offered = []
 
-    async def hand_over(writer, node, vmid, answered):
+    async def hand_over(writer, node, vmid, answered, family):
         offered.append(answered)
 
     async def hashing(password):
@@ -140,7 +165,7 @@ def test_packages_and_a_script_run_after_the_installation(tmp_path):
     assert proposal.confirm_name == "les-01" and "install -y nginx" in proposal.script
     assert done.state == "done", done.results
     assert service.access.ran[0].startswith("cloud-init status --wait") and "echo les" in service.access.ran[0]
-    late = json.loads(answer_files(offered[0])["user-data"].split("\n", 1)[1])["autoinstall"]["late-commands"]
+    late = json.loads(UBUNTU.answer_files(offered[0])["user-data"].split("\n", 1)[1])["autoinstall"]["late-commands"]
     assert "echo 'ssh-ed25519 AAAAkey monitor' >> /target/root/.ssh/authorized_keys" in late
 
 
@@ -149,3 +174,29 @@ def test_without_scripts_turned_on_nothing_can_run_after_installing(tmp_path):
     order = Order(kind="iso", source="ubuntu", name="les", auto=True, script="echo les")
     with pytest.raises(Refusal, match="Scripts staan uit"):
         asyncio.run(propose_order(service, order))
+
+
+def test_debian_installs_by_itself_too(tmp_path):
+    class Netinst(Installable):
+        def __call__(self, request):
+            if request.url.params.get("content") == "iso":
+                return self.answered([{"volid": "local:iso/debian-13-netinst.iso", "format": "iso"}])
+            return super().__call__(request)
+
+    service = service_with(Netinst(), tmp_path, settings=SETTINGS)
+    order = Order(kind="iso", source="debian", name="les", auto=True)
+    proposal = service.get(asyncio.run(propose_order(service, order)))
+    used = []
+
+    async def hand_over(writer, node, vmid, answered, family):
+        used.append(family)
+
+    async def hashing(password):
+        return "$6$hash"
+
+    service.installs.hand_over, service.installs.hash = hand_over, hashing
+    done = approve(service, proposal.id, Answers(username="jan", password="heel-geheim"))
+
+    assert done.state == "done", done.results
+    assert used == [DEBIAN] and done.steps[-1] == "Debian installeren"
+    assert any("deb.debian.org" in warning for warning in proposal.warnings)

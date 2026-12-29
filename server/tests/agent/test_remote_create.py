@@ -79,7 +79,7 @@ def test_an_automatic_installation_with_an_exercise_runs_through_the_agent(tmp_p
 
     async def run():
         async with School(tmp_path, {"ACTIONS_CREATE"}, Installable(), settings) as school:
-            async def hand_over(writer, node, vmid, answered):
+            async def hand_over(writer, node, vmid, answered, family):
                 offered.append(answered)
 
             async def hashing(password):

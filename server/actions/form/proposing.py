@@ -60,7 +60,7 @@ def _described(order: Order) -> str:
     if order.kind == "container" and not order.nesting:
         filled.append("nesting uit")
     if _kind(order) == "autoinstall":
-        filled.append(f"Ubuntu automatisch installeren met toetsenbord {order.keyboard or 'us'} (hoort er altijd bij: "
+        filled.append(f"automatisch installeren met toetsenbord {order.keyboard or 'us'} (hoort er altijd bij: "
                       "OpenSSH-server, guest agent en de hele schijf)")
     if order.kind == "vm" and order.keyboard:
         filled.append(f"toetsenbord {order.keyboard} (daarvoor zet de monitor keyboard-configuration in het script)")

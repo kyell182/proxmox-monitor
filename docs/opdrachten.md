@@ -24,7 +24,7 @@ Voorbeelden:
 | Nieuwe containers | besturingssysteem, aantal, naam, geheugen, processors, schijf, VLAN, starten |
 | [Nieuwe Linux-VM's](#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) | beeld, aantal, naam, geheugen, processors, schijf, VLAN, starten, script |
 | [Lege VM's om zelf te installeren](#zelf-installeren-vanaf-een-iso) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, starten |
-| [Ubuntu dat zichzelf installeert](#ubuntu-automatisch-installeren) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, toetsenbord |
+| [Ubuntu of Debian dat zichzelf installeert](#automatisch-installeren) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, toetsenbord |
 | Kopieën van een sjabloon (VM of container) | sjabloon, aantal, naam, geheugen, processors, starten |
 | Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
@@ -212,7 +212,7 @@ en het adres van Proxmox moet vanaf je toestel bereikbaar zijn (thuis, of via ee
 Dit is gemaakt voor Linux. Windows vraagt andere virtuele hardware (virtio-stuurprogramma's, en voor Windows 11 ook
 EFI en TPM) en werkt zo niet zonder meer.
 
-### Ubuntu automatisch installeren
+### Automatisch installeren
 
 Dezelfde installatie van nul, maar zonder te klikken, voor meerdere VM's, na elkaar of een paar tegelijk.
 
@@ -234,8 +234,13 @@ sequenceDiagram
 
 **Eenmalig klaarzetten**
 
-1. Een **Ubuntu Server**-ISO onder **local → ISO Images** (bestandsnaam met `ubuntu` en `live-server`). Andere
-   ISO's kunnen niet automatisch.
+1. Een ISO onder **local → ISO Images**, een van de twee hieronder. Andere ISO's kunnen niet automatisch.
+
+   | Systeem | Bestandsnaam bevat | Antwoorden | Pakketten tijdens de installatie |
+   |---|---|---|---|
+   | Ubuntu Server | `ubuntu` en `live-server` | autoinstall | van de ISO, plus de guest agent van het internet |
+   | Debian | `debian` en `netinst` | preseed | van `deb.debian.org`: de VM moet op het internet kunnen |
+
 2. De rechten voor de rol, in de shell van de node:
 
 ```sh
@@ -250,14 +255,14 @@ de kaart kies je het account: zelf een naam en wachtwoord, of **een account per 
 downloaden. Die gebruiker mag `sudo`; `root` krijgt geen wachtwoord.
 
 Elke VM krijgt Engels als taal, het gekozen toetsenbord, de tijdzone van de Proxmox-server, de hele schijf,
-OpenSSH en de guest agent. Reken op een kwartier per VM, op harde schijven langer. Hoeveel VM's naast elkaar
+OpenSSH en de guest agent. Debian installeert op de eerste schijf (`/dev/sda`) zonder grafisch bureaublad. Reken op een kwartier per VM, op harde schijven langer. Hoeveel VM's naast elkaar
 installeren, stel je in bij de [grenzen](#grenzen-en-controle-op-ruimte). De monitor wordt in die tijd beter niet
 herstart.
 
 **Pakketten en een script erbij** (met `ACTIONS_SCRIPTS=on`): zo bouw je een oefenomgeving vanaf nul. De installer
 zet dan een tijdelijke sleutel van de monitor bij `root`. Na de herstart logt de monitor daarmee in via SSH,
 voert het script als root uit en haalt de sleutel weer weg. De monitor moet de VM dus via SSH (poort 22) kunnen
-bereiken. Mislukt het script, dan is Ubuntu wel geïnstalleerd en staat de uitvoer op de kaart.
+bereiken. Mislukt het script, dan is het systeem wel geïnstalleerd en staat de uitvoer op de kaart.
 
 **Wat er open staat:** poort 8099 geeft alleen de antwoorden van de installatie die nu loopt, onder een geheim
 adres, over gewoon http. Daarin staan de gebruikersnaam en een versleutelde vorm (hash) van het wachtwoord, niet
@@ -346,7 +351,7 @@ bewaard, en na het herladen van de pagina zijn ze weg. Geen van beide AI's krijg
 ## Een machine meteen laten inrichten (scripts)
 
 Staan scripts aan, dan kan de AI bij **nieuwe containers en VM's uit een cloud-image** een script voorstellen dat na
-het aanmaken als `root` draait (in het formulier ook na een automatische Ubuntu-installatie): software installeren, instellingen zetten, of een opgave met een fout erin klaarzetten.
+het aanmaken als `root` draait (in het formulier ook na een automatische installatie): software installeren, instellingen zetten, of een opgave met een fout erin klaarzetten.
 
 - Zet het aan met `ACTIONS_SCRIPTS=on` in `server/.env`. Standaard staat het uit.
 - Het **hele script** staat op de kaart. Wat daar staat, is exact wat draait. **Lees het**: de uitleg van de AI
@@ -568,7 +573,7 @@ ACTIONS_TEMPLATE_STORAGE=local
 ACTIONS_BRIDGE=vmbr0
 ACTIONS_BACKUP_STORAGE=
 ACTIONS_VLANS=
-# Alleen voor Ubuntu automatisch installeren.
+# Alleen voor automatisch installeren.
 INSTALL_URL=
 ```
 
@@ -594,7 +599,7 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 ## Nog niet mogelijk
 
 - Een script draaien in een bestaande VM, of in een kopie van een sjabloon.
-- Een andere ISO dan Ubuntu Server vanzelf laten installeren, en een VM vanaf een ISO door een AI laten
+- Een andere ISO dan Ubuntu Server of Debian netinst vanzelf laten installeren, en een VM vanaf een ISO door een AI laten
   voorstellen. Zie de [studie](studie-vm-installatie.md).
 - Een schijf verkleinen of toevoegen.
 - Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.

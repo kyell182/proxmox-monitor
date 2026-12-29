@@ -1,16 +1,11 @@
-"""What is typed in the boot menu of the Ubuntu Server ISO, as keys that Proxmox can send. Pure."""
+"""Text as keys that Proxmox can send, to type in the boot menu of an installer. Pure."""
 
 # Seconds after the start in which the boot menu is there, and it still counts down.
 MENU_SECONDS = 7
 BETWEEN_KEYS = 0.05
 BETWEEN_LINES = 1.5
 KEYS = {" ": "spc", "/": "slash", ".": "dot", "-": "minus", "=": "equal", ";": "semicolon",
-        ":": "shift-semicolon", '"': "shift-apostrophe", "\n": "ret"}
-
-
-def boot_lines(source: str) -> list[str]:
-    """First `c` for the command line of GRUB, then start the installer with where its answers are."""
-    return ["c", f'linux /casper/vmlinuz autoinstall "ds=nocloud;s={source}" ---\n', "initrd /casper/initrd\n", "boot\n"]
+        ":": "shift-semicolon", '"': "shift-apostrophe", "\n": "ret", "\x1b": "esc"}
 
 
 def keys_for(text: str) -> list[str]:

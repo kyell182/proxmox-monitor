@@ -61,7 +61,7 @@ describe('Automatic installation', () => {
     render(<CreatePanel kind="iso" onSubmit={(order) => sent.push(order)} />)
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Naam'), 'les')
-    await user.click(screen.getByLabelText('Automatisch installeren (alleen Ubuntu Server)'))
+    await user.click(screen.getByLabelText('Automatisch installeren (Ubuntu Server of Debian netinst)'))
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
 
     expect(sent).toEqual([expect.objectContaining({ kind: 'iso', auto: true, start: true, keyboard: 'be' })])
