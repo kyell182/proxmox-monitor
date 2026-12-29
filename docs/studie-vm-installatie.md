@@ -56,7 +56,7 @@ Gebouwd op 28 december 2026, via het formulier (**Vanaf ISO**, zie de
 Ook gebouwd: **Ubuntu Server dat zichzelf installeert** (autoinstall). De monitor typt drie regels in het
 opstartmenu via Proxmox (recht `VM.Console`) en biedt de antwoorden aan op een eigen poort
 ([handleiding](opdrachten.md#automatisch-installeren)). Eerst beproefd op een echte Proxmox op 29 december
-2026. Daarnaast is **Debian** met een preseed-bestand gebouwd, nog niet op een echte Proxmox beproefd. Een AI die
+2026. Daarnaast is **Debian** met een preseed-bestand gebouwd, op dezelfde dag beproefd op een echte Proxmox. Een AI die
 het scherm bedient, is niet gebouwd.
 
 1. De beheerder kiest in het formulier een ISO die **al op de server staat**.

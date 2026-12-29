@@ -1,0 +1,43 @@
+"""What every new machine made from scratch has: a server, a place on its storage and a network card."""
+
+from actions.cluster.proxmox_writer import ProxmoxWriter
+from actions.rules.capacity import Demand
+from actions.rules.fixed_address import Addressing
+from shared.api_model import ApiModel
+
+
+class NewMachineAction(ApiModel):
+    node: str
+    # From the settings, never chosen by the AI.
+    storage: str
+    bridge: str
+    memory_mb: int
+    cores: int
+    disk_gb: int
+    vlan: int | None = None
+    start: bool = True
+    # None: the machine asks DHCP.
+    fixed: Addressing | None = None
+
+    def demand(self, count: int) -> Demand:
+        memory = count * self.memory_mb if self.start else 0
+        return Demand(self.node, memory, self.storage, count * self.disk_gb)
+
+    async def target(self, writer: ProxmoxWriter, position: int) -> int:
+        return await writer.next_id()
+
+    def network_card(self, first: str, address: str = "") -> str:
+        """As Proxmox writes it; `first` is the model or the name of the card."""
+        parts = [first, f"bridge={self.bridge}", address, f"tag={self.vlan}" if self.vlan else ""]
+        return ",".join(part for part in parts if part)
+
+    def size_rows(self) -> list[tuple[str, str]]:
+        return [("Geheugen per machine", f"{self.memory_mb} MB"), ("Processors", str(self.cores)),
+                ("Schijf", f"{self.disk_gb} GB op {self.storage}")]
+
+    def network_text(self) -> str:
+        return f"{self.bridge}, {f'VLAN {self.vlan}' if self.vlan else 'geen VLAN'}"
+
+    def addressed_network_row(self) -> tuple[str, str]:
+        """For a machine that the monitor gives its network settings."""
+        return "Netwerk", f"{self.network_text()}, {self.fixed.describe() if self.fixed else 'adres via DHCP'}"
