@@ -1,11 +1,13 @@
 """The only code that changes something in Proxmox. It uses its own token, limited to one pool."""
 
 import asyncio
+import ssl
 
 from urllib.parse import quote
 
 import httpx
 
+from actions.cluster.screen_door import ScreenDoor
 from proxmox.client import build_ssl_context
 from proxmox.topology import static_ip
 from shared.action_limits import ActionLimits
@@ -50,9 +52,12 @@ class ProxmoxWriter:
         self.vm_snippet = settings.vm_snippet
         self._url = settings.url
         self.install_url = settings.install_url
+        self.screen_model = settings.screen_model
+        self._authorization = f"PVEAPIToken={settings.token_id}={settings.token_secret}"
+        self._ssl = build_ssl_context(settings.ca_file) if settings.ca_file else ssl.create_default_context()
         self._http = httpx.AsyncClient(
             base_url=f"{settings.url}/api2/json",
-            headers={"Authorization": f"PVEAPIToken={settings.token_id}={settings.token_secret}"},
+            headers={"Authorization": self._authorization},
             verify=build_ssl_context(settings.ca_file) if settings.ca_file else True,
             timeout=TIMEOUT_SECONDS,
             transport=transport,
@@ -159,6 +164,14 @@ class ProxmoxWriter:
         except RuntimeError:  # Also when it no longer exists.
             return False
         return told.get("status") == "running"
+
+    async def screen_door(self, node: str, vmid: int) -> ScreenDoor:
+        """A way to the screen of a VM, valid for a moment; needs VM.Console."""
+        path = f"/nodes/{node}/qemu/{vmid}"
+        proxy = await self._call("POST", f"{path}/vncproxy", {"websocket": 1, "generate-password": 1})
+        query = f"port={proxy['port']}&vncticket={quote(proxy['ticket'], safe='')}"
+        url = f"{self._url.replace('https://', 'wss://', 1)}/api2/json{path}/vncwebsocket?{query}"
+        return ScreenDoor(url, proxy["password"], {"Authorization": self._authorization}, self._ssl)
 
     async def send_key(self, node: str, vmid: int, key: str) -> None:
         """One key on the keyboard of a VM; needs VM.Console."""

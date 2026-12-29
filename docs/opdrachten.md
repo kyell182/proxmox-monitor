@@ -449,6 +449,43 @@ bewaard, en na het herladen van de pagina zijn ze weg. Geen van beide AI's krijg
 - Bij containers beheer je `root` dan via `pct enter <nummer>` op de server.
 - Dit kan niet bij kopieën van een sjabloon.
 
+## De AI laten installeren (experimenteel)
+
+Voor een ISO zonder antwoordbestand, zoals Ubuntu Desktop, kan een AI de installatie doen: ze kijkt naar het scherm
+van de nieuwe VM en bedient muis en toetsenbord.
+
+1. Zet in `server/.env` `ACTIONS_SCREEN_MODEL` op een **model met vision**, een model dat beelden kan lezen. Het
+   draait op de AI-server van de assistent. Voor elke installatie toont de monitor het model een proefbeeld; wijst het
+   de verkeerde plaats aan, dan wordt er niets gemaakt.
+2. Kies bij **Nieuw → Vanaf ISO** de ISO en vink **De AI installeert** aan. Dat vinkje staat er alleen bij een ISO
+   zonder automatische installatie.
+3. Kies of je een **grafisch bureaublad** wilt, en geef eventueel **extra aanwijzingen**.
+4. Keur goed en typ de gebruikersnaam en het wachtwoord. Kijk mee in de console van Proxmox, zonder te typen.
+
+| Goed om te weten | |
+|---|---|
+| Duur | al snel 20 tot 60 minuten; na 90 minuten of 250 stappen stopt de AI |
+| Wachtwoord | de monitor typt het zelf, de AI krijgt de tekst niet. Vinkt de AI toch "wachtwoord tonen" aan, dan staat het wel op een schermbeeld |
+| Privacy | de schermbeelden van die ene VM gaan naar je AI-server |
+| Stoppen | zet de VM uit in Proxmox; de AI houdt dan op |
+| Mislukt | de VM blijft staan: neem het over in de console of verwijder haar |
+| Niet mogelijk | meer dan 1 VM per voorstel, een vast adres, scripts en pakketten, locaties met een agent |
+
+**Geprobeerd** (nog als proefscript, telkens één keer): Debian en Ubuntu Desktop. Windows en andere systemen zijn
+niet geprobeerd.
+
+Eigen opdrachten per systeem zet je als `.toml` in `installers/screen/` (in Docker gemount door
+`docker-compose.install.yml`):
+
+```toml
+label = "Linux Mint"
+match = ["linuxmint"]          # woorden die in de bestandsnaam van de ISO staan
+always_desktop = true          # kent alleen een versie met bureaublad
+instructions = """
+Install Linux Mint. Erase the disk. You are done at the login screen.
+"""
+```
+
 ## Een machine meteen laten inrichten (scripts)
 
 Staan scripts aan, dan kan de AI bij **nieuwe containers en VM's uit een cloud-image** een script voorstellen dat na

@@ -25,11 +25,12 @@ export function CreatePanel({ kind, initial, initialLocation = '', onSubmit }: P
   const source = options ? chosenSource(options, order) : undefined
   // The layout is set by a script, so it only goes along where one can run.
   const auto = order.kind === 'iso' && !!options?.autoInstall && !!source?.auto && order.auto
+  const byAi = order.kind === 'iso' && !auto && !!options?.screenInstall && !source?.auto && !!order.byAi
   const hasKeyboard = auto || (order.kind === 'vm' && !!options?.vmScripts && order.start)
   // What was typed for an automatic installation does not go along once that is off.
   const software = order.kind === 'iso' && !auto ? { packages: [], script: '', fixedAddress: null } : {}
   const exercise = !!options?.exercises && order.script !== '' && order.exercise
-  const complete: Order = { ...order, ...software, exercise, source: source?.name ?? '', auto, start: auto || order.start, keyboard: hasKeyboard ? order.keyboard : '' }
+  const complete: Order = { ...order, ...software, exercise, source: source?.name ?? '', auto, byAi, start: auto || byAi || order.start, keyboard: hasKeyboard ? order.keyboard : '' }
 
   function start(next: Order) {
     setOrder(next)

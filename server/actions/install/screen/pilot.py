@@ -1,0 +1,108 @@
+"""Looks, asks the AI and does what it says, until the system is installed or that will not happen."""
+
+import asyncio
+import time
+from dataclasses import dataclass
+from typing import Awaitable, Callable
+
+import httpx
+
+from actions.install.screen.answer import Step, parse_step
+from actions.install.screen.console.keys import keys_for
+from actions.install.screen.console.png import as_png
+from actions.install.screen.console.rfb import Picture
+
+MAX_STEPS = 250
+MAX_SECONDS = 5400
+MAX_FAILURES = 5
+REMEMBERED = 15
+# Seconds: after an action, while it is busy, and between two looks at whether the screen holds still.
+AFTER_ACTION, WHILE_BUSY, STEADY_PAUSE = 2, 20, 3
+STEADY_TRIES = 10
+# Share of the screen that may differ: a blinking cursor or a clock.
+STILL = 0.002
+SAMPLE = 28
+
+
+@dataclass(frozen=True)
+class Ending:
+    done: bool
+    reason: str = ""
+
+
+def _changed(one: Picture, two: Picture) -> float:
+    if (one.width, one.height) != (two.width, two.height):
+        return 1.0
+    spots = range(0, len(one.pixels), SAMPLE)
+    return sum(one.pixels[at:at + 3] != two.pixels[at:at + 3] for at in spots) / len(spots)
+
+
+class Pilot:
+    def __init__(self, console, vision, instructions: str, secrets: dict[str, str],
+                 pause: Callable[[float], Awaitable[None]] = asyncio.sleep,
+                 clock: Callable[[], float] = time.monotonic) -> None:
+        self._console = console
+        self._vision = vision
+        self._instructions = instructions
+        # What the AI names by a word and only the monitor knows.
+        self._secrets = secrets
+        self._pause = pause
+        self._clock = clock
+        self._history: list[str] = []
+
+    async def run(self, is_running: Callable[[], Awaitable[bool]]) -> Ending:
+        began, failures = self._clock(), 0
+        for number in range(1, MAX_STEPS + 1):
+            if not await is_running():
+                return Ending(False, "De VM is uitgezet of verwijderd.")
+            if self._clock() - began > MAX_SECONDS:
+                return Ending(False, "Het duurde te lang.")
+            try:
+                step = await self._next_step()
+            except (ValueError, KeyError, IndexError, TypeError, OSError, httpx.HTTPError) as error:
+                failures += 1
+                if failures >= MAX_FAILURES:
+                    return Ending(False, f"Het scherm lezen of de AI vragen lukte {failures} keer na elkaar niet ({error}).")
+                await self._pause(WHILE_BUSY)
+                continue
+            failures = 0
+            if step.done or step.stuck:
+                return Ending(step.done, "" if step.done else f"De AI weet niet verder: {step.why or step.screen}")
+            await self._carry_out(number, step)
+        return Ending(False, "Te veel stappen nodig.")
+
+    async def _next_step(self) -> Step:
+        picture = await self._steady()
+        done = "\n".join(self._history[-REMEMBERED:]) or "nothing yet"
+        words = f"{self._instructions}\n\nWhat you did before (oldest first):\n{done}"
+        return parse_step(await self._vision.ask(words, as_png(picture)))
+
+    async def _steady(self) -> Picture:
+        """A picture once the screen holds still, or after half a minute anyway."""
+        before = await self._console.picture()
+        for _ in range(STEADY_TRIES):
+            await self._pause(STEADY_PAUSE)
+            now = await self._console.picture()
+            if _changed(before, now) < STILL:
+                return now
+            before = now
+        return before
+
+    async def _carry_out(self, number: int, step: Step) -> None:
+        if step.wait:
+            await self._pause(WHILE_BUSY)
+            return
+        if step.click:
+            await self._console.click(*step.click)
+        keys = list(step.keys)
+        if step.text:
+            # A click in a filled field puts the cursor behind what is there, so everything is selected first.
+            selecting = ["ctrl-a"] if step.click else []
+            try:
+                keys = [*selecting, *keys_for(self._secrets.get(step.text, step.text)), *keys]
+            except ValueError:
+                self._history.append(f"{number}. on '{step.screen}': that text cannot be typed")
+                return
+        await self._console.press(keys)
+        self._history.append(f"{number}. on '{step.screen}': click={step.click} text={step.text!r} keys={list(step.keys)}")
+        await self._pause(AFTER_ACTION)

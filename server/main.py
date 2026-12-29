@@ -7,6 +7,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from starlette.middleware.sessions import SessionMiddleware
 
+from actions.install.screen.desk import ScreenDesk
 from actions.setup import add_actions
 from assistant.setup import add_assistant
 from attention.rules import with_attention
@@ -127,6 +128,9 @@ def _add_ai(app: FastAPI, settings: Settings, snapshot: SiteSnapshot, source: Si
     add_proposals(app, settings, actions, snapshot)
     trends = Trends(source)
     assistant = add_assistant(app, snapshot, settings.assistant, actions, trends)
+    model = settings.actions.screen_model if settings.actions else ""
+    if actions and assistant and model:
+        actions.screens = ScreenDesk(assistant.settings, model)
     # Without a read key there is no /mcp at all.
     mcp_running = add_mcp(app, snapshot, settings.read_key, actions, trends) if settings.read_key else nullcontext
     return mcp_running, [assistant, actions, review.setting.provider]

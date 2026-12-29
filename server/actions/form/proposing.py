@@ -22,20 +22,24 @@ def _script(order: Order) -> str:
 
 
 def _kind(order: Order) -> str:
+    if order.kind == "iso" and order.by_ai:
+        return "screeninstall"
     return "autoinstall" if order.kind == "iso" and order.auto else order.kind
 
 
 def _wish(order: Order):
     kind = BY_NAME[_kind(order)]
-    values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto", "exercise"}, exclude_none=True)
+    values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto", "exercise", "by_ai", "hints", "desktop"}, exclude_none=True)
     values[kind.source_field] = order.source
-    if order.fixed_address and _kind(order) == "iso":
+    if order.fixed_address and _kind(order) in ("iso", "screeninstall"):
         raise Refusal("Bij zelf installeren vul je het adres in het installatieprogramma in.")
     if _kind(order) != "container":
         del values["nesting"]
     elif order.minimum_memory_mb:
         raise Refusal("Een minimumgeheugen kan alleen bij een VM, niet bij een container.")
-    if _kind(order) in ("clone", "iso"):
+    if _kind(order) == "screeninstall":
+        values["hints"], values["desktop"] = order.hints, order.desktop
+    if _kind(order) in ("clone", "iso", "screeninstall"):
         if order.packages or order.script.strip():
             raise Refusal("Pakketten en scripts kunnen niet bij een kopie of bij zelf installeren.")
         return kind.wish(**values)
@@ -62,6 +66,10 @@ def _described(order: Order) -> str:
     if _kind(order) == "autoinstall":
         filled.append(f"automatisch installeren met toetsenbord {order.keyboard or 'us'} (hoort er altijd bij: "
                       "OpenSSH-server, guest agent en de hele schijf)")
+    if _kind(order) == "screeninstall":
+        filled.append("een AI installeert door het scherm te bedienen")
+        filled.append("met grafisch bureaublad" if order.desktop else "zonder grafisch bureaublad (tenzij het systeem niet anders kan)")
+        filled += [f"aanwijzingen voor die AI: {order.hints}"] if order.hints else []
     if order.kind == "vm" and order.keyboard:
         filled.append(f"toetsenbord {order.keyboard} (daarvoor zet de monitor keyboard-configuration in het script)")
     if order.packages:

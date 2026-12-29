@@ -1,0 +1,10 @@
+label = "Ubuntu Desktop"
+match = ["ubuntu", "desktop"]
+always_desktop = true
+instructions = """
+Install Ubuntu Desktop. The DVD starts a live desktop with the installer; open it with the "Install Ubuntu" icon when
+it is not open. Language English, skip accessibility, wired network, skip an update of the installer. Install Ubuntu
+(not "try"), interactive installation, default selection of apps, no third-party software, erase the disk, no
+encryption, require the password to log in, time zone Brussels. At the end choose "Restart now"; if asked to remove
+the medium, press ret. You are done when the login screen of the installed system shows the user.
+"""

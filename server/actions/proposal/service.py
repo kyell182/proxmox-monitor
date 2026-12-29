@@ -63,6 +63,8 @@ class ActionService:
         self.installs = _install_desk(writer.install_url)
         if self.installs:
             families()  # A wrong folder of the person is reported now, not at the first installation.
+        # Set at the start when an AI may install; see main.
+        self.screens = None
         self.site = site
         self.access = access or GuestAccess()
         self._store = store
@@ -134,7 +136,8 @@ class ActionService:
         return Approved(**proposal.model_dump(), accounts=shown)
 
     def _backend(self) -> Backend:
-        return Backend(self.writer, self.access, self.made, self.reach, installs=self.installs, times=self.times)
+        return Backend(self.writer, self.access, self.made, self.reach, installs=self.installs, times=self.times,
+                       screens=self.screens)
 
     async def finish(self) -> None:
         await asyncio.gather(*self._running)

@@ -37,6 +37,8 @@ class ActionSettings:
     vm_snippet: str = ""
     # Where a VM fetches the answers for its installer, such as http://192.168.0.10:8099. Empty: off.
     install_url: str = ""
+    # A model with vision that may install a VM by looking at its screen. Empty: off.
+    screen_model: str = ""
     # The VLANs that may be chosen for a machine, 0 for none. Empty means none can be changed.
     vlans: frozenset[int] = frozenset()
     # How much one proposal may ask for. None when .env says nothing: the settings page does then.
@@ -98,6 +100,7 @@ def load_actions(env: Mapping[str, str]) -> ActionSettings | None:
         image_storage=env.get("ACTIONS_IMAGE_STORAGE", "").strip() or "local",
         vm_snippet=env.get("ACTIONS_VM_SNIPPET", "").strip(),
         install_url=_load_install_url(env),
+        screen_model=env.get("ACTIONS_SCREEN_MODEL", "").strip(),
         vlans=_load_vlans(env),
         limits=_load_limits(env),
     )

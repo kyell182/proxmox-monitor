@@ -14,6 +14,7 @@ from actions.kinds.upkeep.disk import DiskAction, DiskWish, plan_disk
 from actions.kinds.upkeep.existing_script import ExistingScriptAction
 from actions.kinds.creating.iso_vm import IsoVmAction, IsoVmWish, plan_iso_vm
 from actions.kinds.adjusting.power import PowerAction, PowerWish, plan_power
+from actions.kinds.creating.screen_install import ScreenInstallAction, ScreenInstallWish, plan_screen_install
 from actions.kinds.upkeep.rollback import RollbackAction, RollbackWish, plan_rollback
 from actions.kinds.upkeep.snapshot import SnapshotAction, SnapshotWish, plan_snapshot
 from actions.kinds.adjusting.tags import TagsAction, TagsWish, plan_tags
@@ -45,6 +46,7 @@ KINDS = (
     Kind(VmAction, VmWish, plan_vm, "vms", "image"),
     Kind(IsoVmAction, IsoVmWish, plan_iso_vm, source_field="iso"),
     Kind(AutoInstallAction, AutoInstallWish, plan_auto_install, source_field="iso"),
+    Kind(ScreenInstallAction, ScreenInstallWish, plan_screen_install, source_field="iso"),
     Kind(PowerAction, PowerWish, plan_power, "power"),
     Kind(ChangeAction, ChangeWish, plan_change, "change"),
     Kind(DeleteAction),

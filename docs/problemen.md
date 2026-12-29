@@ -58,6 +58,8 @@ flowchart TD
 | Geen vinkje **Automatisch installeren** | `INSTALL_URL` staat niet in `server/.env`, de monitor is niet herstart, of de [naam van de ISO](opdrachten.md#automatisch-installeren) wordt niet herkend |
 | Een ISO of beeld staat niet in de lijst | Staat het op de opslag `local` (of `ACTIONS_IMAGE_STORAGE`)? Open het formulier opnieuw |
 | *Pakketten en scripts staan uit* | `ACTIONS_SCRIPTS=on`, en voor een VM ook `ACTIONS_VM_SNIPPET` |
+| Geen vinkje **De AI installeert** | `ACTIONS_SCREEN_MODEL` staat leeg, er is geen AI-server, of deze ISO installeert al automatisch |
+| De AI installeert niet, de melding noemt **vision** | Kies bij `ACTIONS_SCREEN_MODEL` een model dat beelden kan lezen |
 | Geen vinkje **Oefening met bewuste fouten** | `ACTIONS_EXERCISES=on` in `server/.env`, monitor herstarten, en kies **Eigen script** |
 | De controle keurt een oefening toch af | Lees de reden: wat buiten de nieuwe machine raakt, blijft afgekeurd |
 

@@ -36,6 +36,12 @@ export interface Order {
   keyboard: string
   /** An ISO installs by itself. */
   auto: boolean
+  /** An AI installs from an ISO without an answer file, by looking at the screen. */
+  byAi: boolean
+  /** With a graphical desktop, where the DVD leaves the choice. */
+  desktop: boolean
+  /** What the person wants from that AI; never a password. */
+  hints: string
   /** A school exercise: the errors in the script are meant. */
   exercise: boolean
 }
@@ -59,6 +65,8 @@ export interface Options {
   vms: Source[]
   isos: Source[]
   autoInstall: boolean
+  /** Whether an AI may install from an ISO. */
+  screenInstall?: boolean
   containers: Source[]
   clones: Source[]
   rooms: Room[]
