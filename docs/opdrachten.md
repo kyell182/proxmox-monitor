@@ -16,8 +16,8 @@ Voorbeelden:
 - "Verwijder test-01 en test-02."
 
 > **Op een echte Proxmox beproefd:** containers en VM's maken (ook meerdere tegelijk), automatisch installeren,
-> scripts, verwijderen en een locatie met een agent. **Nog niet:** een sjabloon kopiëren, een grotere schijf en
-> terugzetten naar een momentopname. Probeer die eerst op een proefmachine.
+> scripts, een momentopname maken en terugzetten, een schijf vergroten, een sjabloon kopiëren, verwijderen en een
+> locatie met een agent.
 
 ## Wat de AI kan voorstellen
 
@@ -660,6 +660,8 @@ Maak een VM of container zoals de kopieën moeten beginnen, zet hem in de pool `
 `ai-template` en kies **Convert to template**.
 
 Alle kopieën hebben **dezelfde wachtwoorden** als het sjabloon.
+
+Proxmox maakt geen sjabloon van een machine met momentopnames: verwijder die eerst onder **Snapshots**.
 
 ## 3. In de monitor
 

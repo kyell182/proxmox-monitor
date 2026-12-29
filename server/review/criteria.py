@@ -10,8 +10,8 @@ class Criterion:
 
 
 CRITERIA = (
-    Criterion("Klopt met de vraag", "Doet het voorstel wat gevraagd is, niet meer en niet minder? Staat er geen vraag "
-              "bij, kijk dan of het voorstel met zichzelf en zijn uitleg klopt."),
+    Criterion("Klopt met de vraag", "Doet het voorstel wat gevraagd is, niet meer en niet minder? Bij meer opdrachten in één vraag telt de "
+              "opdracht waar dit voorstel voor is. Staat er geen vraag bij, kijk dan of het voorstel met zichzelf en zijn uitleg klopt."),
     Criterion("Juiste machines", "Wordt er geen machine geraakt die niet genoemd of bedoeld is?"),
     Criterion("Impact", "Gaat er data verloren of valt er een dienst uit, zoals bij verwijderen, hard uitzetten of "
               "terugzetten? Is dat gevraagd?"),
