@@ -2,7 +2,7 @@
 that keeps its network as it is. The proposal keeps no card line, which can hold addresses."""
 
 import hashlib
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -38,6 +38,7 @@ class Rewired(ApiModel):
 
 
 class VlanAction(SeveralMachinesAction):
+    label: ClassVar[str] = "VLAN"
     kind: Literal["vlan"] = "vlan"
     card: str
     vlan: int

@@ -1,7 +1,7 @@
 """A script in a container that already exists. A person opens such a container twice over: with the tag
 `ai-scripts`, which an AI cannot set, and with the key of the monitor inside it. One machine at a time."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -28,6 +28,7 @@ class ExistingScriptWish(ApiModel):
 
 
 class ExistingScriptAction(OneMachineAction):
+    label: ClassVar[str] = "script"
     kind: Literal["script"] = "script"
     script: str
 

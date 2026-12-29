@@ -1,6 +1,6 @@
 """Another amount of memory or processors for an existing machine."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field, model_validator
 
@@ -43,6 +43,7 @@ def current_settings(config: dict, keys) -> dict[str, int | None]:
 
 
 class ChangeAction(OneMachineAction):
+    label: ClassVar[str] = "instellingen"
     kind: Literal["change"] = "change"
     old: dict[str, int | None]
     new: dict[str, int]

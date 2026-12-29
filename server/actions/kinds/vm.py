@@ -1,6 +1,6 @@
 """New VMs from a cloud image: Linux is already on it, cloud-init sets it up at the first start."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -49,6 +49,8 @@ class VmWish(ApiModel):
 
 
 class VmAction(NewVmAction):
+    label: ClassVar[str] = "nieuwe VM"
+    makes_machines: ClassVar[bool] = True
     kind: Literal["vm"] = "vm"
     image: str
     snippet: str = ""

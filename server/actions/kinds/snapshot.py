@@ -1,7 +1,7 @@
 """A snapshot of existing machines. Only making one: rolling back would throw work away."""
 
 import time
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -26,6 +26,7 @@ class SnapshotWish(ApiModel):
 
 
 class SnapshotAction(SeveralMachinesAction):
+    label: ClassVar[str] = "momentopname"
     kind: Literal["snapshot"] = "snapshot"
     snapshot: str
     machines: list[Machine]

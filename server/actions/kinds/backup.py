@@ -1,6 +1,6 @@
 """A backup of existing machines, now. Older backups are never pruned by it."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -24,6 +24,7 @@ class BackupWish(ApiModel):
 
 
 class BackupAction(SeveralMachinesAction):
+    label: ClassVar[str] = "back-up"
     kind: Literal["backup"] = "backup"
     storage: str
     machines: list[Machine]

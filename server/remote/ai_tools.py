@@ -1,16 +1,14 @@
 """What an AI may propose for a location with an agent: the same tools, asked of that agent."""
 
-from actions.ai_tools import KINDS, PROPOSALS_TOLD, STATES, WAITING
+from actions.ai_catalogue import AI_TOOLS, BY_METHOD, READS
+from actions.ai_tools import PROPOSALS_TOLD, STATES, WAITING
 from actions.rules.planning import Refusal
 from remote.proposals import RemoteProposals
 from review.asking import Asking
 from sites.model import Site
 
-# The agent decides what it does of this. Alert rules and limits live in the monitor itself.
-TOOLS = frozenset({"beheerbare_machines", "voorstel_status", "momentopnames", "stel_aan_uit_voor", "stel_wijziging_voor",
-                   "stel_momentopname_voor", "stel_backup_voor", "stel_terugzetten_voor",
-                   "stel_vlan_voor", "stel_schijf_voor", "stel_tags_voor", "stel_verwijderen_voor", "stel_script_voor",
-                   "sjablonen", "stel_kopieen_voor", "stel_containers_voor", "stel_vms_voor"})
+# The agent decides what it does of this.
+TOOLS = frozenset(tool.name for tool in AI_TOOLS if tool.remote)
 
 
 class RemoteAiActions:
@@ -25,53 +23,17 @@ class RemoteAiActions:
     def for_question(self, asking: Asking) -> "RemoteAiActions":
         return RemoteAiActions(self._proposals, self._site, self._asked_by, asking)
 
-    async def machines(self) -> dict:
-        return await self._call("machines", {})
+    def __getattr__(self, method: str):
+        """The tools the agent answers: looking is asked of it, a proposal is also kept here."""
+        tool = BY_METHOD.get(method)
+        if tool is None or not tool.remote:
+            raise AttributeError(method)
+        ask = self._call if tool.effect == READS else self._propose
 
-    async def snapshots(self, **arguments) -> dict:
-        return await self._call("snapshots", arguments)
+        async def answer(**arguments) -> dict:
+            return await ask(method, arguments)
 
-    async def propose_power(self, **arguments) -> dict:
-        return await self._propose("propose_power", arguments)
-
-    async def propose_change(self, **arguments) -> dict:
-        return await self._propose("propose_change", arguments)
-
-    async def propose_vlan(self, **arguments) -> dict:
-        return await self._propose("propose_vlan", arguments)
-
-    async def propose_snapshot(self, **arguments) -> dict:
-        return await self._propose("propose_snapshot", arguments)
-
-    async def propose_backup(self, **arguments) -> dict:
-        return await self._propose("propose_backup", arguments)
-
-    async def propose_rollback(self, **arguments) -> dict:
-        return await self._propose("propose_rollback", arguments)
-
-    async def templates(self) -> dict:
-        return await self._call("templates", {})
-
-    async def propose_copies(self, **arguments) -> dict:
-        return await self._propose("propose_copies", arguments)
-
-    async def propose_containers(self, **arguments) -> dict:
-        return await self._propose("propose_containers", arguments)
-
-    async def propose_vms(self, **arguments) -> dict:
-        return await self._propose("propose_vms", arguments)
-
-    async def propose_disk(self, **arguments) -> dict:
-        return await self._propose("propose_disk", arguments)
-
-    async def propose_tags(self, **arguments) -> dict:
-        return await self._propose("propose_tags", arguments)
-
-    async def propose_delete(self, **arguments) -> dict:
-        return await self._propose("propose_delete", arguments)
-
-    async def propose_script(self, **arguments) -> dict:
-        return await self._propose("propose_script", arguments)
+        return answer
 
     async def state(self, voorstel_id: str) -> dict:
         hidden = {"results": {"__all__": {"output", "address", "console"}}}
@@ -82,7 +44,7 @@ class RemoteAiActions:
 
     def overview(self) -> str:
         own = [proposal for proposal in self._proposals.recent() if proposal.location == self._site.name]
-        lines = [f"- {', '.join(proposal.names)} ({KINDS[proposal.action.kind]}): {STATES[proposal.state]}"
+        lines = [f"- {', '.join(proposal.names)} ({proposal.action.label}): {STATES[proposal.state]}"
                  for proposal in own[:PROPOSALS_TOLD]]
         return "\nDe stand van de voorstellen op dit moment, nieuwste eerst:\n" + "\n".join(lines) if lines else ""
 

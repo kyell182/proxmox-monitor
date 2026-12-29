@@ -7,21 +7,12 @@ from actions.ai_tools import AiActions
 from actions.form.keyboard import keyboard_script
 from actions.form.order import Order
 from actions.form.packages import install_script
-from actions.kinds.auto_install import AutoInstallWish, plan_auto_install
-from actions.kinds.clone import CloneWish, plan_clone
-from actions.kinds.container import ContainerWish, plan_container
-from actions.kinds.iso_vm import IsoVmWish, plan_iso_vm
-from actions.kinds.vm import VmWish, plan_vm
+from actions.kinds.registry import BY_NAME
 from actions.proposal.service import ActionService
 from actions.rules.planning import Refusal
 from review.asking import Asking
 
 ASKED_BY = "formulier"
-KINDS = {"vm": (VmWish, plan_vm, "image"), "container": (ContainerWish, plan_container, "os_template"),
-         "clone": (CloneWish, plan_clone, "template"), "iso": (IsoVmWish, plan_iso_vm, "iso"),
-         "autoinstall": (AutoInstallWish, plan_auto_install, "iso")}
-
-
 def _script(order: Order) -> str:
     installing = install_script(order.source, order.packages)
     # A container has no keyboard of its own: its console is a terminal in your own browser.
@@ -35,9 +26,9 @@ def _kind(order: Order) -> str:
 
 
 def _wish(order: Order):
-    wish_type, _, source_field = KINDS[_kind(order)]
+    kind = BY_NAME[_kind(order)]
     values = order.model_dump(exclude={"kind", "source", "packages", "script", "keyboard", "auto", "exercise"}, exclude_none=True)
-    values[source_field] = order.source
+    values[kind.source_field] = order.source
     if order.fixed_address and _kind(order) == "iso":
         raise Refusal("Bij zelf installeren vul je het adres in het installatieprogramma in.")
     if _kind(order) != "container":
@@ -45,10 +36,10 @@ def _wish(order: Order):
     if _kind(order) in ("clone", "iso"):
         if order.packages or order.script.strip():
             raise Refusal("Pakketten en scripts kunnen niet bij een kopie of bij zelf installeren.")
-        return wish_type(**values)
+        return kind.wish(**values)
     if _kind(order) == "autoinstall":
         values["keyboard"] = order.keyboard
-    return wish_type(**values, script=_script(order))
+    return kind.wish(**values, script=_script(order))
 
 
 def _described(order: Order) -> str:
@@ -87,7 +78,7 @@ async def propose_order(service: ActionService, order: Order) -> str:
     """The id of the proposal that now waits."""
     if order.exercise and not service.writer.allows_exercises:
         raise Refusal("Oefeningen met bewuste fouten staan uit. Een beheerder zet ze aan met ACTIONS_EXERCISES=on.")
-    planner = KINDS[_kind(order)][1]
+    planner = BY_NAME[_kind(order)].plan
 
     async def plan(wish, writer) -> dict:
         planned = await planner(wish, writer)

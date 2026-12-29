@@ -1,6 +1,6 @@
 """New containers from an operating system template of Proxmox, with chosen settings."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -44,6 +44,8 @@ class ContainerWish(ApiModel):
 
 
 class ContainerAction(NewMachineAction):
+    label: ClassVar[str] = "nieuwe container"
+    makes_machines: ClassVar[bool] = True
     kind: Literal["container"] = "container"
     os_template: str
     # True for proposals from before this was a choice.

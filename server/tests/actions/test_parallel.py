@@ -12,6 +12,7 @@ class SlowMaking:
     """An action of which the machines take a moment after they exist."""
 
     kind = "vm"
+    makes_machines = True
 
     def __init__(self, broken: str = "") -> None:
         self.busy, self.most, self.started, self._broken = 0, 0, [], broken

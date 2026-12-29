@@ -1,6 +1,6 @@
 """Turning existing machines on and off."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -28,6 +28,7 @@ class PowerWish(ApiModel):
 
 
 class PowerAction(SeveralMachinesAction):
+    label: ClassVar[str] = "aan of uit"
     kind: Literal["power"] = "power"
     command: Command
     machines: list[Machine]

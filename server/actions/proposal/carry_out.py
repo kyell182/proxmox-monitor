@@ -9,9 +9,6 @@ from actions.proposal.backend import Backend
 from actions.proposal.model import Proposal, Result
 from actions.proposal.store import ProposalStore
 
-MAKES_MACHINES = ("clone", "container", "vm", "iso", "autoinstall")
-
-
 @dataclass(frozen=True)
 class Job:
     """An approved proposal with what the person typed."""
@@ -30,7 +27,7 @@ class CarryOut:
 
     async def run(self, job: Job) -> None:
         proposal = job.proposal
-        makes = proposal.action.kind in MAKES_MACHINES
+        makes = proposal.action.makes_machines
         slots = asyncio.Semaphore(job.backend.writer.limits.parallel if makes else 1)
         await asyncio.gather(*(self._in_turn(job, position, slots) for position in range(len(proposal.names))))
         proposal.state = "done" if all(result.ok for result in proposal.results) else "failed"
@@ -46,7 +43,7 @@ class CarryOut:
     async def _one(self, job: Job, position: int) -> None:
         proposal = job.proposal
         name = proposal.names[position]
-        holds = proposal.action.kind in MAKES_MACHINES
+        holds = proposal.action.makes_machines
         if holds:
             await self._new_numbers.acquire()
 

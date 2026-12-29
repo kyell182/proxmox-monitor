@@ -1,7 +1,7 @@
 """Empty VMs with an installation ISO in the drive. A person walks through the installer in the console of
 Proxmox, so no password or user is asked here."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -34,6 +34,8 @@ class IsoVmWish(ApiModel):
 
 
 class IsoVmAction(NewVmAction):
+    label: ClassVar[str] = "VM om te installeren"
+    makes_machines: ClassVar[bool] = True
     kind: Literal["iso"] = "iso"
     iso: str
 

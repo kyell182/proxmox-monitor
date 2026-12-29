@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from actions.ai_tools import KINDS
+from actions.kinds.registry import LABELS
 from actions.proposal.model import Proposal
 from actions.proposal.service import VALID_SECONDS
 from alerts.mails.wording import lasted, lasting
@@ -41,7 +41,7 @@ def problems_event(rule_name: str, news: News) -> dict:
 def proposal_event(proposal: Proposal, link: str) -> dict:
     """Without the script, which can hold secrets. A person reads it on the page before deciding."""
     where = f" op {proposal.location}" if proposal.location else ""
-    what = f"{KINDS[proposal.action.kind]}: {', '.join(proposal.names)}"
+    what = f"{LABELS[proposal.action.kind]}: {', '.join(proposal.names)}"
     text = (f"{proposal.asked_by} stelt iets voor{where} ({what}). "
             f"Keur het binnen {VALID_SECONDS // 60} minuten goed of af in de monitor. {link}")
     return {

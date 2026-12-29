@@ -5,10 +5,10 @@ from operator import attrgetter
 
 import httpx
 
+from actions.ai_catalogue import AI_TOOLS, TOOL_NAMES
 from actions.ai_tools import AiActions
 from actions.rules.planning import Refusal
 from assistant import clock
-from assistant.action_definitions import ACTION_DEFINITIONS
 from insights import tools as insight_tools
 from insights.trends import InsightRefused, Trends
 from mcp_endpoint import summaries
@@ -20,8 +20,10 @@ LOCATION = {"locatie": {"type": "string", "description": "Naam van een locatie; 
 STATUS = {"status": {"type": "string", "enum": ["running", "stopped"], "description": "running (aan) of stopped (uit)."}}
 
 
-def _tool(name: str, description: str, properties: dict) -> dict:
+def _tool(name: str, description: str, properties: dict, required: list[str] | None = None) -> dict:
     parameters = {"type": "object", "properties": properties, "additionalProperties": False}
+    if required is not None:
+        parameters["required"] = required
     return {"type": "function", "function": {"name": name, "description": description, "parameters": parameters}}
 
 
@@ -39,35 +41,10 @@ _HANDLERS = {
 }
 
 
-# Which method of the actions answers each proposing tool.
-ACTION_METHODS = {
-    "sjablonen": "templates",
-    "stel_kopieen_voor": "propose_copies",
-    "stel_containers_voor": "propose_containers",
-    "stel_vms_voor": "propose_vms",
-    "voorstel_status": "state",
-    "beheerbare_machines": "machines",
-    "stel_aan_uit_voor": "propose_power",
-    "stel_wijziging_voor": "propose_change",
-    "stel_verwijderen_voor": "propose_delete",
-    "stel_tags_voor": "propose_tags",
-    "stel_vlan_voor": "propose_vlan",
-    "stel_momentopname_voor": "propose_snapshot",
-    "stel_backup_voor": "propose_backup",
-    "momentopnames": "snapshots",
-    "stel_schijf_voor": "propose_disk",
-    "stel_terugzetten_voor": "propose_rollback",
-    "stel_script_voor": "propose_script",
-    "meldregels": "monitor.overview",
-    "stel_meldregel_voor": "monitor.propose_rule",
-    "stel_grenzen_voor": "monitor.propose_thresholds",
-}
-
-
 def _handlers(actions) -> dict:
     """Everything these actions can do; a location with an agent offers only part of it."""
-    offered = getattr(actions, "tool_names", None) or ACTION_METHODS
-    return {tool: attrgetter(method)(actions) for tool, method in ACTION_METHODS.items() if tool in offered}
+    offered = getattr(actions, "tool_names", None) or TOOL_NAMES
+    return {tool.name: attrgetter(tool.method)(actions) for tool in AI_TOOLS if tool.name in offered}
 
 
 def _without_hidden(value):
@@ -91,7 +68,8 @@ class Toolbox:
         self._note = note
         self._actions = _handlers(actions) if self._may_propose else {}
         reading = DEFINITIONS + [clock.DEFINITION] + (insight_tools.DEFINITIONS if trends else [])
-        self.definitions = reading + [tool for tool in ACTION_DEFINITIONS if tool["function"]["name"] in self._actions]
+        self.definitions = reading + [_tool(tool.name, tool.description, tool.properties, tool.required)
+                                       for tool in AI_TOOLS if tool.name in self._actions]
 
     def narrowed(self, site_id: str | None, may_propose: bool, note: str, actions=None, utc_offset: int = 0) -> "Toolbox":
         """The same tools for one question, about one location; `actions` when that location has its own."""

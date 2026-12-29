@@ -1,7 +1,7 @@
 """Other tags on existing machines. The tags that fence in the AI itself are out of its reach."""
 
 import re
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -38,6 +38,7 @@ class Retagged(ApiModel):
 
 
 class TagsAction(SeveralMachinesAction):
+    label: ClassVar[str] = "tags"
     kind: Literal["tags"] = "tags"
     machines: list[Retagged]
 

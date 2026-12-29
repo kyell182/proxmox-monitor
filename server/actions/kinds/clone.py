@@ -1,6 +1,6 @@
 """Copies of a prepared template, with the tag that allows it."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -43,6 +43,8 @@ class CloneWish(ApiModel):
 
 
 class CloneAction(PlainAction):
+    label: ClassVar[str] = "kopie"
+    makes_machines: ClassVar[bool] = True
     kind: Literal["clone"] = "clone"
     template: Template
     memory_mb: int | None = None

@@ -1,7 +1,7 @@
 """A bigger disk for an existing machine. Proxmox cannot make one smaller again."""
 
 import re
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -28,6 +28,7 @@ class DiskWish(ApiModel):
 
 
 class DiskAction(OneMachineAction):
+    label: ClassVar[str] = "schijf vergroten"
     kind: Literal["disk"] = "disk"
     disk: str
     old_gb: float

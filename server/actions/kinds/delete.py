@@ -1,6 +1,6 @@
 """Removing containers and VMs again: only ones the monitor made, and only when they are off."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -33,6 +33,7 @@ async def _check_may_go(writer: ProxmoxWriter, made: MadeMachines, machine: Mach
 
 
 class DeleteAction(SeveralMachinesAction):
+    label: ClassVar[str] = "verwijderen"
     kind: Literal["delete"] = "delete"
     machines: list[Machine]
 

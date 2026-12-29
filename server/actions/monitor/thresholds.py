@@ -1,6 +1,6 @@
 """From which fill level on memory and storage are reported."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -21,6 +21,7 @@ class ThresholdWish(ApiModel):
 
 
 class ThresholdAction(PlainAction):
+    label: ClassVar[str] = "grenzen"
     kind: Literal["thresholds"] = "thresholds"
     old: Thresholds
     new: Thresholds

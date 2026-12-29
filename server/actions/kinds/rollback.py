@@ -1,7 +1,7 @@
 """Back to an earlier snapshot. Everything that changed since is lost."""
 
 import time
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -24,6 +24,7 @@ class RollbackWish(ApiModel):
 
 
 class RollbackAction(OneMachineAction):
+    label: ClassVar[str] = "momentopname terugzetten"
     kind: Literal["rollback"] = "rollback"
     snapshot: str
     taken_at: int

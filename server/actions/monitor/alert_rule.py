@@ -2,7 +2,7 @@
 rules that already exist, so none of them ever passes through the AI."""
 
 import hashlib
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -34,6 +34,7 @@ class RuleWish(ApiModel):
 
 
 class RuleAction(PlainAction):
+    label: ClassVar[str] = "meldregel"
     kind: Literal["rule"] = "rule"
     # The rule that changes, as it was; None for a new one.
     before: str | None

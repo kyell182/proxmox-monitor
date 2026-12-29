@@ -1,34 +1,14 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Union
 
 from pydantic import Field
 
-from actions.kinds.auto_install import AutoInstallAction
-from actions.kinds.backup import BackupAction
-from actions.kinds.change import ChangeAction
-from actions.kinds.clone import CloneAction
-from actions.kinds.container import ContainerAction
-from actions.kinds.delete import DeleteAction
-from actions.kinds.disk import DiskAction
-from actions.kinds.existing_script import ExistingScriptAction
-from actions.kinds.iso_vm import IsoVmAction
-from actions.kinds.power import PowerAction
-from actions.kinds.rollback import RollbackAction
-from actions.kinds.snapshot import SnapshotAction
-from actions.kinds.tags import TagsAction
-from actions.kinds.vlan import VlanAction
-from actions.kinds.vm import VmAction
-from actions.monitor.alert_rule import RuleAction
-from actions.monitor.thresholds import ThresholdAction
+from actions.kinds.registry import ACTIONS
 from review.model import Review
 from shared.api_model import ApiModel
 
 # Blocked: the second AI did not let it through. Rejected: a person said no.
 State = Literal["waiting", "running", "done", "failed", "rejected", "expired", "blocked"]
-Action = Annotated[
-    CloneAction | ContainerAction | VmAction | IsoVmAction | AutoInstallAction | PowerAction | ChangeAction | DeleteAction | TagsAction | SnapshotAction | BackupAction
-    | DiskAction | RollbackAction | ExistingScriptAction | VlanAction | RuleAction | ThresholdAction,
-    Field(discriminator="kind"),
-]
+Action = Annotated[Union[ACTIONS], Field(discriminator="kind")]
 
 
 class Result(ApiModel):

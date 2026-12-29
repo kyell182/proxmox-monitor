@@ -1,7 +1,7 @@
 """VMs that install Linux from its ISO by themselves. The person gives the account when approving;
 the installer gets its answers from the monitor."""
 
-from typing import Literal
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
@@ -52,6 +52,8 @@ class AutoInstallWish(ApiModel):
 
 
 class AutoInstallAction(NewVmAction):
+    label: ClassVar[str] = "VM automatisch installeren"
+    makes_machines: ClassVar[bool] = True
     kind: Literal["autoinstall"] = "autoinstall"
     iso: str
     keyboard: str

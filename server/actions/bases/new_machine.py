@@ -1,5 +1,7 @@
 """What every new machine made from scratch has: a server, a place on its storage and a network card."""
 
+from typing import ClassVar
+
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.rules.capacity import Demand
 from actions.rules.fixed_address import Addressing
@@ -7,6 +9,7 @@ from shared.api_model import ApiModel
 
 
 class NewMachineAction(ApiModel):
+    makes_machines: ClassVar[bool] = True
     node: str
     # From the settings, never chosen by the AI.
     storage: str
