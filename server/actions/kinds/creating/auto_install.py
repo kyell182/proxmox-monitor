@@ -1,6 +1,7 @@
 """VMs that install Linux from its ISO by themselves. The person gives the account when approving;
 the installer gets its answers from the monitor."""
 
+from time import monotonic
 from typing import ClassVar, Literal
 
 from pydantic import Field
@@ -14,6 +15,7 @@ from actions.cluster.presence import while_running
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestError
 from actions.guest.work import GuestWork
+from actions.install.expected import ROW, duration
 from actions.install.families import family_of
 from actions.install.family import Answered, Family, StaticNetwork
 from actions.proposal.answers import Answers
@@ -92,6 +94,7 @@ class AutoInstallAction(NewVmAction):
         if self.script and not writer.allows_scripts:
             raise Refusal("Scripts staan intussen uit.")
         require_room(await writer.resources(), self.demand(1))
+        began = monotonic()
         key = backend.access.new_key() if self.script else None
         public = key.export_public_key().decode().strip() if key else ""
         answered = Answered(name, answers.username, await desk.hash(answers.password), self.keyboard, self.time_zone,
@@ -106,6 +109,8 @@ class AutoInstallAction(NewVmAction):
         backend.tell(f"{family.label} installeren")
         # The guest agent only answers from the installed system, after the reboot.
         address = await while_running(writer, self.node, vmid, writer.vm_address(self.node, vmid, INSTALL_SECONDS))
+        if backend.times:
+            backend.times.add(family.label, self.storage, int(monotonic() - began))
         done = [*warnings, f"{family.label} is geïnstalleerd."]
         output = await self._run_script(backend, address, key) if key else ""
         return Outcome([*done, "Script uitgevoerd."] if key else done, output,
@@ -139,14 +144,6 @@ def _find(found: dict[str, str], wanted: str) -> tuple[str, str]:
                   f"Rocky Linux, AlmaLinux (minimal of dvd) of een eigen installer. Aanwezig: {known_names(usable)}.")
 
 
-def _duration(machines: int, at_once: int) -> str:
-    if machines == 1:
-        return "reken op een kwartier"
-    together = min(machines, at_once)
-    order = f"{together} tegelijk" if together > 1 else "na elkaar"
-    return f"reken op een kwartier per machine, {order}"
-
-
 def _changes(action: AutoInstallAction, names: list[str], at_once: int) -> list[tuple[str, str]]:
     return [
         ("Actie", "VM's automatisch installeren"),
@@ -155,7 +152,7 @@ def _changes(action: AutoInstallAction, names: list[str], at_once: int) -> list[
         *action.size_rows(),
         action.addressed_network_row(),
         ("Installatie", f"vanzelf, met OpenSSH; toetsenbord {action.keyboard or 'us'}, tijdzone {action.time_zone or 'UTC'}"),
-        ("Duur", _duration(len(names), at_once)),
+        (ROW, duration(len(names), at_once)),
     ]
 
 

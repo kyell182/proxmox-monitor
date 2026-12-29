@@ -342,7 +342,9 @@ downloaden. Die gebruiker mag `sudo`; `root` krijgt geen wachtwoord.
 Elke VM krijgt Engels als taal, het gekozen toetsenbord, de tijdzone van de Proxmox-server, de hele schijf,
 OpenSSH en de guest agent. Ze installeren op de eerste schijf (`/dev/sda`), zonder grafisch bureaublad.
 **Rocky en AlmaLinux 10** vragen een processor van het niveau x86-64-v3; de monitor zet de VM dan op dat type, en op
-een oudere server start ze niet. Neem daar versie 9. Reken op een kwartier per VM, op harde schijven langer. Hoeveel VM's naast elkaar
+een oudere server start ze niet. Neem daar versie 9. Reken op ongeveer een kwartier per VM, op harde schijven langer. Dat is een
+**schatting**. Na een geslaagde installatie onthoudt de monitor hoe lang die duurde, en de kaart schat de volgende
+keer op basis van de laatste vijf met dezelfde installer en opslag. Hoeveel VM's naast elkaar
 installeren, stel je in bij de [grenzen](#grenzen-en-controle-op-ruimte). De monitor wordt in die tijd beter niet
 herstart.
 

@@ -13,6 +13,7 @@ from actions.guest.access import GuestAccess
 from actions.install.answer_server import AnswerServer
 from actions.install.desk import InstallDesk
 from actions.install.families import families
+from actions.install.times import InstallTimes
 from actions.proposal.accounts import make_accounts
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
@@ -66,6 +67,7 @@ class ActionService:
         self.access = access or GuestAccess()
         self._store = store
         self.made = MadeMachines(store.database)
+        self.times = InstallTimes(store.database)
         self._now = now
         self._running: set[asyncio.Task] = set()
         self._carry_out = CarryOut(store)
@@ -132,7 +134,7 @@ class ActionService:
         return Approved(**proposal.model_dump(), accounts=shown)
 
     def _backend(self) -> Backend:
-        return Backend(self.writer, self.access, self.made, self.reach, installs=self.installs)
+        return Backend(self.writer, self.access, self.made, self.reach, installs=self.installs, times=self.times)
 
     async def finish(self) -> None:
         await asyncio.gather(*self._running)

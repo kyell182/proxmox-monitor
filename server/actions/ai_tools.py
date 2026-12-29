@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from actions.cluster.machine_numbers import numbered
 from actions.cluster.machines import find_machine, manageable
+from actions.install.expected import with_measured_duration
 from actions.kinds.upkeep.backup import BackupWish, plan_backup
 from actions.kinds.adjusting.change import ChangeWish, plan_change
 from actions.kinds.creating.clone import CloneWish, plan_clone, templates_in
@@ -179,6 +180,7 @@ class AiActions:
         planned = await numbered(await plan(wish, writer), getattr(wish, "first_id", None), writer)
         # Only a wish for new machines has tags of its own.
         planned = tagged(planned, getattr(wish, "tags", [])) if hasattr(wish, "first_id") else planned
+        planned = with_measured_duration(planned, self._service.times, writer.limits.parallel)
         site = await self._service.site.find() if self._service.site else None
         proposal = await self._service.add(planned, self._asked_by, site.name if site else "", self._asking)
         return {"voorstel": proposal.model_dump(by_alias=True), "letOp": WAITING}

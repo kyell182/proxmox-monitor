@@ -13,9 +13,11 @@ from actions.install.answer_server import AnswerServer
 from actions.install.boot_keys import keys_for
 from actions.install.families import family_of
 from actions.install.family import Answered, StaticNetwork
-from actions.kinds.creating.auto_install import _duration
+from actions.install.expected import duration
+from actions.install.times import InstallTimes
 from actions.proposal.answers import Answers
 from actions.rules.planning import Refusal
+from shared.database import Database
 from tests.actions.test_actions import service_with
 from tests.actions.test_iso_vm import Isos
 from tests.actions.test_vms import SETTINGS as PROXMOX_SETTINGS, approve
@@ -210,6 +212,7 @@ def test_debian_installs_by_itself_too(tmp_path):
 
     assert done.state == "done", done.results
     assert used == [DEBIAN] and done.steps[-1] == "Debian installeren"
+    assert service.times.typical("Debian", proposal.action.storage) is not None
     assert any("deb.debian.org" in warning for warning in proposal.warnings)
 
 
@@ -241,8 +244,18 @@ def test_fedora_asks_for_a_group_it_still_has():
     assert "\n@^minimal-environment\n" in ENTERPRISE.answer_files(ANSWERED)["ks.cfg"]
 
 
-@pytest.mark.parametrize(("machines", "at_once", "line"), [
-    (1, 2, "reken op een kwartier"), (3, 1, "reken op een kwartier per machine, na elkaar"),
-    (2, 4, "reken op een kwartier per machine, 2 tegelijk")])
-def test_the_duration_counts_the_machines_that_are_made(machines, at_once, line):
-    assert _duration(machines, at_once) == line
+@pytest.mark.parametrize(("machines", "at_once", "seconds", "line"), [
+    (1, 2, None, "ongeveer een kwartier (schatting, hangt af van je hardware)"),
+    (3, 1, None, "ongeveer een kwartier per machine, na elkaar (schatting, hangt af van je hardware)"),
+    (2, 4, 660, "ongeveer 11 min per machine, 2 tegelijk (schatting uit vorige installaties op deze opslag)")])
+def test_the_estimate_says_what_it_rests_on(machines, at_once, seconds, line):
+    assert duration(machines, at_once, seconds) == line
+
+
+def test_the_estimate_comes_from_the_last_installations_on_the_same_storage(tmp_path):
+    times = InstallTimes(Database(tmp_path / "times.db"))
+    for seconds in (9000, 600, 620, 640, 660, 3000):
+        times.add("Debian", "ssd", seconds)
+
+    assert times.typical("Debian", "ssd") == 640
+    assert times.typical("Debian", "hdd") is None and times.typical("Ubuntu", "ssd") is None

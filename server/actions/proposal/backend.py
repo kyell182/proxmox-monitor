@@ -5,6 +5,7 @@ from actions.cluster.made_machines import MadeMachines
 from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestAccess
 from actions.install.desk import InstallDesk
+from actions.install.times import InstallTimes
 from actions.proposal.reach import Reach
 
 
@@ -20,5 +21,7 @@ class Backend:
     tell: Callable[[str], None] = lambda step: None
     # None while installing by itself is off.
     installs: InstallDesk | None = None
+    # How long installations took, for the next estimate.
+    times: InstallTimes | None = None
     # Says that the new machine is there, so that the next one can get its number.
     exists: Callable[[], None] = lambda: None

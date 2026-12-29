@@ -20,7 +20,7 @@ export function IsoInstall({ order, canAuto, onChange }: Props) {
       )}
       {order.auto && <KeyboardField value={order.keyboard} onChange={(keyboard) => onChange({ keyboard })} />}
       <p className="muted">
-        {order.auto ? 'Elke VM installeert zichzelf; reken op een kwartier per VM. Het account kies je op de kaart.'
+        {order.auto ? 'Elke VM installeert zichzelf; reken op ongeveer een kwartier per VM. Dat is een schatting: het hangt af van je hardware en internet. Het account kies je op de kaart.'
           : 'Je doorloopt de installatie zelf: op de kaart komt per VM een knop naar de console.'}
       </p>
     </>
