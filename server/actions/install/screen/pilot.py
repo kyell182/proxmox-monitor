@@ -23,6 +23,11 @@ SAID_AGAIN, IN_CIRCLES = 3, 8
 # Seconds: after an action, while it is busy, and between two looks at whether the screen holds still.
 AFTER_ACTION, WHILE_BUSY, STEADY_PAUSE = 2, 20, 3
 STEADY_TRIES = 10
+# What the AI is told when it calls a system ready that still has to run the script.
+NOT_TYPED = ("not done yet: you still have to log in, open a terminal and type SCRIPTLINE with the key ret, "
+             "also when the login screen is shown")
+STOOD_IN = " (the monitor typed the real value: the field rightly shows that, or dots)"
+RUNNING = "not done yet: the line SCRIPTLINE has not finished, answer wait"
 # Share of the screen that may differ: a blinking cursor or a clock.
 STILL = 0.002
 SAMPLE = 28
@@ -56,6 +61,7 @@ class Pilot:
         self._clock = clock
         self._history: list[str] = []
         self._tried: Counter = Counter()
+        self._has_typed_line = False
 
     async def run(self, is_running: Callable[[], Awaitable[bool]],
                   reported: Callable[[], bool] | None = None) -> Ending:
@@ -78,7 +84,8 @@ class Pilot:
                 continue
             failures = 0
             if step.done and reported:
-                self._history.append(f"{number}. not done yet: the line SCRIPTLINE has not finished")
+                log.info("Stap %s: de AI noemt het klaar, maar het script heeft nog niet gemeld", number)
+                self._history.append(f"{number}. {RUNNING if self._has_typed_line else NOT_TYPED}")
                 await self._pause(WHILE_BUSY)
                 continue
             if step.done or step.stuck:
@@ -133,5 +140,8 @@ class Pilot:
                 self._history.append(f"{number}. on '{step.screen}': that text cannot be typed")
                 return
         await self._console.press(keys)
-        self._history.append(f"{number}. on '{step.screen}': click={step.click} text={step.text!r} keys={list(step.keys)}")
+        self._has_typed_line = self._has_typed_line or step.text == "SCRIPTLINE"
+        stood_in = STOOD_IN if step.text in self._secrets else ""
+        self._history.append(
+            f"{number}. on '{step.screen}': click={step.click} text={step.text!r}{stood_in} keys={list(step.keys)}")
         await self._pause(AFTER_ACTION)

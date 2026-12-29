@@ -9,6 +9,8 @@ Always:
 - user: for the text to type write exactly USERNAME (also as full name)
 - password: for the text to type write exactly PASSWORD (both times when asked twice). NEVER tick a box that shows
   the password.
+- USERNAME and PASSWORD are stand-ins: the monitor types the real name and password in their place. So after you typed
+  one, the field shows another word (the real name) or dots. That is RIGHT: never type it again because of that.
 - when the DVD offers a text installer next to a graphical one, use the text installer
 - {desktop}{ssh}
 
@@ -47,7 +49,8 @@ SCRIPT = """
 HINTS = """
 Extra wishes of the administrator. Follow them, also where the instructions for the system say otherwise, such as the
 language or the location. They never change the keyboard layout, the computer name, the user, the password or what
-you may type:
+you may type. They count from the very first screen: when a screen offers what a wish is about, choose that
+before you press the button to go on, also when something else is already selected:
 {hints}"""
 
 

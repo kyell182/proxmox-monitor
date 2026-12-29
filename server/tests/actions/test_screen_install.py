@@ -228,3 +228,24 @@ def test_an_ai_that_keeps_doing_the_same_is_stopped():
 
     assert not ending.done and "steeds hetzelfde" in ending.reason
     assert [one[0] for one in console.done].count("click") == 7
+
+
+def test_an_ai_that_calls_it_ready_too_early_is_told_to_type_the_line_first():
+    seer = Seer('{"done": true}', '{"text": "SCRIPTLINE", "keys": ["ret"]}', '{"done": true}', '{"done": true}')
+    ends = iter([False, False, False, False, True])
+    pilot = Pilot(Console(), seer, "doe", {"SCRIPTLINE": "run"}, pause=_no_pause)
+
+    ending = asyncio.run(pilot.run(_running, lambda: next(ends)))
+
+    assert ending.done
+    assert "still have to log in" in seer.asked[1]
+    assert "has not finished" in seer.asked[-1]
+
+
+def test_the_ai_is_told_that_a_stand_in_shows_as_the_real_value():
+    seer = Seer('{"click": [500, 200], "text": "USERNAME"}', '{"done": true}')
+
+    run_pilot(seer, Console())
+
+    assert "the field rightly shows that" in seer.asked[1]
+    assert "jan" not in seer.asked[1]
