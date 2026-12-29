@@ -16,6 +16,7 @@ from actions.rules import limits
 from actions.rules.capacity import Demand, capacity_warnings, require_room
 from actions.rules.planning import Refusal, check_size, numbered_names
 from actions.rules.script import clean_explanation, clean_script
+from actions.rules.script_rows import script_rows
 from actions.rules.vlan_tag import new_vlan_tags
 from shared.api_model import ApiModel
 
@@ -165,13 +166,6 @@ def _checked_script(wish: ContainerWish, writer: ProxmoxWriter) -> str:
     return script
 
 
-def _script_rows(script: str, explanation: str) -> list[tuple[str, str]]:
-    if not script:
-        return []
-    rows = [("Script", f"{len(script.splitlines())} regels, draait als root en stopt bij de eerste fout")]
-    return rows + ([("Volgens de AI", explanation)] if explanation else [])
-
-
 async def _network_warnings(writer: ProxmoxWriter, action: ContainerAction) -> list[str]:
     if not action.vlan:
         return []
@@ -196,7 +190,7 @@ async def plan_container(wish: ContainerWish, writer: ProxmoxWriter) -> dict:
     names = numbered_names(wish.name, wish.count, resources)
     demand = action.demand(wish.count)
     require_room(resources, demand)
-    changes = _changes(action, names) + _script_rows(script, clean_explanation(wish.explanation))
+    changes = _changes(action, names) + script_rows(script, clean_explanation(wish.explanation))
     # Something that runs inside a machine is confirmed by typing its name.
     return {"action": action, "names": names, "changes": changes, "script": script, "confirm_name": names[0] if script else None,
             "warnings": capacity_warnings(resources, demand) + await _network_warnings(writer, action)}
