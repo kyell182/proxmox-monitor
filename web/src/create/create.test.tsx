@@ -70,7 +70,7 @@ describe('Automatic installation', () => {
     await user.type(await screen.findByLabelText('Naam'), 'les')
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
     await user.selectOptions(screen.getByLabelText('ISO'), 'mint-22.iso')
-    expect(screen.queryByLabelText('Automatisch installeren (Ubuntu, Debian, Fedora, Rocky of Alma)')).toBeNull()
+    expect(screen.queryByLabelText('Automatisch installeren')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
 
     expect(sent).toEqual([expect.objectContaining({ kind: 'iso', auto: true, start: true, keyboard: 'be' }),

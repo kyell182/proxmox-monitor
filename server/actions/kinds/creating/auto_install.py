@@ -136,11 +136,15 @@ def _find(found: dict[str, str], wanted: str) -> tuple[str, str]:
     if match := newest_match(usable, wanted):
         return match
     raise Refusal("Automatisch installeren kan alleen met een ISO van Ubuntu Server, Debian netinst, Fedora Server, "
-                  f"Rocky Linux of AlmaLinux (minimal of dvd). Aanwezig: {known_names(usable)}.")
+                  f"Rocky Linux, AlmaLinux (minimal of dvd) of een eigen installer. Aanwezig: {known_names(usable)}.")
 
 
-def _duration(at_once: int) -> str:
-    return f"{at_once} tegelijk" if at_once > 1 else "na elkaar"
+def _duration(machines: int, at_once: int) -> str:
+    if machines == 1:
+        return "reken op een kwartier"
+    together = min(machines, at_once)
+    order = f"{together} tegelijk" if together > 1 else "na elkaar"
+    return f"reken op een kwartier per machine, {order}"
 
 
 def _changes(action: AutoInstallAction, names: list[str], at_once: int) -> list[tuple[str, str]]:
@@ -151,7 +155,7 @@ def _changes(action: AutoInstallAction, names: list[str], at_once: int) -> list[
         *action.size_rows(),
         action.addressed_network_row(),
         ("Installatie", f"vanzelf, met OpenSSH; toetsenbord {action.keyboard or 'us'}, tijdzone {action.time_zone or 'UTC'}"),
-        ("Duur", f"reken op een kwartier per machine, {_duration(at_once)}"),
+        ("Duur", _duration(len(names), at_once)),
     ]
 
 

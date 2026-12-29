@@ -5,3 +5,6 @@ services:
   monitor:
     ports:
       - "8099:8099"
+    volumes:
+      # Own installers (docs/installers.md).
+      - ./installers:/app/installers:ro

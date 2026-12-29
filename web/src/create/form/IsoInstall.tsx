@@ -15,7 +15,7 @@ export function IsoInstall({ order, canAuto, onChange }: Props) {
       {canAuto && (
         <label className="create__check">
           <input type="checkbox" checked={order.auto} onChange={(event) => onChange({ auto: event.target.checked, start: true })} />
-          Automatisch installeren (Ubuntu, Debian, Fedora, Rocky of Alma)
+          Automatisch installeren
         </label>
       )}
       {order.auto && <KeyboardField value={order.keyboard} onChange={(keyboard) => onChange({ keyboard })} />}

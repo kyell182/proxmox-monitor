@@ -1,0 +1,13 @@
+# Ubuntu Server (autoinstall).
+label = "Ubuntu"
+contains = ["ubuntu", "live-server"]
+# The file the installer cannot do without.
+answers = "user-data"
+# First `c` for the command line of GRUB, then start the installer with where its answers are.
+boot = ["c", "linux /casper/vmlinuz autoinstall \"ds=nocloud;s={{url}}\" ---\n", "initrd /casper/initrd\n", "boot\n"]
+# The first start may still be busy; a package manager would fail then.
+first_start = "cloud-init status --wait >/dev/null || true\n"
+
+[blocks]
+network_static = '"network": {"version": 2, "ethernets": {"card": {"match": {"name": "en*"}, "addresses": ["{{address}}"], "routes": [{"to": "default", "via": "{{gateway}}"}], "nameservers": {"addresses": ["{{dns}}"]}}}},'
+key = '''"late-commands": ["mkdir -p -m 700 /target/root/.ssh", "echo '{{public_key}}' >> /target/root/.ssh/authorized_keys", "chmod 600 /target/root/.ssh/authorized_keys"],'''

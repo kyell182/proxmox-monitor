@@ -315,7 +315,8 @@ sequenceDiagram
 
 **Eenmalig klaarzetten**
 
-1. Een ISO onder **local → ISO Images** (of je eigen ISO-opslag), een van de soorten hieronder. Andere ISO's kunnen niet automatisch.
+1. Een ISO onder **local → ISO Images** (of je eigen ISO-opslag), een van de soorten hieronder. Voor andere ISO's, of een nieuwere versie die iets
+   anders vraagt, maak je [een eigen installer](installers.md).
 
    | Systeem | Bestandsnaam bevat | Antwoorden | Pakketten tijdens de installatie |
    |---|---|---|---|

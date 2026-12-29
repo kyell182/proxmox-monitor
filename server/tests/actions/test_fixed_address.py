@@ -7,14 +7,16 @@ from actions.ai_tools import AiActions
 from actions.cluster.clone_address import _with_address
 from actions.form.order import Order
 from actions.form.proposing import propose_order
-from actions.install.debian import DEBIAN
+from actions.install.families import family_of
 from actions.install.family import Answered, StaticNetwork
-from actions.install.ubuntu import UBUNTU
 from actions.proposal.answers import Answers
 from actions.rules.fixed_address import WARNING, FixedAddress, assign, require_free
 from actions.rules.planning import Refusal
 from tests.actions.test_actions import FakeProxmox, service_with
 from tests.actions.test_vms import approve
+
+UBUNTU = family_of("ubuntu-26.04.1-live-server-amd64.iso")
+DEBIAN = family_of("debian-13.1.0-amd64-netinst.iso")
 
 NAMES = ["les-01", "les-02", "les-03"]
 

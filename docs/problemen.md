@@ -80,6 +80,8 @@ flowchart TD
 
 ## Automatisch installeren
 
+Een eigen installer die niet verschijnt of blijft hangen: zie [installers.md](installers.md#problemen).
+
 Open de **Console** van de VM en kijk wat er staat.
 
 ```mermaid

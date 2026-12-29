@@ -76,7 +76,7 @@ Op de monitor:
 
 ## 7. Automatisch installeren
 
-- [ ] De ISO **Ubuntu Server** (`ubuntu` en `live-server` in de naam) of **Debian netinst** (`debian` en `netinst`), **Fedora Server**, **Rocky** of **AlmaLinux** (minimal of dvd)
+- [ ] De ISO **Ubuntu Server** (`ubuntu` en `live-server` in de naam) of **Debian netinst** (`debian` en `netinst`), **Fedora Server**, **Rocky** of **AlmaLinux** (minimal of dvd), of een ISO waarvoor je [een eigen installer](installers.md) maakte
 - [ ] Behalve bij Ubuntu en Debian van eigen ISO: de nieuwe VM kan op het internet (Debian, Fedora, Rocky, Alma)
 - [ ] Extra rechten op de rol: `VM.Console VM.GuestAgent.Audit`
 - [ ] In `.env`: `:docker-compose.install.yml` achteraan `COMPOSE_FILE`

@@ -1,5 +1,5 @@
 """What the monitor has to know of one kind of installer to let it run by itself. Each family of ISO's has
-its own; a new one is a new file plus a line in families.py."""
+its own, described by a folder; see folder.py."""
 
 from dataclasses import dataclass
 from typing import Callable
@@ -42,10 +42,3 @@ class Family:
     warning: str = ""
     # The processor type of the VM; empty: the usual one.
     processor: str = ""
-
-
-def root_key_commands(public_key: str) -> list[str]:
-    """Puts the key of the monitor in the installed system, mounted on /target."""
-    folder = "/target/root/.ssh"
-    return [f"mkdir -p -m 700 {folder}", f"echo '{public_key}' >> {folder}/authorized_keys",
-            f"chmod 600 {folder}/authorized_keys"]

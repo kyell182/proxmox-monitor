@@ -12,6 +12,7 @@ from actions.cluster.proxmox_writer import ProxmoxWriter
 from actions.guest.access import GuestAccess
 from actions.install.answer_server import AnswerServer
 from actions.install.desk import InstallDesk
+from actions.install.families import families
 from actions.proposal.accounts import make_accounts
 from actions.proposal.answers import Answers
 from actions.proposal.backend import Backend
@@ -59,6 +60,8 @@ class ActionService:
         self._announce = announce
         self.writer = writer
         self.installs = _install_desk(writer.install_url)
+        if self.installs:
+            families()  # A wrong folder of the person is reported now, not at the first installation.
         self.site = site
         self.access = access or GuestAccess()
         self._store = store

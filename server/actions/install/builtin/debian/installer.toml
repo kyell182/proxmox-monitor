@@ -1,0 +1,14 @@
+# Debian from its netinst ISO, with a preseed file.
+label = "Debian"
+contains = ["debian", "netinst"]
+answers = "preseed.cfg"
+# Escape leaves the menu for the prompt `boot:`. `auto` holds the questions until the answers are read; the name
+# is asked before that, so it goes on this line.
+boot = ["\u001b", "auto url={{url}}preseed.cfg netcfg/hostname={{hostname}} hostname={{hostname}} domain=localdomain\n"]
+warning = "Debian haalt de pakketten van het internet: de VM moet deb.debian.org kunnen bereiken."
+
+[blocks]
+key = '''mkdir -p -m 700 /target/root/.ssh; echo '{{public_key}}' >> /target/root/.ssh/authorized_keys; chmod 600 /target/root/.ssh/authorized_keys;'''
+# The preseed file is read after the network was set up, so the fixed address is written afterwards. The
+# installer copies its own settings over those of the new system at the end, so both get it.
+network_static = '''card=$(ip route show default | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -n 1); printf 'source /etc/network/interfaces.d/*\n\nauto lo\niface lo inet loopback\n\nauto %s\niface %s inet static\n    address {{address}}\n    gateway {{gateway}}\n' "$card" "$card" > /etc/network/interfaces; cp /etc/network/interfaces /target/etc/network/interfaces; echo 'nameserver {{dns}}' > /etc/resolv.conf; cp /etc/resolv.conf /target/etc/resolv.conf;'''

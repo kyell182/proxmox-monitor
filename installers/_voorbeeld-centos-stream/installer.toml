@@ -1,0 +1,18 @@
+# Voorbeeld, niet op een echte server geprobeerd. Kopieer de map, haal het `_` uit de naam en pas aan.
+# Uitleg: docs/installers.md.
+label = "CentOS Stream 10"
+pattern = 'centos-stream-10'
+one_of = ["dvd"]
+answers = "ks.cfg"
+boot = ["c", "linux /images/pxeboot/vmlinuz inst.stage2=cdrom inst.ks={{url}}ks.cfg\n", "initrd /images/pxeboot/initrd.img\n", "boot\n"]
+warning = "Versie 10 vraagt een processor van het niveau x86-64-v3; op een oudere server start de VM niet. De guest agent komt van het internet: de VM moet de pakketbronnen kunnen bereiken."
+# From version 10 the system needs a newer processor than Proxmox gives a VM by default.
+processor = "x86-64-v3"
+[blocks]
+network_dhcp = "network --activate --device=link --hostname={{hostname}} --bootproto=dhcp"
+network_static = "network --activate --device=link --hostname={{hostname}} --bootproto=static --ip={{ip}} --netmask={{netmask}} --gateway={{gateway}} --nameserver={{dns}}"
+key = '''
+mkdir -p -m 700 /root/.ssh
+echo '{{public_key}}' >> /root/.ssh/authorized_keys
+chmod 600 /root/.ssh/authorized_keys
+restorecon -R /root/.ssh'''

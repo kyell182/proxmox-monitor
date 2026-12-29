@@ -175,6 +175,8 @@ docker compose -f docker-compose.agent.yml -f docker-compose.agent.install.yml u
 Nieuwe VM's moeten dat adres kunnen bereiken. Draait er ook een script na de installatie, dan moet de agent de
 VM's via SSH (poort 22) bereiken. Zet poort 8099 nooit open naar het internet.
 
+[Eigen installers](installers.md) voor een locatie zet je in de map `installers/` op de machine van de agent.
+
 ### Veiligheid
 
 - De agent controleert zelf de pool, de rechten, de tags `ai-protected` en `ai-no-vlan` en zijn eigen lijst met VLAN's. Ook een aangepaste of gehackte monitor

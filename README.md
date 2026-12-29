@@ -284,6 +284,7 @@ npm run dev          # http://localhost:5174
 | [docs/n8n.md](docs/n8n.md) | Koppelen met n8n: webhook, gegevens lezen en iets voorstellen |
 | [docs/assistent.md](docs/assistent.md) | De knop Assistent, met een eigen AI-model |
 | [docs/opdrachten.md](docs/opdrachten.md) | Machines laten aanmaken of beheren: de AI stelt voor, een beheerder keurt goed |
+| [docs/installers.md](docs/installers.md) | Een eigen installer toevoegen die vanzelf verloopt |
 | [docs/voorstel-oefeningen.md](docs/voorstel-oefeningen.md) | Voorstel: oefeningen klaarzetten met AI, altijd met toestemming |
 | [docs/studie-vm-installatie.md](docs/studie-vm-installatie.md) | Studie en plan: VM's laten aanmaken en installeren door een AI |
 | [docs/screenshots/](docs/screenshots/) | De afbeeldingen van deze README |

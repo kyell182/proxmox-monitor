@@ -11,11 +11,9 @@ from actions.form.order import Order
 from actions.form.proposing import propose_order
 from actions.install.answer_server import AnswerServer
 from actions.install.boot_keys import keys_for
-from actions.install.debian import DEBIAN
 from actions.install.families import family_of
 from actions.install.family import Answered, StaticNetwork
-from actions.install.redhat import ENTERPRISE, ENTERPRISE_10, FEDORA
-from actions.install.ubuntu import UBUNTU
+from actions.kinds.creating.auto_install import _duration
 from actions.proposal.answers import Answers
 from actions.rules.planning import Refusal
 from tests.actions.test_actions import service_with
@@ -24,6 +22,11 @@ from tests.actions.test_vms import SETTINGS as PROXMOX_SETTINGS, approve
 
 
 ANSWERED = Answered("les-01", "jan", "$6$hash", "be", "Europe/Brussels")
+UBUNTU = family_of("ubuntu-26.04.1-live-server-amd64.iso")
+DEBIAN = family_of("debian-13.1.0-amd64-netinst.iso")
+FEDORA = family_of("Fedora-Server-netinst-x86_64-43-1.6.iso")
+ENTERPRISE = family_of("Rocky-9-latest-x86_64-minimal.iso")
+ENTERPRISE_10 = family_of("Rocky-10.1-x86_64-minimal.iso")
 
 
 @pytest.mark.parametrize("family", [UBUNTU, DEBIAN, FEDORA, ENTERPRISE, ENTERPRISE_10])
@@ -42,7 +45,8 @@ def test_the_answers_for_debian_take_the_whole_disk_and_no_root_password():
     answers = DEBIAN.answer_files(ANSWERED)["preseed.cfg"]
 
     assert "d-i passwd/root-login boolean false" in answers and "d-i passwd/username string jan" in answers
-    assert "d-i partman-auto/disk string /dev/sda" in answers and "late_command" not in answers
+    assert "d-i partman-auto/disk string /dev/sda" in answers
+    assert answers.rstrip().endswith("late_command string   true")  # Without a key or address it does nothing.
 
 
 def test_a_value_for_debian_cannot_add_an_answer_of_its_own():
@@ -50,13 +54,19 @@ def test_a_value_for_debian_cannot_add_an_answer_of_its_own():
         DEBIAN.answer_files(replace(ANSWERED, username="jan\nd-i preseed/late_command string reboot"))
 
 
-def test_the_answers_are_yaml_that_a_name_cannot_break_out_of():
-    files = UBUNTU.answer_files(Answered('les"\n  evil: 1', "an", "$6$hash", "be", "Europe/Brussels"))
+@pytest.mark.parametrize("hostname", ['les"', "les'; reboot", "les\n  evil: 1", "les\\"])
+def test_a_value_that_could_end_a_quoted_piece_is_refused(hostname):
+    with pytest.raises(ValueError):
+        UBUNTU.answer_files(replace(ANSWERED, hostname=hostname))
+
+
+def test_the_answers_for_ubuntu_are_yaml_with_json_inside():
+    files = UBUNTU.answer_files(ANSWERED)
 
     header, body = files["user-data"].split("\n", 1)
     answers = json.loads(body)["autoinstall"]
     assert header == "#cloud-config" and answers["keyboard"] == {"layout": "be"}
-    assert answers["identity"]["hostname"] == 'les"\n  evil: 1' and "evil" not in answers
+    assert answers["identity"]["hostname"] == "les-01"
 
 
 async def _get(port: int, path: str) -> bytes:
@@ -229,3 +239,10 @@ def test_a_value_for_kickstart_cannot_add_a_command_of_its_own():
 def test_fedora_asks_for_a_group_it_still_has():
     assert "\n@core\n" in FEDORA.answer_files(ANSWERED)["ks.cfg"]
     assert "\n@^minimal-environment\n" in ENTERPRISE.answer_files(ANSWERED)["ks.cfg"]
+
+
+@pytest.mark.parametrize(("machines", "at_once", "line"), [
+    (1, 2, "reken op een kwartier"), (3, 1, "reken op een kwartier per machine, na elkaar"),
+    (2, 4, "reken op een kwartier per machine, 2 tegelijk")])
+def test_the_duration_counts_the_machines_that_are_made(machines, at_once, line):
+    assert _duration(machines, at_once) == line

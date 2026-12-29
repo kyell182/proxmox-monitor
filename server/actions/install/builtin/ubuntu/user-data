@@ -1,0 +1,14 @@
+#cloud-config
+{"autoinstall": {
+  {{network}}
+  {{key}}
+  "version": 1,
+  "locale": "en_US.UTF-8",
+  "keyboard": {"layout": "{{keyboard}}"},
+  "timezone": "{{time_zone}}",
+  "identity": {"hostname": "{{hostname}}", "username": "{{username}}", "password": "{{password_hash}}"},
+  "ssh": {"install-server": true, "allow-pw": true},
+  "storage": {"layout": {"name": "lvm", "sizing-policy": "all"}},
+  "packages": ["qemu-guest-agent"],
+  "shutdown": "reboot"
+}}
