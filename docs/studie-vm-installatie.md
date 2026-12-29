@@ -181,10 +181,10 @@ Daarna ook geslaagd: inloggen met een gekozen wachtwoord en een script uitvoeren
 
 | Waar | Wat |
 |---|---|
-| `server/actions/kinds/vm.py` | nieuw soort voorstel: VM uit een beeld |
+| `server/actions/kinds/creating/vm.py` | nieuw soort voorstel: VM uit een beeld |
 | `server/actions/cluster/proxmox_writer.py` | beelden opsommen, VM aanmaken, IP-adres lezen |
 | `server/actions/guest/cloud_init.py` | gebruiker, sleutel en netwerk voor cloud-init |
-| `server/actions/cluster/made_machines.py`, `kinds/delete.py` | ook zelfgemaakte VM's herkennen en mogen verwijderen |
+| `server/actions/cluster/made_machines.py`, `kinds/adjusting/delete.py` | ook zelfgemaakte VM's herkennen en mogen verwijderen |
 | `server/actions/ai_tools.py`, assistent, MCP, `/api/propose` | het nieuwe gereedschap `stel_vms_voor` |
 | `server/shared/settings/actions.py` | opslag met beelden en de naam van het snippet |
 | `web/src/proposals/` | kaart voor een VM; een gebruikersnaam is hier verplicht |

@@ -1,4 +1,4 @@
-import { ProposalCard } from './ProposalCard'
+import { ProposalCard } from './card/ProposalCard'
 import './proposals.css'
 import type { ProposalsState } from './useProposals'
 

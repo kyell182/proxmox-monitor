@@ -1,4 +1,4 @@
-import type { FixedAddress } from './createApi'
+import type { FixedAddress } from '../createApi'
 
 interface Props {
   fixed: FixedAddress | null

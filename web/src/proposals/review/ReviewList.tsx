@@ -1,5 +1,5 @@
 import { JudgedItem, VERDICT_WORDS } from './JudgedItem'
-import type { Review } from './proposalsApi'
+import type { Review } from '../proposalsApi'
 
 /** What the second AI thought. One line with the verdict and the score. Opened: what needs a look comes first,
  * what is fine is only its name until someone asks why. */

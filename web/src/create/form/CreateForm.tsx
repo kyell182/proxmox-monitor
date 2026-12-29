@@ -1,10 +1,10 @@
 import type { FormEvent } from 'react'
 import { AddressFields } from './AddressFields'
-import type { Options, Order, Source } from './createApi'
+import type { Options, Order, Source } from '../createApi'
 import { KeyboardField } from './KeyboardField'
 import { NestingField } from './NestingField'
 import { IsoInstall } from './IsoInstall'
-import { fitOf, KINDS, sourcesOf } from './order'
+import { fitOf, KINDS, sourcesOf } from '../order'
 import { SizeFields } from './SizeFields'
 import { SoftwareFields } from './SoftwareFields'
 

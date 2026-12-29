@@ -1,5 +1,5 @@
-import type { Proposal } from './proposalsApi'
-import { ReviewList } from './ReviewList'
+import type { Proposal } from '../proposalsApi'
+import { ReviewList } from '../review/ReviewList'
 import { RunProgress } from './RunProgress'
 import { ScriptText } from './ScriptText'
 

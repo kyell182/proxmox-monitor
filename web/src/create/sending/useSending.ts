@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { Review } from '../proposals/proposalsApi'
-import { Blocked, proposeOrder, type Order } from './createApi'
+import type { Review } from '../../proposals/proposalsApi'
+import { Blocked, proposeOrder, type Order } from '../createApi'
 
 export interface Sending {
   order: Order

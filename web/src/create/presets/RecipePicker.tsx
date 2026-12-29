@@ -1,4 +1,4 @@
-import type { Recipe } from './createApi'
+import type { Recipe } from '../createApi'
 
 interface Props {
   recipes: Recipe[]

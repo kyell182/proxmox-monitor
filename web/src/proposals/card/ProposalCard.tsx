@@ -1,8 +1,8 @@
 import { memo, useState } from 'react'
-import { AccountList } from './AccountList'
-import { DecisionForm } from './DecisionForm'
+import { AccountList } from '../approve/AccountList'
+import { DecisionForm } from '../approve/DecisionForm'
 import { ProposalDetails } from './ProposalDetails'
-import type { Account, Decision, Proposal } from './proposalsApi'
+import type { Account, Decision, Proposal } from '../proposalsApi'
 import { summarize } from './proposalTitle'
 
 const STATES: Record<Proposal['state'], string> = {

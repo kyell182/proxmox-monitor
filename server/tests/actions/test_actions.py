@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from actions.ai_tools import AiActions
 from actions.cluster.proxmox_writer import ProxmoxWriter
-from actions.kinds.clone import templates_in
+from actions.kinds.creating.clone import templates_in
 from actions.proposal.answers import Answers
 from actions.proposal.service import VALID_SECONDS, ActionService
 from actions.proposal.store import ProposalStore

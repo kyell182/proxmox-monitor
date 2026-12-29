@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { AddressFields } from './AddressFields'
+import { AddressFields } from './form/AddressFields'
 import type { FixedAddress } from './createApi'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AiPanel } from '../ai-panel/AiPanel'
-import { CreatePanel } from '../create/CreatePanel'
+import { CreatePanel } from './CreatePanel'
 import { Blocked } from './createApi'
 import { emptyOrder } from './order'
-import { SendingCard } from './SendingCard'
+import { SendingCard } from './sending/SendingCard'
 
 afterEach(() => {
   cleanup()

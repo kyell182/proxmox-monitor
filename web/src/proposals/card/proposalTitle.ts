@@ -1,4 +1,4 @@
-import type { Proposal } from './proposalsApi'
+import type { Proposal } from '../proposalsApi'
 
 const ACTION = 'Actie'
 const MAX_NAMES = 2

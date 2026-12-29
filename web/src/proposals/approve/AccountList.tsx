@@ -1,5 +1,5 @@
-import { asText, downloadCsv, SEPARATOR } from '../shared/csv'
-import type { Account, Proposal } from './proposalsApi'
+import { asText, downloadCsv, SEPARATOR } from '../../shared/csv'
+import type { Account, Proposal } from '../proposalsApi'
 
 const HEADER = ['Machine', 'IP-adres', 'Gebruiker', 'Wachtwoord']
 

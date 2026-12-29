@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { AccountChoice, type Choice } from './AccountChoice'
-import type { Decision, Proposal } from './proposalsApi'
+import type { Decision, Proposal } from '../proposalsApi'
 
 interface Props {
   proposal: Proposal

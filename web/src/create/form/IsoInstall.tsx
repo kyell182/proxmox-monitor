@@ -1,4 +1,4 @@
-import type { Order } from './createApi'
+import type { Order } from '../createApi'
 import { KeyboardField } from './KeyboardField'
 
 interface Props {

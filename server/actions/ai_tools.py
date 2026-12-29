@@ -4,19 +4,19 @@ that approves or carries out a proposal."""
 from pydantic import ValidationError
 
 from actions.cluster.machines import find_machine, manageable
-from actions.kinds.backup import BackupWish, plan_backup
-from actions.kinds.change import ChangeWish, plan_change
-from actions.kinds.clone import CloneWish, plan_clone, templates_in
-from actions.kinds.container import ContainerWish, plan_container
-from actions.kinds.delete import DeleteWish, plan_delete
-from actions.kinds.disk import DiskWish, plan_disk
-from actions.kinds.existing_script import ExistingScriptWish, plan_existing_script
-from actions.kinds.power import PowerWish, plan_power
-from actions.kinds.rollback import RollbackWish, moment, plan_rollback, snapshots_of
-from actions.kinds.snapshot import SnapshotWish, plan_snapshot
-from actions.kinds.tags import TagsWish, current_tags, plan_tags
-from actions.kinds.vlan import VlanWish, plan_vlan
-from actions.kinds.vm import VmWish, plan_vm
+from actions.kinds.upkeep.backup import BackupWish, plan_backup
+from actions.kinds.adjusting.change import ChangeWish, plan_change
+from actions.kinds.creating.clone import CloneWish, plan_clone, templates_in
+from actions.kinds.creating.container import ContainerWish, plan_container
+from actions.kinds.adjusting.delete import DeleteWish, plan_delete
+from actions.kinds.upkeep.disk import DiskWish, plan_disk
+from actions.kinds.upkeep.existing_script import ExistingScriptWish, plan_existing_script
+from actions.kinds.adjusting.power import PowerWish, plan_power
+from actions.kinds.upkeep.rollback import RollbackWish, moment, plan_rollback, snapshots_of
+from actions.kinds.upkeep.snapshot import SnapshotWish, plan_snapshot
+from actions.kinds.adjusting.tags import TagsWish, current_tags, plan_tags
+from actions.kinds.adjusting.vlan import VlanWish, plan_vlan
+from actions.kinds.creating.vm import VmWish, plan_vm
 from actions.monitor.ai_monitor import AiMonitor
 from actions.proposal.service import ActionService
 from actions.rules import limits

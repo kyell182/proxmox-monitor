@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { Order } from './createApi'
-import { splitPackages } from './order'
+import type { Order } from '../createApi'
+import { splitPackages } from '../order'
 import { PackageHints } from './PackageHints'
 import { ScriptFile } from './ScriptFile'
 

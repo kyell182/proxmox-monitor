@@ -1,7 +1,7 @@
 """What the form can offer: what Proxmox has ready, what still fits and what is allowed. Changes nothing."""
 
 from actions.cluster.proxmox_writer import ProxmoxWriter
-from actions.kinds.clone import templates_in
+from actions.kinds.creating.clone import templates_in
 from actions.rules.capacity import memory_room, storage_room
 from shared.api_model import ApiModel
 

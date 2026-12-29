@@ -4,21 +4,21 @@ proposals, the form and the HTTP API for programs all read this list."""
 from dataclasses import dataclass
 from typing import Callable
 
-from actions.kinds.auto_install import AutoInstallAction, AutoInstallWish, plan_auto_install
-from actions.kinds.backup import BackupAction, BackupWish, plan_backup
-from actions.kinds.change import ChangeAction, ChangeWish, plan_change
-from actions.kinds.clone import CloneAction, CloneWish, plan_clone
-from actions.kinds.container import ContainerAction, ContainerWish, plan_container
-from actions.kinds.delete import DeleteAction
-from actions.kinds.disk import DiskAction, DiskWish, plan_disk
-from actions.kinds.existing_script import ExistingScriptAction
-from actions.kinds.iso_vm import IsoVmAction, IsoVmWish, plan_iso_vm
-from actions.kinds.power import PowerAction, PowerWish, plan_power
-from actions.kinds.rollback import RollbackAction, RollbackWish, plan_rollback
-from actions.kinds.snapshot import SnapshotAction, SnapshotWish, plan_snapshot
-from actions.kinds.tags import TagsAction, TagsWish, plan_tags
-from actions.kinds.vlan import VlanAction, VlanWish, plan_vlan
-from actions.kinds.vm import VmAction, VmWish, plan_vm
+from actions.kinds.creating.auto_install import AutoInstallAction, AutoInstallWish, plan_auto_install
+from actions.kinds.upkeep.backup import BackupAction, BackupWish, plan_backup
+from actions.kinds.adjusting.change import ChangeAction, ChangeWish, plan_change
+from actions.kinds.creating.clone import CloneAction, CloneWish, plan_clone
+from actions.kinds.creating.container import ContainerAction, ContainerWish, plan_container
+from actions.kinds.adjusting.delete import DeleteAction
+from actions.kinds.upkeep.disk import DiskAction, DiskWish, plan_disk
+from actions.kinds.upkeep.existing_script import ExistingScriptAction
+from actions.kinds.creating.iso_vm import IsoVmAction, IsoVmWish, plan_iso_vm
+from actions.kinds.adjusting.power import PowerAction, PowerWish, plan_power
+from actions.kinds.upkeep.rollback import RollbackAction, RollbackWish, plan_rollback
+from actions.kinds.upkeep.snapshot import SnapshotAction, SnapshotWish, plan_snapshot
+from actions.kinds.adjusting.tags import TagsAction, TagsWish, plan_tags
+from actions.kinds.adjusting.vlan import VlanAction, VlanWish, plan_vlan
+from actions.kinds.creating.vm import VmAction, VmWish, plan_vm
 from actions.monitor.alert_rule import RuleAction
 from actions.monitor.thresholds import ThresholdAction
 

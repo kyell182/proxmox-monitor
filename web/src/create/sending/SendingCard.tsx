@@ -1,4 +1,4 @@
-import { JudgedItem } from '../proposals/JudgedItem'
+import { JudgedItem } from '../../proposals/review/JudgedItem'
 import type { Sending } from './useSending'
 
 interface Props {

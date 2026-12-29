@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, Request
 
 from actions.cluster.machines import PROTECTED_TAG
-from actions.kinds.existing_script import SCRIPT_TAG
+from actions.kinds.upkeep.existing_script import SCRIPT_TAG
 from auth.dependencies import require_admin
 from shared.api_model import ApiModel
 from sites.model import Site

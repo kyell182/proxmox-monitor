@@ -1,4 +1,4 @@
-import type { Proposal } from './proposalsApi'
+import type { Proposal } from '../proposalsApi'
 
 function Steps({ steps, current }: { steps: string[]; current: number }) {
   return (

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Order } from './createApi'
+import type { Order } from '../createApi'
 
 interface Props {
   order: Order

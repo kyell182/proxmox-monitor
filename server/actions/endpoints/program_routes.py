@@ -5,8 +5,8 @@ from typing import Any, Awaitable
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from actions.ai_tools import AiActions
-from actions.kinds.delete import DeleteWish
-from actions.kinds.existing_script import ExistingScriptWish
+from actions.kinds.adjusting.delete import DeleteWish
+from actions.kinds.upkeep.existing_script import ExistingScriptWish
 from actions.kinds.registry import KINDS, Kind
 from actions.monitor.alert_rule import RuleWish
 from actions.monitor.thresholds import ThresholdWish
