@@ -4,7 +4,7 @@ export function NestingField({ isOn, onChange }: { isOn: boolean; onChange: (isO
     <>
       <label className="create__check">
         <input type="checkbox" checked={isOn} onChange={(event) => onChange(event.target.checked)} />
-        Nesting aan
+        Nesting aan (nodig voor Docker en nieuwere systemen)
       </label>
       {!isOn && <p className="proposal__warning">Zonder nesting werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet.</p>}
     </>

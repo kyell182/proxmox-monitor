@@ -67,7 +67,8 @@ flowchart TD
 
 | Wat er op de kaart staat | Oorzaak en oplossing |
 |---|---|
-| *Proxmox weigerde (HTTP 403 ...)* | Een recht ontbreekt op de rol, de opslag of de brug. Zie [checklist.md](checklist.md) |
+| *Proxmox weigerde: de monitor mist het recht ...* | Geef dat recht aan de rol, de opslag of de brug die de melding noemt. Zie [checklist.md](checklist.md) |
+| *Proxmox weigerde de sleutel van de monitor* | Het token in `ACTIONS_TOKEN_*` klopt niet of is ingetrokken |
 | *Het adres ... is al van ...* | Kies een ander eerste adres, [buiten het DHCP-bereik](opdrachten.md#een-vast-adres-geven) |
 | Een machine met vast adres heeft geen netwerk | Kloppen de gateway, de `/24` en het VLAN bij elkaar? |
 | Een netwerk dat soms wegvalt bij een vast adres | Een ander toestel heeft hetzelfde adres: het ligt in het DHCP-bereik |

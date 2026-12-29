@@ -1,7 +1,7 @@
 import type { Kind, Options, Order, Source } from './createApi'
 
 export const KINDS: { kind: Kind; label: string; source: string }[] = [
-  { kind: 'vm', label: 'Linux-VM', source: 'Beeld' },
+  { kind: 'vm', label: 'Linux-VM', source: 'Kant-en-klaar systeem (cloud-image)' },
   { kind: 'iso', label: 'Vanaf ISO', source: 'ISO' },
   { kind: 'container', label: 'Container', source: 'Besturingssysteem' },
   { kind: 'clone', label: 'Kopie', source: 'Sjabloon' },

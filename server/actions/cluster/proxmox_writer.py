@@ -7,6 +7,7 @@ from urllib.parse import quote
 
 import httpx
 
+from actions.cluster.refusal_text import refusal_text
 from actions.cluster.screen_door import ScreenDoor
 from proxmox.client import build_ssl_context
 from proxmox.topology import static_ip
@@ -257,5 +258,5 @@ class ProxmoxWriter:
     async def _call(self, method: str, path: str, data: dict | None = None):
         response = await self._http.request(method, path, data=data)
         if response.is_error:
-            raise RuntimeError(f"Proxmox weigerde (HTTP {response.status_code} {response.reason_phrase}).")
+            raise RuntimeError(refusal_text(response.status_code, response.reason_phrase))
         return response.json()["data"]

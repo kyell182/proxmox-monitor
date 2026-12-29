@@ -12,6 +12,15 @@ Always:
 - when the DVD offers a text installer next to a graphical one, use the text installer
 - {desktop}{ssh}
 
+How installers usually go: boot menu, language, keyboard, network, disk, user and password, choice of software, a
+summary to confirm, copying (wait), restart, login. Not every system has all of these, or in this order. Watch out:
+- the button to go on is mostly at the bottom (Next, Continue, Done); a greyed one means a field or choice is missing.
+- an offer that is not asked for (update of the installer, online account, key, donation, telemetry): skip it.
+- formatting or erasing the disk is meant: the machine is new and empty. Confirm it.
+- after the restart, an installer that starts again means the DVD is still in use: start from the disk.
+- when nothing changed after a click, do something else than the same click again.
+
+For this system:
 {system}
 
 Answer with ONLY one JSON object:

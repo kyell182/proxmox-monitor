@@ -22,6 +22,16 @@ export function SiteOverview({ sites, attention, onOpenSite }: SiteOverviewProps
   const guests = sites.flatMap((site) => site.guests)
   const running = guests.filter((guest) => guest.status === 'running').length
   const sitesInOrder = sites.filter((site) => !attention.some((item) => item.siteId === site.id)).length
+  if (sites.length === 0) {
+    return (
+      <div className="page">
+        <h1>Overzicht</h1>
+        <p>Er is nog geen locatie om te tonen. Hier komt per locatie te zien of de servers, VM's en back-ups in orde zijn.</p>
+        <p className="muted">Een beheerder voegt er een toe via het tandwiel, Instellingen: Verbindingen (een Proxmox die
+          de monitor zelf bereikt) of Agents (een ander netwerk).</p>
+      </div>
+    )
+  }
   return (
     <div className="page">
       <h1>Overzicht</h1>

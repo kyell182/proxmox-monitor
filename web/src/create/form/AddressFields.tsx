@@ -28,7 +28,7 @@ export function AddressFields({ fixed, count, isCopy, onChange }: Props) {
               <input required value={fixed.ip} placeholder="192.168.0.50/24" autoComplete="off" onChange={(event) => change({ ip: event.target.value.trim() })} />
             </label>
             <label>
-              Gateway
+              Gateway (je router)
               <input required value={fixed.gateway} placeholder="192.168.0.1" autoComplete="off" onChange={(event) => change({ gateway: event.target.value.trim() })} />
             </label>
             <label>

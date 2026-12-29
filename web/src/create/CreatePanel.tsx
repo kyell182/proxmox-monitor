@@ -7,6 +7,14 @@ import { RecipePicker } from './presets/RecipePicker'
 import { RecipeSave } from './presets/RecipeSave'
 import { useCreate } from './useCreate'
 
+/** Per kind: what has to be in Proxmox before this form can make anything. */
+const MISSING: Record<Kind, string> = {
+  vm: 'Er staat nog geen cloud-image in Proxmox. Download er een bij de opslag onder Import en open dit venster opnieuw.',
+  iso: 'Er staat nog geen ISO in Proxmox. Zet er een bij de opslag onder ISO Images en open dit venster opnieuw.',
+  container: 'Er staat nog geen containersjabloon in Proxmox. Download er een bij de opslag onder CT Templates en open dit venster opnieuw.',
+  clone: 'Er is nog niets om te kopiëren. Geef in Proxmox een sjabloon de tag ai-template en zet het in de pool van de monitor.',
+}
+
 interface Props {
   kind: Kind
   /** A form that was refused, to correct it. */
@@ -54,8 +62,9 @@ export function CreatePanel({ kind, initial, initialLocation = '', onSubmit }: P
         </label>
       )}
       {error && <p className="proposal__warning">{error}</p>}
+      {!options && !error && <p className="muted">Kijken wat er in Proxmox klaarstaat…</p>}
       {options && <RecipePicker recipes={recipes} chosen={chosen} onChoose={(recipe: Recipe) => { setChosen(recipe.name); start(recipe.order) }} onRemove={remove} />}
-      {options && !source && <p className="muted">Hiervoor staat niets klaar in Proxmox.</p>}
+      {options && !source && <p className="muted">{MISSING[order.kind]}</p>}
       {options && source && (
         <CreateForm key={`${location}-${order.kind}-${filled}`} order={complete} source={source} options={options}
           onChange={(changes) => setOrder((current) => ({ ...current, ...changes }))}

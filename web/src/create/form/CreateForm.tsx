@@ -11,6 +11,8 @@ import { SoftwareFields } from './SoftwareFields'
 import { TagsField } from './TagsField'
 
 // A machine name is a host name: a space or underscore becomes a hyphen while typing.
+const NAME_RULE = 'Alleen kleine letters, cijfers en koppeltekens, en geen koppelteken vooraan of achteraan.'
+
 const hostName = (typed: string) => typed.toLowerCase().replace(/[\s_]+/g, '-')
 
 interface Props {
@@ -48,8 +50,9 @@ export function CreateForm({ order, source, options, onChange, onPropose }: Prop
         </label>
         <label>
           Naam
-          <input required value={order.name} maxLength={32} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" title="" placeholder="bv. web"
-            autoComplete="off" onChange={(event) => onChange({ name: hostName(event.target.value) })} />
+          <input required value={order.name} maxLength={32} pattern="[a-z0-9]([a-z0-9\-]*[a-z0-9])?" title="" placeholder="bv. web" autoComplete="off"
+            onInvalid={(event) => event.currentTarget.validity.patternMismatch && event.currentTarget.setCustomValidity(NAME_RULE)}
+            onChange={(event) => { event.target.setCustomValidity(''); onChange({ name: hostName(event.target.value) }) }} />
         </label>
       </div>
       <SizeFields order={order} source={source} options={options} onChange={onChange} />

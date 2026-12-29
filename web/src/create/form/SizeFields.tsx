@@ -72,7 +72,7 @@ export function SizeFields({ order, source, options: { limits, vlans }, onChange
               onChange={(event) => onChange({ diskGb: numberOr(event.target.value) })} />
           </label>
           <label>
-            VLAN
+            VLAN (apart netwerk)
             <select value={order.vlan ?? ''} onChange={(event) => onChange({ vlan: numberOr(event.target.value) })}>
               <option value="">geen</option>
               {vlans.map((vlan) => <option key={vlan} value={vlan}>{vlan}</option>)}
