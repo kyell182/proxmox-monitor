@@ -24,7 +24,7 @@ Voorbeelden:
 | Nieuwe containers | besturingssysteem, aantal, naam, geheugen, processors, schijf, VLAN, starten |
 | [Nieuwe Linux-VM's](#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) | beeld, aantal, naam, geheugen, processors, schijf, VLAN, starten, script |
 | [Lege VM's om zelf te installeren](#zelf-installeren-vanaf-een-iso) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, starten |
-| [Ubuntu of Debian dat zichzelf installeert](#automatisch-installeren) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, toetsenbord |
+| [Linux dat zichzelf installeert](#automatisch-installeren) (alleen via het formulier) | ISO, aantal, naam, geheugen, processors, schijf, VLAN, toetsenbord |
 | Kopieën van een sjabloon (VM of container) | sjabloon, aantal, naam, geheugen, processors, starten |
 | Bestaande machines aan of uit | starten, netjes afsluiten, herstarten, hard uitzetten |
 | Instellingen van een bestaande machine | geheugen en processors (op de kaart: oud → nieuw) |
@@ -275,12 +275,14 @@ sequenceDiagram
 
 **Eenmalig klaarzetten**
 
-1. Een ISO onder **local → ISO Images**, een van de twee hieronder. Andere ISO's kunnen niet automatisch.
+1. Een ISO onder **local → ISO Images** (of je eigen ISO-opslag), een van de soorten hieronder. Andere ISO's kunnen niet automatisch.
 
    | Systeem | Bestandsnaam bevat | Antwoorden | Pakketten tijdens de installatie |
    |---|---|---|---|
    | Ubuntu Server | `ubuntu` en `live-server` | autoinstall | van de ISO, plus de guest agent van het internet |
    | Debian | `debian` en `netinst` | preseed | van `deb.debian.org`: de VM moet op het internet kunnen |
+   | Fedora Server | `fedora`, `server` en `netinst` of `dvd` | kickstart | netinst: van het internet; dvd: van de ISO. De guest agent van het internet |
+   | Rocky Linux, AlmaLinux | `rocky` of `almalinux`, met de versie, en `minimal` of `dvd` | kickstart | van de ISO, plus de guest agent van het internet |
 
 2. De rechten voor de rol, in de shell van de node:
 
@@ -296,7 +298,9 @@ de kaart kies je het account: zelf een naam en wachtwoord, of **een account per 
 downloaden. Die gebruiker mag `sudo`; `root` krijgt geen wachtwoord.
 
 Elke VM krijgt Engels als taal, het gekozen toetsenbord, de tijdzone van de Proxmox-server, de hele schijf,
-OpenSSH en de guest agent. Debian installeert op de eerste schijf (`/dev/sda`) zonder grafisch bureaublad. Reken op een kwartier per VM, op harde schijven langer. Hoeveel VM's naast elkaar
+OpenSSH en de guest agent. Ze installeren op de eerste schijf (`/dev/sda`), zonder grafisch bureaublad.
+**Rocky en AlmaLinux 10** vragen een processor van het niveau x86-64-v3; de monitor zet de VM dan op dat type, en op
+een oudere server start ze niet. Neem daar versie 9. Reken op een kwartier per VM, op harde schijven langer. Hoeveel VM's naast elkaar
 installeren, stel je in bij de [grenzen](#grenzen-en-controle-op-ruimte). De monitor wordt in die tijd beter niet
 herstart.
 
@@ -640,7 +644,7 @@ Het adres en het certificaat komen van `PROXMOX_URL` en `PROXMOX_CA_FILE`. Staan
 ## Nog niet mogelijk
 
 - Een script draaien in een bestaande VM, of in een kopie van een sjabloon.
-- Een andere ISO dan Ubuntu Server of Debian netinst vanzelf laten installeren, en een VM vanaf een ISO door een AI laten
+- Een andere ISO dan die van Ubuntu Server, Debian netinst, Fedora Server, Rocky en AlmaLinux vanzelf laten installeren, en een VM vanaf een ISO door een AI laten
   voorstellen. Zie de [studie](studie-vm-installatie.md).
 - Een schijf verkleinen of toevoegen.
 - Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.

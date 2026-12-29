@@ -86,6 +86,7 @@ flowchart TD
     A{"Wat toont de console?"}
     A -- "het taalscherm<br/>of opstartmenu" --> T["De toetsen kwamen niet aan:<br/>verwijder de VM en probeer opnieuw"]
     A -- "grub> met een foutmelding" --> G["Verkeerde ISO: gebruik<br/>Ubuntu Server (live-server)"]
+    A -- "kernel panic, of meteen<br/>herstarten (Rocky 10)" --> V["Processor te oud voor versie 10:<br/>gebruik versie 9"]
     A -- "Debian stelt een vraag<br/>(blauw scherm)" --> Q["Geen internet, of een antwoord<br/>ontbreekt: noteer de vraag"]
     A -- "cloud-init-network blijft lopen" --> U["De VM bereikt INSTALL_URL niet:<br/>adres, poort 8099, VLAN, firewall"]
     A -- "installatieregels lopen voorbij" --> W["Alles goed. Een kwartier is normaal,<br/>op harde schijven langer"]

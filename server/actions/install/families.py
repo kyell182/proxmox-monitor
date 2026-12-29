@@ -2,9 +2,10 @@
 
 from actions.install.debian import DEBIAN
 from actions.install.family import Family
+from actions.install.redhat import ENTERPRISE, ENTERPRISE_10, FEDORA
 from actions.install.ubuntu import UBUNTU
 
-FAMILIES = (UBUNTU, DEBIAN)
+FAMILIES = (UBUNTU, DEBIAN, FEDORA, ENTERPRISE, ENTERPRISE_10)
 
 
 def family_of(iso: str) -> Family | None:

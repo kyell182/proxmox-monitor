@@ -106,7 +106,7 @@ wijzigingen; al het andere staat uit tot het in `agent.env` op die locatie aange
 | `ACTIONS_CREATE=on` | containers, VM's en kopieën maken, en installeren vanaf een ISO |
 | `ACTIONS_SCRIPTS=on` | pakketten en scripts, ook in een bestaande container met de tag `ai-scripts` |
 | `ACTIONS_EXERCISES=on` | voor scholen: een oefening met bewuste fouten |
-| `INSTALL_URL=...` | Ubuntu Server of Debian installeert zichzelf |
+| `INSTALL_URL=...` | Linux installeert zichzelf |
 
 Meldregels en grenzen voor meldingen horen bij de monitor zelf. Voorstellen op een locatie met een agent doen de
 assistent en het formulier in de webpagina, niet `/mcp` of de HTTP-API.

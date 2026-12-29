@@ -40,6 +40,8 @@ class Family:
     first_start: str = ""
     # Shown on the card.
     warning: str = ""
+    # The processor type of the VM; empty: the usual one.
+    processor: str = ""
 
 
 def root_key_commands(public_key: str) -> list[str]:

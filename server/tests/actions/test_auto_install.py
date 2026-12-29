@@ -13,7 +13,8 @@ from actions.install.answer_server import AnswerServer
 from actions.install.boot_keys import keys_for
 from actions.install.debian import DEBIAN
 from actions.install.families import family_of
-from actions.install.family import Answered
+from actions.install.family import Answered, StaticNetwork
+from actions.install.redhat import ENTERPRISE, ENTERPRISE_10, FEDORA
 from actions.install.ubuntu import UBUNTU
 from actions.proposal.answers import Answers
 from actions.rules.planning import Refusal
@@ -25,7 +26,7 @@ from tests.actions.test_vms import SETTINGS as PROXMOX_SETTINGS, approve
 ANSWERED = Answered("les-01", "jan", "$6$hash", "be", "Europe/Brussels")
 
 
-@pytest.mark.parametrize("family", [UBUNTU, DEBIAN])
+@pytest.mark.parametrize("family", [UBUNTU, DEBIAN, FEDORA, ENTERPRISE, ENTERPRISE_10])
 def test_every_boot_line_can_be_typed(family):
     for line in family.boot_lines("http://192.168.0.106:8099/0a1b2c/", ANSWERED):
         assert keys_for(line)
@@ -200,3 +201,26 @@ def test_debian_installs_by_itself_too(tmp_path):
     assert done.state == "done", done.results
     assert used == [DEBIAN] and done.steps[-1] == "Debian installeren"
     assert any("deb.debian.org" in warning for warning in proposal.warnings)
+
+
+@pytest.mark.parametrize(("iso", "family"), [
+    ("local:iso/Rocky-9-latest-x86_64-minimal.iso", ENTERPRISE), ("AlmaLinux-9.5-x86_64-dvd.iso", ENTERPRISE),
+    ("Rocky-10.1-x86_64-minimal.iso", ENTERPRISE_10), ("Fedora-Server-netinst-x86_64-43-1.6.iso", FEDORA),
+    ("Fedora-Workstation-Live-43.x86_64.iso", None), ("Rocky-9.5-x86_64-boot.iso", None)])
+def test_the_red_hat_family_follows_from_the_name(iso, family):
+    assert family_of(iso) is family
+
+
+def test_the_kickstart_locks_root_takes_one_disk_and_sets_a_fixed_address():
+    answered = replace(ANSWERED, public_key="ssh-ed25519 AAAA",
+                       network=StaticNetwork("192.168.0.50/24", "192.168.0.1", "1.1.1.1"))
+    kickstart = ENTERPRISE.answer_files(answered)["ks.cfg"]
+
+    assert "rootpw --lock" in kickstart and "ignoredisk --only-use=sda" in kickstart and "\ncdrom\n" in f"\n{kickstart}"
+    assert "--ip=192.168.0.50 --netmask=255.255.255.0 --gateway=192.168.0.1" in kickstart
+    assert "authorized_keys" in kickstart and "cdrom" not in FEDORA.answer_files(ANSWERED)["ks.cfg"]
+
+
+def test_a_value_for_kickstart_cannot_add_a_command_of_its_own():
+    with pytest.raises(ValueError):
+        ENTERPRISE.answer_files(replace(ANSWERED, username="jan\n%post"))

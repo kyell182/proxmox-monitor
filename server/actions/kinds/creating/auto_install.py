@@ -120,8 +120,9 @@ class AutoInstallAction(NewVmAction):
             raise GuestError(message, getattr(error, "output", "")) from error
 
     def _settings(self, vmid: int, name: str, pool: str) -> dict:
+        processor = {"cpu": self.family.processor} if self.family.processor else {}
         return {**self.vm_settings(vmid, name, pool), "agent": 1, DISK: f"{self.storage}:{self.disk_gb}",
-                "ide2": f"{self.iso},media=cdrom", "boot": f"order={DISK};ide2"}
+                "ide2": f"{self.iso},media=cdrom", "boot": f"order={DISK};ide2", **processor}
 
 
 def _find(found: dict[str, str], wanted: str) -> tuple[str, str]:
@@ -129,8 +130,8 @@ def _find(found: dict[str, str], wanted: str) -> tuple[str, str]:
     usable = {volume: node for volume, node in found.items() if family_of(volume)}
     if match := newest_match(usable, wanted):
         return match
-    raise Refusal("Automatisch installeren kan alleen met een Ubuntu Server- of Debian netinst-ISO. "
-                  f"Aanwezig: {known_names(usable)}.")
+    raise Refusal("Automatisch installeren kan alleen met een ISO van Ubuntu Server, Debian netinst, Fedora Server, "
+                  f"Rocky Linux of AlmaLinux (minimal of dvd). Aanwezig: {known_names(usable)}.")
 
 
 def _duration(at_once: int) -> str:
