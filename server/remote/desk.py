@@ -1,7 +1,7 @@
 """Every proposal a person can decide about: of the Proxmox the monitor changes itself and of agents."""
 
 from actions.proposal.answers import Answers
-from actions.proposal.model import Proposal
+from actions.proposal.model import Approved, Proposal
 from actions.proposal.service import ActionService
 from actions.proposal.store import newest
 from actions.rules.planning import Refusal
@@ -23,7 +23,7 @@ class ProposalDesk:
         found = [proposal for book in (self._local, self._remote) if book for proposal in book.recent()]
         return newest(sorted(found, key=lambda proposal: proposal.created_at, reverse=True))
 
-    async def approve(self, proposal_id: str, approved_by: str, answers: Answers) -> Proposal:
+    async def approve(self, proposal_id: str, approved_by: str, answers: Answers) -> Approved:
         if self._remote and self._remote.has(proposal_id):
             return await self._remote.approve(proposal_id, approved_by, answers)
         return self._own().approve(proposal_id, approved_by, answers)

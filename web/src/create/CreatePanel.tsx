@@ -11,12 +11,13 @@ interface Props {
   kind: Kind
   /** A form that was refused, to correct it. */
   initial?: Order
-  onSubmit: (order: Order) => void
+  initialLocation?: string
+  onSubmit: (order: Order, location: string) => void
 }
 
 /** Making machines by filling in a form, without having to describe it to an AI. */
-export function CreatePanel({ kind, initial, onSubmit }: Props) {
-  const { options, recipes, error, keep, remove } = useCreate()
+export function CreatePanel({ kind, initial, initialLocation = '', onSubmit }: Props) {
+  const { locations, location, setLocation, options, recipes, error, keep, remove } = useCreate(initialLocation)
   const [order, setOrder] = useState(() => initial ?? emptyOrder(kind))
   // Counted up when a recipe is chosen, so that the form starts over with what is in it.
   const [filled, setFilled] = useState(0)
@@ -43,13 +44,21 @@ export function CreatePanel({ kind, initial, onSubmit }: Props) {
             onClick={() => { setChosen(''); start(emptyOrder(one.kind)) }}>{one.label}</button>
         ))}
       </div>
+      {locations.length > 1 && (
+        <label>
+          Locatie
+          <select value={location} onChange={(event) => setLocation(event.target.value)}>
+            {locations.map((place) => <option key={place.id} value={place.id}>{place.name}</option>)}
+          </select>
+        </label>
+      )}
       {error && <p className="proposal__warning">{error}</p>}
       {options && <RecipePicker recipes={recipes} chosen={chosen} onChoose={(recipe: Recipe) => { setChosen(recipe.name); start(recipe.order) }} onRemove={remove} />}
       {options && !source && <p className="muted">Hiervoor staat niets klaar in Proxmox.</p>}
       {options && source && (
-        <CreateForm key={`${order.kind}-${filled}`} order={complete} source={source} options={options}
+        <CreateForm key={`${location}-${order.kind}-${filled}`} order={complete} source={source} options={options}
           onChange={(changes) => setOrder((current) => ({ ...current, ...changes }))}
-          onPropose={() => onSubmit(complete)} />
+          onPropose={() => onSubmit(complete, location)} />
       )}
       {options && source && (
         <RecipeSave key={`${chosen}-${filled}`} order={complete} chosen={chosen}

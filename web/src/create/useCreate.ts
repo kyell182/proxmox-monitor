@@ -1,18 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchOptions, fetchRecipes, keepRecipe, removeRecipe, type Options, type Order, type Recipe } from './createApi'
+import { fetchRecipes, keepRecipe, removeRecipe, type Order, type Recipe } from './createApi'
+import { useLocationOptions } from './useLocationOptions'
 
 const message = (failure: unknown) => (failure instanceof Error ? failure.message : 'Onbekende fout')
 
 /** What the form can offer and what is done with it. Read again every time the form opens, so free space is fresh. */
-export function useCreate() {
-  const [options, setOptions] = useState<Options | null>(null)
+export function useCreate(wanted: string) {
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [error, setError] = useState('')
 
   const readRecipes = useCallback(() => fetchRecipes().then(setRecipes), [])
 
+  const places = useLocationOptions(wanted)
+
   useEffect(() => {
-    fetchOptions().then(setOptions).catch((failure) => setError(message(failure)))
     readRecipes().catch((failure) => setError(message(failure)))
   }, [readRecipes])
 
@@ -28,9 +29,9 @@ export function useCreate() {
   }
 
   return {
-    options,
+    ...places,
     recipes,
-    error,
+    error: error || places.error,
     keep: (name: string, order: Order) => attempt(async () => { await keepRecipe(name, order); await readRecipes() }),
     remove: (name: string) => attempt(async () => { await removeRecipe(name); await readRecipes() }),
   }

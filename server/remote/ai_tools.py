@@ -9,7 +9,8 @@ from sites.model import Site
 # The agent decides what it does of this. Alert rules and limits live in the monitor itself.
 TOOLS = frozenset({"beheerbare_machines", "voorstel_status", "momentopnames", "stel_aan_uit_voor", "stel_wijziging_voor",
                    "stel_momentopname_voor", "stel_backup_voor", "stel_terugzetten_voor",
-                   "stel_vlan_voor", "stel_schijf_voor", "stel_tags_voor", "stel_verwijderen_voor", "stel_script_voor"})
+                   "stel_vlan_voor", "stel_schijf_voor", "stel_tags_voor", "stel_verwijderen_voor", "stel_script_voor",
+                   "sjablonen", "stel_kopieen_voor", "stel_containers_voor", "stel_vms_voor"})
 
 
 class RemoteAiActions:
@@ -47,6 +48,18 @@ class RemoteAiActions:
 
     async def propose_rollback(self, **arguments) -> dict:
         return await self._propose("propose_rollback", arguments)
+
+    async def templates(self) -> dict:
+        return await self._call("templates", {})
+
+    async def propose_copies(self, **arguments) -> dict:
+        return await self._propose("propose_copies", arguments)
+
+    async def propose_containers(self, **arguments) -> dict:
+        return await self._propose("propose_containers", arguments)
+
+    async def propose_vms(self, **arguments) -> dict:
+        return await self._propose("propose_vms", arguments)
 
     async def propose_disk(self, **arguments) -> dict:
         return await self._propose("propose_disk", arguments)

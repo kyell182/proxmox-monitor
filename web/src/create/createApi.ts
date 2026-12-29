@@ -67,8 +67,20 @@ async function call(path: string, method: string, body?: unknown): Promise<Respo
   throw new Error(typeof detail === 'string' ? detail : `De server antwoordde met status ${response.status}`)
 }
 
-export const fetchOptions = async (): Promise<Options> => (await call('', 'GET')).json()
+/** Where the form can make machines: the Proxmox of the monitor ('') and locations with an agent. */
+export interface Place {
+  id: string
+  name: string
+}
+
+const at = (location: string) => (location ? `?location=${encodeURIComponent(location)}` : '')
+
+export async function fetchLocations(): Promise<Place[]> {
+  const found = await (await call('/locations', 'GET')).json()
+  return Array.isArray(found) ? found : []
+}
+export const fetchOptions = async (location = ''): Promise<Options> => (await call(at(location), 'GET')).json()
 export const fetchRecipes = async (): Promise<Recipe[]> => (await call('/recipes', 'GET')).json()
-export const proposeOrder = (order: Order) => call('', 'POST', order)
+export const proposeOrder = (order: Order, location = '') => call(at(location), 'POST', order)
 export const keepRecipe = (name: string, order: Order) => call(`/recipes/${encodeURIComponent(name)}`, 'PUT', order)
 export const removeRecipe = (name: string) => call(`/recipes/${encodeURIComponent(name)}`, 'DELETE')

@@ -3,6 +3,7 @@ import { proposeOrder, type Order } from './createApi'
 
 export interface Sending {
   order: Order
+  location: string
   /** Empty while the server is still at it. */
   error: string
 }
@@ -14,14 +15,14 @@ export interface Sending {
 export function useSending(onProposed: () => Promise<unknown>) {
   const [sending, setSending] = useState<Sending | null>(null)
 
-  async function send(order: Order) {
-    setSending({ order, error: '' })
+  async function send(order: Order, location: string) {
+    setSending({ order, location, error: '' })
     try {
-      await proposeOrder(order)
+      await proposeOrder(order, location)
       await onProposed()
       setSending(null)
     } catch (failure) {
-      setSending({ order, error: failure instanceof Error ? failure.message : 'Onbekende fout' })
+      setSending({ order, location, error: failure instanceof Error ? failure.message : 'Onbekende fout' })
     }
   }
 

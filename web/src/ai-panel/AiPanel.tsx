@@ -32,7 +32,7 @@ export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null 
   const { isLarge, toggleSize } = usePanelSize()
   const { sending, send, clear } = useSending(refresh)
   // A refused form, on its way back to be corrected.
-  const [refused, setRefused] = useState<Order>()
+  const [refused, setRefused] = useState<{ order: Order; location: string }>()
   const isAnswering = assistant?.conversation.isBusy
   // Right after an answer, so that what the assistant prepared shows at once.
   useEffect(() => {
@@ -57,20 +57,20 @@ export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null 
     setChosen('create')
   }
 
-  function submit(order: Order) {
+  function submit(order: Order, location: string) {
     setRefused(undefined)
     setChosen(assistant ? 'chat' : 'proposals')
-    send(order)
+    send(order, location)
   }
 
-  function retry(order: Order) {
-    setRefused(order)
+  function retry(order: Order, location: string) {
+    setRefused({ order, location })
     setKind(order.kind)
     setChosen('create')
     clear()
   }
 
-  const pending = sending && <SendingCard sending={sending} onRetry={() => retry(sending.order)} onClose={clear} />
+  const pending = sending && <SendingCard sending={sending} onRetry={() => retry(sending.order, sending.location)} onClose={clear} />
 
   const placed = recent.map(({ proposal, after }) => ({
     after,
@@ -103,7 +103,7 @@ export function AiPanel({ viewedSiteId = null }: { viewedSiteId?: string | null 
               cards={(error || pending) && <>{error && <p className="proposal__warning">{error}</p>}{pending}</>}
               cardsKey={`${recent.map(({ proposal }) => `${proposal.id}${proposal.state}`).join()}${sending?.error}`} />
           )}
-          {active === 'create' && <CreatePanel kind={kind} initial={refused} onSubmit={submit} />}
+          {active === 'create' && <CreatePanel kind={kind} initial={refused?.order} initialLocation={refused?.location} onSubmit={submit} />}
           {active === 'proposals' && !assistant && pending}
           {active === 'proposals' && proposals && <ProposalList proposals={proposals} error={error} accounts={accounts} decide={decide} />}
         </aside>

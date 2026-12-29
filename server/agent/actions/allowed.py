@@ -7,6 +7,7 @@ BASIC = frozenset({"machines", "snapshots", "propose_power", "propose_change", "
 EXTRA = {
     "ACTIONS_MANAGE": frozenset({"propose_disk", "propose_tags", "propose_delete"}),
     "ACTIONS_SCRIPTS": frozenset({"propose_script"}),
+    "ACTIONS_CREATE": frozenset({"templates", "propose_copies", "propose_containers", "propose_vms", "options", "order"}),
 }
 
 

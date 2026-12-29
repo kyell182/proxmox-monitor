@@ -4,6 +4,9 @@ and checked here, so the pool, the rights and the protection tag hold whatever t
 import httpx
 
 from actions.ai_tools import AiActions
+from actions.form.options import read_options
+from actions.form.order import Order
+from actions.form.proposing import propose_order
 from actions.proposal.answers import Answers
 from actions.proposal.service import ActionService
 from actions.rules.planning import Refusal
@@ -23,17 +26,26 @@ class CommandExecutor:
         except (Refusal, RuntimeError, ValueError, TypeError, KeyError, httpx.HTTPError) as error:
             return {"refusal": str(error)}
 
+    def _approve(self, command: dict) -> dict:
+        """With what the person typed on the monitor. Passwords the agent makes go back once."""
+        typed = command.get("answers") or {"confirmName": command.get("confirmName", "")}
+        approved = self._service.approve(command["id"], command["approvedBy"], Answers.model_validate(typed))
+        return {"accounts": [account.model_dump(by_alias=True) for account in approved.accounts]}
+
     async def _run(self, command: dict) -> dict:
         if command["type"] == "approve":
-            answers = Answers(confirm_name=command.get("confirmName", ""))
-            self._service.approve(command["id"], command["approvedBy"], answers)
-            return {}
+            return self._approve(command)
         if command["type"] == "reject":
             self._service.reject(command["id"])
             return {}
-        if command["type"] != "call":
-            raise Refusal(turned_off(""))
-        if command["method"] not in self._methods:
-            raise Refusal(turned_off(command["method"]))
+        # The form has its own two commands; they are switched on like a method.
+        wanted = command.get("method", "") if command["type"] == "call" else command["type"]
+        if wanted not in self._methods:
+            raise Refusal(turned_off(wanted))
+        if wanted == "options":
+            return (await read_options(self._service.writer)).model_dump(by_alias=True)
+        if wanted == "order":
+            proposal_id = await propose_order(self._service, Order.model_validate(command["order"]))
+            return {"voorstel": self._service.get(proposal_id).model_dump(by_alias=True)}
         method = getattr(AiActions(self._service, command["askedBy"]), command["method"])
         return await method(**command["arguments"])

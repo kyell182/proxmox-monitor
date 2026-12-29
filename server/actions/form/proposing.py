@@ -69,6 +69,12 @@ def _described(order: Order) -> str:
     return f"Ingevuld in het formulier: {', '.join(filled)}."
 
 
+def asking_for(order: Order) -> Asking:
+    """What the second AI holds a form against."""
+    # The exercise is a flag of its own and not only words: a question to an AI can never set it.
+    return replace(Asking.about([_described(order)]), exercise=order.exercise)
+
+
 async def propose_order(service: ActionService, order: Order) -> str:
     """The id of the proposal that now waits."""
     if order.exercise and not service.writer.allows_exercises:
@@ -85,7 +91,5 @@ async def propose_order(service: ActionService, order: Order) -> str:
             planned["changes"].append(("Oefening", "met bewuste fouten: die keurt de controle niet af"))
         return planned
 
-    # A flag of its own and not only words: a question to an AI can never set it.
-    asking = replace(Asking.about([_described(order)]), exercise=order.exercise)
-    actions = AiActions(service, ASKED_BY, asking)
+    actions = AiActions(service, ASKED_BY, asking_for(order))
     return (await actions.propose(_wish(order), plan))["voorstel"]["id"]

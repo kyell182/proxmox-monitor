@@ -96,3 +96,25 @@ describe('Script from a file', () => {
     expect(sent).toEqual([expect.objectContaining({ exercise: true })])
   })
 })
+
+describe('Location', () => {
+  it('asks for one when there are more, and sends it along with what it offers', async () => {
+    const asked: string[] = []
+    const sent: unknown[] = []
+    const PLACES = [{ id: '', name: 'Thuis' }, { id: 'school', name: 'School' }]
+    vi.stubGlobal('fetch', async (url: string) => {
+      asked.push(url)
+      if (url === '/api/create/recipes') return new Response('[]')
+      return new Response(JSON.stringify(url === '/api/create/locations' ? PLACES : OPTIONS))
+    })
+    render(<CreatePanel kind="vm" onSubmit={(_, location) => sent.push(location)} />)
+    const user = userEvent.setup()
+
+    await user.selectOptions(await screen.findByLabelText('Locatie'), 'school')
+    await user.type(await screen.findByLabelText('Naam'), 'les')
+    await user.click(screen.getByRole('button', { name: 'Voorstel maken' }))
+
+    expect(asked).toContain('/api/create?location=school')
+    expect(sent).toEqual(['school'])
+  })
+})

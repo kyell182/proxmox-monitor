@@ -8,7 +8,7 @@ from typing import Callable
 from pydantic import ValidationError
 
 from actions.proposal.answers import Answers
-from actions.proposal.model import Proposal, Result
+from actions.proposal.model import AccountView, Approved, Proposal, Result
 from actions.proposal.service import MAX_WAITING, ActionService, expired
 from actions.proposal.store import ProposalStore
 from actions.rules.planning import Refusal
@@ -74,21 +74,25 @@ class RemoteProposals:
             self._announce(proposal)
         return proposal
 
-    async def approve(self, proposal_id: str, approved_by: str, answers: Answers) -> Proposal:
+    async def approve(self, proposal_id: str, approved_by: str, answers: Answers) -> Approved:
         if self._review:
             self._review.require_passed(self.get(proposal_id))
         answers = ActionService.checked(self.get(proposal_id), answers)
         proposal = self._claim(proposal_id, "running").model_copy(update={"state": "running", "approved_by": approved_by})
         self._store.save(proposal)
         site_id, remote_id = self._links.target(proposal_id)
-        command = {"type": "approve", "id": remote_id, "approvedBy": approved_by, "confirmName": answers.confirm_name}
+        # The agent makes the machines, so it needs what was typed. Held in memory until fetched, never stored.
+        command = {"type": "approve", "id": remote_id, "approvedBy": approved_by, "confirmName": answers.confirm_name,
+                   "answers": answers.model_dump(by_alias=True)}
+        accounts = []
         try:
-            await self.ask(site_id, command)
+            reply = await self.ask(site_id, command)
+            accounts = [AccountView.model_validate(account) for account in reply.get("accounts", [])]
         except Refusal as refusal:
             results = [Result(name=name, ok=False, message=str(refusal)) for name in proposal.names]
             proposal = proposal.model_copy(update={"state": "failed", "results": results})
             self._store.save(proposal)
-        return proposal
+        return Approved(**proposal.model_dump(), accounts=accounts)
 
     async def reject(self, proposal_id: str) -> None:
         self._claim(proposal_id, "rejected")

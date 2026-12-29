@@ -124,7 +124,7 @@ def _add_ai(app: FastAPI, settings: Settings, snapshot: SiteSnapshot, source: Si
     """Proposals, the assistant and /mcp. Gives back what runs /mcp and what has to be closed."""
     review = add_review(app, settings)
     actions = add_actions(app, settings, snapshot)
-    add_proposals(app, settings, actions)
+    add_proposals(app, settings, actions, snapshot)
     trends = Trends(source)
     assistant = add_assistant(app, snapshot, settings.assistant, actions, trends)
     # Without a read key there is no /mcp at all.
