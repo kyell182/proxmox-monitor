@@ -60,9 +60,9 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 | `POST /api/propose/change` | `{"machine": "web-01", "memoryMb": 2048, "cores": 2}` |
 | `POST /api/propose/containers` | `{"osTemplate": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `nesting`, `script`, `explanation`; `nesting` staat aan, `false` zet het uit; `fixedAddress`, `firstId` en `tags`, zie onder) |
 | `POST /api/propose/vms` | `{"image": "debian-13", "count": 2, "name": "les"}` (ook `memoryMb`, `cores`, `diskGb`, `vlan`, `start`, `script`, `explanation`, `fixedAddress`, `firstId`, `tags`) |
-| `POST /api/propose/copies` | `{"template": "klas-sjabloon", "count": 10, "name": "les"}` (ook `memoryMb`, `cores`, `start`, `fixedAddress`, `firstId`, `tags`) |
+| `POST /api/propose/copies` | `{"template": "web-sjabloon", "count": 10, "name": "web"}` (ook `memoryMb`, `cores`, `start`, `fixedAddress`, `firstId`, `tags`) |
 | `POST /api/propose/delete` | `{"machines": ["les-01"]}` |
-| `POST /api/propose/tags` | `{"machines": ["web-01"], "add": ["klas-3a"], "remove": []}` |
+| `POST /api/propose/tags` | `{"machines": ["web-01"], "add": ["project-x"], "remove": []}` |
 | `POST /api/propose/vlan` | `{"machines": ["web-01"], "vlan": 20}` (0 = geen VLAN; ook `card`, standaard `net0`) |
 | `POST /api/propose/snapshot` | `{"machines": ["web-01"], "name": "voor-update"}` (naam mag weg) |
 | `POST /api/propose/backup` | `{"machines": ["web-01"]}` |
@@ -77,7 +77,7 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 | `GET /api/propose/machines` | welke machines te beheren zijn |
 | `GET /api/propose/status/{id}` | of een voorstel nog wacht, uitgevoerd of afgewezen is |
 
-`tags` is een lijst, bijvoorbeeld `["klas-3a", "ai-no-delete"]`.
+`tags` is een lijst, bijvoorbeeld `["project-x", "ai-no-delete"]`.
 
 `firstId` is het CT- of VM-nummer van de eerste machine (100 of hoger); de volgende tellen door. Zonder kiest
 Proxmox de nummers. Is een nummer niet vrij, dan komt er geen voorstel.

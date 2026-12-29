@@ -1,6 +1,6 @@
 # Een locatie koppelen met de agent
 
-Voor netwerken waar de monitor zelf niet bij kan, zoals een school of een klant. De agent draait **in dat
+Voor netwerken waar de monitor zelf niet bij kan, zoals een andere vestiging of een klant. De agent draait **in dat
 netwerk**, vraagt de Proxmox daar lokaal om gegevens en stuurt ze **uitgaand over https** naar de monitor.
 Er hoeft niets open te staan en het Proxmox-token verlaat het netwerk nooit.
 
@@ -22,7 +22,7 @@ De monitor maakt zelf nooit verbinding met de locatie. Standaard leest de agent 
 voorstellen daar ook uitgevoerd worden, zie [Voorstellen uitvoeren](#voorstellen-uitvoeren-op-de-locatie-optioneel).
 
 ## 1. Op de monitor: een token voor de locatie
-Log in als beheerder, open **Instellingen → Verbindingen → Agents**, vul een locatie-id in (bijvoorbeeld `school`)
+Log in als beheerder, open **Instellingen → Verbindingen → Agents**, vul een locatie-id in (bijvoorbeeld `kantoor`)
 en klik op **Token maken**.
 
 - Het **token** wordt één keer getoond, samen met de regels voor `agent.env`. Kopieer ze meteen.
@@ -105,7 +105,7 @@ wijzigingen; al het andere staat uit tot het in `agent.env` op die locatie aange
 | `ACTIONS_MANAGE=on` | schijf vergroten, tags, verwijderen van containers en VM's die de agent zelf maakte |
 | `ACTIONS_CREATE=on` | containers, VM's en kopieën maken, en installeren vanaf een ISO |
 | `ACTIONS_SCRIPTS=on` | pakketten en scripts, ook in een bestaande container met de tag `ai-scripts` |
-| `ACTIONS_EXERCISES=on` | voor scholen: een oefening met bewuste fouten |
+| `ACTIONS_EXERCISES=on` | voor opleidingen en trainingen: een oefening met bewuste fouten |
 | `INSTALL_URL=...` | Linux installeert zichzelf |
 
 Meldregels en grenzen voor meldingen horen bij de monitor zelf. Voorstellen op een locatie met een agent doen de

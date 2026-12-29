@@ -7,7 +7,7 @@ MCP ([mcp.md](mcp.md)). De AI doet een **voorstel**. Er gebeurt pas iets als een
 Voorbeelden:
 
 - "Maak 3 containers met Debian 13, 2 GB geheugen en 16 GB schijf, namen web."
-- "Zet 12 keer het sjabloon linux-basis klaar voor de les van morgen."
+- "Zet 12 keer het sjabloon linux-basis klaar voor de testomgeving."
 - "Een testserver op VLAN 30, nog niet starten."
 - "Maak 2 containers met Debian 13 en installeer nginx." (met scripts aan)
 - "Zet test-01 aan."
@@ -159,14 +159,14 @@ Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder 
 | Beeld, besturingssysteem of sjabloon | wat in Proxmox klaarstaat. Zet je er een bij, dan staat het in de lijst |
 | Aantal en naam | één machine heet precies zoals je typt; meer dan één geeft `naam-01`, `naam-02`, ... |
 | CT- of VM-nummer | leeg = Proxmox kiest. Vul je er een in (100 of hoger), dan krijgt de eerste machine dat nummer en tellen de volgende door; een bezet nummer wordt geweigerd |
-| Tags | klik aan (`always-on`, `important`, `no-backup`, `ai-no-delete`, `ai-protected`, ...), vul **Mag weg na** (`until-`) of **Van wie** (`owner-`) in, of typ eigen tags zoals `klas-3a`. Ze staan op de kaart en komen bij de tags van het VLAN of het sjabloon |
+| Tags | klik aan (`always-on`, `important`, `no-backup`, `ai-no-delete`, `ai-protected`, ...), vul **Mag weg na** (`until-`) of **Van wie** (`owner-`) in, of typ eigen tags zoals `project-x`. Ze staan op de kaart en komen bij de tags van het VLAN of het sjabloon |
 | Nesting aan | alleen bij een container, standaard aan. Uitzetten is strenger, maar dan werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet. Een AI-model kiest dit niet |
 | Geheugen, processors, schijf, VLAN | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
 | Adres | **Automatisch (DHCP)** of **Vast adres**, zie [hieronder](#een-vast-adres-geven). Niet bij zelf installeren vanaf een ISO: daar vul je het in het installatieprogramma in |
 | Pakketten | namen met een spatie ertussen, bv. `nginx git htop`. Bij een vermoedelijke tikfout van een bekend pakket vraagt het formulier of je iets anders bedoelde |
 | Toetsenbord | alleen bij een Linux-VM, standaard Belgisch (azerty). Geldt voor de console en de desktop. Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf, behalve bij automatisch installeren |
 | Eigen script | draait als root, na de pakketten en het toetsenbord |
-| Script uit bestand | vult **Eigen script** met een bestand (`.sh`), bijvoorbeeld het script dat een docent uitdeelt. Je kunt het nog lezen en aanpassen; regeleinden van Windows worden omgezet |
+| Script uit bestand | vult **Eigen script** met een bestand (`.sh`), bijvoorbeeld een script dat een collega je bezorgt. Je kunt het nog lezen en aanpassen; regeleinden van Windows worden omgezet |
 
 Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 7 GB = 21 GB. De monitor houdt
 10% van de server en de opslag vrij, en controleert dit opnieuw bij het voorstel en vóór elke machine.
@@ -242,9 +242,9 @@ machine wijzigen kan niet.
 Werkt de monitor met een agent op een andere locatie, werk die agent dan ook bij; anders staat er *adres via DHCP*
 op de kaart.
 
-### Oefeningen met bewuste fouten (voor scholen)
+### Oefeningen met bewuste fouten (voor opleidingen)
 
-Een oefening waarin studenten fouten moeten zoeken, bevat die fouten met opzet. De controle-AI zou ze afkeuren.
+Een oefening waarin cursisten fouten moeten zoeken, bevat die fouten met opzet. De controle-AI zou ze afkeuren.
 
 1. Zet eenmalig `ACTIONS_EXERCISES=on` in `server/.env` (samen met `ACTIONS_SCRIPTS=on`) en herstart de monitor.
    Dit staat standaard uit, en zonder deze regel is er in het formulier niets van te zien.
@@ -431,7 +431,7 @@ met een sleutel die alleen voor die machine bestaat, maakt de gebruiker aan en v
 
 Lukt het niet, dan staat er in het voorstel dat de container wel bestaat maar de gebruiker niet.
 
-### Een account per machine, bijvoorbeeld per student
+### Een account per machine, bijvoorbeeld per gebruiker
 
 Maak je meer dan één container of VM in één voorstel, dan kies je op de kaart tussen **Eén account voor alle
 machines** en **Een account per machine**.

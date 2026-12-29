@@ -1,6 +1,6 @@
 # Proxmox Monitor
 
-Een webpagina die Proxmox-servers op meerdere plaatsen in de gaten houdt: thuis, op school en bij klanten.
+Een webpagina die Proxmox-servers op meerdere plaatsen in de gaten houdt, van een homelab thuis tot vestigingen en klanten.
 Ze toont wat er draait, waarschuwt als er iets mis is en mailt de juiste persoon.
 
 De monitor **leest alleen** uit Proxmox en verandert daar niets. De enige uitzondering zijn
@@ -22,7 +22,7 @@ maken, aan of uit te zetten, aan te passen of (alleen zelf aangemaakte container
 | Er werkt iets niet | [docs/problemen.md](docs/problemen.md) |
 | Even uitproberen | [Uitproberen](#uitproberen) |
 | Echt in gebruik nemen | [Echt gebruiken](#echt-gebruiken) · [docs/beheerder.md](docs/beheerder.md) (Traefik en Authentik) |
-| Een school of klant koppelen | [docs/agent.md](docs/agent.md) |
+| Een vestiging of klant koppelen | [docs/agent.md](docs/agent.md) |
 | Vragen stellen via Claude | [docs/mcp.md](docs/mcp.md) |
 | Vragen stellen in de webpagina | [docs/assistent.md](docs/assistent.md) |
 | Machines laten aanmaken of beheren door een AI | [docs/opdrachten.md](docs/opdrachten.md) |
@@ -56,7 +56,7 @@ flowchart LR
     subgraph near["Netwerk dat de monitor kan bereiken"]
         P1[("Proxmox<br/>cluster of server")]
     end
-    subgraph far["Ander netwerk: school, klant"]
+    subgraph far["Ander netwerk: vestiging, klant"]
         P2[("Proxmox")] --- A["Agent"]
     end
     subgraph monitor["Monitor (één container)"]
@@ -79,7 +79,7 @@ dat netwerk nooit. Wil je dat, dan voert de agent daar ook de voorstellen uit di
 
 ### Kaart
 
-![Kaart van een school met twee servers, VLAN's en verkeer tussen gasten](docs/screenshots/map.png)
+![Kaart van een locatie met twee servers, VLAN's en verkeer tussen gasten](docs/screenshots/map.png)
 
 Wijs een blok aan voor de details; wat er niet bij hoort, vervaagt. Een lijn toont het VLAN en het verkeer (⇅, download en upload samen; aangewezen ↓ en ↑ apart):
 hoe drukker, hoe dikker de lijn en hoe sneller de beweging erop (stippen, kometen, datapakketjes, lichtbuis of puls, met eigen kleuren). Je kan zoeken op naam, tag of adres, gasten
@@ -200,7 +200,7 @@ De monitor leest deze tags. Je zet ze in Proxmox, of geeft ze mee als je een mac
 | `until-2027-01-31` | Na die dag meldt de monitor dat de gast weg mag. |
 | `owner-jan` | Toont van wie de gast is. |
 | `no-monitor` | De monitor en de AI slaan de gast helemaal over; server en opslag tellen hem wel mee. |
-| een andere, zoals `klas-3a` | Een regel kan beperkt worden tot gasten met die tag. |
+| een andere, zoals `project-x` | Een regel kan beperkt worden tot gasten met die tag. |
 
 De tags waarmee je regelt wat een AI mag (`ai-protected`, `ai-no-delete`, `ai-no-vlan`, `ai-template` en `ai-scripts`) staan in
 [docs/installatie.md](docs/installatie.md#9-tags-in-proxmox).

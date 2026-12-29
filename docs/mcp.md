@@ -1,7 +1,7 @@
 # Vragen stellen via Claude (MCP)
 
 De monitor heeft een adres, `/mcp`, waarlangs Claude hem kan bevragen. Daarna kun je gewoon vragen:
-"is er iets mis?" of "welke VM's staan uit op school?".
+"is er iets mis?" of "welke VM's staan uit op kantoor?".
 
 Via MCP verandert er **niets uit zichzelf**. De AI leest, en als [AI-opdrachten](opdrachten.md) aan staan kan hij
 nieuwe machines of een wijziging **voorstellen**; uitvoeren kan alleen een beheerder in de webpagina.

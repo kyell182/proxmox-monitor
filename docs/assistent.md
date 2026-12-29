@@ -1,7 +1,7 @@
 # De assistent in de webpagina
 
 Met de knop **Assistent** bovenaan, tabblad **Vragen**, stel je vragen in gewone taal, zoals "is er iets mis?" of "welke VM's staan
-uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een AI-cluster van school.
+uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een eigen AI-server.
 
 - Uit zichzelf **leest hij alleen**. Er verandert niets in Proxmox zonder dat een beheerder een voorstel goedkeurt.
 - Hij kan ook terugkijken: "welke machine was deze week het drukst?", "wanneer is mijn opslag vol?", "wie praat
@@ -57,7 +57,7 @@ bevatten: die kosten geld en de gegevens verlaten dan de eigen server.
 
 Alleen wat nodig is om te antwoorden: namen van locaties, servers, VM's en containers, hun status en belasting,
 opslag, meldingen, schijven en back-ups. IP-adressen en serienummers worden weggelaten. De AI-server kan vragen
-en antwoorden wel bijhouden; spreek dat af voor je gegevens van een school of klant gebruikt.
+en antwoorden wel bijhouden; spreek dat af voor je gegevens van een organisatie of klant gebruikt.
 
 ## Iets laten klaarzetten
 
@@ -87,4 +87,4 @@ Een beheerder kan elk voorstel eerst door een tweede AI laten controleren:
 | Weigerde de vraag (HTTP 401) | De sleutel klopt niet of mag dit model niet gebruiken |
 | Weigerde de vraag (HTTP 404) | Controleer `AI_URL` (vaak eindigt die op `/v1`) en `AI_MODEL` |
 | Brak het antwoord af | De AI-server stopte halverwege; achter *De AI-server meldt* staat waarom, ook in het logboek |
-| Niet bereikbaar | De monitor kan de AI-server niet bereiken, bijvoorbeeld van buiten het schoolnetwerk |
+| Niet bereikbaar | De monitor kan de AI-server niet bereiken, bijvoorbeeld van buiten het netwerk waar die staat |

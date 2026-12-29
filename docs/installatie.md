@@ -262,7 +262,7 @@ Bij bestaande machines past de monitor ze alleen aan na een goedgekeurd voorstel
 | `ai-no-vlan` | Een AI wijzigt het VLAN niet |
 | `ai-template` | Sjabloon dat een AI mag kopiëren |
 | `ai-scripts` | Staat open voor scripts, zie [18](#18-scripts-in-containers) |
-| een eigen tag, zoals `klas-3a` | Filteren op de kaart en in meldregels |
+| een eigen tag, zoals `project-x` | Filteren op de kaart en in meldregels |
 
 Bij tags maken hoofdletters niet uit: `AI-Protected` werkt als `ai-protected`. De monitor toont ze in kleine letters.
 
@@ -404,7 +404,7 @@ schermbeveiliging (plugin *proxmox-monitor*, koppelen met de code zoals een tv).
 
 ## 13. Andere locaties met een agent
 
-Voor een netwerk waar de monitor niet bij kan, zoals een school of klant. De monitor moet dan via **https**
+Voor een netwerk waar de monitor niet bij kan, zoals een andere vestiging of een klant. De monitor moet dan via **https**
 bereikbaar zijn ([8](#8-inloggen-en-https)).
 
 ```mermaid
@@ -618,7 +618,7 @@ docker compose up -d
 | `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`, `ACTIONS_MAX_DISK_GB`, `ACTIONS_MAX_PARALLEL` | [Grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) per voorstel en machine, en hoeveel machines tegelijk; gaan voor op de browser | 20, 8, 4, 64, 1 |
 | `ACTIONS_VLANS` | VLAN's die een AI mag kiezen, `0` voor geen VLAN; gaat voor op de browser | leeg |
 | `ACTIONS_SCRIPTS` | `on` laat scripts voorstellen | uit |
-| `ACTIONS_EXERCISES` | Voor een school: `on` laat in het formulier [oefeningen met bewuste fouten](opdrachten.md#oefeningen-met-bewuste-fouten-voor-scholen) toe | uit |
+| `ACTIONS_EXERCISES` | Voor opleidingen en trainingen: `on` laat in het formulier [oefeningen met bewuste fouten](opdrachten.md#oefeningen-met-bewuste-fouten-voor-opleidingen) toe | uit |
 | `ACTIONS_SITE_ID` | Alleen als meer locaties dezelfde servernamen hebben | |
 
 `DATA_DIR` en `ENCRYPTION_KEY_FILE` zet Docker zelf.

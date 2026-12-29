@@ -86,7 +86,7 @@ Op de monitor:
 - [ ] Proef: 1 VM — controle: na ongeveer een kwartier (hangt af van je hardware) staat op de kaart *... is geïnstalleerd*, met een adres
 - [ ] Met een script: `ACTIONS_SCRIPTS=on`, en de monitor bereikt de VM op poort 22
 - [ ] Optioneel: **Machines tegelijk aanmaken** verhogen onder **Instellingen → AI** (1 of 2 bij harde schijven)
-- [ ] Alleen op een school: `ACTIONS_EXERCISES=on` in `server/.env` voor oefeningen met bewuste fouten
+- [ ] Alleen voor opleidingen en trainingen: `ACTIONS_EXERCISES=on` in `server/.env` voor oefeningen met bewuste fouten
 
 ## Een locatie met een agent die ook machines maakt
 
