@@ -1,7 +1,8 @@
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Mapping
 from urllib.parse import urlparse
 
+from agent.actions.allowed import EXTRA
 from shared.settings import ActionSettings, ProxmoxSettings, load_actions, load_proxmox, require
 
 DEFAULT_INTERVAL_SECONDS = 5.0
@@ -19,6 +20,10 @@ class AgentSettings:
     history_seconds: float
     # Only with a token for it: then this agent also carries out what is approved on the monitor.
     actions: ActionSettings | None = None
+    # The parts beyond the small changes that this location turned on, by their name in agent.env.
+    switched_on: frozenset[str] = frozenset()
+    # Where the agent keeps what must survive a restart. Empty: nothing does.
+    data_dir: str = ""
 
 
 def _is_local(host: str) -> bool:
@@ -34,10 +39,8 @@ def _monitor_url(env: Mapping[str, str]) -> str:
     raise ValueError("MONITOR_URL must start with https:// (http is only allowed for localhost)")
 
 
-def _actions(env: Mapping[str, str]) -> ActionSettings | None:
-    actions = load_actions(env)
-    # Scripts are not run at a distance.
-    return replace(actions, scripts=False) if actions else None
+def _switched_on(env: Mapping[str, str]) -> frozenset[str]:
+    return frozenset(name for name in EXTRA if env.get(name, "").strip().lower() == "on")
 
 
 def load_agent_settings(env: Mapping[str, str]) -> AgentSettings:
@@ -48,5 +51,7 @@ def load_agent_settings(env: Mapping[str, str]) -> AgentSettings:
         monitor_ca_file=env.get("MONITOR_CA_FILE", "").strip() or None,
         interval_seconds=float(env.get("AGENT_INTERVAL_SECONDS", DEFAULT_INTERVAL_SECONDS)),
         history_seconds=float(env.get("AGENT_HISTORY_SECONDS", DEFAULT_HISTORY_SECONDS)),
-        actions=_actions(env),
+        actions=load_actions(env),
+        switched_on=_switched_on(env),
+        data_dir=env.get("AGENT_DATA_DIR", "").strip(),
     )

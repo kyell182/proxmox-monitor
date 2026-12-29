@@ -152,7 +152,9 @@ def test_an_agent_only_changes_something_with_a_token_for_it():
            "PROXMOX_TOKEN_ID": "a@pve!b", "PROXMOX_TOKEN_SECRET": "s", "ACTIONS_SCRIPTS": "on"}
     assert load_agent_settings(env).actions is None
     with_token = load_agent_settings({**env, "ACTIONS_TOKEN_ID": "ai@pve!a", "ACTIONS_TOKEN_SECRET": "s"})
-    assert with_token.actions.pool == "ai" and not with_token.actions.scripts
+    assert with_token.actions.pool == "ai" and with_token.switched_on == {"ACTIONS_SCRIPTS"}
+    plain = load_agent_settings({**env, "ACTIONS_SCRIPTS": "off"})
+    assert plain.switched_on == frozenset() and plain.data_dir == ""
 
 
 def test_an_ai_reads_no_proposal_of_another_location(tmp_path):

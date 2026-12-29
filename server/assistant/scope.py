@@ -15,8 +15,8 @@ ONE = " De gebruiker kijkt nu naar de locatie '{name}'; al je gereedschap gaat a
 ALL = " De gebruiker kijkt naar alle locaties."
 ELSEWHERE = " Hier kun je niets voorstellen of uitvoeren; dat kan alleen bij de locatie '{name}'. Zeg dat als erom gevraagd wordt."
 CHOOSE = " Voor een voorstel kiest de gebruiker eerst boven dit venster de locatie '{name}'; zeg dat als om een wijziging gevraagd wordt."
-AT_A_DISTANCE = (" Deze locatie heeft een agent. Voorstellen kan hier alleen voor aan en uit, geheugen en processors, "
-                 "momentopnames (maken en terugzetten) en back-up; de rest doet de gebruiker zelf in Proxmox.")
+AT_A_DISTANCE = (" Deze locatie heeft een agent. Die beslist zelf wat er mag: staat iets daar uit, dan zegt het "
+                 "gereedschap dat. Meldregels en grenzen voor meldingen kun je hier niet voorstellen.")
 UNKNOWN = " Voorstellen kan nu niet: de monitor weet niet bij welke locatie de opdrachten horen (instelling ACTIONS_SITE_ID). Zeg dat als erom gevraagd wordt."
 
 

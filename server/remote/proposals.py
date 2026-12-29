@@ -106,7 +106,7 @@ class RemoteProposals:
         proposal = self._store.get(proposal_id) if proposal_id else None
         if proposal is None or proposal.state != "running" or remote.state not in FINISHED:
             return
-        self._store.save(proposal.model_copy(update={"state": remote.state, "results": remote.results}))
+        self._store.save(proposal.model_copy(update={"state": remote.state, "results": remote.results, "busy": remote.busy}))
 
     def _claim(self, proposal_id: str, state: str) -> Proposal:
         proposal = self.get(proposal_id)

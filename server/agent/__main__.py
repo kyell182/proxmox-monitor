@@ -3,6 +3,7 @@ import logging
 import os
 from pathlib import Path
 
+from agent.actions.allowed import allowed_methods
 from agent.actions.loop import CommandLoop
 from agent.actions.setup import build_service
 from agent.monitor_client import MonitorClient
@@ -21,10 +22,13 @@ async def run() -> None:
     runner = AgentRunner(ProxmoxSource(settings.proxmox, proxmox), monitor, settings.interval_seconds, settings.history_seconds)
     logging.getLogger(__name__).info("Agent started: %s reports to %s", settings.proxmox.site_id, settings.monitor_url)
     tasks = [runner.run_forever()]
-    service = build_service(settings.actions) if settings.actions else None
+    service = build_service(settings.actions, settings.data_dir) if settings.actions else None
     if service:
         logging.getLogger(__name__).info("Also carries out what is approved on the monitor, in pool %s", settings.actions.pool)
-        tasks.append(CommandLoop(monitor, service).run_forever())
+        if service.reach.script_key:
+            # Not a secret: it goes into authorized_keys of a container that may run scripts.
+            logging.getLogger(__name__).info("Key for scripts in existing containers: %s", service.reach.script_key.public())
+        tasks.append(CommandLoop(monitor, service, methods=allowed_methods(settings.switched_on)).run_forever())
     try:
         await asyncio.gather(*tasks)
     finally:

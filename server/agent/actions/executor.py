@@ -7,15 +7,14 @@ from actions.ai_tools import AiActions
 from actions.proposal.answers import Answers
 from actions.proposal.service import ActionService
 from actions.rules.planning import Refusal
-
-# What this agent does at a distance, whatever the monitor sends.
-METHODS = frozenset({"machines", "snapshots", "propose_power", "propose_change", "propose_snapshot", "propose_backup",
-                     "propose_rollback", "propose_vlan"})
+from agent.actions.allowed import BASIC, turned_off
 
 
 class CommandExecutor:
-    def __init__(self, service: ActionService) -> None:
+    def __init__(self, service: ActionService, methods: frozenset[str] = BASIC) -> None:
         self._service = service
+        # What this agent does at a distance, whatever the monitor sends.
+        self._methods = methods
 
     async def carry_out(self, command: dict) -> dict:
         """The reply for the monitor: `result`, or `refusal` with the reason in words."""
@@ -32,7 +31,9 @@ class CommandExecutor:
         if command["type"] == "reject":
             self._service.reject(command["id"])
             return {}
-        if command["type"] != "call" or command["method"] not in METHODS:
-            raise Refusal("Dit doet de agent op deze locatie niet.")
+        if command["type"] != "call":
+            raise Refusal(turned_off(""))
+        if command["method"] not in self._methods:
+            raise Refusal(turned_off(command["method"]))
         method = getattr(AiActions(self._service, command["askedBy"]), command["method"])
         return await method(**command["arguments"])

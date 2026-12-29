@@ -6,6 +6,7 @@ from typing import Awaitable, Callable, Protocol
 
 from actions.proposal.model import Proposal
 from actions.proposal.service import ActionService
+from agent.actions.allowed import BASIC
 from agent.actions.executor import CommandExecutor
 
 logger = logging.getLogger(__name__)
@@ -24,10 +25,10 @@ class Monitor(Protocol):
 
 class CommandLoop:
     def __init__(self, monitor: Monitor, service: ActionService,
-                 sleep: Callable[[float], Awaitable[None]] = asyncio.sleep) -> None:
+                 sleep: Callable[[float], Awaitable[None]] = asyncio.sleep, methods: frozenset[str] = BASIC) -> None:
         self._monitor = monitor
         self._service = service
-        self._executor = CommandExecutor(service)
+        self._executor = CommandExecutor(service, methods)
         self._sleep = sleep
         self._followed: set[asyncio.Task] = set()
 
@@ -46,7 +47,18 @@ class CommandLoop:
     async def finish(self) -> None:
         await asyncio.gather(*self._followed)
 
+    async def retell(self) -> None:
+        """After a restart the monitor still waits for what was running then."""
+        for proposal in self._service.recent():
+            if proposal.state not in ("done", "failed"):
+                continue
+            try:
+                await self._monitor.send_proposal(proposal)
+            except Exception:
+                logger.exception("The monitor did not hear how an earlier proposal ended")
+
     async def run_forever(self) -> None:
+        await self.retell()
         while True:
             try:
                 await self.run_once()

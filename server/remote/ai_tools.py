@@ -6,10 +6,10 @@ from remote.proposals import RemoteProposals
 from review.asking import Asking
 from sites.model import Site
 
-# Creating and deleting machines, scripts and tags are not offered at a distance.
+# The agent decides what it does of this. Alert rules and limits live in the monitor itself.
 TOOLS = frozenset({"beheerbare_machines", "voorstel_status", "momentopnames", "stel_aan_uit_voor", "stel_wijziging_voor",
                    "stel_momentopname_voor", "stel_backup_voor", "stel_terugzetten_voor",
-                   "stel_vlan_voor"})
+                   "stel_vlan_voor", "stel_schijf_voor", "stel_tags_voor", "stel_verwijderen_voor", "stel_script_voor"})
 
 
 class RemoteAiActions:
@@ -48,8 +48,20 @@ class RemoteAiActions:
     async def propose_rollback(self, **arguments) -> dict:
         return await self._propose("propose_rollback", arguments)
 
+    async def propose_disk(self, **arguments) -> dict:
+        return await self._propose("propose_disk", arguments)
+
+    async def propose_tags(self, **arguments) -> dict:
+        return await self._propose("propose_tags", arguments)
+
+    async def propose_delete(self, **arguments) -> dict:
+        return await self._propose("propose_delete", arguments)
+
+    async def propose_script(self, **arguments) -> dict:
+        return await self._propose("propose_script", arguments)
+
     async def state(self, voorstel_id: str) -> dict:
-        hidden = {"results": {"__all__": {"output", "address"}}}
+        hidden = {"results": {"__all__": {"output", "address", "console"}}}
         proposal = self._proposals.get(voorstel_id)
         if proposal.location != self._site.name:
             raise Refusal("Dit voorstel bestaat niet.")
