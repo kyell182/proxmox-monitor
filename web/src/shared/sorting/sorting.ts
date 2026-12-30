@@ -1,3 +1,5 @@
+// The order of a sortable table.
+
 export type SortDirection = 'ascending' | 'descending'
 
 export interface Sorting<Column extends string> {

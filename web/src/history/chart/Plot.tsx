@@ -1,3 +1,5 @@
+// One graph with its axis.
+
 import type { Metric } from '../metrics'
 import type { Shown } from '../period/period'
 import { GRID_FRACTIONS, niceMax } from './chartGeometry'

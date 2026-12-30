@@ -1,3 +1,4 @@
+"""Posts messages to the webhook."""
 import httpx
 
 from shared.secret_cipher import UnreadableSecretError

@@ -1,3 +1,5 @@
+// The sites for the preview.
+
 import { useEffect, useState } from 'react'
 import { request } from '../../settings/request'
 import type { Site } from '../../sites/site'

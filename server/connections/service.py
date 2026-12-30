@@ -1,3 +1,4 @@
+"""Creating, changing and removing connections, and what is not allowed there."""
 import re
 from typing import Callable
 

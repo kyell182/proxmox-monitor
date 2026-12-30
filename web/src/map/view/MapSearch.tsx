@@ -1,3 +1,5 @@
+// The search field of the map.
+
 import { useReactFlow } from '@xyflow/react'
 import type { FormEvent } from 'react'
 

@@ -1,3 +1,4 @@
+"""A proposal as it is stored and shown: what will happen, its state and the result per machine."""
 from typing import Annotated, Literal, Union
 
 from pydantic import Field

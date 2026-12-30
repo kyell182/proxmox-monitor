@@ -1,3 +1,5 @@
+// One tag in the form.
+
 import { Tip } from '../../shared/Tip'
 import { tagColor } from '../../tags/readTags'
 import { tagStyle } from '../../tags/tagStyle'

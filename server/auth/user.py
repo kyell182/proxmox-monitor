@@ -1,3 +1,4 @@
+"""Who is logged in, and which role the groups of that account give."""
 from typing import Literal
 
 from pydantic import BaseModel

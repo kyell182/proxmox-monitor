@@ -1,3 +1,4 @@
+"""The webhook as the settings page sends it and gets it back."""
 from urllib.parse import urlparse
 
 from pydantic import Field, field_validator

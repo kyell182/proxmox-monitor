@@ -1,3 +1,5 @@
+// A network line with its speed and VLAN.
+
 import { BaseEdge, EdgeLabelRenderer, getBezierPath, useInternalNode, type EdgeProps } from '@xyflow/react'
 import { useContext } from 'react'
 import { formatDownload, formatUpload } from '../../shared/formatFigures'

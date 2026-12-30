@@ -1,3 +1,5 @@
+// The servers of a location.
+
 import { Meter } from '../guests/Meter'
 import { formatBytes, formatCount, formatUptime } from '../shared/formatFigures'
 import type { ClusterNode } from '../sites/site'

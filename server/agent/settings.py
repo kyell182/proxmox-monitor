@@ -1,3 +1,4 @@
+"""The settings of the agent, from its environment."""
 from dataclasses import dataclass
 from typing import Mapping
 from urllib.parse import urlparse

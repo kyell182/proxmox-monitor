@@ -1,3 +1,5 @@
+// The card of one location on the first page.
+
 import { useId } from 'react'
 import { worstSeverity } from '../attention/collectAttention'
 import type { AttentionItem } from '../attention/attention'

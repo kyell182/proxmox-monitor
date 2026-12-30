@@ -1,3 +1,5 @@
+// One tag with what it does and which machines have it.
+
 import type { Guest } from '../sites/site'
 import { tagColor } from '../tags/readTags'
 import { tagStyle } from '../tags/tagStyle'

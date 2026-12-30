@@ -1,3 +1,4 @@
+"""Encryption of the secrets that are stored."""
 import base64
 import hashlib
 import os

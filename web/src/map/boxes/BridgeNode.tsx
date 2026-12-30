@@ -1,3 +1,5 @@
+// The box of a network bridge.
+
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 import type { BridgeData } from '../mapTypes'
 import { NodeIcon } from './NodeIcon'

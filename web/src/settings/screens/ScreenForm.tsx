@@ -1,3 +1,5 @@
+// Making and changing a screen.
+
 import { useState, type FormEvent } from 'react'
 import type { Screen, ScreenSettings } from '../../screens/screen'
 import { ScreenFields } from './ScreenFields'

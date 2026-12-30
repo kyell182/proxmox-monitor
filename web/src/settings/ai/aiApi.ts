@@ -1,3 +1,5 @@
+// Talking to /api/settings/ai.
+
 import { request } from '../request'
 
 export interface AiFields {

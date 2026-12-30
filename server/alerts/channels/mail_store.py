@@ -1,3 +1,4 @@
+"""Keeps the settings of the mail server."""
 import json
 
 from alerts.model import MailServer, MailServerInput, MailServerView

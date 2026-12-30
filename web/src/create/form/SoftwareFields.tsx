@@ -1,3 +1,5 @@
+// Packages and a script for new machines.
+
 import { useState } from 'react'
 import type { Order } from '../createApi'
 import { splitPackages } from '../order'

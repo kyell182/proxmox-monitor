@@ -1,3 +1,5 @@
+// The figures of many lines, as a table.
+
 import { lineClass, seriesStyle, type ChartLine } from '../../chart/chartLine'
 import { summarize } from '../../chart/chartStats'
 import type { Metric } from '../../metrics'

@@ -1,3 +1,4 @@
+"""The sites of all connections made in the browser, kept in step with what is saved."""
 import asyncio
 import logging
 from dataclasses import dataclass

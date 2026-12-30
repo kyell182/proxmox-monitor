@@ -1,3 +1,5 @@
+// Reading and saving the allowed VLANs.
+
 import { request } from '../request'
 
 export interface AllowedVlans {

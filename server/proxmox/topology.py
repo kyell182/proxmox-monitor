@@ -1,3 +1,4 @@
+"""Which guest hangs on which bridge and VLAN, for the map."""
 import logging
 import re
 import time

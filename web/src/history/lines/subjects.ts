@@ -1,3 +1,5 @@
+// Everything of which a line can be drawn.
+
 import { formatBytes, formatCount } from '../../shared/formatFigures'
 import type { Site } from '../../sites/site'
 import type { HistoryPoint } from '../history'

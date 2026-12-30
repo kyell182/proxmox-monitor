@@ -1,3 +1,5 @@
+// Writes the lines as CSV, readable by a Dutch spreadsheet.
+
 import { asText, SEPARATOR } from '../../shared/csv'
 import type { ChartLine } from '../chart/chartLine'
 import type { Metric } from '../metrics'

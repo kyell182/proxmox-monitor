@@ -1,3 +1,5 @@
+// The key of the monitor and the containers it could open.
+
 import { request } from '../request'
 
 export interface OpenableContainer {

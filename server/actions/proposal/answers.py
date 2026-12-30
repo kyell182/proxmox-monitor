@@ -1,3 +1,4 @@
+"""What a person fills in on the card when approving, kept apart from what was proposed."""
 from pydantic import Field
 
 from shared.api_model import ApiModel

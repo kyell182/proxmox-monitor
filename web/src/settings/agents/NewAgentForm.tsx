@@ -1,3 +1,5 @@
+// Making a token for a new agent.
+
 import { useState, type FormEvent } from 'react'
 import { createAgentToken, type IssuedToken } from './agentsApi'
 

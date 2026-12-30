@@ -1,3 +1,5 @@
+// A column header that sorts.
+
 import { SortIcon } from './SortIcon'
 import type { SortDirection } from './sorting'
 import './sorting.css'

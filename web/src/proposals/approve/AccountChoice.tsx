@@ -1,3 +1,5 @@
+// Choosing the account for new machines.
+
 import { LoginFields, type Login } from './LoginFields'
 
 export interface Choice extends Login {

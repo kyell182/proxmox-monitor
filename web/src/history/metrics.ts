@@ -1,3 +1,5 @@
+// What can be drawn: processor, memory, storage and traffic.
+
 import { formatPercent, formatPercentPrecise, formatRate } from '../shared/formatFigures'
 
 export type MetricKey = 'cpu' | 'memory' | 'storage' | 'traffic'

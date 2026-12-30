@@ -1,3 +1,5 @@
+// What a location looks like. The server sends the same shape.
+
 import type { AttentionItem } from '../attention/attention'
 import type { Hardware } from '../hardware/hardware'
 

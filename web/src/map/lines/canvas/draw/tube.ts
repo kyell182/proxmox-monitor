@@ -1,3 +1,5 @@
+// The line style with a glowing line and dashes.
+
 import { lineWidth } from '../../lineStrength'
 import type { Painter } from './painter'
 

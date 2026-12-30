@@ -1,3 +1,4 @@
+"""Access to the database of the monitor."""
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path

@@ -1,3 +1,5 @@
+// The title of a proposal card.
+
 import type { Proposal } from '../proposalsApi'
 
 const ACTION = 'Actie'

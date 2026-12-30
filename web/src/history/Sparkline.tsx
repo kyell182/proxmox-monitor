@@ -1,3 +1,5 @@
+// The tiny graph of the last day on a location card.
+
 import { linePath } from './chart/chartGeometry'
 import type { HistoryPoint } from './history'
 import { useHistory } from './useHistory'

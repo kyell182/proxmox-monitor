@@ -1,3 +1,4 @@
+"""A device that wants push messages, and what the settings page sees of it."""
 from urllib.parse import urlparse
 
 from pydantic import field_validator

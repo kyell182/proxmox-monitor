@@ -1,3 +1,5 @@
+// Totals of a location.
+
 import type { Guest, Site, Storage } from './site'
 
 export interface SiteSummary {

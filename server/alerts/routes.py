@@ -1,3 +1,4 @@
+"""The API for the alert rules and the mail server, for administrators."""
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from alerts.channels.mail_store import MailRejected

@@ -1,3 +1,5 @@
+// The line between two guests that talk to each other.
+
 import { BaseEdge, EdgeLabelRenderer, type EdgeProps } from '@xyflow/react'
 import { useContext } from 'react'
 import { useIsMoving } from './canvas/useIsMoving'

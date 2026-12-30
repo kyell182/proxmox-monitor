@@ -1,3 +1,4 @@
+"""The traffic between guests that was reported last. Kept in memory only."""
 import time
 from typing import Callable
 

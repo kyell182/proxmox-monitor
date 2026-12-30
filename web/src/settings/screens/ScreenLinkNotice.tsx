@@ -1,3 +1,5 @@
+// Shows the link of a screen.
+
 import { useEffect, useState } from 'react'
 
 export function ScreenLinkNotice({ name, link, onDone }: { name: string; link: string; onDone: () => void }) {

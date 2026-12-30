@@ -1,3 +1,4 @@
+"""Making and withdrawing the tokens of agents, for administrators."""
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import Field
 

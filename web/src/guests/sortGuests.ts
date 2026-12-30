@@ -1,3 +1,5 @@
+// The order of the guest table.
+
 import type { Sorting } from '../shared/sorting/sorting'
 import type { Guest } from '../sites/site'
 

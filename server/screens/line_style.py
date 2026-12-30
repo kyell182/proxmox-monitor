@@ -1,3 +1,4 @@
+"""How the lines on the map of a screen move."""
 from typing import Literal
 
 from pydantic import Field

@@ -1,3 +1,4 @@
+"""Puts several sources next to each other as if they were one."""
 import asyncio
 import logging
 import time

@@ -1,3 +1,5 @@
+// Talking to /api/settings/connections.
+
 import { request } from '../request'
 
 const BASE = '/api/settings/connections'

@@ -1,3 +1,4 @@
+"""Keeps the AI model that was chosen in the browser."""
 import json
 import logging
 from urllib.parse import urlparse

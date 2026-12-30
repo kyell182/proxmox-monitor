@@ -1,3 +1,5 @@
+// Places the info card next to its box.
+
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Site } from '../../sites/site'
 import { GuestCard } from './GuestCard'

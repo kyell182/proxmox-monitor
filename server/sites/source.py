@@ -1,3 +1,4 @@
+"""What a source of sites has to offer."""
 from typing import Protocol
 
 from sites.model import Site

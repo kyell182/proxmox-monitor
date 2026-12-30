@@ -1,3 +1,4 @@
+"""What goes back and forth between the page and the assistant."""
 from typing import Literal
 
 from pydantic import Field

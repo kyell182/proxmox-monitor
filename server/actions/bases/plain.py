@@ -1,3 +1,4 @@
+"""The shared part of proposals for which the person who approves types no account."""
 from typing import ClassVar
 
 from shared.api_model import ApiModel

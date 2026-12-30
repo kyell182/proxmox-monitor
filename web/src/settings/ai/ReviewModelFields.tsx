@@ -1,3 +1,5 @@
+// The model of the second AI.
+
 import type { ReviewFields, ReviewView } from './reviewApi'
 
 interface Props {

@@ -1,3 +1,5 @@
+// Whether a figure is high enough to colour.
+
 import { meterTone, type MeterTone } from '../../../guests/meterTone'
 import type { Metric } from '../../metrics'
 

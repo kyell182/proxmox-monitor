@@ -1,3 +1,5 @@
+// The fields of an alert rule.
+
 import { CheckList } from '../CheckList'
 import type { Location } from '../screens/screensApi'
 import { DELAYS, REASONS, type RuleSettings } from './alerts'

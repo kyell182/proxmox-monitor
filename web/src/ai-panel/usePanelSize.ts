@@ -1,3 +1,5 @@
+// Small or large AI window.
+
 import { useState } from 'react'
 
 const STORAGE_KEY = 'ai-panel-large'

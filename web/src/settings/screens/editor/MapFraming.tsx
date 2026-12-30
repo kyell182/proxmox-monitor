@@ -1,3 +1,5 @@
+// Arranging the map of one block.
+
 import { Suspense, lazy, useState } from 'react'
 import { GRID, chosenGuests } from '../../../screens/grid/blocks'
 import type { Size } from '../../../screens/grid/canvas'

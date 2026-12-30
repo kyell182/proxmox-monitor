@@ -1,3 +1,5 @@
+// The rows of that table and their order.
+
 import type { ChartLine } from '../chart/chartLine'
 import { summarize, type SeriesStats } from '../chart/chartStats'
 import type { Sorting as TableSorting } from '../../shared/sorting/sorting'

@@ -1,3 +1,4 @@
+"""The test button for a connection: tries it and says in Dutch what is wrong."""
 import httpx
 
 from connections.model import CheckResult

@@ -1,3 +1,5 @@
+// Where boxes were dragged to, per location and grouping.
+
 export type Positions = Record<string, { x: number; y: number }>
 
 // Counted up when the columns of the map move, so old places do not mix with the new ones.

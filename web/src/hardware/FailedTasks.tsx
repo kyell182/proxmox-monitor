@@ -1,3 +1,5 @@
+// Tasks of Proxmox that failed lately.
+
 import type { FailedTask } from './hardware'
 
 export function FailedTasks({ tasks }: { tasks: FailedTask[] }) {

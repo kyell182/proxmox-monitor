@@ -1,3 +1,5 @@
+// Which lines are switched on.
+
 import { useState } from 'react'
 import { DEFAULT_SLOTS, keepKnown, parseSlots, setSlots, toggleSlot, type Slots } from './selection'
 

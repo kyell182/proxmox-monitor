@@ -1,3 +1,5 @@
+// Makes the colours of the theme usable on a canvas.
+
 const VARIABLE = /^var\((--[\w-]+)\)$/
 /** A theme can change while the map is open; asking the page for every dot would be slow. */
 const REMEMBER_MS = 1000

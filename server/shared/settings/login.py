@@ -1,3 +1,4 @@
+"""The settings for logging in, from the environment."""
 from dataclasses import dataclass
 from typing import Mapping
 

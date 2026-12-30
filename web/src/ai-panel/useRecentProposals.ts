@@ -1,3 +1,5 @@
+// Which proposals still show as a card in the conversation, and where.
+
 import { useState } from 'react'
 import type { Proposal } from '../proposals/proposalsApi'
 

@@ -1,3 +1,5 @@
+// The guests of a location, with search and filter.
+
 import { useState } from 'react'
 import { nextSorting } from '../shared/sorting/sorting'
 import type { Guest } from '../sites/site'

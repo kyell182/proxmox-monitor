@@ -1,3 +1,5 @@
+// Short facts that explain what the figures mean.
+
 const FACTS: [string, string][] = [
   ['Verversen', 'Verbruik en verkeer om de paar seconden. Schijven, pools, back-ups en taken om de tien minuten.'],
   ['Stil', 'Een locatie met een agent die een minuut niets stuurt, toont de laatste cijfers en krijgt een probleem.'],

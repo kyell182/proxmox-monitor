@@ -1,3 +1,5 @@
+// The names of boxes and the columns they stand in.
+
 import type { Rates } from '../../shared/formatFigures'
 import type { Bridge, Guest, Nic, Site } from '../../sites/site'
 

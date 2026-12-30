@@ -1,3 +1,4 @@
+"""What one machine of a proposal reports back."""
 from dataclasses import dataclass, field
 
 

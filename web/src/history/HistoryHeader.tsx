@@ -1,3 +1,5 @@
+// The switches above the graph.
+
 import { TIMEFRAMES, type Timeframe } from './history'
 import { METRICS, type Metric } from './metrics'
 import { LAYOUTS, type Layout } from './views/useLayout'

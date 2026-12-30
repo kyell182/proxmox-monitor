@@ -1,3 +1,4 @@
+"""Keeps the memory of the rules over a restart."""
 import json
 from dataclasses import asdict
 

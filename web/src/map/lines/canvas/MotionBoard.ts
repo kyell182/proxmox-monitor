@@ -1,3 +1,5 @@
+// The lines that have something moving on them.
+
 import type { MovingStream } from '../motions/motion'
 import { curveOf, type Curve } from './curve'
 import type { Track } from './track'

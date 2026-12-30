@@ -1,3 +1,5 @@
+// Light or dark, and the colour theme.
+
 import { isPalette, PALETTES } from './palettes'
 import './shell.css'
 import { useTheme } from './useTheme'

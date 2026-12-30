@@ -1,3 +1,4 @@
+"""Reading and changing the limits for full memory and storage."""
 from fastapi import APIRouter, Depends, Request
 
 from attention.thresholds import Thresholds

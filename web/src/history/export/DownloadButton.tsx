@@ -1,3 +1,5 @@
+// Saves what the graph shows as a file.
+
 import { downloadCsv } from '../../shared/csv'
 import type { ChartLine } from '../chart/chartLine'
 import type { Metric } from '../metrics'

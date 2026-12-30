@@ -1,3 +1,4 @@
+"""Logging in, logging out and asking who is logged in."""
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 

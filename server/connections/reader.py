@@ -1,3 +1,4 @@
+"""Reads one Proxmox without letting a slow one hold up the others."""
 import asyncio
 import logging
 import time

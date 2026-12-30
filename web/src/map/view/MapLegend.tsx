@@ -1,3 +1,5 @@
+// Explains the colours and lines of the map.
+
 import { Panel } from '@xyflow/react'
 import { useState } from 'react'
 import './legend.css'

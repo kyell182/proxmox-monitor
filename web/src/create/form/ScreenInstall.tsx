@@ -1,3 +1,5 @@
+// The options for an installation by an AI.
+
 import type { Order } from '../createApi'
 
 interface Props {

@@ -1,3 +1,4 @@
+"""Builds the parts for proposals and hangs them on the app, only when they are switched on."""
 import logging
 from pathlib import Path
 
@@ -38,6 +39,7 @@ def _reach(app: FastAPI, settings: Settings, database: Database, snapshot: SiteS
 def add_actions(app: FastAPI, settings: Settings, snapshot: SiteSnapshot) -> ActionService | None:
     """Only with a token for it and with login: without login anyone, an AI too, could approve."""
     # Always there, so the settings page can tell that the actions are off.
+    # The routes for these two settings exist even while the actions are off.
     app.include_router(vlan_router)
     app.include_router(limit_router)
     if settings.actions is None:

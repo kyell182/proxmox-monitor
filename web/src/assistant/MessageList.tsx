@@ -1,3 +1,5 @@
+// The messages of the conversation, with the cards between them.
+
 import { Fragment, type ReactNode } from 'react'
 import { AnswerText } from './answer/AnswerText'
 import './answer/answer.css'

@@ -1,3 +1,5 @@
+// A part of the form that opens on a click.
+
 import type { ReactNode } from 'react'
 
 interface Props {

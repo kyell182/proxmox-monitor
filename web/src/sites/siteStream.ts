@@ -1,3 +1,5 @@
+// The live connection with the server.
+
 import type { Site } from './site'
 
 const STREAM_URL = '/api/stream'

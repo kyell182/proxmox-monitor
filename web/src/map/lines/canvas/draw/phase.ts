@@ -1,3 +1,5 @@
+// Where on a line the moving things are.
+
 import type { MovingStream } from '../../motions/motion'
 
 const wrap = (share: number) => share - Math.floor(share)

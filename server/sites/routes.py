@@ -1,3 +1,4 @@
+"""The API with the current state, once or as a stream."""
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 

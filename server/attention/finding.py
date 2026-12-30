@@ -1,3 +1,4 @@
+"""What a rule found, before it is put into Dutch."""
 from dataclasses import dataclass
 
 from attention.model import Reason, Severity

@@ -1,3 +1,5 @@
+// The locations of the form and what each offers.
+
 import { useEffect, useState } from 'react'
 import { fetchLocations, fetchOptions, type Options, type Place } from './createApi'
 

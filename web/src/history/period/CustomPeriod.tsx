@@ -1,3 +1,5 @@
+// Choosing an own start and end.
+
 import { useState, type FormEvent } from 'react'
 import type { ChartRange } from '../chart/chartGeometry'
 import { refusal } from './period'

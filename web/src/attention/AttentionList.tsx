@@ -1,3 +1,5 @@
+// The list of problems, as the server found them.
+
 import { useState } from 'react'
 import type { AttentionItem } from './attention'
 

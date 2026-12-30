@@ -1,3 +1,4 @@
+"""The base of everything that goes over the API."""
 from pydantic import BaseModel, ConfigDict
 from pydantic.alias_generators import to_camel
 

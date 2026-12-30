@@ -1,3 +1,4 @@
+"""Starts the agent: `python -m agent`."""
 import asyncio
 import logging
 import os

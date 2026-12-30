@@ -1,3 +1,4 @@
+"""Lets one failing part of the hardware not take the rest with it."""
 import logging
 from typing import Awaitable
 

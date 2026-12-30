@@ -1,3 +1,4 @@
+"""What agents send in. Their token takes the place of a login."""
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
 from history.point import HistoryPoint, LinePoint

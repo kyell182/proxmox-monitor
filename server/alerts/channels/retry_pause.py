@@ -1,3 +1,5 @@
+"""Keeps a failing channel from being tried over and over."""
+
 class RetryPause:
     """Keeps quiet for a while after a delivery that failed."""
 

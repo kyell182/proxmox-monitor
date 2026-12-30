@@ -1,3 +1,4 @@
+"""The API for the connections, for administrators."""
 from contextlib import contextmanager
 from typing import Iterator
 

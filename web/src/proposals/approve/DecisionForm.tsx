@@ -1,3 +1,5 @@
+// Approving or rejecting a proposal.
+
 import { useState, type FormEvent } from 'react'
 import { AccountChoice, type Choice } from './AccountChoice'
 import type { Decision, Proposal } from '../proposalsApi'

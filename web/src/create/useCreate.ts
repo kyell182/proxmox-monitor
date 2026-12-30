@@ -1,3 +1,5 @@
+// Everything the form for new machines needs from the server.
+
 import { useCallback, useEffect, useState } from 'react'
 import { fetchRecipes, keepRecipe, removeRecipe, type Order, type Recipe } from './createApi'
 import { useLocationOptions } from './useLocationOptions'

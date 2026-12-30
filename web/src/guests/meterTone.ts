@@ -1,3 +1,5 @@
+// Which colour a fill level gets.
+
 import { FULL_WARNING_FRACTION } from '../attention/limits'
 
 const BUSY_FRACTION = 0.75

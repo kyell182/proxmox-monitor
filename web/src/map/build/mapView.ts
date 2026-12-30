@@ -1,3 +1,5 @@
+// What of the map is shown and how it is grouped.
+
 import type { Site } from '../../sites/site'
 
 export type GroupBy = 'none' | 'vlan' | 'tag'

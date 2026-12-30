@@ -1,3 +1,5 @@
+// The folded part about software.
+
 import type { Order } from '../../createApi'
 import { SoftwareFields } from '../SoftwareFields'
 import { Fold } from './Fold'

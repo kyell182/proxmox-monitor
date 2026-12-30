@@ -1,3 +1,5 @@
+// One line of the check by the second AI.
+
 import type { Review, Verdict } from '../proposalsApi'
 
 export const VERDICT_WORDS: Record<Verdict, string> = { goed: 'goed', twijfel: 'twijfel', afgekeurd: 'afgekeurd' }

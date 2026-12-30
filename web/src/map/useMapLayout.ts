@@ -1,3 +1,5 @@
+// Keeps dragged boxes in place when new figures arrive.
+
 import { useNodesState } from '@xyflow/react'
 import { useCallback, useEffect, useMemo } from 'react'
 import type { Site } from '../sites/site'

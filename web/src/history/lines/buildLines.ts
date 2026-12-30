@@ -1,3 +1,5 @@
+// From measurements to the lines of the graph.
+
 import type { ChartLine } from '../chart/chartLine'
 import type { HistoryPoint, LinePoint } from '../history'
 import type { Metric, Quantity } from '../metrics'

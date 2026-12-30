@@ -1,3 +1,5 @@
+// The figures of the lines that are on.
+
 import { formatBytes } from '../../../shared/formatFigures'
 import { lineClass, seriesStyle, type ChartLine } from '../../chart/chartLine'
 import { summarize, type SeriesStats } from '../../chart/chartStats'

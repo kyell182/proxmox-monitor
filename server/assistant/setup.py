@@ -1,3 +1,4 @@
+"""Switches the assistant on when a model is, or can be, set."""
 from fastapi import FastAPI
 
 from actions.ai_tools import AiActions

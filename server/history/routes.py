@@ -1,3 +1,4 @@
+"""The API the graphs are drawn from."""
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request

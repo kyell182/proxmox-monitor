@@ -1,3 +1,5 @@
+// What every line style gets to draw with.
+
 import type { MovingTrack } from '../MotionBoard'
 
 export interface Brush {

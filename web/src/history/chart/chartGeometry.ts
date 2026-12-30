@@ -1,3 +1,5 @@
+// From measurements to points on the drawing.
+
 export interface ChartArea {
   width: number
   height: number

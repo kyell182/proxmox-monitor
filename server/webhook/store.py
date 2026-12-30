@@ -1,3 +1,4 @@
+"""Keeps the address of the webhook and its secret."""
 import json
 from urllib.parse import urlparse
 

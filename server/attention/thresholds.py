@@ -1,3 +1,4 @@
+"""From which percentage memory and storage count as full."""
 from pydantic import Field
 
 from shared.api_model import ApiModel

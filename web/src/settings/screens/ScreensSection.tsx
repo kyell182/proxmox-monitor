@@ -1,3 +1,5 @@
+// The screens and what can be done with them.
+
 import { useState } from 'react'
 import { screenLink, type Screen } from '../../screens/screen'
 import { ConfirmButton } from '../ConfirmButton'

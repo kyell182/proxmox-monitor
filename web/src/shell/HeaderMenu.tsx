@@ -1,3 +1,5 @@
+// The menu behind the gear.
+
 import type { CurrentUser } from './currentUser'
 import { GearIcon } from './GearIcon'
 import './shell.css'

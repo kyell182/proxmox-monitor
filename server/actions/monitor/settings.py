@@ -1,3 +1,4 @@
+"""The part of the monitor's own settings that proposals can reach: alert rules and thresholds."""
 from dataclasses import dataclass
 from typing import Callable
 

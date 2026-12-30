@@ -1,3 +1,5 @@
+// Finds the largest scale at which something still fits.
+
 import type { Size } from '../canvas'
 
 const SMALLEST = 0.25

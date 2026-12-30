@@ -1,3 +1,5 @@
+// Hands the chosen line style to the lines.
+
 import { createContext } from 'react'
 import { DEFAULT_LINE_STYLE, type LineStyle } from './lineStyle'
 

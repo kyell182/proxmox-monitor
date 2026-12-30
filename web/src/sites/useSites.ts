@@ -1,3 +1,5 @@
+// The locations as the server pushes them.
+
 import { useEffect, useState } from 'react'
 import type { Site } from './site'
 import type { SiteStreamOpener } from './siteStream'

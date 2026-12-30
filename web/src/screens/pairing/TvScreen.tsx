@@ -1,3 +1,5 @@
+// The /tv address: a code to pair with, and after that the screen.
+
 import { useCallback, useState } from 'react'
 import { ScreenView } from '../ScreenView'
 import { PairingScreen } from './PairingScreen'

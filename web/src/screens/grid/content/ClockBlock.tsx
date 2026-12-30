@@ -1,3 +1,5 @@
+// A block with date and time.
+
 import { useEffect, useState } from 'react'
 
 export function ClockBlock() {

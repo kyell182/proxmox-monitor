@@ -1,3 +1,5 @@
+// The line style with round dots.
+
 import { carriers, lineWidth } from '../../lineStrength'
 import { pointAt } from '../curve'
 import { shares } from './phase'

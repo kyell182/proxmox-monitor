@@ -1,3 +1,5 @@
+// One alert rule in the list.
+
 import { ConfirmButton } from '../ConfirmButton'
 import { DELAYS, type Rule } from './alerts'
 

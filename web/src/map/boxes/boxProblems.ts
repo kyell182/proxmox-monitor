@@ -1,3 +1,5 @@
+// Which problems belong to which box.
+
 import type { AttentionItem, AttentionReason } from '../../attention/attention'
 import { worstSeverity } from '../../attention/collectAttention'
 import type { Site } from '../../sites/site'

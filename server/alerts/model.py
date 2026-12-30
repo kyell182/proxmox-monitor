@@ -1,3 +1,4 @@
+"""Alert rules and the mail server, as they are sent and checked."""
 import re
 from typing import Annotated, Literal
 

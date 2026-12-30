@@ -1,3 +1,5 @@
+// The Hardware tab of a location.
+
 import { BackupPanel } from './BackupPanel'
 import { DiskList } from './DiskList'
 import { FailedTasks } from './FailedTasks'

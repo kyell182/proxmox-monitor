@@ -1,3 +1,5 @@
+// The table of VMs and containers.
+
 import { formatRate } from '../shared/formatFigures'
 import type { Guest } from '../sites/site'
 import { TagChips } from '../tags/TagChips'

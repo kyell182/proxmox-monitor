@@ -1,3 +1,5 @@
+// The line style with waves.
+
 import { carriers, lineWidth } from '../../lineStrength'
 import { lengthOf } from '../curve'
 import { shares } from './phase'

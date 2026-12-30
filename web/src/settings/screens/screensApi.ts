@@ -1,3 +1,5 @@
+// Talking to /api/settings/screens.
+
 import type { Screen, ScreenSettings } from '../../screens/screen'
 import { request } from '../request'
 

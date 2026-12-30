@@ -1,3 +1,5 @@
+// Talking to /api/pair.
+
 export interface PairingCode {
   code: string
   secret: string

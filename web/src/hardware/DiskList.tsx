@@ -1,3 +1,5 @@
+// The disks, with the verdict of the server about each.
+
 import { formatBytes, formatDuration } from '../shared/formatFigures'
 import type { Disk, DiskLevel } from './hardware'
 

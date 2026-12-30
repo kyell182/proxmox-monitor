@@ -1,3 +1,5 @@
+// The field to type a question in.
+
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 
 interface Props {

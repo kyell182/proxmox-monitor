@@ -1,3 +1,5 @@
+// The command that puts the key of the monitor in a container.
+
 function insideContainer(publicKey: string): string {
   return `mkdir -p /root/.ssh && echo '${publicKey}' >> /root/.ssh/authorized_keys`
 }

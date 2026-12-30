@@ -1,3 +1,5 @@
+// How a VM from an ISO gets installed: by hand, by itself or by an AI.
+
 import type { Order } from '../createApi'
 import { KeyboardField } from './KeyboardField'
 import { ScreenInstall } from './ScreenInstall'

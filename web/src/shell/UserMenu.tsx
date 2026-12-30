@@ -1,3 +1,5 @@
+// Who is logged in, and logging out.
+
 import type { CurrentUser } from './currentUser'
 
 const ROLE_LABELS = { admin: 'beheerder', viewer: 'kijker' }

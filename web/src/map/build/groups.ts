@@ -1,3 +1,5 @@
+// Sorts guests into groups by VLAN or tag.
+
 import type { Bridge, Guest, Site } from '../../sites/site'
 import { TRUNK_COLOR, vlanColor } from '../lines/vlanColor'
 import { bridgeId, findBridge } from './mapIds'

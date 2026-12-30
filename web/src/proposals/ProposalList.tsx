@@ -1,3 +1,5 @@
+// All proposals as cards.
+
 import { ProposalCard } from './card/ProposalCard'
 import './proposals.css'
 import type { ProposalsState } from './useProposals'

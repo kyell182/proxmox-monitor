@@ -1,3 +1,5 @@
+// Reading and saving the limits.
+
 import { request } from '../request'
 
 export interface Limits {

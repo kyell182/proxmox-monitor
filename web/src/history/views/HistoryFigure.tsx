@@ -1,3 +1,5 @@
+// All lines together in one graph.
+
 import type { Site } from '../../sites/site'
 import { Plot, scaleMax } from '../chart/Plot'
 import { DownloadButton } from '../export/DownloadButton'

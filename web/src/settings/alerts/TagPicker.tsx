@@ -1,3 +1,5 @@
+// Narrows a rule down to tags.
+
 import { useState, type KeyboardEvent } from 'react'
 import { splitList } from './alerts'
 

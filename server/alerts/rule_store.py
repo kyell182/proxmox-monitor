@@ -1,3 +1,4 @@
+"""Keeps the alert rules."""
 import secrets
 
 from alerts.model import RED_REASONS, AlertRule, AlertRuleInput

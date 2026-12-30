@@ -1,3 +1,5 @@
+// Reading with the key of a screen instead of a login.
+
 import type { HistoryLoader, LinesLoader } from '../history/history'
 import type { ScreenData } from './screen'
 

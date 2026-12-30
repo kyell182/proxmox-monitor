@@ -1,3 +1,5 @@
+// Made-up locations for the tests.
+
 import type { AttentionItem } from '../attention/attention'
 import type { Bridge, ClusterNode, Guest, GuestKind, Nic, Site, Storage } from './site'
 

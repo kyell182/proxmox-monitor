@@ -1,3 +1,4 @@
+"""Everything an approved proposal may use, handed to it as one object."""
 from dataclasses import dataclass
 from typing import Callable
 

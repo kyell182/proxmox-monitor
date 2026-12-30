@@ -1,3 +1,5 @@
+// What an alert rule is, with the words for every kind of problem.
+
 import type { AttentionReason } from '../../attention/attention'
 
 export const REASONS: { key: AttentionReason; label: string; help: string }[] = [

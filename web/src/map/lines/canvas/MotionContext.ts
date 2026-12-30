@@ -1,3 +1,5 @@
+// Gives the lines of one map their shared board.
+
 import { createContext } from 'react'
 import { MotionBoard } from './MotionBoard'
 

@@ -1,3 +1,5 @@
+// The folded part about the network.
+
 import type { Options, Order } from '../../createApi'
 import { AddressFields } from '../AddressFields'
 import { VlanField } from '../VlanField'

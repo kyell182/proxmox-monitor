@@ -1,3 +1,5 @@
+// Draws the lines and handles pointing and zooming on them.
+
 import { useState, type PointerEvent } from 'react'
 import { zoomOut, zoomRange } from '../period/period'
 import { areaPath, GRID_FRACTIONS, linePath, type ChartRange } from './chartGeometry'

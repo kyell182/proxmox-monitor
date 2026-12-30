@@ -1,3 +1,4 @@
+"""A Proxmox connection as the page sends it, as it is shown and as it is stored."""
 import ssl
 from dataclasses import dataclass
 

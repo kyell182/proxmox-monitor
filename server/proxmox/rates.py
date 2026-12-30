@@ -1,3 +1,4 @@
+"""Turns the traffic counters of Proxmox into speeds."""
 import time
 from dataclasses import dataclass
 from typing import Callable

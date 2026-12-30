@@ -1,3 +1,4 @@
+"""The loop that checks the rules against the latest state of the sites."""
 import asyncio
 import logging
 import time

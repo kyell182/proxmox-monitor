@@ -1,3 +1,4 @@
+"""Keeps the connections that were made in the browser."""
 import json
 import sqlite3
 from dataclasses import asdict
@@ -5,6 +6,7 @@ from dataclasses import asdict
 from connections.model import StoredConnection
 from shared.database import Database
 
+# `revision` goes up with every change, so the source knows it has to reconnect.
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS connections (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, urls TEXT NOT NULL, token_id TEXT NOT NULL,

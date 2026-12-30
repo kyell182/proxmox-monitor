@@ -1,3 +1,5 @@
+// The chosen theme, remembered in this browser.
+
 import { useEffect, useSyncExternalStore } from 'react'
 import { isPalette, type Palette } from './palettes'
 import { createPreference } from './preference'

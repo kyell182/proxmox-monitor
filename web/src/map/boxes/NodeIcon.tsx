@@ -1,3 +1,5 @@
+// The icons of the boxes.
+
 export type IconKind = 'server' | 'bridge' | 'vm' | 'container'
 
 const SHAPES: Record<IconKind, string> = {

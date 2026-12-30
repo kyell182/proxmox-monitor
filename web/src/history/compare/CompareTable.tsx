@@ -1,3 +1,5 @@
+// A sortable table next to the separate graphs.
+
 import type { SeriesStats } from '../chart/chartStats'
 import { SortHeader } from '../../shared/sorting/SortHeader'
 import { directionOf } from '../../shared/sorting/sorting'

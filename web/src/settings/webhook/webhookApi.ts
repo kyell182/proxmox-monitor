@@ -1,3 +1,5 @@
+// Talking to /api/settings/webhook.
+
 import { request } from '../request'
 
 export interface WebhookFields {

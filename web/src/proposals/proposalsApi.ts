@@ -1,3 +1,5 @@
+// Proposals as the server gives them, and deciding about them.
+
 export type Verdict = 'goed' | 'twijfel' | 'afgekeurd'
 
 /** What the second AI thought of a proposal. */

@@ -1,3 +1,5 @@
+// Copies a text.
+
 import { useState } from 'react'
 
 export function CopyButton({ text }: { text: string }) {

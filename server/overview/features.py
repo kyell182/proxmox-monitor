@@ -1,3 +1,4 @@
+"""Tells the settings page which features are on, and how to turn on the others. Never a value."""
 from starlette.datastructures import State
 
 from shared.api_model import ApiModel

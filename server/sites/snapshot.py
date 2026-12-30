@@ -1,3 +1,4 @@
+"""The state that everything reads: pages, screens and alerts see the same."""
 import asyncio
 import logging
 import time

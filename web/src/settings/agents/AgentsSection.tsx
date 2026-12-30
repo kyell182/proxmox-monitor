@@ -1,3 +1,5 @@
+// The agents: which report, and withdrawing them.
+
 import { useState } from 'react'
 import { formatAge } from '../../shared/formatFigures'
 import { ConfirmButton } from '../ConfirmButton'

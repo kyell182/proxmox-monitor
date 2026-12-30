@@ -1,3 +1,5 @@
+// An own CT or VM number.
+
 import type { Kind } from '../createApi'
 
 const LABELS: Record<Kind, string> = { container: 'CT-nummer', vm: 'VM-nummer', iso: 'VM-nummer', clone: 'Nummer' }

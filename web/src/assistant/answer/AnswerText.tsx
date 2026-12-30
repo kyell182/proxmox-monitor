@@ -1,3 +1,5 @@
+// Draws the little formatting a model may use in its answer.
+
 import { memo } from 'react'
 import { parseAnswer, parseInline, type Block, type Level, type Line } from './parseAnswer'
 

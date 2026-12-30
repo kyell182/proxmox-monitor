@@ -1,3 +1,5 @@
+// The lines of the network, with what goes over them.
+
 import type { Rates } from '../../shared/formatFigures'
 import type { Guest, Site } from '../../sites/site'
 import type { MapEdge } from '../mapTypes'

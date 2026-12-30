@@ -1,3 +1,4 @@
+"""Keeps the tokens of the agents, as hashes only."""
 import time
 from typing import Callable
 

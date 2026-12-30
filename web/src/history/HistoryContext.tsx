@@ -1,3 +1,5 @@
+// Where the graphs get their data: the API, or a screen with its own link.
+
 import { createContext, useContext, type ReactNode } from 'react'
 import { fetchHistory, fetchLines, type HistoryLoader, type LinesLoader } from './history'
 

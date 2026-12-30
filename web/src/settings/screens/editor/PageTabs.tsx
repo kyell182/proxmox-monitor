@@ -1,3 +1,5 @@
+// The pages of an own layout.
+
 interface PageTabsProps {
   count: number
   current: number

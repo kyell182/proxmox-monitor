@@ -1,3 +1,4 @@
+"""Makes one connection usable as a source of sites."""
 from connections.reader import ConnectionReader
 from history.point import HistoryPoint, LinePoint
 from sites.model import Site

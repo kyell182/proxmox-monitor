@@ -1,3 +1,5 @@
+// Sizes and places of grouped guests.
+
 import type { Problems } from '../boxes/boxProblems'
 import type { MapNode } from '../mapTypes'
 import { groupedGuest } from './guestNodes'

@@ -1,3 +1,5 @@
+// The preview of a screen, inside the settings page.
+
 import { useCallback, useEffect, useState } from 'react'
 import { visibleSites } from '../grid/blocks'
 import { ScreenStage } from '../ScreenStage'

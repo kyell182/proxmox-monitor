@@ -1,3 +1,4 @@
+"""Whether an address stays inside an own network, where plain http is accepted."""
 from ipaddress import ip_address
 
 

@@ -1,3 +1,4 @@
+"""Login through an OpenID Connect provider such as Authentik."""
 from authlib.integrations.starlette_client import OAuth
 from fastapi import Request
 from fastapi.responses import RedirectResponse

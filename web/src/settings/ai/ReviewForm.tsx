@@ -1,3 +1,5 @@
+// Switching on and setting the second AI.
+
 import { useState, type FormEvent } from 'react'
 import { AttemptMessage } from '../AttemptMessage'
 import { useAttempt } from '../useAttempt'

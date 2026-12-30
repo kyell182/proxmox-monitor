@@ -1,3 +1,5 @@
+// Memory, processors and disk.
+
 import { useState, type ReactNode } from 'react'
 import { InfoTip } from '../../shared/InfoTip'
 import type { Options, Order, Source } from '../createApi'

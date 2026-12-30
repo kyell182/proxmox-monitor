@@ -1,3 +1,4 @@
+"""Tells about problems by e-mail."""
 import logging
 
 from alerts.channels.mailer import Mailer

@@ -1,3 +1,5 @@
+// The info card of a guest.
+
 import { formatPercent, formatRate, formatUptime } from '../../shared/formatFigures'
 import { tagLabel, tagsOf } from '../../tags/readTags'
 import type { Guest, Site } from '../../sites/site'

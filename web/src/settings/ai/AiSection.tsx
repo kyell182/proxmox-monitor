@@ -1,3 +1,5 @@
+// The model of the assistant.
+
 import { ConfirmButton } from '../ConfirmButton'
 import { useValue } from '../useValue'
 import { deleteAi, readAi, type AiModel } from './aiApi'

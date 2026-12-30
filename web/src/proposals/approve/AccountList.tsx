@@ -1,3 +1,5 @@
+// The list of accounts that is shown once.
+
 import { asText, downloadCsv, SEPARATOR } from '../../shared/csv'
 import type { Account, Proposal } from '../proposalsApi'
 

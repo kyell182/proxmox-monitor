@@ -1,3 +1,5 @@
+// The pages about one location.
+
 import { Suspense, lazy, type ReactNode } from 'react'
 import { GuestTable } from '../../guests/GuestTable'
 import { BackupPanel } from '../../hardware/BackupPanel'

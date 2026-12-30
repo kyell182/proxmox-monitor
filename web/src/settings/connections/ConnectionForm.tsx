@@ -1,3 +1,5 @@
+// Adding, testing and changing a connection.
+
 import type { FormEvent } from 'react'
 import { ConnectionFields } from './ConnectionFields'
 import type { Connection } from './connectionsApi'

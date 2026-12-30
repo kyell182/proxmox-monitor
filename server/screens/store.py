@@ -1,3 +1,4 @@
+"""Keeps the screens and their links."""
 import secrets
 
 from screens.model import ScreenInput, ScreenView

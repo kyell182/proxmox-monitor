@@ -1,3 +1,4 @@
+"""The history that Proxmox keeps itself, added up to one line per location."""
 import asyncio
 import time
 from typing import Callable

@@ -1,3 +1,5 @@
+// The form for new machines.
+
 import type { FormEvent } from 'react'
 import type { Options, Order, Source } from '../createApi'
 import { IsoInstall } from './IsoInstall'

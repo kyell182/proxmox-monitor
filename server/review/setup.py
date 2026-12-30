@@ -1,3 +1,4 @@
+"""Puts the gate with the second AI in front of all proposals."""
 from pathlib import Path
 
 from fastapi import FastAPI

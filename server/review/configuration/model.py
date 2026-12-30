@@ -1,3 +1,4 @@
+"""The settings of the second AI, as sent and as shown."""
 from pydantic import Field, field_validator
 
 from shared.api_model import ApiModel

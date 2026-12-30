@@ -1,3 +1,5 @@
+// Picks the VLAN, out of the ones that are allowed.
+
 interface Props {
   vlan: number | null
   vlans: number[]

@@ -1,3 +1,5 @@
+// Talking to /api/settings/agents.
+
 import { request } from '../request'
 
 const BASE = '/api/settings/agents'

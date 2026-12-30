@@ -1,3 +1,5 @@
+// Which period is shown, with going back and zooming out.
+
 import { InfoTip } from '../../shared/InfoTip'
 import type { ChartRange } from '../chart/chartGeometry'
 import { formatMoment } from '../chart/chartTicks'

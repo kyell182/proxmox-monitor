@@ -1,3 +1,4 @@
+"""What the watcher needs from any way of telling, so that a new one needs no change there."""
 from typing import Protocol
 
 from alerts.model import AlertRule

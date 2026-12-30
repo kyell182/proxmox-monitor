@@ -1,3 +1,4 @@
+"""The second AI as far as it is set in the environment."""
 from dataclasses import dataclass
 from typing import Mapping
 

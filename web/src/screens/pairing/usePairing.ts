@@ -1,3 +1,5 @@
+// Waits until somebody typed the code of this tv.
+
 import { useEffect, useState } from 'react'
 import { askPairing, openPairing, type PairingCode } from './pairingApi'
 

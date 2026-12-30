@@ -1,3 +1,4 @@
+"""Pushes the state to open pages."""
 import asyncio
 from typing import AsyncIterator, Awaitable, Callable
 

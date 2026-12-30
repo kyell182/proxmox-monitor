@@ -1,3 +1,5 @@
+// Points at package names that look like a typo.
+
 import { meantPackage } from './packageHint'
 
 interface Props {

@@ -1,3 +1,5 @@
+// Makes blocks and places them on the pages of a screen.
+
 import type { Block, BlockKind, ScreenPage, ScreenSettings } from '../screen'
 import { GRID, needsSite } from './blocks'
 

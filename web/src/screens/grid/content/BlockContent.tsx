@@ -1,3 +1,5 @@
+// What goes inside a block, per kind of block.
+
 import { Suspense, lazy, type ReactNode } from 'react'
 import { AttentionList } from '../../../attention/AttentionList'
 import { collectAttention } from '../../../attention/collectAttention'

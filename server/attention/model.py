@@ -1,3 +1,4 @@
+"""A point of attention as the page, the screens and the alerts get it."""
 from typing import Literal
 
 from shared.api_model import ApiModel

@@ -1,3 +1,4 @@
+"""Collects the hardware of one Proxmox, apart from the live figures."""
 import asyncio
 import time
 from typing import Callable

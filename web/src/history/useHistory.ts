@@ -1,3 +1,5 @@
+// Fetches the history of a location and keeps it fresh.
+
 import { useEffect, useState } from 'react'
 import type { HistoryPoint, Timeframe } from './history'
 import { useHistoryLoader } from './HistoryContext'

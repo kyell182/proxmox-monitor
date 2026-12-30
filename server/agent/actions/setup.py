@@ -1,3 +1,4 @@
+"""Lets the agent carry out proposals that were approved on the monitor."""
 import tempfile
 from pathlib import Path
 

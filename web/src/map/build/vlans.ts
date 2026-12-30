@@ -1,3 +1,5 @@
+// Words for the VLANs of network cards.
+
 import type { Nic } from '../../sites/site'
 import { TRUNK_COLOR, vlanColor } from '../lines/vlanColor'
 

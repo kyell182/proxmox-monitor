@@ -1,3 +1,5 @@
+// Talking to /api/settings/push.
+
 import { request } from '../request'
 
 export interface Push {

@@ -1,3 +1,5 @@
+// Talking to /api/settings/alerts.
+
 import { request } from '../request'
 import type { MailFields, MailServer, Rule, RuleSettings, Thresholds } from './alerts'
 

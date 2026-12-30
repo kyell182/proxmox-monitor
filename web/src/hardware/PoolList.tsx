@@ -1,3 +1,5 @@
+// The ZFS pools.
+
 import { Meter } from '../guests/Meter'
 import { formatBytes } from '../shared/formatFigures'
 import { Tip } from '../shared/Tip'

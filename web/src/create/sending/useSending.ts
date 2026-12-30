@@ -1,3 +1,5 @@
+// Sends the form in the background, so the window stays usable.
+
 import { useState } from 'react'
 import type { Review } from '../../proposals/proposalsApi'
 import { Blocked, proposeOrder, type Order } from '../createApi'

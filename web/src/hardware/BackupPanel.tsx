@@ -1,3 +1,5 @@
+// Backup jobs, and which guests have no backup.
+
 import type { Hardware } from './hardware'
 
 export function BackupPanel({ hardware }: { hardware: Hardware }) {

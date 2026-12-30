@@ -1,3 +1,5 @@
+// The choices for a screen.
+
 import type { ReactNode } from 'react'
 import { TIMEFRAMES, type Timeframe } from '../../history/history'
 import { DEFAULT_LINE_STYLE } from '../../map/lines/style/lineStyle'

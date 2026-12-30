@@ -1,3 +1,4 @@
+"""The sites of the agents, as far as they reported them."""
 import time
 from typing import Callable
 

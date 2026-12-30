@@ -1,3 +1,4 @@
+"""The contents of one message, sorted for whoever writes it out."""
 from dataclasses import dataclass, field
 
 from alerts.planning.tracked import Tracked

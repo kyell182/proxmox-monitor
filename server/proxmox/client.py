@@ -1,3 +1,4 @@
+"""Reading from the Proxmox API. Writing is done elsewhere, with another token."""
 import ssl
 
 import httpx

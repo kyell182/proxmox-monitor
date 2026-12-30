@@ -1,3 +1,5 @@
+// A bar that shows how full something is.
+
 import { formatPercent } from '../shared/formatFigures'
 import { meterTone } from './meterTone'
 

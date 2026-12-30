@@ -1,3 +1,5 @@
+// Shows the pages of a screen in turn.
+
 import { useEffect } from 'react'
 import type { ScreenData } from '../screen'
 import { buildPages } from './buildPages'

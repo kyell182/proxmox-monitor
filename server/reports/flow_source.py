@@ -1,3 +1,4 @@
+"""Lays the traffic between guests over the sites."""
 from history.point import HistoryPoint, LinePoint
 from reports.flow_store import FlowStore
 from sites.combined_source import MeasuredSource

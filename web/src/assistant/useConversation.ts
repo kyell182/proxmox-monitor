@@ -1,3 +1,5 @@
+// The messages so far, and asking the next question.
+
 import { useRef, useState } from 'react'
 import { askAssistant, type AskOptions, type AssistantEvent, type Message } from './assistantApi'
 import { toolLabel } from './toolLabels'

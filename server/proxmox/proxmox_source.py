@@ -1,3 +1,4 @@
+"""A source of sites that asks a Proxmox directly; the agent uses it too."""
 from hardware.reader import HardwareReader
 from proxmox.client import ProxmoxClient
 from proxmox.node_time import NodeTimeReader

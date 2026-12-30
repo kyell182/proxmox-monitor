@@ -1,3 +1,5 @@
+// One proposal: what will happen, the decision and the result.
+
 import { memo, useState } from 'react'
 import { AccountList } from '../approve/AccountList'
 import { DecisionForm } from '../approve/DecisionForm'

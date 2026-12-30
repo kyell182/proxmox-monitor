@@ -1,3 +1,4 @@
+"""Keeps the push settings and devices."""
 import json
 
 from push.keys import new_key_pair

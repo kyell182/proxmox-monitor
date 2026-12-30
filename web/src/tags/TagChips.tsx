@@ -1,3 +1,5 @@
+// The tags of a machine as coloured labels.
+
 import { tagColor, tagLabel } from './readTags'
 import { tagStyle } from './tagStyle'
 

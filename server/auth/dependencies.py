@@ -1,3 +1,4 @@
+"""Who may call what: a logged in user, an administrator or a program with a key."""
 import hmac
 
 from fastapi import Depends, HTTPException, Request

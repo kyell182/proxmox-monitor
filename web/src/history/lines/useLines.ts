@@ -1,3 +1,5 @@
+// Fetches single lines, only when they are switched on.
+
 import { useEffect, useState } from 'react'
 import type { LinePoint, Timeframe } from '../history'
 import { useLinesLoader } from '../HistoryContext'

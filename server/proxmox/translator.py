@@ -1,3 +1,4 @@
+"""From what Proxmox answers to the model of the monitor. No calls here, so it is easy to test."""
 from proxmox.rates import Rates
 from proxmox.topology import Topology
 from attention.tags import NO_MONITOR

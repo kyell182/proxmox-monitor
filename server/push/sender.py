@@ -1,3 +1,4 @@
+"""Sends a message to every signed up device and forgets the ones that are gone."""
 import asyncio
 import json
 import logging

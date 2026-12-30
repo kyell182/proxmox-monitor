@@ -1,3 +1,5 @@
+// The box of a server.
+
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { Meter } from '../../guests/Meter'
 import type { HostData } from '../mapTypes'

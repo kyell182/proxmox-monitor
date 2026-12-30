@@ -1,3 +1,5 @@
+// Searching on the map.
+
 import type { MapNode } from '../mapTypes'
 
 function words(node: MapNode): string[] {

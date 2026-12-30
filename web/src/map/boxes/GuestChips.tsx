@@ -1,3 +1,5 @@
+// The small labels on the box of a guest.
+
 import { meterTone } from '../../guests/meterTone'
 import { formatPercent, formatBoth } from '../../shared/formatFigures'
 import type { GuestData } from '../mapTypes'

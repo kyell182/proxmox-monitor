@@ -1,3 +1,5 @@
+// Switching lines on and off.
+
 import { useState } from 'react'
 import { lineClass, seriesStyle } from '../../chart/chartLine'
 import type { Subject } from '../subjects'

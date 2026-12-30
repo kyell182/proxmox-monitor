@@ -1,3 +1,4 @@
+"""Sends the graphs of single machines that someone is looking at."""
 import logging
 import time
 from typing import Callable, Protocol

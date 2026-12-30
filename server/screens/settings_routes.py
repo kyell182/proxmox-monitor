@@ -1,3 +1,4 @@
+"""Managing the screens and pairing a tv, for administrators."""
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 
 from auth.dependencies import require_admin

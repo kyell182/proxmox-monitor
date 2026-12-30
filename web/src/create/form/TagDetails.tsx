@@ -1,3 +1,5 @@
+// The tags that carry a value: until when and whose it is.
+
 const UNTIL = 'until-'
 const OWNER = 'owner-'
 const MAX_OWNER = 24

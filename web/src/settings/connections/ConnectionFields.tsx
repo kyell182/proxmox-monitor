@@ -1,3 +1,5 @@
+// The fields of a Proxmox connection.
+
 import type { ChangeEvent } from 'react'
 import type { ConnectionFields as Fields } from './formFields'
 

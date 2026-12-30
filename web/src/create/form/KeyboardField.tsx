@@ -1,3 +1,5 @@
+// The keyboard layout of a new VM.
+
 const LAYOUTS = [
   { code: 'be', label: 'Belgisch (azerty)' },
   { code: 'fr', label: 'Frans (azerty)' },

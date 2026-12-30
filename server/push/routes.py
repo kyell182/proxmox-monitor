@@ -1,3 +1,4 @@
+"""Switching push on and off and signing devices up, for administrators."""
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from auth.dependencies import require_admin

@@ -1,3 +1,5 @@
+// Picks the location the questions are about.
+
 import type { AssistantLocation } from './assistantApi'
 import type { LocationChoice } from './useLocationChoice'
 

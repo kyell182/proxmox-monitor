@@ -1,3 +1,5 @@
+// One switch for a line, and the groups they come in.
+
 import { lineClass, seriesStyle } from '../../chart/chartLine'
 import type { Subject } from '../subjects'
 import type { Slots } from './selection'

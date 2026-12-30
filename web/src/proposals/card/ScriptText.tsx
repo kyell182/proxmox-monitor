@@ -1,3 +1,5 @@
+// Shows a script or its output.
+
 interface Props {
   title: string
   text: string

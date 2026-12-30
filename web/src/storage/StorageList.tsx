@@ -1,3 +1,5 @@
+// The storages of a location.
+
 import { Meter } from '../guests/Meter'
 import { formatBytes } from '../shared/formatFigures'
 import type { Storage } from '../sites/site'

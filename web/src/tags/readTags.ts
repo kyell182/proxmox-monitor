@@ -1,3 +1,5 @@
+// What a tag is called on screen and which colour it gets.
+
 import type { Guest } from '../sites/site'
 import { KNOWN_TAGS, type KnownTag } from './catalogue'
 

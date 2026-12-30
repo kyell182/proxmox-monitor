@@ -1,3 +1,5 @@
+// Divides the chosen parts over pages.
+
 import type { ReactNode } from 'react'
 import { AttentionList } from '../../attention/AttentionList'
 import { collectAttention } from '../../attention/collectAttention'

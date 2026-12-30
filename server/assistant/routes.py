@@ -1,3 +1,4 @@
+"""The API of the assistant. An answer is streamed as one JSON event per line."""
 import json
 from typing import AsyncIterator
 

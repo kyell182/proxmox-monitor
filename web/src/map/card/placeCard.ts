@@ -1,3 +1,5 @@
+// Keeps a card inside the map.
+
 export interface Size {
   width: number
   height: number

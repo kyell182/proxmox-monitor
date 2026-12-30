@@ -1,3 +1,5 @@
+// Fetches what a screen shows.
+
 import { useEffect, useState } from 'react'
 import type { ScreenData } from './screen'
 import { fetchScreen } from './screenApi'

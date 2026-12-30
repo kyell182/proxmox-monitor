@@ -1,3 +1,4 @@
+"""The AI model as the settings page sends it and gets it back."""
 from pydantic import Field, field_validator
 
 from shared.api_model import ApiModel

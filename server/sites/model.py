@@ -1,3 +1,4 @@
+"""What the monitor knows about a location. The web page has the same shape in TypeScript."""
 from typing import Literal
 
 from attention.model import AttentionItem

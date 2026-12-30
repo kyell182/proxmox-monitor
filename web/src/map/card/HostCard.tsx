@@ -1,3 +1,5 @@
+// The info card of a server.
+
 import { Meter } from '../../guests/Meter'
 import { formatBytes, formatPercent, formatUptime } from '../../shared/formatFigures'
 import type { ClusterNode, Site } from '../../sites/site'

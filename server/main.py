@@ -1,3 +1,4 @@
+"""Entry point of the server: reads the settings and puts the app together."""
 import asyncio
 import logging
 import os

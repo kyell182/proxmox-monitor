@@ -1,3 +1,5 @@
+// What is filled in on the form, its starting values and what is sent of it.
+
 import type { Kind, Options, Order, Source } from './createApi'
 
 export const KINDS: { kind: Kind; label: string; source: string }[] = [

@@ -1,3 +1,5 @@
+// The window for everything with AI.
+
 import { useEffect, useState } from 'react'
 import { AssistantChat } from '../assistant/AssistantChat'
 import { useAssistant } from '../assistant/useAssistant'

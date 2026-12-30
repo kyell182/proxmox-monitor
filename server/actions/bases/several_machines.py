@@ -1,3 +1,4 @@
+"""The shared part of proposals about more than one existing machine, carried out one by one."""
 from actions.bases.plain import PlainAction
 from actions.cluster.machines import Machine
 from actions.cluster.proxmox_writer import ProxmoxWriter

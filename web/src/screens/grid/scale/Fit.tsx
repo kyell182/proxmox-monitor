@@ -1,3 +1,5 @@
+// Scales content so it fits its block.
+
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { Size } from '../canvas'
 import { designScale, isCutOffSideways, largestFit } from './fitScale'

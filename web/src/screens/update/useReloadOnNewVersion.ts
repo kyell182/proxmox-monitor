@@ -1,3 +1,5 @@
+// Reloads an open screen when the server has a newer web page.
+
 import { useEffect } from 'react'
 import { isNewBuild, loadedFiles } from './newBuild'
 

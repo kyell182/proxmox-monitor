@@ -1,3 +1,5 @@
+// DHCP or a fixed address for new machines.
+
 import type { FixedAddress } from '../createApi'
 
 interface Props {

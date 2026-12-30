@@ -1,3 +1,5 @@
+// Remembers the line style in this browser.
+
 import { useState } from 'react'
 import { DEFAULT_LINE_STYLE, type LineStyle } from './lineStyle'
 

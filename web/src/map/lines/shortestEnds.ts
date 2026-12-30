@@ -1,3 +1,5 @@
+// On which sides of two boxes a line starts and ends.
+
 import { Position } from '@xyflow/react'
 
 export interface Box {

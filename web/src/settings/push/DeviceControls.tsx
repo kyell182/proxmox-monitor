@@ -1,3 +1,5 @@
+// Signing this browser up for push messages.
+
 import { useCallback } from 'react'
 import { AttemptMessage } from '../AttemptMessage'
 import { useAttempt } from '../useAttempt'

@@ -1,3 +1,5 @@
+// A list of tick boxes.
+
 import { Tip } from '../shared/Tip'
 
 interface CheckListProps<Key extends string> {

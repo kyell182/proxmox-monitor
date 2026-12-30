@@ -1,3 +1,5 @@
+// The map itself: boxes and lines on a surface to drag and zoom.
+
 import { Background, MiniMap, ReactFlow, ReactFlowProvider } from '@xyflow/react'
 import { useState } from 'react'
 import type { Site } from '../sites/site'

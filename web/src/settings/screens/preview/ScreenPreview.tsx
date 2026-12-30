@@ -1,3 +1,5 @@
+// The preview: the real screen in a small window.
+
 import { useState, type ReactNode } from 'react'
 import { PREVIEW_HASH } from '../../../screens/preview/messages'
 import type { ScreenSettings } from '../../../screens/screen'

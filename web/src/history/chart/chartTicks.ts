@@ -1,3 +1,5 @@
+// The labels along the time axis.
+
 import { GRID_FRACTIONS } from './chartGeometry'
 
 export interface TimeTick {

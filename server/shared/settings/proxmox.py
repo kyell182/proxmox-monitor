@@ -1,3 +1,4 @@
+"""How to reach the Proxmox that is read from the environment."""
 from dataclasses import dataclass
 from typing import Mapping
 

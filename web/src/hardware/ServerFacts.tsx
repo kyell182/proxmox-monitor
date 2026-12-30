@@ -1,3 +1,5 @@
+// Processor, memory, version and certificate per server.
+
 import { formatBytes, formatPercent } from '../shared/formatFigures'
 import type { NodeInfo } from './hardware'
 

@@ -1,3 +1,5 @@
+// Gives a waiting tv this screen.
+
 import { useState, type FormEvent } from 'react'
 import { pairTv } from './screensApi'
 

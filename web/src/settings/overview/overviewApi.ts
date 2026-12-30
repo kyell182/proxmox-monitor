@@ -1,3 +1,5 @@
+// Which features are on.
+
 import { request } from '../request'
 
 export interface Feature {

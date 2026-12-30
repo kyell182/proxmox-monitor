@@ -1,3 +1,5 @@
+// Remembers where was zoomed in.
+
 import { useState } from 'react'
 import type { MapRegion } from './region'
 

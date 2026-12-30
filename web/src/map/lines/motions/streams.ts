@@ -1,3 +1,5 @@
+// What moves over a line, per direction.
+
 import type { Rates } from '../../../shared/formatFigures'
 import { level } from '../lineStrength'
 import { DIRECTION_COLORS, type LineStyle } from '../style/lineStyle'

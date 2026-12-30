@@ -1,3 +1,5 @@
+// Making and changing an alert rule.
+
 import { useState, type FormEvent } from 'react'
 import { readPush } from '../push/pushApi'
 import type { Location } from '../screens/screensApi'

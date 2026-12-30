@@ -1,3 +1,5 @@
+// The count of problems on a box.
+
 import type { BoxProblem } from '../mapTypes'
 
 export function ProblemBadge({ problem }: { problem: BoxProblem | null }) {

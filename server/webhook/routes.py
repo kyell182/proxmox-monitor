@@ -1,3 +1,4 @@
+"""Setting and testing the webhook, for administrators."""
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from auth.dependencies import require_admin

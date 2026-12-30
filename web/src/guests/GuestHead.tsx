@@ -1,3 +1,5 @@
+// The column headers of the guest table.
+
 import { SortHeader } from '../shared/sorting/SortHeader'
 import { directionOf } from '../shared/sorting/sorting'
 import type { GuestColumn, GuestSorting } from './sortGuests'

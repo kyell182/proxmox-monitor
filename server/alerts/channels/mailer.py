@@ -1,3 +1,4 @@
+"""Sends e-mail for the alert rules and for the test button."""
 import asyncio
 from email.message import EmailMessage
 from typing import Callable

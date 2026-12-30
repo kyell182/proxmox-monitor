@@ -1,3 +1,4 @@
+"""The conversation with a mail server, and Dutch words for what can go wrong."""
 import re
 import smtplib
 import ssl

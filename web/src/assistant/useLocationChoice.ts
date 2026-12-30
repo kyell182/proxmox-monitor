@@ -1,3 +1,5 @@
+// Which location the assistant is asked about.
+
 import { useState } from 'react'
 import type { AssistantLocation } from './assistantApi'
 

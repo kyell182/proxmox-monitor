@@ -1,3 +1,5 @@
+// Automatic or own layout.
+
 import { useState } from 'react'
 import { arrange } from '../../../screens/grid/arrange'
 import type { ScreenPage, ScreenSettings } from '../../../screens/screen'

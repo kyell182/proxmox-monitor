@@ -1,3 +1,4 @@
+"""What a rule remembers between two checks."""
 from dataclasses import dataclass, field
 
 from alerts.planning.tracked import Tracked

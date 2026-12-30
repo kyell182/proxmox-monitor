@@ -1,3 +1,5 @@
+// Opening, keeping and closing info cards.
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const SHOW_DELAY_MILLISECONDS = 200

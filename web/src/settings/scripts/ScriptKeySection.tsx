@@ -1,3 +1,5 @@
+// Opening a container for scripts.
+
 import { useState } from 'react'
 import { useValue } from '../useValue'
 import { fromServer } from './commands'

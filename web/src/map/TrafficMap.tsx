@@ -1,3 +1,5 @@
+// The map of a location, with its toolbar.
+
 import '@xyflow/react/dist/style.css'
 import { useContext, useRef, useState } from 'react'
 import type { Site } from '../sites/site'

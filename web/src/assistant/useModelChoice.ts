@@ -1,3 +1,5 @@
+// Which model answers.
+
 import { useState } from 'react'
 import type { AssistantInfo } from './assistantApi'
 

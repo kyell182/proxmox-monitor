@@ -1,3 +1,5 @@
+// An explanation that floats up when something is pointed at.
+
 import { useId, type ReactNode } from 'react'
 import './infoTip.css'
 

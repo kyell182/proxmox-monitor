@@ -1,3 +1,5 @@
+// The history as the server gives it, and fetching it.
+
 export interface HistoryPoint {
   /** Seconds since 1970. */
   time: number

@@ -1,3 +1,5 @@
+// What the form for new machines sends and gets back.
+
 import type { Review } from '../proposals/proposalsApi'
 
 export type Kind = 'vm' | 'iso' | 'container' | 'clone'

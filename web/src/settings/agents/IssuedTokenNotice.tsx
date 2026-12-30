@@ -1,3 +1,5 @@
+// Shows a new token once, as the lines for agent.env.
+
 import { useState } from 'react'
 import { agentEnv } from './agentEnv'
 import type { IssuedToken } from './agentsApi'

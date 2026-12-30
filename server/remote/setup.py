@@ -1,3 +1,4 @@
+"""Puts together what proposals for agent locations and the form for new machines need."""
 from pathlib import Path
 
 from fastapi import FastAPI

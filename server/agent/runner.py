@@ -1,3 +1,4 @@
+"""The loop of the agent: read the local Proxmox and report it."""
 import asyncio
 import logging
 import time

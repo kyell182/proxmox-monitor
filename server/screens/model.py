@@ -1,3 +1,4 @@
+"""What a screen shows and how it looks."""
 from typing import Literal
 
 from pydantic import Field, model_validator

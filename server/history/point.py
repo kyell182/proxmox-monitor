@@ -1,3 +1,4 @@
+"""The points of the graphs, for a whole site and for single lines."""
 from sites.model import ApiModel
 
 TIMEFRAMES = ("hour", "day", "week", "month", "year")

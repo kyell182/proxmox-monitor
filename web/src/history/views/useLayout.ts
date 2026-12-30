@@ -1,3 +1,5 @@
+// One graph together or one per machine.
+
 import { useState } from 'react'
 
 export type Layout = 'together' | 'separate'

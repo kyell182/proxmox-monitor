@@ -1,3 +1,4 @@
+"""One problem as a rule follows it, from first seen until it is gone."""
 from dataclasses import dataclass, field
 
 

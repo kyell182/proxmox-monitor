@@ -1,3 +1,5 @@
+// How much room a box needs below it.
+
 import type { Guest } from '../../sites/site'
 import { boxTags } from '../boxes/boxTags'
 import { ROW_GAP } from './spread'

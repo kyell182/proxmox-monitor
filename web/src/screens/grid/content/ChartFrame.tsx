@@ -1,3 +1,5 @@
+// A graph sized to its block.
+
 import type { ReactNode } from 'react'
 import { Plot, scaleMax } from '../../../history/chart/Plot'
 import type { ChartLine } from '../../../history/chart/chartLine'

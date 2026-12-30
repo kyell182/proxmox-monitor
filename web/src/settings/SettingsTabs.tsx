@@ -1,3 +1,5 @@
+// The tabs of the Settings page and what is on each.
+
 import { useState, type ReactNode } from 'react'
 import { Tabs } from '../shared/Tabs'
 import { AgentsSection } from './agents/AgentsSection'

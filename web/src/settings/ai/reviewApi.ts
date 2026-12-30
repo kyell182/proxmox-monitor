@@ -1,3 +1,5 @@
+// Talking to /api/settings/review.
+
 import { request } from '../request'
 
 export interface ReviewFields {

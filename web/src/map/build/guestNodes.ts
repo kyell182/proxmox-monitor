@@ -1,3 +1,5 @@
+// The boxes of the guests.
+
 import type { Guest } from '../../sites/site'
 import type { Problems } from '../boxes/boxProblems'
 import type { GuestData, MapNode } from '../mapTypes'

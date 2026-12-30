@@ -1,3 +1,4 @@
+"""The settings for carrying out proposals, from the environment."""
 import re
 from dataclasses import dataclass, fields
 from typing import Mapping

@@ -1,3 +1,5 @@
+// Which boxes and lines belong to the one pointed at, so the rest can fade.
+
 import type { MapGraph, MapNode } from '../mapTypes'
 
 export interface Focus {

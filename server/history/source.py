@@ -1,3 +1,4 @@
+"""What a source has to offer to have graphs."""
 from typing import Protocol
 
 from history.point import HistoryPoint, LinePoint

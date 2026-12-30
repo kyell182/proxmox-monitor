@@ -1,3 +1,5 @@
+// The problems on an info card.
+
 import type { BoxProblem } from '../mapTypes'
 
 export function CardProblems({ problem }: { problem: BoxProblem | null }) {

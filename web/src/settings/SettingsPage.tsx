@@ -1,3 +1,5 @@
+// The Settings page.
+
 import './settings.css'
 import { SettingsTabs } from './SettingsTabs'
 

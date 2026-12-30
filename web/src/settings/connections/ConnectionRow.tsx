@@ -1,3 +1,5 @@
+// One connection in the list.
+
 import { Tip } from '../../shared/Tip'
 import { ConfirmButton } from '../ConfirmButton'
 import type { Connection } from './connectionsApi'

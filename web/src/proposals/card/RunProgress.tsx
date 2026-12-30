@@ -1,3 +1,5 @@
+// How far a running proposal is.
+
 import type { Proposal } from '../proposalsApi'
 import { ElapsedTime } from './ElapsedTime'
 

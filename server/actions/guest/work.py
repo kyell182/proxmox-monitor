@@ -1,3 +1,4 @@
+"""What is left to do inside a new container once Proxmox has made it."""
 from dataclasses import dataclass
 
 

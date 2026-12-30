@@ -1,3 +1,4 @@
+"""The connection from the agent to the monitor, outbound only."""
 import ssl
 
 import httpx

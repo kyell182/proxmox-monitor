@@ -1,3 +1,5 @@
+// Percentages, sizes, speeds and ages, written the Dutch way.
+
 const BITS_PER_KILOBIT = 1_000
 const KILOBITS_PER_MEGABIT = 1_000
 const MEGABITS_PER_GIGABIT = 1_000

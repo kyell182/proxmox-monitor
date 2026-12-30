@@ -1,3 +1,5 @@
+// Says that the server cannot be reached.
+
 import './shell.css'
 
 export function ConnectionNotice({ message, hasOldFigures }: { message: string; hasOldFigures: boolean }) {

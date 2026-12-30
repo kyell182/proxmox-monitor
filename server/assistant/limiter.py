@@ -1,3 +1,4 @@
+"""A limit on the number of questions per hour."""
 import time
 from collections import deque
 from typing import Callable

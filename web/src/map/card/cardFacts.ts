@@ -1,3 +1,5 @@
+// Figures worked out for the info cards.
+
 import type { Guest, Site, Storage } from '../../sites/site'
 
 export interface Peer {

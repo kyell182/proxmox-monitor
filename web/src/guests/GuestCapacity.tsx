@@ -1,3 +1,5 @@
+// Small notes about what a guest was given: cores, memory, disk.
+
 import { formatBytes, formatCount } from '../shared/formatFigures'
 import type { Guest } from '../sites/site'
 

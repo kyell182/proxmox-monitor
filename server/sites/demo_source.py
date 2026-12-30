@@ -1,3 +1,4 @@
+"""Made-up data to try the monitor with."""
 from history.point import HistoryPoint, LinePoint
 from sites.model import Bridge, ClusterNode, Guest, Nic, Site, Storage
 

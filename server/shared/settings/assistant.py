@@ -1,3 +1,4 @@
+"""Where the model of the assistant runs."""
 from dataclasses import dataclass
 from typing import Mapping
 from urllib.parse import urlparse

@@ -1,3 +1,5 @@
+// Shown while a filled in form is being turned into a proposal.
+
 import { JudgedItem } from '../../proposals/review/JudgedItem'
 import type { Sending } from './useSending'
 

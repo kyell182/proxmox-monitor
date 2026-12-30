@@ -1,3 +1,5 @@
+// The choices for how lines move.
+
 import { DIRECTION_COLORS, MOTIONS, STEADY_CHOICES, type LineStyle, type Motion } from './lineStyle'
 
 interface Props {

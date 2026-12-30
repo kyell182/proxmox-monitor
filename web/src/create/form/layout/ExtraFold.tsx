@@ -1,3 +1,5 @@
+// The folded part with the less used settings.
+
 import type { Order } from '../../createApi'
 import { KeyboardField } from '../KeyboardField'
 import { NestingField } from '../NestingField'

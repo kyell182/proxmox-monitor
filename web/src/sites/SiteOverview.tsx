@@ -1,3 +1,5 @@
+// The first page: totals, problems and all locations.
+
 import type { AttentionItem } from '../attention/attention'
 import { AttentionList } from '../attention/AttentionList'
 import { SiteCard } from './SiteCard'

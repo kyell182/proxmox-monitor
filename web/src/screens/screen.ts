@@ -1,3 +1,5 @@
+// What a screen is: its parts, settings and choices.
+
 import type { Timeframe } from '../history/history'
 import type { MetricKey } from '../history/metrics'
 import type { LineStyle } from '../map/lines/style/lineStyle'

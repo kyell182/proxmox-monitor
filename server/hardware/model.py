@@ -1,3 +1,4 @@
+"""The hardware of a location: disks, pools, backups, facts about the servers and failed tasks."""
 from pydantic import computed_field
 
 from hardware.verdict import DiskVerdict, judge_disk

@@ -1,3 +1,5 @@
+// The ring around a box when something arrives.
+
 import { dotSeconds, pingSeconds } from '../../lineStrength'
 import type { MovingStream, Stream } from '../../motions/motion'
 import type { Box } from '../../shortestEnds'

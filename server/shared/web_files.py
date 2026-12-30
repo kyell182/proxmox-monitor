@@ -1,3 +1,4 @@
+"""Serves the built web page."""
 from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope

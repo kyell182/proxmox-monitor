@@ -1,3 +1,5 @@
+// The conversation with the assistant, with the question field below it.
+
 import type { ReactNode } from 'react'
 import './assistant.css'
 import { LocationSelect } from './LocationSelect'

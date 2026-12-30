@@ -1,3 +1,5 @@
+// Remembers grouping and hiding, per location.
+
 import { useState } from 'react'
 import type { Site } from '../../sites/site'
 import { defaultView, type MapView } from '../build/mapView'

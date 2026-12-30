@@ -1,3 +1,5 @@
+// How long something has been running.
+
 import { useEffect, useState } from 'react'
 
 const TICK_MS = 1000

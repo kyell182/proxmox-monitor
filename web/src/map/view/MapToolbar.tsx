@@ -1,3 +1,5 @@
+// The buttons above the map.
+
 import { Panel } from '@xyflow/react'
 import { useContext } from 'react'
 import type { GroupBy, MapView } from '../build/mapView'

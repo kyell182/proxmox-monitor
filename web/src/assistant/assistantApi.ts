@@ -1,3 +1,5 @@
+// Talking to /api/assistant, including reading the streamed answer.
+
 export interface Message {
   role: 'user' | 'assistant'
   content: string

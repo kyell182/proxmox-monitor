@@ -1,3 +1,5 @@
+// A row of tabs that also works with the arrow keys.
+
 import type { KeyboardEvent } from 'react'
 import './tabs.css'
 

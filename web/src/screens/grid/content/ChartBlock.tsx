@@ -1,3 +1,5 @@
+// A block with a graph.
+
 import { buildLines } from '../../../history/lines/buildLines'
 import { buildSubjects, TOTAL } from '../../../history/lines/subjects'
 import { METRICS } from '../../../history/metrics'

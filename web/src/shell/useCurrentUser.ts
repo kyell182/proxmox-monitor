@@ -1,3 +1,5 @@
+// Loading, logged in or asked to log in.
+
 import { useEffect, useState } from 'react'
 import type { CurrentUser, UserLoader } from './currentUser'
 

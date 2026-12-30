@@ -1,3 +1,5 @@
+// Latest, average and peak of a line.
+
 import type { Sample } from './chartGeometry'
 
 export interface SeriesStats {

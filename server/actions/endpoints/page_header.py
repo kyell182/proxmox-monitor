@@ -1,3 +1,4 @@
+"""Keeps other websites from using the session of a logged in administrator."""
 from fastapi import Header, HTTPException
 
 

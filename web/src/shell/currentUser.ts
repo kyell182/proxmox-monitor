@@ -1,3 +1,5 @@
+// Who is logged in, asked of the server.
+
 export type Role = 'admin' | 'viewer'
 
 export interface CurrentUser {

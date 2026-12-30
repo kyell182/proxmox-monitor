@@ -1,3 +1,4 @@
+"""All settings of the monitor, read once at the start."""
 from dataclasses import dataclass
 from typing import Mapping
 
