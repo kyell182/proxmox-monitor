@@ -231,7 +231,7 @@ def test_an_ai_that_keeps_doing_the_same_is_stopped():
 
 
 def test_an_ai_that_calls_it_ready_too_early_is_told_to_type_the_line_first():
-    seer = Seer('{"done": true}', '{"text": "SCRIPTLINE", "keys": ["ret"]}', '{"done": true}', '{"done": true}')
+    seer = Seer('{"done": true}', '{"text": "SCRIPTLINE", "keys": ["ret"]}', "yes", '{"done": true}', '{"done": true}')
     ends = iter([False, False, False, False, True])
     pilot = Pilot(Console(), seer, "doe", {"SCRIPTLINE": "run"}, pause=_no_pause)
 
@@ -250,3 +250,13 @@ def test_the_ai_knows_the_user_name_but_never_the_password():
     assert "types this for USERNAME: jan" in seer.asked[1]
     assert "check that it is the right field" in seer.asked[1]
     assert "Ab1!xyzw" not in seer.asked[1]
+
+
+def test_the_line_is_not_typed_when_no_terminal_is_in_front():
+    console = Console()
+    seer = Seer('{"text": "SCRIPTLINE", "keys": ["ret"]}', "no", '{"stuck": true}')
+
+    run_pilot(seer, console)
+
+    assert console.done == []
+    assert "no terminal is in front" in seer.asked[-1]

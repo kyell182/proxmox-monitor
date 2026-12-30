@@ -477,7 +477,9 @@ van de nieuwe VM en bedient muis en toetsenbord.
 
 Dit vraagt `ACTIONS_SCRIPTS=on` en `INSTALL_URL` (dezelfde als bij automatisch installeren). Na het herstarten
 meldt de AI zich aan en opent een terminal. Daar typt de monitor **één regel** die het script ophaalt en met `sudo`
-uitvoert; de AI noemt alleen de plaats en kent de regel niet.
+uitvoert; de AI noemt alleen de plaats en kent de regel niet. Voor die regel, en voor het wachtwoord van
+`sudo`, kijkt de monitor met een aparte vraag of er echt een terminal voor staat: anders typt hij niets, zodat
+de regel niet in een browser of zoekveld belandt. Het blijft het oordeel van een AI, geen garantie.
 
 - Het script staat op de kaart, de reviewer controleert het en je typt de naam ter bevestiging.
 - De VM meldt zelf of het **gelukt of mislukt** is. De uitvoer blijft in de VM, in `/var/log/monitor-script.log`.

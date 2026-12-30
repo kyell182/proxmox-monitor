@@ -13,6 +13,7 @@ from actions.install.screen.answer import Step, parse_step
 from actions.install.screen.console.keys import keys_for
 from actions.install.screen.console.png import as_png
 from actions.install.screen.console.rfb import Picture
+from actions.install.screen.terminal_check import shows_terminal
 
 MAX_STEPS = 250
 MAX_SECONDS = 5400
@@ -28,6 +29,8 @@ NOT_TYPED = ("not done yet: you still have to log in, open a terminal and type S
              "also when the login screen is shown")
 STOOD_IN = " (the monitor typed the real value in the clicked field: check that it is the right field)"
 RUNNING = "not done yet: the line SCRIPTLINE has not finished, answer wait"
+NO_TERMINAL = ("nothing was typed: no terminal is in front. Close the window that is (a browser, a welcome window) "
+               "and open a terminal with ctrl-alt-t")
 # Share of the screen that may differ: a blinking cursor or a clock.
 STILL = 0.002
 SAMPLE = 28
@@ -133,6 +136,10 @@ class Pilot:
             return
         if step.click:
             await self._console.click(*step.click)
+        if self._needs_terminal(step.text) and not await shows_terminal(self._vision, await self._steady()):
+            log.info("Stap %s: niets getypt, er staat geen terminal voor", number)
+            self._history.append(f"{number}. on '{step.screen}': {NO_TERMINAL}")
+            return
         keys = list(step.keys)
         if step.text:
             # A click in a filled field puts the cursor behind what is there, so everything is selected first.
@@ -148,3 +155,7 @@ class Pilot:
         self._history.append(
             f"{number}. on '{step.screen}': click={step.click} text={step.text!r}{stood_in} keys={list(step.keys)}")
         await self._pause(AFTER_ACTION)
+
+    def _needs_terminal(self, text: str) -> bool:
+        # Before the line the password goes into the installer and the login screen; after it only to sudo.
+        return text == "SCRIPTLINE" or (text == "PASSWORD" and self._has_typed_line)

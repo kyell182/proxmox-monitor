@@ -45,7 +45,7 @@ SSH = """
 
 SCRIPT = """
 - after the restart the monitor still has to set the system up. Log in; on a desktop close a welcome window and open
-  a terminal with ctrl-alt-t. There give as text to type exactly SCRIPTLINE, with the key ret. When sudo asks for the
+  a terminal with ctrl-alt-t. Only when you see the terminal with its prompt, give as text to type exactly SCRIPTLINE, with the key ret. When sudo asks for the
   password, type PASSWORD. Then keep waiting. Never type another command, and never answer done: the monitor sees
   itself when it is finished. This goes before what is said below about when you are done."""
 
