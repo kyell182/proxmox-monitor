@@ -7,11 +7,11 @@ import type { Painter } from './painter'
 const SIDE = { down: -7, up: 1 }
 const SIZE = { width: 10, height: 6 }
 
-export const packets: Painter = (brush, { curve, streams }, seconds) => {
+export const packets: Painter = (brush, { curve, streams }) => {
   const { context } = brush
   for (const stream of streams) {
     context.fillStyle = brush.color(stream.color)
-    for (const share of shares(stream, carriers(stream.level), seconds)) {
+    for (const share of shares(stream, carriers(stream.level))) {
       const { x, y, angle } = pointAt(curve, share)
       context.save()
       context.translate(x, y)

@@ -6,7 +6,7 @@ import type { Painter } from './painter'
 const WAVE_SHARE = 0.1
 
 /** Short waves that shoot through the line. */
-export const pulse: Painter = (brush, { curve, path, streams }, seconds) => {
+export const pulse: Painter = (brush, { curve, path, streams }) => {
   const { context } = brush
   const line = new Path2D(path)
   const length = lengthOf(curve)
@@ -17,7 +17,7 @@ export const pulse: Painter = (brush, { curve, path, streams }, seconds) => {
     context.lineWidth = lineWidth(stream.level) + 2
     // One dash and a gap longer than the line, shifted to where the wave is.
     context.setLineDash([wave, length * 2])
-    for (const share of shares(stream, carriers(stream.level), seconds)) {
+    for (const share of shares(stream, carriers(stream.level))) {
       context.lineDashOffset = wave / 2 - share * length
       context.stroke(line)
     }

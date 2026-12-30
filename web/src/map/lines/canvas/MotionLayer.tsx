@@ -39,7 +39,8 @@ export function MotionLayer() {
       const { x, y, zoom } = getViewport()
       clear(canvas, context, ratio)
       context.setTransform(zoom * ratio, 0, 0, zoom * ratio, x * ratio, y * ratio)
-      for (const track of board.all()) paint(brush, track, style, now / 1000)
+      const seconds = now / 1000
+      for (const track of board.moved(seconds)) paint(brush, track, style)
       next = requestAnimationFrame(frame)
     }
     next = requestAnimationFrame(frame)

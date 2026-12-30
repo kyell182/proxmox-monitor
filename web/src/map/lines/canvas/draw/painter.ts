@@ -1,4 +1,4 @@
-import type { PlacedTrack } from '../MotionBoard'
+import type { MovingTrack } from '../MotionBoard'
 
 export interface Brush {
   context: CanvasRenderingContext2D
@@ -8,5 +8,5 @@ export interface Brush {
   opacity: number
 }
 
-/** Draws the movement of one line at a moment in time. */
-export type Painter = (brush: Brush, track: PlacedTrack, seconds: number) => void
+/** Draws the movement of one line as far as it has come. */
+export type Painter = (brush: Brush, track: MovingTrack) => void

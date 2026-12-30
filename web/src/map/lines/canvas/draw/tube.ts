@@ -1,4 +1,4 @@
-import { dotSeconds, lineWidth } from '../../lineStrength'
+import { lineWidth } from '../../lineStrength'
 import type { Painter } from './painter'
 
 const DASH = 14
@@ -8,7 +8,7 @@ const GLOW_OPACITY = 0.14
 const PACE = 4
 
 /** The whole line glows and streams, each direction its own way. */
-export const tube: Painter = (brush, { path, streams }, seconds) => {
+export const tube: Painter = (brush, { path, streams }) => {
   const { context } = brush
   const line = new Path2D(path)
   context.lineCap = 'round'
@@ -22,7 +22,7 @@ export const tube: Painter = (brush, { path, streams }, seconds) => {
     context.globalAlpha = brush.opacity
     context.lineWidth = lineWidth(stream.level) + 1
     context.setLineDash([DASH, GAP])
-    context.lineDashOffset = (stream.isBack ? 1 : -1) * ((seconds * PACE) / dotSeconds(stream.level)) * (DASH + GAP)
+    context.lineDashOffset = (stream.isBack ? 1 : -1) * stream.trips * PACE * (DASH + GAP)
     context.stroke(line)
   }
   context.setLineDash([])

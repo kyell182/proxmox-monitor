@@ -1,5 +1,5 @@
-import { pingSeconds } from '../../lineStrength'
-import type { Stream } from '../../motions/motion'
+import { dotSeconds, pingSeconds } from '../../lineStrength'
+import type { MovingStream, Stream } from '../../motions/motion'
 import type { Box } from '../../shortestEnds'
 import type { Brush } from './painter'
 
@@ -30,8 +30,10 @@ function steady(brush: Brush, box: Box, stream: Stream): void {
 }
 
 /** A download falls onto the box, an upload leaves it. */
-function ping(brush: Brush, box: Box, stream: Stream, seconds: number): void {
-  const passed = (seconds % pingSeconds(stream.level)) / PING_SECONDS
+function ping(brush: Brush, box: Box, stream: MovingStream): void {
+  // Counted in trips like the dots, so a ping stays the arrival of one.
+  const apart = pingSeconds(stream.level) / dotSeconds(stream.level)
+  const passed = ((stream.trips % apart) * dotSeconds(stream.level)) / PING_SECONDS
   if (passed >= 1) return
   const reach = 5 + stream.level * 8
   brush.context.globalAlpha = brush.opacity * (0.45 + stream.level * 0.5) * (1 - passed)
@@ -40,10 +42,10 @@ function ping(brush: Brush, box: Box, stream: Stream, seconds: number): void {
 }
 
 /** The rings around a box, one for each direction. From `steadyFrom` bits per second a ring stays; 0 never. */
-export function rings(brush: Brush, box: Box, streams: Stream[], seconds: number, steadyFrom: number): void {
+export function rings(brush: Brush, box: Box, streams: MovingStream[], steadyFrom: number): void {
   for (const stream of streams) {
     brush.context.strokeStyle = brush.color(stream.color)
     if (steadyFrom > 0 && stream.bitsPerSecond >= steadyFrom) steady(brush, box, stream)
-    else ping(brush, box, stream, seconds)
+    else ping(brush, box, stream)
   }
 }

@@ -1,6 +1,6 @@
 import type { LineStyle, Motion } from '../../style/lineStyle'
 import { BITS_PER_MEGABIT } from '../../style/lineStyle'
-import type { PlacedTrack } from '../MotionBoard'
+import type { MovingTrack } from '../MotionBoard'
 import { comets } from './comets'
 import { dots } from './dots'
 import { packets } from './packets'
@@ -14,9 +14,9 @@ const PAINTERS: Record<Motion, Painter | null> = { dots, comets, packets, tube, 
 
 const FADED = 0.18
 
-export function paint(brush: Omit<Brush, 'opacity'>, track: PlacedTrack, style: LineStyle, seconds: number): void {
+export function paint(brush: Omit<Brush, 'opacity'>, track: MovingTrack, style: LineStyle): void {
   const own = { ...brush, opacity: track.isFaded ? FADED : 1 }
   own.context.globalAlpha = own.opacity
-  PAINTERS[style.motion]?.(own, track, seconds)
-  if (style.arrival && track.into) rings(own, track.into, track.streams, seconds, style.steadyMbps * BITS_PER_MEGABIT)
+  PAINTERS[style.motion]?.(own, track)
+  if (style.arrival && track.into) rings(own, track.into, track.streams, style.steadyMbps * BITS_PER_MEGABIT)
 }
