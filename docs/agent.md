@@ -203,9 +203,16 @@ naar elke andere stuurt: alleen afzender en ontvanger, nooit de inhoud, en hij w
 Alleen paren van twee gasten gaan naar de monitor, met het token van de locatie (**Instellingen → Verbindingen → Agents**). Leest de
 monitor die Proxmox zelf, maak dan een token met de locatie-id van de verbinding.
 
-```
+Installeren:
+
+```sh
 scp host/flow_collector.py root@<proxmox>:/root/
 ssh -t root@<proxmox> python3 /root/flow_collector.py install     # vraagt het adres en het token
+```
+
+Verwijderen:
+
+```sh
 ssh root@<proxmox> python3 /usr/local/lib/proxmox-monitor/flow_collector.py uninstall
 ```
 

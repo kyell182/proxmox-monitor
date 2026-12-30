@@ -71,19 +71,29 @@ In de shell van Proxmox zelf is dat `DRY=ja sh proxmox-rights.sh alles`.
 | `ROLE`, `OPERATE_ROLE` | `AiMachines`, `AiOperate` | namen van de rollen |
 | `BASE_PRIVS`, `INSTALL_PRIVS`, `OPERATE_PRIVS` | zie het script | de rechten in de rollen zelf |
 
-Voorbeelden, in de shell van Proxmox:
+Voorbeelden, in de shell van Proxmox. Neem alleen het commando dat bij je past.
+
+Twee opslagen voor schijven, en back-ups op de NAS:
 
 ```sh
-# Twee opslagen voor schijven, en back-ups op de NAS
 STORAGE="local-lvm ssd" BACKUP_STORAGE=nas-backup sh proxmox-rights.sh alles
+```
 
-# Alleen containers en sjablonen, niets om te installeren, en alleen op brug vmbr1
+Alleen containers en sjablonen, niets om te installeren, en alleen op brug vmbr1:
+
+```sh
 INSTALL=nee NETWORK=/sdn/zones/localnetwork/vmbr1 sh proxmox-rights.sh alles
+```
 
-# Twee bestaande machines erbij
+Twee bestaande machines erbij:
+
+```sh
 MANAGE="103 105" sh proxmox-rights.sh alles
+```
 
-# Je had al een eigen gebruiker en token om mee te kijken
+Je had al een eigen gebruiker en token om mee te kijken:
+
+```sh
 READER=kijker@pve READER_TOKEN=scherm sh proxmox-rights.sh lezen
 ```
 
