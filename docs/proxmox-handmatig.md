@@ -5,7 +5,7 @@ Hetzelfde als het [script](proxmox-rechten.md) met `alles`, opdracht per opdrach
 ## AI-opdrachten
 
 Het token om mee te kijken maak je in
-[installatie.md](installatie.md#6-in-proxmox-een-token-maken-dat-alleen-kan-lezen).
+[installatie.md](installatie.md#6-token-in-proxmox).
 
 In de shell van een node. Vervang `local-lvm` door de opslag voor de nieuwe machines, `local` door de opslag
 met de besturingssystemen en `vmbr0` door de netwerkbrug.

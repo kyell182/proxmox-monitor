@@ -101,7 +101,7 @@ Een schijf wordt strenger beoordeeld dan haar eigen SMART-oordeel: onleesbare bl
 Elk scherm toont alleen wat je ervoor koos, zonder inloggen, menu of knoppen. Laat de monitor de onderdelen
 schikken, of plaats elk blok zelf: verslepen en vergroten zoals een venster, voor het formaat van jouw tv. Een tv
 koppel je door `/tv` te openen en de code over te typen; op een pc werkt ook de link. Een nieuwe link maakt de oude
-ongeldig. Uitleg in [docs/installatie.md](docs/installatie.md#12-schermen-voor-een-tv).
+ongeldig. Uitleg in [docs/functies.md](docs/functies.md#schermen-voor-een-tv).
 
 ![Een tv-scherm met de locaties en hun servers](docs/screenshots/tv-screen.png)
 
@@ -131,8 +131,8 @@ Een verzonnen bedrijf met drie servers, 33 VM's en containers en zes VLAN's.
 
 Een meldregel bepaalt wat gemaild wordt, voor welke locaties en tags, naar wie en na hoe lang. Een probleem wordt
 één keer gemaild, met een tweede mail als het opgelost is. Instellen:
-[installatiehandleiding](docs/installatie.md#10-meldingen-per-e-mail). Met [tags in
-Proxmox](docs/installatie.md#9-tags-in-proxmox) zeg je per machine wat telt.
+[functies](docs/functies.md#meldingen-per-e-mail). Met [tags in
+Proxmox](docs/functies.md#tags-in-proxmox) zeg je per machine wat telt.
 
 <img src="docs/screenshots/alert-rules.png" alt="Twee meldregels, waarvan een beperkt tot een tag" width="640">
 
@@ -177,7 +177,7 @@ npm run dev          # http://localhost:5174
 De stappen staan in de [installatiehandleiding](docs/installatie.md). In het kort:
 
 1. **In Proxmox:** een API-token dat alleen kan lezen, met [één script](docs/proxmox-rechten.md) of
-   [met de hand](docs/installatie.md#6-in-proxmox-een-token-maken-dat-alleen-kan-lezen).
+   [met de hand](docs/installatie.md#6-token-in-proxmox).
 2. **In de monitor:** onder *Instellingen* de verbinding toevoegen, met het CA-certificaat van die Proxmox. Het
    controleren van het certificaat kan niet uitgezet worden.
 3. **Netwerk dat de monitor niet bereikt:** daar een [agent](docs/agent.md) starten.
@@ -201,7 +201,9 @@ De stappen staan in de [installatiehandleiding](docs/installatie.md). In het kor
 
 | Installeren en beheren | |
 |---|---|
-| [Installeren en instellen](docs/installatie.md) | Van een lege Debian tot een werkende monitor, met back-up en alle instellingen |
+| [Installeren en instellen](docs/installatie.md) | Van een lege Debian tot een werkende monitor, met back-up |
+| [Functies](docs/functies.md) | Tags, meldingen en tv-schermen, en waar de rest staat |
+| [Instellingen](docs/instellingen.md) | Elke regel in `.env` en `server/.env` |
 | [Checklist](docs/checklist.md) | Afvinklijst voor een schone installatie, per functie |
 | [Problemen oplossen](docs/problemen.md) | Per soort probleem, met schema's |
 | [Traefik en Authentik](docs/beheerder.md) | Voor de beheerder van een bestaande opstelling |

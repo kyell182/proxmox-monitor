@@ -24,6 +24,88 @@ De monitor herkent de ISO aan de **bestandsnaam**. De installer in de VM leest d
 Er is geen PXE-server nodig. Wel moet automatisch installeren aan staan (`INSTALL_URL`, zie
 [opdrachten.md](opdrachten.md)).
 
+## Een voorbeeld
+
+Een installer is een map met twee bestanden. Dit is het meegeleverde voorbeeld voor CentOS Stream 10, niet op een
+echte server geprobeerd.
+
+```
+installers/
+  _voorbeeld-centos-stream/
+    installer.toml     wanneer deze installer past en wat er getypt wordt
+    ks.cfg             de antwoorden voor het installatieprogramma
+```
+
+### installer.toml
+
+```toml
+# Voorbeeld, niet op een echte server geprobeerd. Kopieer de map, haal het `_` uit de naam en pas aan.
+# Uitleg: docs/installers.md.
+label = "CentOS Stream 10"
+pattern = 'centos-stream-10'
+one_of = ["dvd"]
+answers = "ks.cfg"
+boot = ["c", "linux /images/pxeboot/vmlinuz inst.stage2=cdrom inst.ks={{url}}ks.cfg\n", "initrd /images/pxeboot/initrd.img\n", "boot\n"]
+warning = "Versie 10 vraagt een processor van het niveau x86-64-v3; op een oudere server start de VM niet. De guest agent komt van het internet: de VM moet de pakketbronnen kunnen bereiken."
+# From version 10 the system needs a newer processor than Proxmox gives a VM by default.
+processor = "x86-64-v3"
+[blocks]
+network_dhcp = "network --activate --device=link --hostname={{hostname}} --bootproto=dhcp"
+network_static = "network --activate --device=link --hostname={{hostname}} --bootproto=static --ip={{ip}} --netmask={{netmask}} --gateway={{gateway}} --nameserver={{dns}}"
+key = '''
+mkdir -p -m 700 /root/.ssh
+echo '{{public_key}}' >> /root/.ssh/authorized_keys
+chmod 600 /root/.ssh/authorized_keys
+restorecon -R /root/.ssh'''
+```
+
+| Regel | Wat ze doet |
+|---|---|
+| `pattern`, `one_of` | past bij een bestandsnaam met `centos-stream-10` en `dvd` |
+| `answers` | het bestand dat de VM ophaalt |
+| `boot` | wat de monitor in het opstartmenu typt; `{{url}}ks.cfg` wijst naar de antwoorden |
+| `[blocks]` | stukken voor DHCP, een vast adres en de sleutel voor een script |
+
+### ks.cfg
+
+```
+cdrom
+text
+lang en_US.UTF-8
+keyboard --xlayouts={{keyboard}}
+timezone {{time_zone}} --utc
+{{network}}
+# Without a root password the first user gets sudo through the group wheel.
+rootpw --lock
+user --name={{username}} --password={{password_hash}} --iscrypted --groups=wheel
+zerombr
+ignoredisk --only-use=sda
+clearpart --all --initlabel
+autopart --type=lvm
+reboot
+%packages
+@^minimal-environment
+openssh-server
+%end
+%post
+# The guest agent tells the monitor the address once the system runs; a minimal ISO does not carry it.
+dnf install -y qemu-guest-agent
+systemctl enable qemu-guest-agent sshd
+{{key}}
+%end
+```
+
+| Regel | Wat ze doet |
+|---|---|
+| `{{keyboard}}`, `{{time_zone}}` | komen uit het formulier en van de locatie |
+| `{{network}}` | wordt `network_dhcp` of `network_static` |
+| `{{username}}`, `{{password_hash}}` | ingevuld bij het goedkeuren; het wachtwoord staat er alleen versleuteld in |
+| `clearpart --all` | wist de hele eerste schijf van de nieuwe VM |
+| `{{key}}` | zet de sleutel van de monitor klaar als er een script volgt |
+
+Een ander systeem gebruikt een ander antwoordbestand (Debian `preseed.cfg`, Ubuntu `user-data`). De meegeleverde
+installers in [server/actions/install/builtin/](../server/actions/install/builtin/) zijn daarvan een voorbeeld.
+
 ## Een installer toevoegen
 
 1. Kopieer het voorbeeld en haal de `_` uit de naam (mappen met `_` worden overgeslagen):

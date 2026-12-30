@@ -101,6 +101,6 @@ Op de monitor:
 
 ## Daarna
 
-- [ ] Back-up van de volumes en de `.env`-bestanden ([installatie.md](installatie.md#19-bijwerken-en-back-up))
+- [ ] Back-up van de volumes en de `.env`-bestanden ([installatie.md](installatie.md#bijwerken-en-back-up))
 - [ ] Een meldregel met een ontvanger, en een testmail
 - [ ] Werkt iets niet: [problemen.md](problemen.md)

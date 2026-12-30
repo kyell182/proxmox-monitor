@@ -30,6 +30,24 @@ flowchart TD
     B -- "'geen toegang' na inloggen" --> G["Zit de gebruiker in<br/>monitor-admin of monitor-viewer?"]
 ```
 
+### Bij het installeren
+
+| Wat je ziet | Oplossing |
+|---|---|
+| `docker run` geeft in een LXC een fout over rechten | Zet **nesting** en **keyctl** aan en herstart de container |
+| De browser toont niets op `monitor.localhost:8080` | Staat de SSH-tunnel nog open? Gebruik precies dit adres |
+| SSH meldt *REMOTE HOST IDENTIFICATION HAS CHANGED* | Vergelijk de vingerafdruk. Klopt die, wis dan de oude met `ssh-keygen -R <adres>` |
+| Zonder login opent het adres op een ander toestel niets | Zo bedoeld, zie [inloggen](installatie.md#8-inloggen-en-https) |
+| *404 page not found* | De monitor start nog; wacht een halve minuut |
+| De monitor start niet na een wijziging in `.env` | Het logboek noemt de instelling die ontbreekt of niet klopt |
+| *Verbinding testen* meldt een certificaatfout | Plak het hele CA-bestand en gebruik de naam of het IP van de Proxmox zelf |
+| De locatie is leeg of toont weinig | Staat **PVEAuditor** op `/`, en is *Privilege Separation* uit? |
+| Na inloggen "geen toegang" | Zit de gebruiker in `monitor-admin` of `monitor-viewer`? |
+| Geen knop **Assistent** of **Voorstellen** | Kijk op **Instellingen → Overzicht** wat uit staat, en of je beheerder bent. Na het instellen van een model: herlaad de pagina |
+| Op de tv is alles te groot of valt het buiten beeld | Zet de browser op desktopmodus, zie [schermen](functies.md#welke-browser-op-de-tv) |
+| De tv toont weer een code | Er is een nieuwe link gemaakt of het scherm is verwijderd. Koppel opnieuw |
+| Er komt geen mail | **Instellingen → E-mail en webhook** toont de laatste fout |
+
 ## Proxmox lezen
 
 | Wat je ziet | Oplossing |
@@ -125,5 +143,3 @@ automatische installatie na een herstart; daarvoor krijg je geen antwoord.
 | Er komt geen mail | **Instellingen → E-mail en webhook** toont de laatste fout |
 | De tv toont weer een code | Er is een nieuwe link gemaakt of het scherm is verwijderd. Koppel opnieuw |
 | Op de tv valt alles buiten beeld | Zet de browser op desktopmodus |
-
-Meer over het installeren zelf: [installatie.md](installatie.md#21-werkt-het-niet).
