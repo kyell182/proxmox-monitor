@@ -1,7 +1,6 @@
 import type { ChartLine } from '../chart/chartLine'
 import { summarize, type SeriesStats } from '../chart/chartStats'
-
-export type SortDirection = 'ascending' | 'descending'
+import type { Sorting as TableSorting } from '../../shared/sorting/sorting'
 
 export type SortColumn = 'name' | 'latest' | 'average' | 'peak'
 
@@ -12,15 +11,7 @@ export interface CompareRow {
   stats: (SeriesStats | null)[]
 }
 
-export interface Sorting {
-  column: SortColumn
-  isReversed: boolean
-}
-
-/** Clicking the column that already sorts the table turns the order around. */
-export function nextSorting(current: Sorting, column: SortColumn): Sorting {
-  return { column, isReversed: current.column === column && !current.isReversed }
-}
+export type Sorting = TableSorting<SortColumn>
 
 export function compareRow(id: string, name: string, lines: ChartLine[]): CompareRow {
   return { id, name, stats: lines.map((line) => summarize(line.samples)) }

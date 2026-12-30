@@ -27,6 +27,7 @@ export function ReviewForm({ view, onSaved }: { view: ReviewView; onSaved: () =>
       <AttemptMessage message={message} />
       <div className="actions">
         <button type="button" className="small" disabled={!fields.model} onClick={() => void attempt(() => testReview(fields), 'Het model geeft een leesbaar oordeel', 'Bezig…')}>Testen</button>
+        {!fields.model && <small className="muted">Testen kan zodra er een model ingevuld is.</small>}
         <button type="submit" className="primary small">Controle opslaan</button>
       </div>
     </form>

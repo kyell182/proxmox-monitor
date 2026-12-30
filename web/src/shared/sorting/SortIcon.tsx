@@ -1,4 +1,4 @@
-import type { SortDirection } from './compareRows'
+import type { SortDirection } from './sorting'
 
 /** Two arrowheads in every column that can sort; the one in use lights up. */
 export function SortIcon({ direction }: { direction?: SortDirection }) {

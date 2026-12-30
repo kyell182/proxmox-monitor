@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { CompareRow } from './compareRows'
-import { nextSorting, sortRows } from './compareRows'
+import { nextSorting } from '../../shared/sorting/sorting'
+import { sortRows } from './compareRows'
 
 const row = (name: string, average: number | null): CompareRow => ({
   id: name,

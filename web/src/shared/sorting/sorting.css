@@ -1,0 +1,24 @@
+th button.sort-header {
+  gap: 6px;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+.sort-icon {
+  flex: none;
+  width: 9px;
+  height: 13px;
+  fill: currentColor;
+}
+
+.sort-icon path {
+  opacity: 0.3;
+}
+
+.sort-icon path.sort-icon__on {
+  fill: var(--accent);
+  opacity: 1;
+}

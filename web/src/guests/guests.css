@@ -160,6 +160,8 @@
 
 /* On a phone: name, status, processor and memory; disk and traffic need a wider screen. */
 @container (max-width: 520px) {
+  .guest-table--nodes th:last-child,
+  .guest-table--nodes td:last-child,
   .guest-table--machines th:nth-child(5),
   .guest-table--machines td:nth-child(5),
   .guest-table--machines th:nth-child(6),
@@ -174,6 +176,15 @@
 
   .guest-table .tag-chip {
     margin-left: 0;
+  }
+
+  .guest-table th {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .guest-table .sort-header {
+    gap: 2px;
   }
 
   .meter,

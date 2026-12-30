@@ -34,6 +34,7 @@ export function AiForm({ model, onSaved }: AiFormProps) {
       <AttemptMessage message={message} />
       <div className="actions">
         <button type="button" className="small" disabled={!fields.url || !fields.model} onClick={() => void attempt(() => testAi(fields), 'Het model antwoordt', 'Bezig…')}>Testen</button>
+        {(!fields.url || !fields.model) && <small className="muted">Testen kan zodra de URL en het model ingevuld zijn.</small>}
         <button type="submit" className="primary small">Model opslaan</button>
       </div>
     </form>

@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { METRICS } from '../metrics'
 import { CompareTable } from './CompareTable'
-import { nextSorting, sortRows, type CompareRow, type Sorting } from './compareRows'
+import { nextSorting } from '../../shared/sorting/sorting'
+import { sortRows, type CompareRow, type Sorting } from './compareRows'
 
 const row = (name: string, average: number, peak: number): CompareRow => ({ id: name, name, stats: [{ latest: 0, average, peak }] })
 

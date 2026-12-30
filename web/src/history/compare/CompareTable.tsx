@@ -1,8 +1,9 @@
 import type { SeriesStats } from '../chart/chartStats'
+import { SortHeader } from '../../shared/sorting/SortHeader'
+import { directionOf } from '../../shared/sorting/sorting'
 import { loadTone } from '../lines/summary/loadTone'
 import type { Metric } from '../metrics'
-import type { CompareRow, SortColumn, SortDirection, Sorting } from './compareRows'
-import { SortIcon } from './SortIcon'
+import type { CompareRow, SortColumn, Sorting } from './compareRows'
 
 const COLUMNS: { value: SortColumn; label: string }[] = [
   { value: 'name', label: 'Naam' },
@@ -31,11 +32,6 @@ function Cell({ row, column, metric }: { row: CompareRow; column: keyof SeriesSt
   )
 }
 
-/** Which way the column that sorts the table runs. */
-function directionOf(column: SortColumn, { isReversed }: Sorting): SortDirection {
-  return (column === 'name') === isReversed ? 'descending' : 'ascending'
-}
-
 /** Every part in one table, to see which stands out without going through all the charts. */
 export function CompareTable({ rows, metric, sorting, onSort }: CompareTableProps) {
   return (
@@ -43,16 +39,9 @@ export function CompareTable({ rows, metric, sorting, onSort }: CompareTableProp
       <table className="guest-table compare-table">
         <thead>
           <tr>
-            {COLUMNS.map(({ value, label }) => {
-              const direction = sorting.column === value ? directionOf(value, sorting) : undefined
-              return (
-                <th key={value} aria-sort={direction}>
-                  <button type="button" className="quiet small" onClick={() => onSort(value)}>
-                    {label}<SortIcon direction={direction} />
-                  </button>
-                </th>
-              )
-            })}
+            {COLUMNS.map(({ value, label }) => (
+              <SortHeader key={value} label={label} direction={directionOf(value, sorting)} onSort={() => onSort(value)} />
+            ))}
           </tr>
         </thead>
         <tbody>

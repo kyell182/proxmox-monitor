@@ -25,7 +25,7 @@ export function NodeList({ nodes }: { nodes: ClusterNode[] }) {
     <section className="card" aria-labelledby="nodes-title">
       <h2 id="nodes-title">Servers</h2>
       <div className="table-scroll">
-        <table className="guest-table">
+        <table className="guest-table guest-table--nodes">
           <thead>
             <tr><th>Naam</th><th>Status</th><th>Processor</th><th>Geheugen</th><th>Aan sinds</th></tr>
           </thead>

@@ -2,6 +2,7 @@ import { formatRate } from '../shared/formatFigures'
 import type { Guest } from '../sites/site'
 import { TagChips } from '../tags/TagChips'
 import { CoresNote, DiskNote, MemoryNote } from './GuestCapacity'
+import { GuestHead, type GuestSort } from './GuestHead'
 import { Meter } from './Meter'
 
 function GuestRow({ guest }: { guest: Guest }) {
@@ -41,21 +42,11 @@ function GuestRow({ guest }: { guest: Guest }) {
   )
 }
 
-export function GuestTable({ guests }: { guests: Guest[] }) {
+export function GuestTable({ guests, sort }: { guests: Guest[]; sort?: GuestSort }) {
   return (
     <div className="table-scroll">
       <table className="guest-table guest-table--machines">
-        <thead>
-          <tr>
-            <th>Naam</th>
-            <th>Status</th>
-            <th>Processor</th>
-            <th>Geheugen</th>
-            <th>Schijf</th>
-            <th>Verkeer</th>
-            <th></th>
-          </tr>
-        </thead>
+        <GuestHead sort={sort} />
         <tbody>
           {guests.map((guest) => <GuestRow key={guest.id} guest={guest} />)}
         </tbody>

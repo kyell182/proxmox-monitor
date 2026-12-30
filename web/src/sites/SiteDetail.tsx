@@ -61,9 +61,9 @@ export function SiteDetail({ site, attention, onBack }: SiteDetailProps) {
       )}
       {view === 'overview' && (
         <>
-          <HistoryChart site={site} />
           <NodeList nodes={site.nodes} />
           <StorageList storage={site.storage} />
+          <HistoryChart site={site} />
           <GuestSection guests={site.guests} />
         </>
       )}
