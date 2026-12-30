@@ -25,7 +25,7 @@ Voorbeelden van vragen:
 |---|---|
 | Aanzetten | [Instellen](#instellen) · [rechten in Proxmox](proxmox-rechten.md) |
 | Een voorstel behandelen | [Gebruiken](#gebruiken) |
-| Wat kan en wat niet | [Wat de AI kan voorstellen](#wat-de-ai-kan-voorstellen) · [Nog niet mogelijk](#nog-niet-mogelijk) |
+| Wat kan en wat niet | [Wat de AI kan voorstellen](#wat-de-ai-kan-voorstellen) · [Wat de monitor niet doet](#wat-de-monitor-niet-doet) |
 | Veiligheid | [Wat vaststaat](#wat-vaststaat) · [Grenzen](#grenzen-en-controle-op-ruimte) · [Tweede AI](#controle-door-een-tweede-ai-mag-hoeft-niet) |
 | Nieuwe machines maken | [machines.md](machines.md) |
 
@@ -415,20 +415,29 @@ De AI ziet en kiest **geen e-mailadressen**.
 | Nergens een adres | Vul het zelf in onder **Instellingen**. |
 | Verwijderen | Kan een AI niet. |
 
-## Nog niet mogelijk
+## Wat de monitor niet doet
 
-Dit is nog niet gebouwd. In Proxmox zelf kan het wel.
+### Bewust niet
 
-| Onderwerp | Wat de monitor niet doet |
+Deze grenzen beschermen je machines en gegevens.
+
+| Wat niet | Waarom |
 |---|---|
-| Scripts | Een script draaien in een bestaande VM, of in een kopie van een sjabloon. |
-| Installeren | Een AI kan geen installatie vanaf een ISO **voorstellen**: dat doe je zelf in het [formulier](machines.md#zelf-iets-aanmaken-met-het-formulier). Zie de [studie](achtergrond/studie-vm-installatie.md). |
-| Schijven | Een schijf verkleinen of toevoegen. |
-| Netwerk | Bij een bestaande machine iets anders dan het VLAN aanpassen, zoals de brug of het IP-adres. |
-| Herstellen | Een momentopname verwijderen, en een back-up terugzetten. |
-| Instellingen | Meldregels verwijderen, en de mailserver, ontvangers of verbindingen instellen. |
-| Verwijderen | Machines verwijderen die niet door de monitor zijn aangemaakt. |
-| Agentlocaties | Meldregels en grenzen, en voorstellen via `/mcp` of de HTTP-API. Wat daar wel kan: [agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel). |
+| Machines verwijderen die de monitor niet zelf maakte | Je eigen VM's en containers blijven buiten schot. |
+| Een momentopname verwijderen | Daarmee verdwijnt een weg terug. Dat doe je zelf in Proxmox. |
+| De brug of het IP-adres van een bestaande machine wijzigen | Een fout maakt de machine onbereikbaar. |
+| Een AI de mailserver, ontvangers of verbindingen laten instellen | Zo krijgt een AI geen e-mailadressen of geheimen te zien. |
+| Een AI meldregels laten verwijderen | Zo kan een AI geen waarschuwingen uitschakelen door ze weg te halen. |
+| Een AI een installatie vanaf een ISO laten voorstellen | Dat start je zelf in het [formulier](machines.md#zelf-iets-aanmaken-met-het-formulier). |
+| Meldregels en grenzen instellen via een agent | Die horen bij de monitor zelf. |
 
-Een ISO zonder [eigen installer](installers.md) installeren kan wel: [de AI laten installeren](machines.md#de-ai-laten-installeren-experimenteel)
-(experimenteel, via het formulier).
+### Nog niet gebouwd
+
+| Wat niet | Nu zelf doen |
+|---|---|
+| Een script draaien in een bestaande VM, of meegeven aan een kopie van een sjabloon | In de machine zelf. |
+| Een schijf toevoegen | In Proxmox. |
+| Een back-up terugzetten | In Proxmox. |
+| Voorstellen voor een agentlocatie via `/mcp` of de HTTP-API | Via de [assistent of het formulier](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel). |
+
+Een schijf **verkleinen** kan niet, ook niet in Proxmox zelf.
