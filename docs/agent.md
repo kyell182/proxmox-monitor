@@ -118,7 +118,8 @@ machines kan maken.
 heeft. De monitor houdt ze alleen in het geheugen tot de agent de opdracht ophaalt en bewaart ze niet. Een account
 per machine maakt de agent zelf; de lijst komt één keer terug op je scherm.
 
-Nodig: **login** op de monitor, en op de locatie een tweede token dat alleen aan de machines in de pool mag:
+Nodig: **login** op de monitor, en op de locatie een tweede token dat alleen aan de machines in de pool mag. Dat kan
+in één keer met [het script](proxmox-rechten.md) (`ACTIONS_TOKEN=agent`), of met de hand:
 
 ```sh
 pveum pool add ai

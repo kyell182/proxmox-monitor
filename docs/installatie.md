@@ -148,7 +148,8 @@ flowchart LR
     T --> C["CA-certificaat<br/>kopiëren"]
 ```
 
-In de webinterface van de Proxmox die je wil volgen:
+Sneller met één commando, dat ook de rechten voor [stap 17](#17-ai-opdrachten) kan zetten:
+[proxmox-rechten.md](proxmox-rechten.md). Met de hand, in de webinterface van de Proxmox die je wil volgen:
 
 1. **Datacenter → Permissions → Users → Add**: gebruiker `monitor`, realm *Proxmox VE authentication server*.
    Typ alleen `monitor`, zonder `@pve`. Kies een willekeurig lang wachtwoord; je gebruikt het verder niet.

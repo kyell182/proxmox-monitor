@@ -45,7 +45,8 @@ Elk blok bouwt op het blok erboven. Stop waar het genoeg is; alles na blok 1 is 
 
 ## 4. AI-opdrachten
 
-In de shell van de Proxmox-server ([opdrachten.md](opdrachten.md#1-in-proxmox)):
+In de shell van de Proxmox-server, met [één commando](proxmox-rechten.md) of
+[met de hand](opdrachten.md#1-in-proxmox):
 
 - [ ] Pool `ai`, rol `AiMachines`, gebruiker `ai-actions@pve` met token
 - [ ] Rechten op de pool, de opslag voor machines, de opslag `local`, de netwerkbrug en `/nodes` (lezen)

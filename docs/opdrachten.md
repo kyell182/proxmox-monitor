@@ -552,6 +552,9 @@ een adres, dan vul je het zelf in onder **Instellingen**. Verwijderen kan een AI
 
 ## 1. In Proxmox
 
+Alles in één keer kan met een script: [proxmox-rechten.md](proxmox-rechten.md). Hieronder dezelfde stappen met de
+hand.
+
 In de shell van een node. Vervang `local-lvm` door de opslag voor de nieuwe machines, `local` door de opslag
 met de besturingssystemen en `vmbr0` door de netwerkbrug.
 
