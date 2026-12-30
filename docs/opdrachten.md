@@ -111,16 +111,17 @@ bezige machines hun werk af en begint er geen nieuwe.
 Los daarvan controleert de monitor bij nieuwe containers, VM's en kopieën of het past. Hij doet dat bij het voorstel en
 opnieuw vóór elke machine:
 
-- **Geheugen:** machines die starten moeten passen in het vrije geheugen van de server, met 10% over voor de
-  server zelf.
-- **Schijf** (niet bij kopieën): de schijven samen moeten passen op de opslag, met 10% over.
-- Krijgen alle machines samen meer geheugen dan de server heeft, dan staat er een waarschuwing op de kaart.
+| Controle | Regel |
+|---|---|
+| Geheugen | Machines die starten moeten passen in het vrije geheugen van de server, met 10% over voor de server zelf. |
+| Schijf | Niet bij kopieën. De schijven samen moeten passen op de opslag, met 10% over. |
+| Waarschuwing | Krijgen alle machines samen meer geheugen dan de server heeft, dan staat er een waarschuwing op de kaart. |
 
 Een kopie waarbij de AI geen geheugen of processors noemt, telt met die van het sjabloon: ook dat moet binnen de
 grenzen blijven.
 
 Past het niet, dan komt er geen voorstel. Raakt de server tijdens het aanmaken vol, dan stopt de reeks. Dit werkt
-alleen als het token het geheugen van de server mag zien (de regel met `/nodes` in de [rechten](proxmox-rechten.md#met-de-hand)). De
+alleen als het token het geheugen van de server mag zien (de regel met `/nodes` in de [rechten](proxmox-handmatig.md#ai-opdrachten)). De
 processorbelasting wordt niet gecontroleerd.
 
 Dit gaat over de Proxmox die de monitor zelf bereikt. Voor een locatie met een agent staat het in
@@ -174,49 +175,36 @@ eens meer gecontroleerd en moet de AI stoppen.
 
 **Goed om te weten**
 
-- De controle geldt voor elk voorstel: van de assistent, via MCP, via de API en voor locaties met een agent.
-- Is de controle aan en antwoordt het model niet of onleesbaar, dan komt er **geen** voorstel.
-- Het model van de controle krijgt de laatste vragen van de gebruiker, de namen, de wijzigingen en het script.
-  Wachtwoorden, e-mailadressen en de uitvoer van scripts krijgt het niet. Het heeft geen gereedschap.
-- De AI die voorstelt, ziet de regels van de controle niet en kan ze niet wijzigen. Het krijgt wel de reden van een
-  afkeuring.
-- Een tweede AI kan zich ook vergissen. Ze komt bovenop de vaste regels hieronder en vervangt de beheerder niet.
+| Onderwerp | Uitleg |
+|---|---|
+| Welke voorstellen | De controle geldt voor elk voorstel: van de assistent, via MCP, via de API en voor locaties met een agent. |
+| Geen antwoord | Is de controle aan en antwoordt het model niet of onleesbaar, dan komt er **geen** voorstel. |
+| Wat het model krijgt | Het model van de controle krijgt de laatste vragen van de gebruiker, de namen, de wijzigingen en het script. Wachtwoorden, e-mailadressen en de uitvoer van scripts krijgt het niet. Het heeft geen gereedschap. |
+| Wat de eerste AI ziet | De AI die voorstelt, ziet de regels van de controle niet en kan ze niet wijzigen. Het krijgt wel de reden van een afkeuring. |
+| Beperking | Een tweede AI kan zich ook vergissen. Ze komt bovenop de vaste regels hieronder en vervangt de beheerder niet. |
 
 De regels staan apart in [server/review/](../server/review/): de criteria in `criteria.py`, de instructie in
 `instructions.py`.
 
 ## Wat vaststaat
 
-- Een AI kan alleen voorstellen. Een gereedschap om goed te keuren of uit te voeren bestaat niet, welk merk of
-  model er ook gekoppeld is.
-- Goedkeuren kan alleen een ingelogde beheerder, met de knop. Zonder login staat de functie uit.
-- Uitgevoerd wordt precies wat in het voorstel staat, één keer, binnen 10 minuten.
-- Nieuwe containers zijn altijd **unprivileged**, zonder koppelingen met de server. `nesting` staat aan, zoals
-  Proxmox zelf standaard doet; nieuwere systemen zoals Debian 13 hebben dat nodig. Alleen in het formulier kan een
-  beheerder het uitvinken.
-- De gebruikersnaam en het wachtwoord typt de beheerder bij het goedkeuren. De AI ziet ze niet en de monitor
-  bewaart het wachtwoord niet.
-- Een schijf van een bestaande machine wordt alleen **groter**, nooit kleiner of verwijderd. Bij een VM moet de
-  partitie daarna in de VM zelf nog vergroot worden.
-- Bij een grotere schijf, terugzetten naar een momentopname en een script in een bestaande container typt de
-  beheerder eerst de naam van de machine. **Na terugzetten is alles van na die momentopname weg.**
-- **Verwijderen** kan alleen bij containers en VM's die de monitor zelf heeft aangemaakt en die uit staan. Jij typt bij
-  één container zijn naam, bij meer `verwijder` met het aantal (bijvoorbeeld `verwijder 12`). Dit kan niet
-  ongedaan gemaakt worden; back-ups blijven bestaan. De monitor herkent zijn eigen machines aan de netwerkkaart,
-  zodat een andere machine die later hetzelfde nummer krijgt blijft staan.
-- Bij **hard uitzetten**, bij het uitzetten van een machine met de tag `always-on`, en bij het weghalen van die
-  tag, typt de beheerder eerst de naam van de machine.
-- Een machine met de tag `ai-protected` blijft altijd buiten bereik. Bij tags maken hoofdletters niet uit.
-- Een machine met de tag `ai-no-delete` kan niet verwijderd worden via de monitor. Aan/uit, back-up en de rest
-  blijven werken. In Proxmox zelf kun je ze wel verwijderen; wil je dat ook tegenhouden, zet dan bij de machine
-  **Options → Protection** aan.
-- Tags die met `ai-` beginnen, kan een AI **geven** (op de kaart, die jij goedkeurt), maar nooit **weghalen**.
-  Andere tags haalt ze weg als je erom vraagt.
-- Een VLAN wijzigen kan alleen naar de [toegelaten VLAN's](#vlans-laten-wijzigen-mag-hoeft-niet), nooit bij de tag
-  `ai-no-vlan`, en de beheerder typt eerst de naam van de machine.
-- Is er tussen voorstel en goedkeuring iets veranderd aan de machine, dan wordt er niets uitgevoerd.
-- De voorstellen blijven bewaard, met wie ze goedkeurde. Wordt de monitor herstart terwijl er een wordt uitgevoerd,
-  dan staat dat daarna op mislukt: kijk in Proxmox wat er al gebeurd is.
+| Onderwerp | Regel |
+|---|---|
+| Voorstellen | Een AI kan alleen voorstellen. Een gereedschap om goed te keuren of uit te voeren bestaat niet, welk merk of model er ook gekoppeld is. |
+| Goedkeuren | Kan alleen een ingelogde beheerder, met de knop. Zonder login staat de functie uit. |
+| Uitvoeren | Uitgevoerd wordt precies wat in het voorstel staat, één keer, binnen 10 minuten. |
+| Nieuwe containers | Nieuwe containers zijn altijd **unprivileged**, zonder koppelingen met de server. `nesting` staat aan, zoals Proxmox zelf standaard doet; nieuwere systemen zoals Debian 13 hebben dat nodig. Alleen in het formulier kan een beheerder het uitvinken. |
+| Wachtwoorden | De gebruikersnaam en het wachtwoord typt de beheerder bij het goedkeuren. De AI ziet ze niet en de monitor bewaart het wachtwoord niet. |
+| Schijven | Een schijf van een bestaande machine wordt alleen **groter**, nooit kleiner of verwijderd. Bij een VM moet de partitie daarna in de VM zelf nog vergroot worden. |
+| Naam typen | Bij een grotere schijf, terugzetten naar een momentopname en een script in een bestaande container typt de beheerder eerst de naam van de machine. **Na terugzetten is alles van na die momentopname weg.** |
+| Verwijderen | **Verwijderen** kan alleen bij containers en VM's die de monitor zelf heeft aangemaakt en die uit staan. Jij typt bij één container zijn naam, bij meer `verwijder` met het aantal (bijvoorbeeld `verwijder 12`). Dit kan niet ongedaan gemaakt worden; back-ups blijven bestaan. De monitor herkent zijn eigen machines aan de netwerkkaart, zodat een andere machine die later hetzelfde nummer krijgt blijft staan. |
+| Uitzetten | Bij **hard uitzetten**, bij het uitzetten van een machine met de tag `always-on`, en bij het weghalen van die tag, typt de beheerder eerst de naam van de machine. |
+| `ai-protected` | Een machine met de tag `ai-protected` blijft altijd buiten bereik. Bij tags maken hoofdletters niet uit. |
+| `ai-no-delete` | Een machine met de tag `ai-no-delete` kan niet verwijderd worden via de monitor. Aan/uit, back-up en de rest blijven werken. In Proxmox zelf kun je ze wel verwijderen; wil je dat ook tegenhouden, zet dan bij de machine **Options → Protection** aan. |
+| `ai-`-tags | Tags die met `ai-` beginnen, kan een AI **geven** (op de kaart, die jij goedkeurt), maar nooit **weghalen**. Andere tags haalt ze weg als je erom vraagt. |
+| VLAN | Een VLAN wijzigen kan alleen naar de [toegelaten VLAN's](#vlans-laten-wijzigen-mag-hoeft-niet), nooit bij de tag `ai-no-vlan`, en de beheerder typt eerst de naam van de machine. |
+| Iets veranderd | Is er tussen voorstel en goedkeuring iets veranderd aan de machine, dan wordt er niets uitgevoerd. |
+| Logboek | De voorstellen blijven bewaard, met wie ze goedkeurde. Wordt de monitor herstart terwijl er een wordt uitgevoerd, dan staat dat daarna op mislukt: kijk in Proxmox wat er al gebeurd is. |
 
 Een AI die zelf een token of wachtwoord van Proxmox heeft, of via SSH op een server werkt, gaat buiten de
 monitor om. Geef een AI dat niet.
@@ -234,21 +222,18 @@ Een nieuwe container kan alleen in een VLAN uit deze lijst, of in geen VLAN. Is 
 enkel VLAN wijzigen en komt een nieuwe container in geen VLAN. Geef een machine de tag `ai-no-vlan` om haar netwerk met rust te laten; de AI kan die tag nooit
 weghalen.
 
-- De monitor zet in Proxmox ook de tag `vlan10` (met het nummer) op de machine, en past die aan bij een wijziging,
-  zodat het VLAN daar zichtbaar is. Nieuwe machines in een VLAN krijgen de tag meteen. Daarvoor is `VM.Config.Options`
-  nodig. Machines die al in een VLAN stonden, krijgen de tag pas bij een wijziging.
-- Bij het goedkeuren typ je de naam van de machine, want ze kan hierdoor onbereikbaar worden. Denk ook aan de
-  monitor zelf en de proxy.
-- De brug moet in Proxmox op **VLAN aware** staan en de switch moet het VLAN doorlaten. De monitor past de brug en
-  de switch niet aan.
-- Een vast IP-adres in de machine verandert niet mee.
-- Een netwerkkaart met een trunk wordt niet aangeraakt.
-- De kaart toont het nieuwe VLAN binnen een minuut.
-- Bij een nieuwe container in een VLAN komt het adres via DHCP. Deelt niemand in dat VLAN adressen uit, dan lukt het
-  inrichten (gebruiker of script) niet. Het voorstel waarschuwt daarvoor, en ook als de brug niet op **VLAN aware** staat.
+| Onderwerp | Uitleg |
+|---|---|
+| Tag | De monitor zet in Proxmox ook de tag `vlan10` (met het nummer) op de machine, en past die aan bij een wijziging, zodat het VLAN daar zichtbaar is. Nieuwe machines in een VLAN krijgen de tag meteen. Daarvoor is `VM.Config.Options` nodig. Machines die al in een VLAN stonden, krijgen de tag pas bij een wijziging. |
+| Bevestigen | Bij het goedkeuren typ je de naam van de machine, want ze kan hierdoor onbereikbaar worden. Denk ook aan de monitor zelf en de proxy. |
+| Brug en switch | De brug moet in Proxmox op **VLAN aware** staan en de switch moet het VLAN doorlaten. De monitor past de brug en de switch niet aan. |
+| Vast IP-adres | Staat het vast in de machine, dan verandert het niet mee. |
+| Trunk | Een netwerkkaart met een trunk wordt niet aangeraakt. |
+| Kaart | De kaart toont het nieuwe VLAN binnen een minuut. |
+| DHCP | Bij een nieuwe container in een VLAN komt het adres via DHCP. Deelt niemand in dat VLAN adressen uit, dan lukt het inrichten (gebruiker of script) niet. Het voorstel waarschuwt daarvoor, en ook als de brug niet op **VLAN aware** staat. |
 
 De rol moet `VM.Config.Network` hebben en het token `PVESDNUser` op `/sdn/zones/localnetwork`, zie de
-[rechten](proxmox-rechten.md#met-de-hand).
+[rechten](proxmox-handmatig.md#ai-opdrachten).
 
 ## Een script in een bestaande container
 
@@ -260,15 +245,16 @@ in een container die jij zelf openzet. Begin met een container waar niets belang
 2. Plak die in de shell van de Proxmox-server die erbij staat. In de container moet een SSH-server draaien, zoals in
    de Debian-templates.
 3. Geef de container in Proxmox de tag `ai-scripts`. Een AI kan die tag alleen voorstellen (jij keurt goed) en nooit weghalen.
-4. Geef het token rechten op de container, zie [Bestaande machines laten beheren](proxmox-rechten.md#bestaande-machines-laten-beheren-mag-hoeft-niet).
+4. Geef het token rechten op de container, zie [Bestaande machines laten beheren](proxmox-handmatig.md#bestaande-machines-laten-beheren-mag-hoeft-niet).
 
 Daarna kun je vragen: "installeer nginx op test-01". Het hele script staat op de kaart, je typt de naam van de
 container en de uitvoer zie alleen jij.
 
-- De container moet draaien en de monitor moet hem over het netwerk kunnen bereiken.
-- Bij de eerste keer onthoudt de monitor de SSH-sleutel van de container. Antwoordt er later een andere, dan
-  wordt er niets uitgevoerd. Die eerste keer kan hij niet controleren of het de juiste machine is.
-- Weer dichtzetten: haal de tag `ai-scripts` weg, en haal de sleutel uit `/root/.ssh/authorized_keys`.
+| Onderwerp | Uitleg |
+|---|---|
+| Bereikbaar | De container moet draaien en de monitor moet hem over het netwerk kunnen bereiken. |
+| SSH-sleutel | Bij de eerste keer onthoudt de monitor de SSH-sleutel van de container. Antwoordt er later een andere, dan wordt er niets uitgevoerd. Die eerste keer kan hij niet controleren of het de juiste machine is. |
+| Dichtzetten | Haal de tag `ai-scripts` weg, en haal de sleutel uit `/root/.ssh/authorized_keys`. |
 
 ## Gebruiker en wachtwoord van een nieuwe container
 
@@ -283,10 +269,11 @@ Een eigen wachtwoord voor `root` werkt in de console, niet via SSH (zo staat Deb
 Proxmox kan zelf geen gebruiker aanmaken. De monitor logt daarom één keer via SSH in op de nieuwe container,
 met een sleutel die alleen voor die machine bestaat, maakt de gebruiker aan en verwijdert de sleutel. Daarvoor:
 
-- moet de container starten en moet de monitor hem over het netwerk kunnen bereiken (let op bij VLAN's);
-- moet het besturingssysteem een SSH-server hebben, zoals de Debian-templates;
-- kan de monitor bij die eerste keer niet controleren of het echt de nieuwe container is die antwoordt.
-  Gebruik dit niet op een netwerk waar onbekenden kunnen meeluisteren.
+| Nodig | Uitleg |
+|---|---|
+| Netwerk | De container start en de monitor kan hem bereiken (let op bij VLAN's) |
+| SSH-server | Het besturingssysteem heeft er een, zoals de Debian-templates |
+| Vertrouwd netwerk | Bij die eerste keer kan de monitor niet controleren of het echt de nieuwe container is die antwoordt. Gebruik dit niet op een netwerk waar onbekenden kunnen meeluisteren. |
 
 Lukt het niet, dan staat er in het voorstel dat de container wel bestaat maar de gebruiker niet.
 
@@ -302,10 +289,11 @@ De monitor maakt voor elke gebruiker een wachtwoord van 12 tekens en toont na he
 lijst met machine, IP-adres, gebruiker en wachtwoord. **Download die meteen:** de wachtwoorden worden nergens
 bewaard, en na het herladen van de pagina zijn ze weg. Geen van beide AI's krijgt de namen of wachtwoorden.
 
-- Het IP-adres verschijnt in de lijst zodra de machine klaar is. Voor een VM is daarvoor de guest agent nodig
-  (`ACTIONS_VM_SNIPPET`).
-- Bij containers beheer je `root` dan via `pct enter <nummer>` op de server.
-- Dit kan niet bij kopieën van een sjabloon.
+| Onderwerp | Uitleg |
+|---|---|
+| IP-adres | Het IP-adres verschijnt in de lijst zodra de machine klaar is. Voor een VM is daarvoor de guest agent nodig (`ACTIONS_VM_SNIPPET`). |
+| `root` in een container | Bij containers beheer je `root` dan via `pct enter <nummer>` op de server. |
+| Kopieën | Dit kan niet bij kopieën van een sjabloon. |
 
 ## Meldregels en grenzen
 
@@ -313,20 +301,24 @@ Vraag bijvoorbeeld "mail me als gezinsbord uitvalt" of "meld opslag pas vanaf 95
 meldregel of nieuwe grenzen voor; er verandert pas iets na goedkeuring. Een regel met dezelfde
 naam als een bestaande wijzigt die.
 
-De AI ziet en kiest **geen e-mailadressen**. Een gewijzigde regel houdt zijn ontvangers en zijn pushmeldingen; push
-aanzetten doe je zelf. Een nieuwe regel gaat
-naar iedereen die al bij een andere regel staat; de kaart toont hoeveel adressen dat zijn. Staat er nog nergens
-een adres, dan vul je het zelf in onder **Instellingen**. Verwijderen kan een AI niet.
+De AI ziet en kiest **geen e-mailadressen**.
+
+| Meldregel | Ontvangers en push |
+|---|---|
+| Gewijzigd | Houdt zijn ontvangers en pushmeldingen; push aanzetten doe je zelf |
+| Nieuw | Gaat naar iedereen die al bij een andere regel staat; de kaart toont hoeveel adressen dat zijn |
+| Nergens een adres | Je vult het zelf in onder **Instellingen** |
+| Verwijderen | Kan een AI niet |
 
 ## Nog niet mogelijk
 
-- Een script draaien in een bestaande VM, of in een kopie van een sjabloon.
-- Een ISO vanzelf laten installeren waarvoor geen installer is (zelf toevoegen kan: [installers.md](installers.md)),
-  en een VM vanaf een ISO door een AI laten voorstellen. Zie de [studie](achtergrond/studie-vm-installatie.md).
-- Een schijf verkleinen of toevoegen.
-- Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres.
-- Een momentopname verwijderen, en een back-up terugzetten.
-- Meldregels verwijderen, en de mailserver, ontvangers of verbindingen instellen.
-- Machines verwijderen die niet door de monitor zijn aangemaakt: dat gebeurt met de hand in Proxmox.
-- Op een locatie met een agent: meldregels en grenzen, en voorstellen via `/mcp` of de HTTP-API. Wat daar wel kan,
-  zie [agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel).
+| Onderwerp | Wat niet kan |
+|---|---|
+| Scripts | Een script draaien in een bestaande VM, of in een kopie van een sjabloon. |
+| Installeren | Een ISO vanzelf laten installeren waarvoor geen installer is (zelf toevoegen kan: [installers.md](installers.md)), en een VM vanaf een ISO door een AI laten voorstellen. Zie de [studie](achtergrond/studie-vm-installatie.md). |
+| Schijven | Een schijf verkleinen of toevoegen. |
+| Netwerk | Aan het netwerk van een bestaande machine iets anders aanpassen dan het VLAN, zoals de brug of het IP-adres. |
+| Herstellen | Een momentopname verwijderen, en een back-up terugzetten. |
+| Instellingen | Meldregels verwijderen, en de mailserver, ontvangers of verbindingen instellen. |
+| Verwijderen | Machines verwijderen die niet door de monitor zijn aangemaakt: dat gebeurt met de hand in Proxmox. |
+| Agentlocaties | Op een locatie met een agent: meldregels en grenzen, en voorstellen via `/mcp` of de HTTP-API. Wat daar wel kan, zie [agent.md](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel). |

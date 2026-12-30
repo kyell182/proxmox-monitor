@@ -82,11 +82,12 @@ flowchart LR
 
 **Grenzen die erbij horen**
 
-- Alleen de nieuwe, lege VM. Geen toegang tot andere machines.
-- Het wachtwoord typt de beheerder bij het goedkeuren. Vraagt het installatiescherm erom, dan typt de monitor het;
-  de AI krijgt het niet.
-- Een maximum aantal stappen en minuten, een stopknop, en elke schermafbeelding bewaard.
-- Standaard uit.
+| Grens | Regel |
+|---|---|
+| Toegang | Alleen de nieuwe, lege VM. Geen toegang tot andere machines. |
+| Wachtwoord | Het wachtwoord typt de beheerder bij het goedkeuren. Vraagt het installatiescherm erom, dan typt de monitor het; de AI krijgt het niet. |
+| Maximum en bewijs | Een maximum aantal stappen en minuten, een stopknop, en elke schermafbeelding bewaard. |
+| Standaard | Standaard uit. |
 
 **Eén verschil met de vaste regel van de app.** Nu keurt een beheerder precies goed wat er gebeurt. Hier keurt de
 beheerder een **opdracht** goed, en beslist de AI binnen die VM zelf de handelingen. De tweede AI kan de opdracht
@@ -115,10 +116,10 @@ Wachtwoorden horen niet in het gesprek: die typt de beheerder op de kaart.
 
 ## VM's in reeks
 
-- **Manier A:** elke VM komt rechtstreeks van het beeld. Tien VM's is tien keer kopiëren en starten.
-- **Manier B of D:** installeer **één** VM, kijk ze na, maak er een sjabloon van en kopieer dat. Tien keer
-  installeren duurt tien keer zo lang en kan tien keer anders mislopen. Op de VM moet voor het sjabloon
-  `cloud-init` staan en het machine-ID gewist zijn, anders lijken de kopieën voor het netwerk op elkaar.
+| Manier | Meerdere VM's |
+|---|---|
+| Manier A | Elke VM komt rechtstreeks van het beeld. Tien VM's is tien keer kopiëren en starten. |
+| Manier B of D | Installeer **één** VM, kijk ze na, maak er een sjabloon van en kopieer dat. Tien keer installeren duurt tien keer zo lang en kan tien keer anders mislopen. Op de VM moet voor het sjabloon `cloud-init` staan en het machine-ID gewist zijn, anders lijken de kopieën voor het netwerk op elkaar. |
 
 De bestaande grenzen en de controle op ruimte gelden. Rekenvoorbeeld: 10 VM's van 2 GB en 20 GB vragen
 **20 GB vrij geheugen** en **200 GB opslag**, en er moet daarna nog 10% vrij blijven. Op een server met 64 GB
@@ -163,7 +164,8 @@ EOF
 De rechten kunnen in één keer bij de bestaande rol:
 
 ```sh
-pveum role modify AiMachines --append 1 --privs "VM.Config.Cloudinit VM.Config.CDROM VM.Config.HWType VM.GuestAgent.Audit"
+pveum role modify AiMachines --append 1 --privs "VM.Config.Cloudinit VM.Config.CDROM \
+  VM.Config.HWType VM.GuestAgent.Audit"
 ```
 
 ### Proef (geslaagd op 28 december 2026)
@@ -197,14 +199,17 @@ dependency nodig. Locaties met een agent vielen buiten stap A; intussen [kan het
 
 ### Wat vaststaat
 
-- De AI kiest alleen uit beelden die de beheerder heeft klaargezet.
-- Het wachtwoord typt de beheerder; geen van beide AI's krijgt het.
-- Scripts in een VM volgen dezelfde regels als in een container: alleen met `ACTIONS_SCRIPTS=on`, volledig op de
-  kaart, en de uitvoer gaat niet naar een AI.
-- Verwijderen kan alleen bij VM's die de monitor zelf maakte en die uit staan.
+| Onderwerp | Regel |
+|---|---|
+| Beelden | De AI kiest alleen uit beelden die de beheerder heeft klaargezet. |
+| Wachtwoord | Het wachtwoord typt de beheerder; geen van beide AI's krijgt het. |
+| Scripts | Scripts in een VM volgen dezelfde regels als in een container: alleen met `ACTIONS_SCRIPTS=on`, volledig op de kaart, en de uitvoer gaat niet naar een AI. |
+| Verwijderen | Verwijderen kan alleen bij VM's die de monitor zelf maakte en die uit staan. |
 
 ### Klaar als
 
-- Drie VM's in één voorstel aangemaakt worden en alle drie bereikbaar zijn met de gekozen gebruiker.
-- Een script (nginx) op alle drie draait.
-- De VM's daarna via de assistent weer verwijderd kunnen worden.
+| Proef | Geslaagd als |
+|---|---|
+| Aanmaken | Drie VM's in één voorstel aangemaakt worden en alle drie bereikbaar zijn met de gekozen gebruiker. |
+| Script | Een script (nginx) op alle drie draait. |
+| Verwijderen | De VM's daarna via de assistent weer verwijderd kunnen worden. |

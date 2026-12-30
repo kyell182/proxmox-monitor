@@ -113,14 +113,14 @@ twee machines is gewoon http: doe dit alleen op een netwerk dat je vertrouwt.
 
 De container moet uitgaand kunnen bereiken:
 
-- **Authentik**, op hetzelfde adres als de browser gebruikt (hij haalt zelf zijn tokens op en controleert de
-  handtekening). Staat Authentik achter dezelfde Traefik, zorg dan dat dat adres vanuit de container werkt.
-- **De Proxmox-API** op poort 8006 van de server(s) die bewaakt worden.
-- **De mailserver** voor de meldingen (meestal poort 587 of 465), als je e-mail wil gebruiken. Je vult hem in op de
-  pagina Instellingen.
-- **De AI-server**, alleen als de [assistent](assistent.md) aan staat.
-- **n8n**, alleen als de [webhook](n8n.md) gebruikt wordt.
-- **De pushdiensten van de browsers** (Google, Apple, Mozilla) via https, alleen als pushmeldingen aan staan.
+| Bestemming | Waarvoor en wanneer |
+|---|---|
+| Authentik | Op hetzelfde adres als de browser gebruikt (hij haalt zelf zijn tokens op en controleert de handtekening). Staat Authentik achter dezelfde Traefik, zorg dan dat dat adres vanuit de container werkt. |
+| De Proxmox-API | Op poort 8006 van de server(s) die bewaakt worden. |
+| De mailserver | Voor de meldingen (meestal poort 587 of 465), als je e-mail wil gebruiken. Je vult hem in op de pagina Instellingen. |
+| De AI-server | Alleen als de [assistent](assistent.md) aan staat. |
+| n8n | Alleen als de [webhook](n8n.md) gebruikt wordt. |
+| Pushdiensten van de browsers | Google, Apple en Mozilla via https, alleen als pushmeldingen aan staan. |
 
 Er komt niets binnen behalve via Traefik. De uitzondering is poort 8099 voor automatisch installeren: die moet
 alleen bereikbaar zijn voor de nieuwe VM's, nooit vanaf internet.
@@ -151,16 +151,19 @@ verschijnt er geen melding als ze uit staan, tenzij een meldregel elke VM volgt 
 
 ## 6. Veiligheid in het kort
 
-- Alle gegevens (`/api/*`) vragen een login. Zonder login bereikbaar zijn alleen `/healthz`, het inloggen zelf
-  (`/auth/*`), de webpagina zonder gegevens, en deze adressen met een eigen sleutel:
-  - `/api/agent/*`: een token per locatie, dat alleen voor die ene locatie kan melden. Je trekt het in door zijn
-    regel te verwijderen.
-  - `/api/screen`: het token in de link van een tv-scherm, alleen kijken.
-  - `/api/pair`: een tv die op een code wacht; er gebeurt pas iets als een beheerder de code koppelt.
-  - `/api/propose/…`: de `READ_KEY`; alleen voorstellen, niets goedkeuren.
-  - `/mcp`, `/api/sites` en de grafieken eronder: de `READ_KEY`, alleen als die ingesteld is (zie [mcp.md](mcp.md)).
-- De sessie zit in een ondertekende cookie (HttpOnly, SameSite=Lax, Secure bij https, 8 uur).
-- Het token om uit te lezen kan niets wijzigen. Alleen met [AI-opdrachten](opdrachten.md) kan de monitor iets
-  veranderen, en pas na goedkeuring door een beheerder.
-- Geheimen staan in `server/.env` op de host (dat bestand hoort nooit in git) of versleuteld in de database. De
-  pagina Instellingen toont een bewaard geheim nooit meer, en stuurt het niet naar een ander adres.
+Alle gegevens (`/api/*`) vragen een login. Zonder login bereikbaar zijn alleen `/healthz`, het inloggen zelf
+(`/auth/*`), de webpagina zonder gegevens, en deze adressen met een eigen sleutel:
+
+| Adres | Sleutel en wat ermee kan |
+|---|---|
+| `/api/agent/*` | Een token per locatie, dat alleen voor die ene locatie kan melden. Je trekt het in door zijn regel te verwijderen. |
+| `/api/screen` | Het token in de link van een tv-scherm, alleen kijken. |
+| `/api/pair` | Een tv die op een code wacht; er gebeurt pas iets als een beheerder de code koppelt. |
+| `/api/propose/…` | De `READ_KEY`; alleen voorstellen, niets goedkeuren. |
+| `/mcp`, `/api/sites` en de grafieken eronder | De `READ_KEY`, alleen als die ingesteld is (zie [mcp.md](mcp.md)). |
+
+| Onderwerp | Uitleg |
+|---|---|
+| Sessie | De sessie zit in een ondertekende cookie (HttpOnly, SameSite=Lax, Secure bij https, 8 uur). |
+| Proxmox | Het token om uit te lezen kan niets wijzigen. Alleen met [AI-opdrachten](opdrachten.md) kan de monitor iets veranderen, en pas na goedkeuring door een beheerder. |
+| Geheimen | Geheimen staan in `server/.env` op de host (dat bestand hoort nooit in git) of versleuteld in de database. De pagina Instellingen toont een bewaard geheim nooit meer, en stuurt het niet naar een ander adres. |

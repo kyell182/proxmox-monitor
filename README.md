@@ -24,24 +24,19 @@ Alle handleidingen staan onder [Documentatie](#documentatie).
 
 ## Wat het doet
 
-- **Overzicht** van elke locatie: servers, opslag, VM's en containers, met live cijfers en hoeveel processor,
-  geheugen en schijf elk heeft. De tabel met machines is te sorteren en te filteren.
-- **Grafieken** van processor, geheugen, opslag en verkeer: het totaal, of per server, machine of opslag.
-- **Aandachtspunten**: een server die weg is, een slechte schijf, een ZFS-pool die niet in orde is, volle
-  opslag, een ontbrekende back-up, een certificaat dat verloopt.
-- **Kaart** van elke locatie: welke gast aan welke brug en welk VLAN hangt, hoeveel verkeer er is, en
-  eventueel wie met wie praat.
-- **Hardware**: schijven met hun SMART-gegevens, ZFS-pools, back-upjobs en mislukte taken.
-- **Meldingen per e-mail of als pushmelding**, met regels die je zelf maakt of uit een sjabloon kiest.
-- **AI, als je dat wil**: vragen stellen in de webpagina of via Claude, en wijzigingen laten klaarzetten die een
-  beheerder goedkeurt.
-- **Machines maken met een formulier**: containers, VM's met pakketten, meerdere tegelijk met een eigen account
-  per persoon, of vanaf een ISO, met Ubuntu Server, Debian, Fedora, Rocky,
-  Alma of een [eigen installer](docs/installers.md) die zichzelf installeert en meteen met een script wordt ingericht.
-- **Koppelen met n8n**: een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)).
-- **Schermen** voor een tv of tweede monitor: zelf in te delen, per machine te kiezen en op de tv te koppelen met
-  een code.
-- **Inloggen** via Authentik (of een andere OpenID Connect-provider), met een beheerder en een kijker.
+| Onderdeel | Wat je krijgt |
+|---|---|
+| Overzicht | Van elke locatie: servers, opslag, VM's en containers, met live cijfers en hoeveel processor, geheugen en schijf elk heeft. De tabel met machines is te sorteren en te filteren. |
+| Grafieken | Van processor, geheugen, opslag en verkeer: het totaal, of per server, machine of opslag. |
+| Aandachtspunten | Een server die weg is, een slechte schijf, een ZFS-pool die niet in orde is, volle opslag, een ontbrekende back-up, een certificaat dat verloopt. |
+| Kaart | Van elke locatie: welke gast aan welke brug en welk VLAN hangt, hoeveel verkeer er is, en eventueel wie met wie praat. |
+| Hardware | Schijven met hun SMART-gegevens, ZFS-pools, back-upjobs en mislukte taken. |
+| Meldingen | Per e-mail of als pushmelding, met regels die je zelf maakt of uit een sjabloon kiest. |
+| AI (als je dat wil) | Vragen stellen in de webpagina of via Claude, en wijzigingen laten klaarzetten die een beheerder goedkeurt. |
+| Machines maken | Met een formulier: containers, VM's met pakketten, meerdere tegelijk met een eigen account per persoon, of vanaf een ISO, met Ubuntu Server, Debian, Fedora, Rocky, Alma of een [eigen installer](docs/installers.md) die zichzelf installeert en meteen met een script wordt ingericht. |
+| n8n | Een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)). |
+| Schermen | Voor een tv of tweede monitor: zelf in te delen, per machine te kiezen en op de tv te koppelen met een code. |
+| Inloggen | Via Authentik (of een andere OpenID Connect-provider), met een beheerder en een kijker. |
 
 ## Hoe het in elkaar zit
 
@@ -86,14 +81,13 @@ elkaar praten; daarvoor is de optionele [teller](docs/agent.md) op de Proxmox-ho
 
 ![De grafiek Verloop met een aparte grafiek per machine en een tabel om te vergelijken](docs/screenshots/history.png)
 
-- **Samen** tekent de gekozen lijnen in één grafiek, als aandeel van het geheel. **Apart** geeft elke server,
-  machine of opslag een eigen grafiek onder het totaal, met een tabel die je op elke kolom kan sorteren.
-- Kies een uur, dag, week, maand, jaar of een **eigen periode**. Slepen in een grafiek zoomt in; dubbelklikken
-  of **Uitzoomen** toont een langere periode.
-- Onder Processor kan **Wachten op schijf** erbij, onder Geheugen **Swap**.
-- Je kiest zelf hoeveel lijnen je aanzet, elk in een eigen kleur. Bij veel machines vink je ze aan in een lijst met
-  zoekveld, en boven 8 lijnen staan de cijfers in een tabel. Bij **Apart** staat de drukste vooraan.
-- **Download als CSV** geeft de cijfers voor een rekenblad.
+| Wat | Hoe het werkt |
+|---|---|
+| Samen of apart | **Samen** tekent de gekozen lijnen in één grafiek, als aandeel van het geheel. **Apart** geeft elke server, machine of opslag een eigen grafiek onder het totaal, met een tabel die je op elke kolom kan sorteren. |
+| Periode | Kies een uur, dag, week, maand, jaar of een **eigen periode**. Slepen in een grafiek zoomt in; dubbelklikken of **Uitzoomen** toont een langere periode. |
+| Extra lijnen | Onder Processor kan **Wachten op schijf** erbij, onder Geheugen **Swap**. |
+| Lijnen kiezen | Je kiest zelf hoeveel lijnen je aanzet, elk in een eigen kleur. Bij veel machines vink je ze aan in een lijst met zoekveld, en boven 8 lijnen staan de cijfers in een tabel. Bij **Apart** staat de drukste vooraan. |
+| Exporteren | **Download als CSV** geeft de cijfers voor een rekenblad. |
 
 ### Hardware
 
@@ -194,16 +188,14 @@ De stappen staan in de [installatiehandleiding](docs/installatie.md). In het kor
 
 ## Beveiliging
 
-- Proxmox wordt alleen gelezen. Het token om uit te lezen kan niets wijzigen.
-- [AI-opdrachten](docs/opdrachten.md) gebruiken een tweede token dat alleen in een eigen pool mag werken, plus
-  de machines die je er apart voor openzet. Zonder dat token kan de monitor niets veranderen.
-- Een tweede AI kan elk voorstel
-  [controleren](docs/opdrachten.md#controle-door-een-tweede-ai-mag-hoeft-niet); goedkeuren blijft mensenwerk.
-- Geheimen die je in de browser invult, worden versleuteld bewaard, met een sleutel in een apart volume, en
-  nooit meer getoond. **Maak van beide volumes een back-up.**
-- Agents en schermen hebben eigen tokens, waarvan alleen een hash bewaard wordt. Een agent-token geldt alleen
-  voor zijn eigen locatie; een schermtoken kan alleen kijken.
-- Geheimen horen in `.env`-bestanden, die niet in git zitten.
+| Onderwerp | Bescherming |
+|---|---|
+| Lezen | Proxmox wordt alleen gelezen. Het token om uit te lezen kan niets wijzigen. |
+| Wijzigen | [AI-opdrachten](docs/opdrachten.md) gebruiken een tweede token dat alleen in een eigen pool mag werken, plus de machines die je er apart voor openzet. Zonder dat token kan de monitor niets veranderen. |
+| Controle | Een tweede AI kan elk voorstel [controleren](docs/opdrachten.md#controle-door-een-tweede-ai-mag-hoeft-niet); goedkeuren blijft mensenwerk. |
+| Geheimen | Geheimen die je in de browser invult, worden versleuteld bewaard, met een sleutel in een apart volume, en nooit meer getoond. **Maak van beide volumes een back-up.** |
+| Tokens | Agents en schermen hebben eigen tokens, waarvan alleen een hash bewaard wordt. Een agent-token geldt alleen voor zijn eigen locatie; een schermtoken kan alleen kijken. |
+| Git | Geheimen horen in `.env`-bestanden, die niet in git zitten. |
 
 ## Documentatie
 
@@ -219,7 +211,8 @@ De stappen staan in de [installatiehandleiding](docs/installatie.md). In het kor
 |---|---|
 | [AI-opdrachten](docs/opdrachten.md) | Voorstellen, goedkeuren, grenzen en controle |
 | [Nieuwe machines](docs/machines.md) | Formulier, cloud-images, ISO's, automatisch installeren en scripts |
-| [Rechten in Proxmox](docs/proxmox-rechten.md) | Gebruikers, tokens en rollen, met een script of met de hand |
+| [Rechten in Proxmox](docs/proxmox-rechten.md) | Alles aanmaken met het script |
+| [Rechten met de hand](docs/proxmox-handmatig.md) | Dezelfde stappen opdracht per opdracht, en wat elk recht doet |
 | [Eigen installers](docs/installers.md) | Een systeem toevoegen dat zichzelf installeert |
 | [Assistent](docs/assistent.md) | Vragen stellen in de webpagina met een eigen AI-model |
 
@@ -295,9 +288,11 @@ npm run build
 
 ## Niet beschikbaar
 
-- Temperatuur van processor en ventilatoren, en openstaande updates: het alleen-lezen token ziet die niet.
-- Hoe vol de schijf **binnen** een VM is: Proxmox weet dat niet betrouwbaar. De opslag van de server zie je wel.
-- Verbruik per processorkern: Proxmox bewaart alleen het totaal per server.
+| Niet beschikbaar | Waarom |
+|---|---|
+| Temperatuur, ventilatoren en updates | Het alleen-lezen token ziet die niet. |
+| Schijf binnen een VM | Proxmox weet niet betrouwbaar hoe vol ze is. De opslag van de server zie je wel. |
+| Verbruik per processorkern | Proxmox bewaart alleen het totaal per server. |
 
 ## Licentie
 

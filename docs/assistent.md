@@ -3,30 +3,23 @@
 Met de knop **Assistent** bovenaan, tabblad **Vragen**, stel je vragen in gewone taal, zoals "is er iets mis?" of "welke VM's staan
 uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een eigen AI-server.
 
-- Uit zichzelf **leest hij alleen**. Er verandert niets in Proxmox zonder dat een beheerder een voorstel goedkeurt.
-- Hij kan ook terugkijken: "welke machine was deze week het drukst?", "wanneer is mijn opslag vol?", "wie praat
-  met wie?" of "wat kan er beter?".
-- Hij kent de datum en het uur, van je eigen toestel en van elke locatie, ook als die in een andere tijdzone ligt.
-- Alleen beheerders zien de knop, en op een tv-scherm staat hij niet.
-- Bovenaan staat over welke **locatie** je vraagt: die waar je op de pagina naar kijkt, of **Alle locaties** op het
-  overzicht. Je kan er ook een andere kiezen. De assistent ziet dan alleen die locatie.
-- Iets laten klaarzetten kan bij de locatie van het token voor [opdrachten](opdrachten.md), en bij locaties waar
-  de [agent voorstellen uitvoert](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel). De monitor
-  herkent die aan de namen van de servers; hebben meer locaties dezelfde namen, vul dan `ACTIONS_SITE_ID` in.
-- Met **Groter** wordt het venster breder en hoger; de browser onthoudt dat.
-- **Enter** stuurt je vraag, **Shift+Enter** begint een nieuwe regel. Met **Stop** breek je een antwoord af, met
-  **Nieuw gesprek** begin je opnieuw.
-- Een voorstel dat wacht verschijnt als kaart **in het gesprek**: daar keur je het goed of wijs je het af. Oudere
-  voorstellen staan onder **Geschiedenis**.
-- Stuur je het formulier in, dan sta je meteen weer in het gesprek. Zolang de monitor en de tweede AI kijken,
-  staat er een kaart met een bewegende balk; wordt het geweigerd, dan lees je daar waarom.
-- Van de controle zie je één regel, bv. `goed · 7/7 in orde`. Klik erop voor de criteria en de redenen.
-- Kunnen er machines gemaakt worden, hier of op een [locatie met een agent](agent.md), dan staat er ook een tabblad **Nieuw** met een
-  [invulformulier](machines.md#zelf-iets-aanmaken-met-het-formulier).
-- Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is
-  de standaard.
-- Gesprekken worden niet bewaard: na het herladen van de pagina is het venster leeg.
-- Er zijn hoogstens 60 vragen per uur.
+| Onderwerp | Hoe het werkt |
+|---|---|
+| Alleen lezen | Uit zichzelf **leest hij alleen**. Er verandert niets in Proxmox zonder dat een beheerder een voorstel goedkeurt. |
+| Terugkijken | Hij kan ook terugkijken: "welke machine was deze week het drukst?", "wanneer is mijn opslag vol?", "wie praat met wie?" of "wat kan er beter?". |
+| Tijd | Hij kent de datum en het uur, van je eigen toestel en van elke locatie, ook als die in een andere tijdzone ligt. |
+| Wie | Alleen beheerders zien de knop, en op een tv-scherm staat hij niet. |
+| Locatie | Bovenaan staat over welke **locatie** je vraagt: die waar je op de pagina naar kijkt, of **Alle locaties** op het overzicht. Je kan er ook een andere kiezen. De assistent ziet dan alleen die locatie. |
+| Iets klaarzetten | Iets laten klaarzetten kan bij de locatie van het token voor [opdrachten](opdrachten.md), en bij locaties waar de [agent voorstellen uitvoert](agent.md#voorstellen-uitvoeren-op-de-locatie-optioneel). De monitor herkent die aan de namen van de servers; hebben meer locaties dezelfde namen, vul dan `ACTIONS_SITE_ID` in. |
+| Grootte | Met **Groter** wordt het venster breder en hoger; de browser onthoudt dat. |
+| Toetsen en knoppen | **Enter** stuurt je vraag, **Shift+Enter** begint een nieuwe regel. Met **Stop** breek je een antwoord af, met **Nieuw gesprek** begin je opnieuw. |
+| Voorstellen | Een voorstel dat wacht verschijnt als kaart **in het gesprek**: daar keur je het goed of wijs je het af. Oudere voorstellen staan onder **Geschiedenis**. |
+| Formulier | Stuur je het formulier in, dan sta je meteen weer in het gesprek. Zolang de monitor en de tweede AI kijken, staat er een kaart met een bewegende balk; wordt het geweigerd, dan lees je daar waarom. |
+| Controle | Van de controle zie je één regel, bv. `goed · 7/7 in orde`. Klik erop voor de criteria en de redenen. |
+| Tabblad Nieuw | Kunnen er machines gemaakt worden, hier of op een [locatie met een agent](agent.md), dan staat er ook een tabblad **Nieuw** met een [invulformulier](machines.md#zelf-iets-aanmaken-met-het-formulier). |
+| Model | Mag de sleutel meer modellen gebruiken, dan kies je bovenaan het venster welk model antwoordt. `AI_MODEL` is de standaard. |
+| Bewaren | Gesprekken worden niet bewaard: na het herladen van de pagina is het venster leeg. |
+| Limiet | Er zijn hoogstens 60 vragen per uur. |
 
 ## Instellen
 
@@ -55,18 +48,22 @@ bevatten: die kosten geld en de gegevens verlaten dan de eigen server.
 
 ## Welke gegevens gaan naar het model
 
-Alleen wat nodig is om te antwoorden: namen van locaties, servers, VM's en containers, hun status en belasting,
-opslag, meldingen, schijven en back-ups. IP-adressen en serienummers worden weggelaten. De AI-server kan vragen
-en antwoorden wel bijhouden; spreek dat af voor je gegevens van een organisatie of klant gebruikt.
+Alleen wat nodig is om te antwoorden.
+
+| Gaat mee | Gaat niet mee |
+|---|---|
+| namen van locaties, servers, VM's en containers | IP-adressen |
+| status en belasting | serienummers |
+| opslag, meldingen, schijven en back-ups |  |
+
+De AI-server kan vragen en antwoorden wel bijhouden; spreek dat af voor je gegevens van een organisatie of klant
+gebruikt.
 
 ## Iets laten klaarzetten
 
-Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook **voorstellen** om machines aan te
-maken, aan of uit te zetten, meer of minder geheugen te geven, of eigen containers en VM's weer te verwijderen. Er gebeurt
-pas iets als een beheerder het voorstel goedkeurt, in hetzelfde venster, op de kaart in het gesprek of onder
-**Geschiedenis**. Ook tags, momentopnames (maken en terugzetten), back-ups, een grotere schijf, een ander VLAN, een script in een
-opengezette container en meldregels kunnen zo voorgesteld worden. Wat er precies mag staat in
-[opdrachten.md](opdrachten.md).
+Staan [AI-opdrachten](opdrachten.md) aan, dan kan de assistent ook **voorstellen** doen. Er gebeurt pas iets als een
+beheerder het voorstel goedkeurt, in hetzelfde venster: op de kaart in het gesprek of onder **Geschiedenis**. Wat er
+precies mag staat in [opdrachten.md](opdrachten.md#wat-de-ai-kan-voorstellen).
 
 Installeren vanaf een ISO (zelf of automatisch) en een oefening met bewuste fouten kunnen alleen via het
 [formulier](machines.md#zelf-iets-aanmaken-met-het-formulier). Vraag je erom, dan wijst de assistent daarheen.

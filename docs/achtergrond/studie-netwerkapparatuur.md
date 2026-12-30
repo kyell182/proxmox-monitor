@@ -22,34 +22,35 @@ Een koppeling zegt wat ze kan. Wat een merk niet levert, toont de monitor niet.
 
 Deze regels gelden voor elke koppeling:
 
-- **Standaard uit.** Zonder dat een beheerder het aanzet, gaat er niets naar een netwerktoestel.
-- **Per locatie.** Aanzetten op de ene locatie doet niets op een andere.
-- **Alleen opgegeven toestellen.** Geen netwerkscan; een gevonden buur wordt niet vanzelf bevraagd.
-- **Alleen lezen.** De monitor verandert niets aan een toestel. Een account of sleutel krijgt de kleinste rechten die
-  het merk toelaat.
-- **De locatie beslist.** Bij een agent moet een koppeling ook in `agent.env` aanstaan, met de adressen en
-  wachtwoorden daar. De centrale monitor kan het niet van buitenaf aanzetten.
-- **Niet door een AI.** Een AI kan geen koppeling aanzetten, geen adres toevoegen en ziet geen sleutel.
-- **Geheimen versleuteld** bewaard, nooit terug naar de browser en nooit naar een ander adres dan waarvoor ze
-  ingevuld zijn.
-- **Certificaat altijd controleren.** Heeft een toestel een eigen certificaat, dan onthoudt de monitor het na
-  bevestiging en weigert hij een ander.
+| Regel | Wat dat betekent |
+|---|---|
+| Standaard uit. | Zonder dat een beheerder het aanzet, gaat er niets naar een netwerktoestel. |
+| Per locatie. | Aanzetten op de ene locatie doet niets op een andere. |
+| Alleen opgegeven toestellen. | Geen netwerkscan; een gevonden buur wordt niet vanzelf bevraagd. |
+| Alleen lezen. | De monitor verandert niets aan een toestel. Een account of sleutel krijgt de kleinste rechten die het merk toelaat. |
+| De locatie beslist. | Bij een agent moet een koppeling ook in `agent.env` aanstaan, met de adressen en wachtwoorden daar. De centrale monitor kan het niet van buitenaf aanzetten. |
+| Niet door een AI. | Een AI kan geen koppeling aanzetten, geen adres toevoegen en ziet geen sleutel. |
+| Geheimen versleuteld | Bewaard, nooit terug naar de browser en nooit naar een ander adres dan waarvoor ze ingevuld zijn. |
+| Certificaat altijd controleren. | Heeft een toestel een eigen certificaat, dan onthoudt de monitor het na bevestiging en weigert hij een ander. |
 
 Extra voor SNMP, omdat bevragen zonder toestemming niet mag en bij een beveiligingsteam alarm kan geven:
 
-- Een aparte schakelaar, met uitleg bij het aanzetten.
-- SNMPv3 als norm. Versie 2c stuurt het wachtwoord leesbaar over het netwerk en kan alleen na een aparte keuze met
-  een waarschuwing.
-- Nooit een schrijfopdracht (SNMP SET).
+| SNMP | Eis |
+|---|---|
+| Aanzetten | Een aparte schakelaar, met uitleg bij het aanzetten. |
+| Versie | SNMPv3 als norm. Versie 2c stuurt het wachtwoord leesbaar over het netwerk en kan alleen na een aparte keuze met een waarschuwing. |
+| Schrijven | Nooit een schrijfopdracht (SNMP SET). |
 
 ## Gebruiksgemak
 
-- Zonder koppeling ziet de monitor er uit zoals nu: geen leeg tabblad, geen lege blokken.
-- Een toestel toevoegen is drie stappen: merk kiezen, adres en sleutel invullen, **Testen**.
-- De test zegt in gewone taal wat gevonden is, wat dit merk niet levert en wat er mis is als het niet lukt.
-- De veilige keuze staat vooraan ingevuld; wie niets aanpast, zit goed.
-- Bij de velden staat waar je de sleutel in de app van het merk vindt.
-- Is een toestel onbereikbaar, dan werkt de rest van de monitor gewoon door.
+| Onderwerp | Eis |
+|---|---|
+| Zonder koppeling | Zonder koppeling ziet de monitor er uit zoals nu: geen leeg tabblad, geen lege blokken. |
+| Toevoegen | Een toestel toevoegen is drie stappen: merk kiezen, adres en sleutel invullen, **Testen**. |
+| Testen | De test zegt in gewone taal wat gevonden is, wat dit merk niet levert en wat er mis is als het niet lukt. |
+| Standaardkeuze | De veilige keuze staat vooraan ingevuld; wie niets aanpast, zit goed. |
+| Sleutel vinden | Bij de velden staat waar je de sleutel in de app van het merk vindt. |
+| Onbereikbaar | Is een toestel onbereikbaar, dan werkt de rest van de monitor gewoon door. |
 
 ## UniFi (eerste koppeling)
 

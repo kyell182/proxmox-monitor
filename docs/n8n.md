@@ -42,7 +42,17 @@ Elk bericht heeft een `event` en een kant-en-klare Nederlandse `text`. In n8n st
 | `proposal_waiting` | een AI of programma stelt iets voor | `proposal` (`id`, `location`, `askedBy`, `kind`, `names`, `changes`, `warnings`, `hasScript`, `validUntil`), `monitor` |
 | `test` | de knop Proefbericht | `monitor` |
 
-Elk probleem in `new` en `solved` heeft `location`, `locationId`, `severity` (`error` of `warning`), `reason`, `subject`, `title`, `advice`, `tags` en `since`.
+Elk probleem in `new` en `solved` heeft deze velden:
+
+| Veld | Inhoud |
+|---|---|
+| `location`, `locationId` | de locatie: naam en id |
+| `severity` | `error` of `warning` |
+| `reason` | het soort probleem |
+| `subject` | waarover het gaat |
+| `title`, `advice` | de tekst en wat je kan doen |
+| `tags` | de tags van de machine |
+| `since` | sinds wanneer |
 
 Een probleem wordt na de wachttijd van de regel één keer gemeld, en "opgelost" pas als het 5 minuten weg is. Komt een bericht niet aan, dan probeert de monitor het na een minuut opnieuw. Voor een voorstel gebeurt dat niet: het verloopt na 10 minuten. De tekst van een script gaat nooit mee.
 

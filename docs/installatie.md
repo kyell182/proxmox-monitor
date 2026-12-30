@@ -62,22 +62,22 @@ Staat iets in beide bestanden (`PUBLIC_URL`, `OIDC_ISSUER`), dan wint bij Docker
 
 ## Wat je nodig hebt
 
-- Een Proxmox-server, of een andere machine, voor een kleine LXC of VM met **Debian 13**: 2 cores, 4 GB
-  geheugen en 20 GB schijf is ruim genoeg.
-- Internet op die machine.
-- Op je eigen pc een terminal met `ssh`.
+| Nodig | Uitleg |
+|---|---|
+| Machine | Een Proxmox-server, of een andere machine, voor een kleine LXC of VM met **Debian 13**: 2 cores, 4 GB geheugen en 20 GB schijf is ruim genoeg. |
+| Internet | Op die machine. |
+| Je eigen pc | Een terminal met `ssh`. |
 
 ## 1. De machine klaarzetten
 
 Maak in Proxmox een VM met Debian 13, of een LXC-container met het Debian 13-sjabloon.
 
-- **LXC:** zet vóór het starten onder **Options → Features** de vinkjes **nesting** en **keyctl** aan. Zonder
-  die twee werkt Docker er niet in.
-- **Vast IP-adres:** bij een LXC onder **Network**: *Static*, bijvoorbeeld `192.168.0.20/24`, met het adres
-  van je router als gateway. Kies een adres buiten het DHCP-bereik van je router.
-- **Start at boot:** zet dat aan onder **Options**, anders blijft de monitor uit na een herstart van Proxmox.
-- **Gebruiker voor SSH:** in een LXC kan `root` standaard niet met een wachtwoord inloggen. Maak daarom een
-  gewone gebruiker: `adduser beheer`.
+| Instelling | Wat je doet |
+|---|---|
+| LXC | Zet vóór het starten onder **Options → Features** de vinkjes **nesting** en **keyctl** aan. Zonder die twee werkt Docker er niet in. |
+| Vast IP-adres | Bij een LXC onder **Network**: *Static*, bijvoorbeeld `192.168.0.20/24`, met het adres van je router als gateway. Kies een adres buiten het DHCP-bereik van je router. |
+| Start at boot | Zet dat aan onder **Options**, anders blijft de monitor uit na een herstart van Proxmox. |
+| Gebruiker voor SSH | In een LXC kan `root` standaard niet met een wachtwoord inloggen. Maak daarom een gewone gebruiker: `adduser beheer`. |
 
 Kies voor `root` een nieuw wachtwoord, niet dat van je Proxmox. Voer de commando's hieronder in de machine uit
 als `root`.
@@ -91,7 +91,9 @@ install -m 0755 -d /etc/apt/keyrings
 curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
 chmod a+r /etc/apt/keyrings/docker.asc
 . /etc/os-release
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian $VERSION_CODENAME stable" > /etc/apt/sources.list.d/docker.list
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] \
+  https://download.docker.com/linux/debian $VERSION_CODENAME stable" > \
+  /etc/apt/sources.list.d/docker.list
 apt update
 apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 docker run --rm hello-world
@@ -111,10 +113,10 @@ sed -i 's/^SOURCE=.*/SOURCE=none/' server/.env
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.local.yml" >> .env
 ```
 
-- De login staat nu uit en de monitor begint leeg. Met `SOURCE=demo` toont hij verzonnen gegevens om rond te
-  kijken.
-- `COMPOSE_FILE` onthoudt welke bestanden bij deze opstelling horen. Daardoor werkt overal gewoon
-  `docker compose ...`.
+| Instelling | Wat ze doet |
+|---|---|
+| Login en bron | De login staat nu uit en de monitor begint leeg. Met `SOURCE=demo` toont hij verzonnen gegevens om rond te kijken. |
+| `COMPOSE_FILE` | `COMPOSE_FILE` onthoudt welke bestanden bij deze opstelling horen. Daardoor werkt overal gewoon `docker compose ...`. |
 
 ## 4. Starten
 
@@ -379,20 +381,15 @@ onder elkaar, wat vooral op een gewone monitor met een muis zin heeft.
 Je begint met wat er automatisch stond en werkt op het voorbeeld. De tv toont precies dat voorbeeld, ook als zijn
 browser een andere schermmaat meldt.
 
-- **Verplaatsen en vergroten:** sleep een blok waar je wilt en trek aan een rand of hoek, zoals een venster. Blokken
-  mogen over elkaar; wat je het laatst aanklikt ligt bovenop. Het kruisje haalt een blok weg.
-- **Toevoegen:** kies bij **Blok toevoegen** wat erbij moet, ook een klok of een eigen tekst.
-- **Instellen:** klik op een blok. Boven het voorbeeld kies je de locatie, bij grafieken wat en hoe ver terug, en
-  de tekstgrootte.
-- **Grootte van de inhoud:** met **Past in het kader** wordt alles zo groot als het blok. Een percentage is de
-  grootste maat; wat dan niet past, wordt verkleind. Een lange lijst machines gaat over meerdere pagina's.
-- **Welke machines:** bij de lijst met VM's en containers, de kaart en de grafieken vink je machines of tags aan.
-  Niets aangevinkt is alles. Een grafiek toont dan het totaal, en met machines aangevinkt een lijn per machine
-  (hooguit 8).
-- **Kaart:** zoom in op het deel dat de tv moet tonen en versleep de kaders zoals in de gewone kaart; het scherm onthoudt
-  beide. **Indeling herstellen** zet de kaders terug, **Hele kaart tonen** de uitsnede. De gewone kaart van een locatie
-  heeft haar eigen indeling, in de browser.
-- **Meer pagina's:** met **+ Pagina**. De tv wisselt ze af.
+| Wat je wil | Hoe |
+|---|---|
+| Verplaatsen en vergroten | Sleep een blok waar je wilt en trek aan een rand of hoek, zoals een venster. Blokken mogen over elkaar; wat je het laatst aanklikt ligt bovenop. Het kruisje haalt een blok weg. |
+| Toevoegen | Kies bij **Blok toevoegen** wat erbij moet, ook een klok of een eigen tekst. |
+| Instellen | Klik op een blok. Boven het voorbeeld kies je de locatie, bij grafieken wat en hoe ver terug, en de tekstgrootte. |
+| Grootte van de inhoud | Met **Past in het kader** wordt alles zo groot als het blok. Een percentage is de grootste maat; wat dan niet past, wordt verkleind. Een lange lijst machines gaat over meerdere pagina's. |
+| Welke machines | Bij de lijst met VM's en containers, de kaart en de grafieken vink je machines of tags aan. Niets aangevinkt is alles. Een grafiek toont dan het totaal, en met machines aangevinkt een lijn per machine (hooguit 8). |
+| Kaart | Zoom in op het deel dat de tv moet tonen en versleep de kaders zoals in de gewone kaart; het scherm onthoudt beide. **Indeling herstellen** zet de kaders terug, **Hele kaart tonen** de uitsnede. De gewone kaart van een locatie heeft haar eigen indeling, in de browser. |
+| Meer pagina's | Met **+ Pagina**. De tv wisselt ze af. |
 
 ### Een tv koppelen met een code
 
@@ -427,12 +424,13 @@ schermbeveiliging (plugin *proxmox-monitor*, koppelen met de code zoals een tv).
 | Android TV, Google TV, Chromecast met afstandsbediening | **TV Bro** uit de Play Store. |
 | Chromecast zonder afstandsbediening | Op een pc de link in Chrome openen en het tabblad **casten**. De pc blijft aan. |
 
-- Zet de browser op **desktopmodus** of automatisch. In tabletmodus is alles te groot en lijkt de tv te klein.
-- Zet bij de tv het beeldformaat op **Just Scan** of **Origineel** als de randen wegvallen.
-- Zet de schermbeveiliging en de slaapstand uit, anders verdwijnt het scherm na een tijdje.
-- Voor een scherm dat altijd aan moet staan kan **Fully Kiosk Browser** vanzelf starten en het scherm aan houden
-  (betalend zonder watermerk). Niet met de monitor getest.
-- Na een update van de monitor herlaadt een scherm zichzelf, binnen een minuut nadat de monitor weer draait.
+| Onderwerp | Wat je doet |
+|---|---|
+| Desktopmodus | Zet de browser op **desktopmodus** of automatisch. In tabletmodus is alles te groot en lijkt de tv te klein. |
+| Beeldformaat | Zet bij de tv het beeldformaat op **Just Scan** of **Origineel** als de randen wegvallen. |
+| Slaapstand | Zet de schermbeveiliging en de slaapstand uit, anders verdwijnt het scherm na een tijdje. |
+| Altijd aan | Voor een scherm dat altijd aan moet staan kan **Fully Kiosk Browser** vanzelf starten en het scherm aan houden (betalend zonder watermerk). Niet met de monitor getest. |
+| Na een update | Na een update van de monitor herlaadt een scherm zichzelf, binnen een minuut nadat de monitor weer draait. |
 
 ## 13. Andere locaties met een agent
 
@@ -527,11 +525,17 @@ flowchart LR
     C -- "Afwijzen" --> N["niets"]
 ```
 
-Wat kan: containers aanmaken, sjablonen kopiëren, aan en uit, geheugen en processors, grotere schijf, een ander
-VLAN, tags, momentopname maken en terugzetten, back-up, VM's uit een cloud-image of vanaf een ISO (zelf of automatisch geïnstalleerd), eigen containers
-en VM's verwijderen, scripts, meldregels en grenzen.
+Wat de AI kan voorstellen:
 
-1. **Proxmox:** maak de pool, de rol en het tweede token: [proxmox-rechten.md](proxmox-rechten.md#met-de-hand).
+| Onderwerp | Voorstellen |
+|---|---|
+| Nieuwe machines | containers, kopieën van sjablonen, VM's uit een cloud-image of vanaf een ISO (zelf of automatisch geïnstalleerd) |
+| Bestaande machines | aan en uit, geheugen en processors, grotere schijf, ander VLAN, tags |
+| Onderhoud | momentopname maken en terugzetten, back-up |
+| Opruimen | eigen containers en VM's verwijderen |
+| Overig | scripts, meldregels en grenzen |
+
+1. **Proxmox:** maak de pool, de rol en het tweede token: [proxmox-handmatig.md](proxmox-handmatig.md#ai-opdrachten).
 2. **Certificaat:** zet `pve-root-ca.pem` van die Proxmox in `server/certs/`.
 3. **`server/.env`:**
 
@@ -553,7 +557,7 @@ Welke VLAN's de AI mag kiezen, vul je in bij `ACTIONS_VLANS` of onder **Instelli
 4. `docker compose up -d`, en vraag in de assistent bijvoorbeeld "maak een container met Debian 13".
 
 Aan bestaande machines mag de AI alleen wat je er in Proxmox rechten voor geeft: machines in de pool `ai`, of
-per machine ([uitleg](proxmox-rechten.md#bestaande-machines-laten-beheren-mag-hoeft-niet)).
+per machine ([uitleg](proxmox-handmatig.md#bestaande-machines-laten-beheren-mag-hoeft-niet)).
 
 ## 18. Scripts in containers
 
@@ -601,14 +605,17 @@ daarvoor en zet je hem opnieuw op het beginscherm.
 heeft, heeft ook je tokens.
 
 ```sh
-docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v "$PWD":/backup debian:trixie-slim tar czf /backup/monitor-backup.tar.gz /data /keys /backup/.env /backup/server/.env /backup/server/certs /backup/installers
+docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v \
+  "$PWD":/backup debian:trixie-slim tar czf /backup/monitor-backup.tar.gz /data /keys /backup/.env \
+  /backup/server/.env /backup/server/certs /backup/installers
 ```
 
 **Terugzetten**, ook op een nieuwe machine na stap 1 tot 4:
 
 ```sh
 docker compose stop monitor
-docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v "$PWD":/backup debian:trixie-slim tar xzf /backup/monitor-backup.tar.gz -C /
+docker run --rm -v proxmox-monitor_monitor-data:/data -v proxmox-monitor_monitor-keys:/keys -v \
+  "$PWD":/backup debian:trixie-slim tar xzf /backup/monitor-backup.tar.gz -C /
 docker compose up -d
 ```
 

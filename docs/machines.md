@@ -53,10 +53,15 @@ Proxmox-server; een cloud-image staat anders op UTC.
 Een installatiescript krijgt 30 minuten; een desktop installeren duurt op harde schijven al snel meer dan tien.
 
 **Toetsenbord, pakketten en scripts** staan alleen in het formulier als `ACTIONS_SCRIPTS=on` staat (voor een VM ook
-`ACTIONS_VM_SNIPPET`). De monitor maakt van de pakketnamen zelf de opdracht: `apt-get` voor Debian en Ubuntu,
-`apk` voor Alpine, `dnf` voor Fedora, Rocky en Alma, `pacman` voor Arch. Ze staan als script op de kaart, dus je
-typt de machinenaam om te bevestigen. Bij **Vanaf ISO** staan pakketten en scripts alleen als je automatisch
-installeren aanvinkt.
+`ACTIONS_VM_SNIPPET`). De monitor maakt van de pakketnamen zelf de opdracht. Die staat als script op de kaart, dus je typt de machinenaam
+om te bevestigen. Bij **Vanaf ISO** staan pakketten en scripts alleen als je automatisch installeren aanvinkt.
+
+| Systeem | Opdracht |
+|---|---|
+| Debian, Ubuntu | `apt-get` |
+| Alpine | `apk` |
+| Fedora, Rocky, Alma | `dnf` |
+| Arch | `pacman` |
 
 ### Volgorde: eerst de machine, dan het script
 
@@ -73,10 +78,11 @@ flowchart LR
 
 In die volgorde staan op de machine: eerst je pakketten, dan het toetsenbord (alleen Linux-VM), dan je eigen script.
 
-- Een script vraagt **Meteen starten**: op een machine die uit staat kan niets draaien.
-- **Mislukt het script, dan blijft de machine bestaan**, deels ingericht. De uitvoer staat op de kaart. Pas het
-  script aan en verwijder de machine voor je opnieuw probeert. Bij meerdere machines begint er geen nieuwe.
-- Een kopie van een sjabloon en een ISO die je met de hand doorloopt, krijgen geen script.
+| Onderwerp | Regel |
+|---|---|
+| Starten | Een script vraagt **Meteen starten**: op een machine die uit staat kan niets draaien. |
+| Mislukt script | **Mislukt het script, dan blijft de machine bestaan**, deels ingericht. De uitvoer staat op de kaart. Pas het script aan en verwijder de machine voor je opnieuw probeert. Bij meerdere machines begint er geen nieuwe. |
+| Geen script | Een kopie van een sjabloon en een ISO die je met de hand doorloopt, krijgen geen script. |
 
 ### Een vast adres geven
 
@@ -122,10 +128,11 @@ op de kaart.
 
 Een voorinstelling is een ingevuld formulier met een naam, bijvoorbeeld *Webserver voor de les*.
 
-- **Bewaren:** vul het formulier in, klik onderaan op **Deze instellingen bewaren**, typ een naam en klik **Bewaar**. Dezelfde naam vervangt
-  de oude.
-- **Gebruiken:** kies het in de lijst, pas aan wat nodig is en klik **Voorstel maken**.
-- **Verwijderen:** kies het en klik **Verwijder voorinstelling**.
+| Actie | Hoe |
+|---|---|
+| Bewaren | Vul het formulier in, klik onderaan op **Deze instellingen bewaren**, typ een naam en klik **Bewaar**. Dezelfde naam vervangt de oude. |
+| Gebruiken | Kies het in de lijst, pas aan wat nodig is en klik **Voorstel maken**. |
+| Verwijderen | Kies het en klik **Verwijder voorinstelling**. |
 
 Voorinstellingen staan op de server, dus elke beheerder ziet dezelfde. Er staat nooit een wachtwoord in. Zet ook geen
 wachtwoord in een eigen script, want dat wordt mee bewaard.
@@ -167,7 +174,8 @@ runcmd:
   - systemctl start qemu-guest-agent
   - setupcon -k --force
 EOF
-pveum role modify AiMachines --append 1 --privs "VM.Config.Cloudinit VM.Config.CDROM VM.Config.HWType VM.GuestAgent.Audit"
+pveum role modify AiMachines --append 1 --privs "VM.Config.Cloudinit VM.Config.CDROM \
+  VM.Config.HWType VM.GuestAgent.Audit"
 ```
 
 In Proxmox 8 heet het laatste recht `VM.Monitor`.
@@ -260,7 +268,8 @@ sequenceDiagram
 2. De rechten voor de rol, in de shell van de node:
 
 ```sh
-pveum role modify AiMachines --append 1 --privs "VM.Config.CDROM VM.Config.HWType VM.GuestAgent.Audit VM.Console"
+pveum role modify AiMachines --append 1 --privs "VM.Config.CDROM VM.Config.HWType \
+  VM.GuestAgent.Audit VM.Console"
 ```
 
 3. In `server/.env`: `INSTALL_URL=http://<adres-van-de-monitor>:8099`.
@@ -271,14 +280,22 @@ pveum role modify AiMachines --append 1 --privs "VM.Config.CDROM VM.Config.HWTyp
 de kaart kies je het account: zelf een naam en wachtwoord, of **een account per machine** met een lijst om te
 downloaden. Die gebruiker mag `sudo`; `root` krijgt geen wachtwoord.
 
-Elke VM krijgt Engels als taal, het gekozen toetsenbord, de tijdzone van de Proxmox-server, de hele schijf,
-OpenSSH en de guest agent. Ze installeren op de eerste schijf (`/dev/sda`), zonder grafisch bureaublad.
-**Rocky en AlmaLinux 10** vragen een processor van het niveau x86-64-v3; de monitor zet de VM dan op dat type, en op
-een oudere server start ze niet. Neem daar versie 9. Reken op ongeveer een kwartier per VM, op harde schijven langer. Dat is een
-**schatting**. Na een geslaagde installatie onthoudt de monitor hoe lang die duurde, en de kaart schat de volgende
-keer op basis van de laatste vijf met dezelfde installer en opslag. Hoeveel VM's naast elkaar
-installeren, stel je in bij de [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte). De monitor wordt in die tijd beter niet
-herstart.
+Elke VM krijgt:
+
+| Instelling | Waarde |
+|---|---|
+| Taal | Engels |
+| Toetsenbord | het gekozen toetsenbord |
+| Tijdzone | die van de Proxmox-server |
+| Schijf | de hele eerste schijf (`/dev/sda`) |
+| Software | OpenSSH en de guest agent, geen grafisch bureaublad |
+
+| Goed om te weten | Uitleg |
+|---|---|
+| Rocky en AlmaLinux 10 | Vragen een processor van het niveau x86-64-v3; de monitor zet de VM op dat type, en op een oudere server start ze niet. Neem daar versie 9 |
+| Duur | Ongeveer een kwartier per VM, op harde schijven langer. Dat is een **schatting**: na een geslaagde installatie onthoudt de monitor de duur, en de kaart schat de volgende keer op basis van de laatste vijf met dezelfde installer en opslag |
+| Tegelijk | Hoeveel VM's naast elkaar installeren, stel je in bij de [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) |
+| Herstarten | De monitor wordt in die tijd beter niet herstart |
 
 **Verwijder of stop je een VM tijdens het installeren**, dan merkt de monitor dat na ongeveer een halve minuut. De
 kaart zegt wat er gebeurde en de volgende machines van dat voorstel worden niet meer gemaakt. Ook een Linux-VM uit
@@ -325,11 +342,12 @@ uitvoert; de AI noemt alleen de plaats en kent de regel niet. Voor die regel, en
 `sudo`, kijkt de monitor met een aparte vraag of er echt een terminal voor staat: anders typt hij niets, zodat
 de regel niet in een browser of zoekveld belandt. Het blijft het oordeel van een AI, geen garantie.
 
-- Het script staat op de kaart, de reviewer controleert het en je typt de naam ter bevestiging.
-- De VM meldt zelf of het **gelukt of mislukt** is. De uitvoer blijft in de VM, in `/var/log/monitor-script.log`.
-- Een **SSH-server** vink je bij Debian aan in het installatieprogramma. Bij andere systemen zet de monitor ze in
-  het script.
-- De VM moet `INSTALL_URL` en de pakketbronnen kunnen bereiken.
+| Onderwerp | Uitleg |
+|---|---|
+| Controle | Het script staat op de kaart, de reviewer controleert het en je typt de naam ter bevestiging. |
+| Resultaat | De VM meldt zelf of het **gelukt of mislukt** is. De uitvoer blijft in de VM, in `/var/log/monitor-script.log`. |
+| SSH-server | Een **SSH-server** vink je bij Debian aan in het installatieprogramma. Bij andere systemen zet de monitor ze in het script. |
+| Netwerk | De VM moet `INSTALL_URL` en de pakketbronnen kunnen bereiken. |
 
 **Geprobeerd**, telkens één keer: Ubuntu Desktop met SSH-server en script via de monitor (29 december 2026), Debian
 alleen als proefscript. De controle op een terminal kwam er daarna bij en is nog niet op een echte server
@@ -352,14 +370,14 @@ Install Linux Mint. Erase the disk. You are done at the login screen.
 Staan scripts aan, dan kan de AI bij **nieuwe containers en VM's uit een cloud-image** een script voorstellen dat na
 het aanmaken als `root` draait (in het formulier ook na een automatische installatie): software installeren, instellingen zetten, of een opgave met een fout erin klaarzetten.
 
-- Zet het aan met `ACTIONS_SCRIPTS=on` in `server/.env`. Standaard staat het uit.
-- Het **hele script** staat op de kaart. Wat daar staat, is exact wat draait. **Lees het**: de uitleg van de AI
-  kan afwijken van wat het script doet.
-- Je typt de naam van de eerste machine om te bevestigen.
-- Bij meer machines gaat het één voor één, of met zoveel tegelijk als bij de
-  [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) staat. Stopt een script met een fout, dan begint er geen nieuwe machine.
-- Wat het script toont, zie alleen jij. De AI krijgt het niet, want er kunnen wachtwoorden in staan.
-- Het script en de uitvoer (de laatste 4000 tekens) blijven bewaard bij het voorstel.
+| Onderwerp | Uitleg |
+|---|---|
+| Aanzetten | Zet het aan met `ACTIONS_SCRIPTS=on` in `server/.env`. Standaard staat het uit. |
+| Op de kaart | Het **hele script** staat op de kaart. Wat daar staat, is exact wat draait. **Lees het**: de uitleg van de AI kan afwijken van wat het script doet. |
+| Bevestigen | Je typt de naam van de eerste machine om te bevestigen. |
+| Meer machines | Bij meer machines gaat het één voor één, of met zoveel tegelijk als bij de [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) staat. Stopt een script met een fout, dan begint er geen nieuwe machine. |
+| Uitvoer | Wat het script toont, zie alleen jij. De AI krijgt het niet, want er kunnen wachtwoorden in staan. |
+| Bewaren | Het script en de uitvoer (de laatste 4000 tekens) blijven bewaard bij het voorstel. |
 
 Een script kan alles binnen die machine, ook het netwerk op waar ze in zit. Zet proefmachines
 liefst op een eigen VLAN.

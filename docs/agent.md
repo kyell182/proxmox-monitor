@@ -25,10 +25,12 @@ voorstellen daar ook uitgevoerd worden, zie [Voorstellen uitvoeren](#voorstellen
 Log in als beheerder, open **Instellingen → Verbindingen → Agents**, vul een locatie-id in (bijvoorbeeld `kantoor`)
 en klik op **Token maken**.
 
-- Het **token** wordt één keer getoond, samen met de regels voor `agent.env`. Kopieer ze meteen.
-- De server bewaart alleen een hash, dus een gelekte database kan niet gebruikt worden om te melden.
-- De locatie-id mag alleen kleine letters, cijfers, `-` en `_` hebben.
-- Een token **intrekken** doe je op dezelfde pagina. Een herstart is niet nodig.
+| Over het token | Uitleg |
+|---|---|
+| Eén keer zichtbaar | Het wordt getoond samen met de regels voor `agent.env`. Kopieer ze meteen. |
+| Opslag | De server bewaart alleen een hash, dus een gelekte database kan niet gebruikt worden om te melden. |
+| Locatie-id | Mag alleen kleine letters, cijfers, `-` en `_` hebben. |
+| Intrekken | Een token **intrekken** doe je op dezelfde pagina. Een herstart is niet nodig. |
 
 ## 2. In Proxmox van de locatie: een token met alleen leesrechten
 Datacenter → Permissions → een gebruiker met rol **PVEAuditor** op `/`, en een API-token (Privilege Separation
@@ -56,12 +58,12 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
 | `HTTPS_PROXY` | Achter een bedrijfsproxy. |
 
 ## Wat de agent doet
-- Elke 5 seconden de stand versturen. De geschiedenis uit Proxmox volgt elke minuut (uur en dag) of elke
-  5 minuten (week, maand, jaar).
-- De grafiek van één server, machine of opslag stuurt hij alleen als iemand ernaar kijkt: de monitor vraagt
-  erom in zijn antwoord op een melding. De eerste keer duurt dat een paar seconden.
-- Is de monitor niet bereikbaar, dan probeert hij het opnieuw met oplopende wachttijd (tot 60 seconden).
-- Meldt hij 60 seconden niets, dan toont de monitor de locatie als **stil** met de laatste cijfers.
+| Situatie | Wat de agent doet |
+|---|---|
+| Altijd | Elke 5 seconden de stand versturen. De geschiedenis uit Proxmox volgt elke minuut (uur en dag) of elke 5 minuten (week, maand, jaar). |
+| Een grafiek bekeken | De grafiek van één server, machine of opslag stuurt hij alleen als iemand ernaar kijkt: de monitor vraagt erom in zijn antwoord op een melding. De eerste keer duurt dat een paar seconden. |
+| Monitor onbereikbaar | De agent probeert het opnieuw met oplopende wachttijd (tot 60 seconden). |
+| 60 seconden geen melding | Dan toont de monitor de locatie als **stil** met de laatste cijfers. |
 
 ## De agent bijwerken
 
@@ -123,7 +125,8 @@ in één keer met [het script](proxmox-rechten.md) (`ACTIONS_TOKEN=agent`), of m
 
 ```sh
 pveum pool add ai
-pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Network VM.Snapshot VM.Backup Pool.Audit"
+pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Network \
+VM.Snapshot VM.Backup Pool.Audit"
 pveum user add ai-actions@pve
 pveum acl modify /pool/ai --users ai-actions@pve --roles AiOperate
 pveum acl modify /nodes --users ai-actions@pve --roles PVEAuditor
@@ -146,7 +149,7 @@ kan je op die locatie iets laten klaarzetten.
 ### Machines maken, schijven, tags en scripts
 
 1. Geef het token op de locatie de rechten van de rol `AiMachines` uit
-   [proxmox-rechten.md](proxmox-rechten.md#met-de-hand), op de pool, de opslag en de brug. Voor VM's uit een cloud-image en
+   [proxmox-handmatig.md](proxmox-handmatig.md#ai-opdrachten), op de pool, de opslag en de brug. Voor VM's uit een cloud-image en
    voor ISO's komen daar de rechten bij die daar bij
    [cloud-images](machines.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) en
    [automatisch installeren](machines.md#automatisch-installeren) staan.
@@ -180,22 +183,19 @@ VM's via SSH (poort 22) bereiken. Zet poort 8099 nooit open naar het internet.
 
 ### Veiligheid
 
-- De agent controleert zelf de pool, de rechten, de tags `ai-protected` en `ai-no-vlan` en zijn eigen lijst met VLAN's. Ook een aangepaste of gehackte monitor
-  komt daar niet buiten. Wie de monitor beheerst, kan **binnen** de pool wel doen wat hierboven staat; zet er
-  dus niet meer in dan nodig.
-- Er wordt uitgevoerd wat de agent zelf gepland had, één keer, binnen 10 minuten.
-- De grenzen zijn die van de locatie: standaard 20 machines per voorstel, 8 GB, 4 processors, 64 GB schijf en 1
-  machine tegelijk. Anders met `ACTIONS_MAX_...` in `agent.env`; de grenzen die in de monitor zelf zijn ingesteld,
-  gelden niet op de locatie.
-- Wie de monitor beheerst, kan op een locatie alles wat daar aanstaat. Met `ACTIONS_CREATE` en `ACTIONS_SCRIPTS`
-  is dat ook machines maken en daarin scripts als root draaien. Zet dus alleen aan wat de locatie nodig heeft.
-- Weer uitzetten: haal `ACTIONS_TOKEN_ID` uit `agent.env` en start de agent opnieuw, of verwijder het token in
-  Proxmox.
+| Onderwerp | Regel |
+|---|---|
+| Controle | De agent controleert zelf de pool, de rechten, de tags `ai-protected` en `ai-no-vlan` en zijn eigen lijst met VLAN's. Ook een aangepaste of gehackte monitor komt daar niet buiten. Wie de monitor beheerst, kan **binnen** de pool wel doen wat hierboven staat; zet er dus niet meer in dan nodig. |
+| Uitvoeren | Er wordt uitgevoerd wat de agent zelf gepland had, één keer, binnen 10 minuten. |
+| Grenzen | De grenzen zijn die van de locatie: standaard 20 machines per voorstel, 8 GB, 4 processors, 64 GB schijf en 1 machine tegelijk. Anders met `ACTIONS_MAX_...` in `agent.env`; de grenzen die in de monitor zelf zijn ingesteld, gelden niet op de locatie. |
+| Wat aanstaat | Wie de monitor beheerst, kan op een locatie alles wat daar aanstaat. Met `ACTIONS_CREATE` en `ACTIONS_SCRIPTS` is dat ook machines maken en daarin scripts als root draaien. Zet dus alleen aan wat de locatie nodig heeft. |
+| Uitzetten | Haal `ACTIONS_TOKEN_ID` uit `agent.env` en start de agent opnieuw, of verwijder het token in Proxmox. |
 
 ## Wat het niet doet
-- De agent controleert het certificaat van de Proxmox met het CA-bestand dat je opgeeft. Het controleren
-  uitzetten kan niet.
-- Verkeer **tussen** VM's (wie praat met wie) kent de Proxmox-API niet. Daarvoor is de teller hieronder.
+| Beperking | Uitleg |
+|---|---|
+| Certificaat | De agent controleert het certificaat van de Proxmox met het CA-bestand dat je opgeeft. Het controleren uitzetten kan niet. |
+| Verkeer tussen VM's | Verkeer **tussen** VM's (wie praat met wie) kent de Proxmox-API niet. Daarvoor is de teller hieronder. |
 
 ## Verkeer tussen VM's en containers (optioneel)
 `host/flow_collector.py` draait **op de Proxmox-host zelf**, als root. Hij telt met nftables hoeveel elke gast
@@ -216,8 +216,9 @@ Verwijderen:
 ssh root@<proxmox> python3 /usr/local/lib/proxmox-monitor/flow_collector.py uninstall
 ```
 
-- Heeft de monitor een certificaat van een eigen CA, installeer dan met
-  `MONITOR_CA_FILE=/root/bedrijfs-ca.pem python3 flow_collector.py install`.
-- Verkeer tussen gasten op dezelfde server wordt gezien, ook tussen VLAN-leden op dezelfde brug.
-- Alleen bruggen met een naam `vmbr...` tellen mee (SDN-vnets niet).
-- Op een cluster zet je hem op elke server.
+| Onderwerp | Uitleg |
+|---|---|
+| Eigen CA | Heeft de monitor een certificaat van een eigen CA, installeer dan met `MONITOR_CA_FILE=/root/bedrijfs-ca.pem python3 flow_collector.py install`. |
+| Wat gezien wordt | Verkeer tussen gasten op dezelfde server wordt gezien, ook tussen VLAN-leden op dezelfde brug. |
+| Bruggen | Alleen bruggen met een naam `vmbr...` tellen mee (SDN-vnets niet). |
+| Cluster | Op een cluster zet je hem op elke server. |

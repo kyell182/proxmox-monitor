@@ -17,14 +17,14 @@ eigen model op een AI-cluster van school, Claude, of wat later komt.
 De regel zit daarom niet in de instructies aan het model, want een model kan die verkeerd begrijpen of
 negeren. Hij zit in de monitor zelf:
 
-- Een AI krijgt alleen gereedschap om te **lezen** en om een **voorstel** te maken. Gereedschap om iets uit te
-  voeren bestaat niet voor een AI.
-- Uitvoeren kan alleen met een **knop in de webpagina**, door een ingelogde beheerder. "Ja" typen in een
-  gesprek is niet genoeg.
-- Het voorstel toont wat er verandert, bij instellingen als oud en nieuw: `geheugen: 1 GB → 2 GB`.
-- Uitgevoerd wordt precies wat getoond is. Elke wijziging aan het voorstel vraagt nieuwe toestemming.
-- Een toestemming geldt één keer en vervalt na tien minuten.
-- Er wordt bijgehouden wie wat goedkeurde en wanneer.
+| Onderwerp | Regel |
+|---|---|
+| Gereedschap | Een AI krijgt alleen gereedschap om te **lezen** en om een **voorstel** te maken. Gereedschap om iets uit te voeren bestaat niet voor een AI. |
+| Uitvoeren | Uitvoeren kan alleen met een **knop in de webpagina**, door een ingelogde beheerder. "Ja" typen in een gesprek is niet genoeg. |
+| Wat je ziet | Het voorstel toont wat er verandert, bij instellingen als oud en nieuw: `geheugen: 1 GB → 2 GB`. |
+| Uitgevoerd | Uitgevoerd wordt precies wat getoond is. Elke wijziging aan het voorstel vraagt nieuwe toestemming. |
+| Geldigheid | Een toestemming geldt één keer en vervalt na tien minuten. |
+| Logboek | Er wordt bijgehouden wie wat goedkeurde en wanneer. |
 
 **Waar de regel ophoudt:** hij geldt voor alles wat via de monitor gaat. Een AI die zelf een wachtwoord of
 token van Proxmox krijgt, of via SSH op een server werkt, gaat buiten de monitor om. Geef een AI daarom geen
@@ -61,11 +61,11 @@ Bestaande machines kan de AI alleen voorstellen te beheren als daar in Proxmox a
 
 Ook na toestemming is de ruimte beperkt:
 
-- Een **apart token** dat alleen mag werken in een eigen pool. Het token waarmee de monitor uitleest,
-  blijft alleen-lezen.
-- Alleen sjablonen met de tag `ai-template` kunnen gekloond worden, standaard hoogstens 20 machines per keer
-  ([grenzen](../opdrachten.md#grenzen-en-controle-op-ruimte)).
-- De oefenmachines staan bij voorkeur op een eigen VLAN, los van de rest van het netwerk.
+| Afscherming | Regel |
+|---|---|
+| Token | Een **apart token** dat alleen mag werken in een eigen pool. Het token waarmee de monitor uitleest, blijft alleen-lezen. |
+| Sjablonen | Alleen sjablonen met de tag `ai-template` kunnen gekloond worden, standaard hoogstens 20 machines per keer ([grenzen](../opdrachten.md#grenzen-en-controle-op-ruimte)). |
+| Netwerk | De oefenmachines staan bij voorkeur op een eigen VLAN, los van de rest van het netwerk. |
 
 ## Bouwen in twee stappen
 
@@ -77,10 +77,12 @@ Na de les kunnen de machines die de monitor maakte weer verwijderd worden.
 
 ## Wat er nodig is in Proxmox
 
-- Voor oefeningen in containers: een besturingssysteem (CT-template) of een eigen container-sjabloon.
-- Voor oefeningen in VM's: een sjabloon met de **QEMU guest agent** en **cloud-init**.
-- Een eigen pool en een token met rechten op alleen die pool.
-- Voldoende geheugen en opslag: elke virtuele machine neemt een deel in.
+| Nodig voor | Wat |
+|---|---|
+| Containers | Voor oefeningen in containers: een besturingssysteem (CT-template) of een eigen container-sjabloon. |
+| VM's | Voor oefeningen in VM's: een sjabloon met de **QEMU guest agent** en **cloud-init**. |
+| Rechten | Een eigen pool en een token met rechten op alleen die pool. |
+| Ruimte | Voldoende geheugen en opslag: elke virtuele machine neemt een deel in. |
 
 ## Vragen aan de docent
 

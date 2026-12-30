@@ -60,8 +60,13 @@ curl -H "Authorization: Bearer $PROXMOX_MONITOR_KEY" \
   "https://monitor.example/api/sites/homelab/history?timeframe=week"
 ```
 
-Elk punt in `points` heeft `time` (seconden sinds 1970), `cpu`, `memory`, `storage` (delen van 1),
-`downloadBitsPerSecond` en `uploadBitsPerSecond`.
+Elk punt in `points` heeft deze velden:
+
+| Veld | Inhoud |
+|---|---|
+| `time` | seconden sinds 1970 |
+| `cpu`, `memory`, `storage` | delen van 1 |
+| `downloadBitsPerSecond`, `uploadBitsPerSecond` | verkeer in bits per seconde |
 
 Bij `history/lines` herhaal je `subject`, hoogstens 8 keer per vraag: het `id` van een gast (`lxc/100`,
 `qemu/101`), `node/<naam>` van een server of `storage/<id>` van een opslag. Bij een locatie met een agent is het
