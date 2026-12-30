@@ -298,3 +298,7 @@ npm run build
 - Temperatuur van processor en ventilatoren, en openstaande updates: het alleen-lezen token ziet die niet.
 - Hoe vol de schijf **binnen** een VM is: Proxmox weet dat niet betrouwbaar. De opslag van de server zie je wel.
 - Verbruik per processorkern: Proxmox bewaart alleen het totaal per server.
+
+## Licentie
+
+[MIT](LICENSE): vrij te gebruiken en aan te passen, zonder garantie.
