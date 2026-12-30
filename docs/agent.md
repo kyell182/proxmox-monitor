@@ -1,8 +1,8 @@
 # Een locatie koppelen met de agent
 
 Voor netwerken waar de monitor zelf niet bij kan, zoals een andere vestiging of een klant. De agent draait **in dat
-netwerk**, vraagt de Proxmox daar lokaal om gegevens en stuurt ze **uitgaand over https** naar de monitor.
-Er hoeft niets open te staan en het Proxmox-token verlaat het netwerk nooit.
+netwerk**, vraagt de Proxmox daar om gegevens en stuurt ze **uitgaand over https** naar de monitor. Er hoeft niets
+open te staan en het Proxmox-token verlaat het netwerk nooit.
 
 ```mermaid
 sequenceDiagram
@@ -18,30 +18,44 @@ sequenceDiagram
     Note over M: 60 seconden niets ontvangen: de locatie is "stil"
 ```
 
-De monitor maakt zelf nooit verbinding met de locatie. Standaard leest de agent alleen; wil je dat goedgekeurde
-voorstellen daar ook uitgevoerd worden, zie [Voorstellen uitvoeren](#voorstellen-uitvoeren-op-de-locatie-optioneel).
+| Onderdeel | Nodig? |
+|---|---|
+| [Koppelen](#1-op-de-monitor-een-token-voor-de-locatie) (stap 1 tot 3) | ja |
+| [Voorstellen uitvoeren](#voorstellen-uitvoeren-op-de-locatie-optioneel) | nee, standaard leest de agent alleen |
+| [Verkeer tussen VM's](#verkeer-tussen-vms-en-containers-optioneel) | nee |
 
 ## 1. Op de monitor: een token voor de locatie
-Log in als beheerder, open **Instellingen → Verbindingen → Agents**, vul een locatie-id in (bijvoorbeeld `kantoor`)
-en klik op **Token maken**.
+
+1. Log in als beheerder en open **Instellingen → Verbindingen → Agents**.
+2. Vul een locatie-id in, bijvoorbeeld `kantoor` (kleine letters, cijfers, `-` en `_`).
+3. Klik op **Token maken** en kopieer meteen de regels voor `agent.env`.
 
 | Over het token | Uitleg |
 |---|---|
-| Eén keer zichtbaar | Het wordt getoond samen met de regels voor `agent.env`. Kopieer ze meteen. |
-| Opslag | De server bewaart alleen een hash, dus een gelekte database kan niet gebruikt worden om te melden. |
-| Locatie-id | Mag alleen kleine letters, cijfers, `-` en `_` hebben. |
-| Intrekken | Een token **intrekken** doe je op dezelfde pagina. Een herstart is niet nodig. |
+| Eén keer zichtbaar | Daarna kan niemand het nog opvragen. |
+| Opslag | De server bewaart alleen een hash, dus met een gelekte database kan niemand melden. |
+| Intrekken | Op dezelfde pagina, zonder herstart. |
 
 ## 2. In Proxmox van de locatie: een token met alleen leesrechten
-Datacenter → Permissions → een gebruiker met rol **PVEAuditor** op `/`, en een API-token (Privilege Separation
-uit, of de rol ook op het token). Kopieer het secret meteen.
+
+1. Ga naar **Datacenter → Permissions** en maak een gebruiker met rol **PVEAuditor** op `/`.
+2. Maak een API-token. Zet **Privilege Separation** uit, of geef de rol ook aan het token.
+3. Kopieer het secret meteen.
 
 ## 3. Op de locatie: de agent starten
-Op een kleine machine (LXC of VM) met Docker:
 
-```
+Op een kleine machine (LXC of VM) met Docker.
+
+**Instellingen klaarzetten:**
+
+```sh
 cp agent.env.example agent.env     # invullen: MONITOR_URL, AGENT_TOKEN, PROXMOX_*
 mkdir certs                        # hierin het CA-bestand van de Proxmox (pve-root-ca.pem)
+```
+
+**Starten:**
+
+```sh
 docker compose -f docker-compose.agent.yml up -d --build
 ```
 
@@ -51,19 +65,25 @@ Zonder Docker kan het ook: `python -m agent` in `server/`, met dezelfde instelli
 |---|---|
 | `MONITOR_URL` | Adres van de monitor. Moet `https://` zijn (alleen `localhost` mag `http`). |
 | `AGENT_TOKEN` | Het token van stap 1. |
-| `PROXMOX_SITE_ID` | Moet gelijk zijn aan de locatie-id waarvoor het token is gemaakt. Anders weigert de monitor het (403). |
+| `PROXMOX_SITE_ID` | Gelijk aan de locatie-id van het token, anders weigert de monitor (403). |
 | `MONITOR_CA_FILE` | Alleen als de monitor een certificaat van een eigen bedrijfs-CA heeft. |
 | `AGENT_INTERVAL_SECONDS` | Hoe vaak de stand gestuurd wordt, standaard 5. |
 | `AGENT_HISTORY_SECONDS` | Hoe vaak de grafieken van week, maand en jaar volgen, standaard 300. |
 | `HTTPS_PROXY` | Achter een bedrijfsproxy. |
 
 ## Wat de agent doet
-| Situatie | Wat de agent doet |
+
+| Wat | Wanneer |
 |---|---|
-| Altijd | Elke 5 seconden de stand versturen. De geschiedenis uit Proxmox volgt elke minuut (uur en dag) of elke 5 minuten (week, maand, jaar). |
-| Een grafiek bekeken | De grafiek van één server, machine of opslag stuurt hij alleen als iemand ernaar kijkt: de monitor vraagt erom in zijn antwoord op een melding. De eerste keer duurt dat een paar seconden. |
-| Monitor onbereikbaar | De agent probeert het opnieuw met oplopende wachttijd (tot 60 seconden). |
-| 60 seconden geen melding | Dan toont de monitor de locatie als **stil** met de laatste cijfers. |
+| De stand versturen | elke 5 seconden |
+| Geschiedenis van uur en dag | elke minuut |
+| Geschiedenis van week, maand en jaar | elke 5 minuten |
+| De grafiek van één server, machine of opslag | alleen als iemand ernaar kijkt; de eerste keer duurt dat een paar seconden |
+
+| Als er iets misgaat | |
+|---|---|
+| Monitor onbereikbaar | De agent probeert opnieuw, met een oplopende wachttijd tot 60 seconden. |
+| 60 seconden geen melding | De monitor toont de locatie als **stil**, met de laatste cijfers. |
 
 ## De agent bijwerken
 
@@ -74,13 +94,13 @@ git pull
 docker compose -f docker-compose.agent.yml up -d --build
 ```
 
-Een oudere agent blijft melden, maar nieuwe mogelijkheden ontbreken dan op die locatie, zoals machines maken
-vanuit de monitor.
+Een oudere agent blijft melden, maar nieuwe mogelijkheden ontbreken dan op die locatie, zoals machines maken vanuit
+de monitor.
 
 ## Voorstellen uitvoeren op de locatie (optioneel)
 
-Vraag je de assistent iets te veranderen op deze locatie, dan plant de agent het daar, jij keurt goed in de
-monitor en de agent voert het uit. Er hoeft niets open te staan: de agent haalt de opdracht zelf op.
+Je vraagt iets in de monitor, de agent plant het op de locatie, jij keurt goed en de agent voert het uit. Er hoeft
+niets open te staan: de agent haalt de opdracht zelf op.
 
 ```mermaid
 sequenceDiagram
@@ -98,8 +118,10 @@ sequenceDiagram
     A-->>M: resultaat
 ```
 
-Een agent kan hetzelfde als de monitor zelf, maar de locatie beslist. Met alleen het token kan hij kleine
-wijzigingen; al het andere staat uit tot het in `agent.env` op die locatie aangezet wordt.
+### Wat de locatie toelaat
+
+De locatie beslist. Met alleen het token kan de agent kleine wijzigingen; al het andere staat uit tot het daar in
+`agent.env` aangezet wordt.
 
 | Instelling in `agent.env` | Wat er op die locatie kan |
 |---|---|
@@ -110,18 +132,22 @@ wijzigingen; al het andere staat uit tot het in `agent.env` op die locatie aange
 | `ACTIONS_EXERCISES=on` | voor opleidingen en trainingen: een oefening met bewuste fouten |
 | `INSTALL_URL=...` | Linux installeert zichzelf |
 
-Meldregels en grenzen voor meldingen horen bij de monitor zelf. Voorstellen op een locatie met een agent doen de
-assistent en het formulier in de webpagina, niet `/mcp` of de HTTP-API.
+| Goed om te weten | |
+|---|---|
+| Login | De monitor heeft login nodig. |
+| Locatie kiezen | Bovenaan het formulier, zodra er op meer dan één plaats machines gemaakt kunnen worden. |
+| Waar je voorstelt | De assistent en het formulier, niet `/mcp` of de HTTP-API. |
+| Meldregels en grenzen | Horen bij de monitor zelf. |
+| Wachtwoorden | Je typt ze in de monitor. Ze gaan bij het goedkeuren over https naar de agent. De monitor houdt ze alleen in het geheugen tot de agent de opdracht ophaalt. |
+| Een account per machine | Maakt de agent zelf; de lijst komt één keer terug op je scherm. |
 
-In het formulier kies je bovenaan de **Locatie**. Die keuze staat er zodra de monitor op meer dan één plaats
-machines kan maken.
+### Een tweede token
 
-**Wachtwoorden:** je typt ze in de monitor, en ze gaan bij het goedkeuren over https naar de agent, die ze nodig
-heeft. De monitor houdt ze alleen in het geheugen tot de agent de opdracht ophaalt en bewaart ze niet. Een account
-per machine maakt de agent zelf; de lijst komt één keer terug op je scherm.
+De agent heeft een tweede token nodig dat alleen aan de machines in de pool mag. Kies één van de twee manieren.
 
-Nodig: **login** op de monitor, en op de locatie een tweede token dat alleen aan de machines in de pool mag. Dat kan
-in één keer met [het script](proxmox-rechten.md) (`ACTIONS_TOKEN=agent`), of met de hand:
+**Met [het script](proxmox-rechten.md)**, met `ACTIONS_TOKEN=agent`.
+
+**Of met de hand**, in de shell van de Proxmox van de locatie:
 
 ```sh
 pveum pool add ai
@@ -133,51 +159,88 @@ pveum acl modify /nodes --users ai-actions@pve --roles PVEAuditor
 pveum user token add ai-actions@pve agent --privsep 0
 ```
 
-1. Zet de machines die de AI mag beheren in de pool: **Datacenter → ai → Members → Add → Virtual Machine**.
-2. Zet in `agent.env` op de locatie `ACTIONS_TOKEN_ID` en `ACTIONS_TOKEN_SECRET`. Voor back-ups ook
-   `ACTIONS_BACKUP_STORAGE`, met `pveum acl modify /storage/<naam> --users ai-actions@pve --roles PVEDatastoreUser`.
-3. Voor VLAN's (mag, hoeft niet): zet in `agent.env` welke VLAN's hier gekozen mogen worden, bijvoorbeeld
-   `ACTIONS_VLANS=10,20` (`0` voor "geen VLAN"), en geef het token recht op het netwerk:
-   `pveum acl modify /sdn/zones/localnetwork --users ai-actions@pve --roles PVESDNUser`. Bestond de rol al, voeg
-   het recht toe met `pveum role modify AiOperate --privs "VM.Config.Network" --append`. Meer uitleg in
-   [opdrachten.md](opdrachten.md#vlans-laten-wijzigen-mag-hoeft-niet).
-4. Start de agent opnieuw: `docker compose -f docker-compose.agent.yml up -d --build`.
+### Aanzetten
 
-In de monitor staat bij **Instellingen → Verbindingen → Agents** dan *voert voorstellen uit*, en bij de assistent
-kan je op die locatie iets laten klaarzetten.
+1. Zet de machines die de AI mag beheren in de pool: **Datacenter → ai → Members → Add → Virtual Machine**.
+2. Zet in `agent.env` `ACTIONS_TOKEN_ID` en `ACTIONS_TOKEN_SECRET`.
+3. Start de agent opnieuw:
+
+```sh
+docker compose -f docker-compose.agent.yml up -d --build
+```
+
+In de monitor staat bij **Instellingen → Verbindingen → Agents** dan *voert voorstellen uit*.
+
+<details>
+<summary>Back-ups (mag, hoeft niet)</summary>
+
+Zet `ACTIONS_BACKUP_STORAGE` in `agent.env` en geef het token recht op die opslag:
+
+```sh
+pveum acl modify /storage/<naam> --users ai-actions@pve --roles PVEDatastoreUser
+```
+
+</details>
+
+<details>
+<summary>VLAN's (mag, hoeft niet)</summary>
+
+1. Zet in `agent.env` welke VLAN's hier gekozen mogen worden, bijvoorbeeld `ACTIONS_VLANS=10,20` (`0` voor "geen
+   VLAN").
+2. Geef het token recht op het netwerk:
+
+```sh
+pveum acl modify /sdn/zones/localnetwork --users ai-actions@pve --roles PVESDNUser
+```
+
+3. Bestond de rol al, voeg dan het recht toe:
+
+```sh
+pveum role modify AiOperate --privs "VM.Config.Network" --append
+```
+
+Meer uitleg: [VLAN's laten wijzigen](opdrachten.md#vlans-laten-wijzigen-mag-hoeft-niet).
+
+</details>
 
 ### Machines maken, schijven, tags en scripts
 
-1. Geef het token op de locatie de rechten van de rol `AiMachines` uit
-   [proxmox-handmatig.md](proxmox-handmatig.md#ai-opdrachten), op de pool, de opslag en de brug. Voor VM's uit een cloud-image en
-   voor ISO's komen daar de rechten bij die daar bij
-   [cloud-images](machines.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) en
-   [automatisch installeren](machines.md#automatisch-installeren) staan.
-2. Zet in `agent.env` de onderdelen aan die hier mogen (zie de tabel hierboven) en de opslag en brug
-   (`ACTIONS_STORAGE`, `ACTIONS_BRIDGE`). Voor VM's uit een cloud-image ook `ACTIONS_VM_SNIPPET`.
-3. Start de agent opnieuw.
+1. Geef het token de rechten van de rol `AiMachines` uit
+   [proxmox-handmatig.md](proxmox-handmatig.md#ai-opdrachten), op de pool, de opslag en de brug.
+2. Voor [cloud-images](machines.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) en
+   [automatisch installeren](machines.md#automatisch-installeren) komen de rechten bij die daar staan.
+3. Zet in `agent.env` de onderdelen aan die hier mogen (zie de tabel hierboven).
+4. Vul `ACTIONS_STORAGE` en `ACTIONS_BRIDGE` in, voor cloud-images ook `ACTIONS_VM_SNIPPET`.
+5. Start de agent opnieuw.
 
-De agent bewaart in het volume `agent_data` welke machines hij maakte en zijn sleutel voor scripts. Gooi dat volume
-niet weg: daarna kan hij zijn eigen machines niet meer verwijderen.
+> De agent bewaart in het volume `agent_data` welke machines hij maakte en zijn sleutel voor scripts. Gooi dat
+> volume niet weg: daarna kan hij zijn eigen machines niet meer verwijderen.
 
-**Scripts in een bestaande container:** zet de publieke sleutel van de agent in `/root/.ssh/authorized_keys` van die
-container en geef ze de tag `ai-scripts`. De sleutel staat in het logboek van de agent:
+**Scripts in een bestaande container:**
+
+1. Zoek de publieke sleutel van de agent in zijn logboek:
 
 ```sh
 docker compose -f docker-compose.agent.yml logs agent | grep "Key for scripts"
 ```
 
+2. Zet die in `/root/.ssh/authorized_keys` van de container.
+3. Geef de container de tag `ai-scripts`.
+
 ### Automatisch installeren op een locatie
 
-Zet in `agent.env` `INSTALL_URL=http://<adres-van-de-agent>:8099` en start met het extra bestand, dat die poort
-openzet:
+1. Zet in `agent.env` `INSTALL_URL=http://<adres-van-de-agent>:8099`.
+2. Start met het extra bestand, dat die poort openzet:
 
 ```sh
 docker compose -f docker-compose.agent.yml -f docker-compose.agent.install.yml up -d --build
 ```
 
-Nieuwe VM's moeten dat adres kunnen bereiken. Draait er ook een script na de installatie, dan moet de agent de
-VM's via SSH (poort 22) bereiken. Zet poort 8099 nooit open naar het internet.
+| Netwerk | |
+|---|---|
+| Nieuwe VM's | Moeten dat adres kunnen bereiken. |
+| Met een script erna | De agent moet de VM's via SSH (poort 22) bereiken. |
+| Internet | Zet poort 8099 nooit open. |
 
 [Eigen installers](installers.md) voor een locatie zet je in de map `installers/` op de machine van de agent.
 
@@ -185,32 +248,35 @@ VM's via SSH (poort 22) bereiken. Zet poort 8099 nooit open naar het internet.
 
 | Onderwerp | Regel |
 |---|---|
-| Controle | De agent controleert zelf de pool, de rechten, de tags `ai-protected` en `ai-no-vlan` en zijn eigen lijst met VLAN's. Ook een aangepaste of gehackte monitor komt daar niet buiten. Wie de monitor beheerst, kan **binnen** de pool wel doen wat hierboven staat; zet er dus niet meer in dan nodig. |
-| Uitvoeren | Er wordt uitgevoerd wat de agent zelf gepland had, één keer, binnen 10 minuten. |
-| Grenzen | De grenzen zijn die van de locatie: standaard 20 machines per voorstel, 8 GB, 4 processors, 64 GB schijf en 1 machine tegelijk. Anders met `ACTIONS_MAX_...` in `agent.env`; de grenzen die in de monitor zelf zijn ingesteld, gelden niet op de locatie. |
-| Wat aanstaat | Wie de monitor beheerst, kan op een locatie alles wat daar aanstaat. Met `ACTIONS_CREATE` en `ACTIONS_SCRIPTS` is dat ook machines maken en daarin scripts als root draaien. Zet dus alleen aan wat de locatie nodig heeft. |
+| Controle | De agent controleert zelf de pool, de rechten, de tags `ai-protected` en `ai-no-vlan` en zijn eigen lijst met VLAN's. Ook een aangepaste of gehackte monitor komt daar niet buiten. |
+| Binnen de pool | Wie de monitor beheerst, kan daar alles wat op de locatie aanstaat. Met `ACTIONS_CREATE` en `ACTIONS_SCRIPTS` is dat ook machines maken en daarin scripts als root draaien. Zet alleen aan wat nodig is. |
+| Uitvoeren | Wat de agent zelf gepland had, één keer, binnen 10 minuten. |
+| Grenzen | Die van de locatie: standaard 20 machines per voorstel, 8 GB, 4 processors, 64 GB schijf en 1 machine tegelijk. Anders met `ACTIONS_MAX_...` in `agent.env`. De grenzen uit de monitor gelden hier niet. |
 | Uitzetten | Haal `ACTIONS_TOKEN_ID` uit `agent.env` en start de agent opnieuw, of verwijder het token in Proxmox. |
 
 ## Wat het niet doet
+
 | Beperking | Uitleg |
 |---|---|
-| Certificaat | De agent controleert het certificaat van de Proxmox met het CA-bestand dat je opgeeft. Het controleren uitzetten kan niet. |
-| Verkeer tussen VM's | Verkeer **tussen** VM's (wie praat met wie) kent de Proxmox-API niet. Daarvoor is de teller hieronder. |
+| Certificaat | De agent controleert het certificaat van de Proxmox met het CA-bestand dat je opgeeft. Uitzetten kan niet. |
+| Verkeer tussen VM's | Wie met wie praat, kent de Proxmox-API niet. Daarvoor is de teller hieronder. |
 
 ## Verkeer tussen VM's en containers (optioneel)
-`host/flow_collector.py` draait **op de Proxmox-host zelf**, als root. Hij telt met nftables hoeveel elke gast
-naar elke andere stuurt: alleen afzender en ontvanger, nooit de inhoud, en hij wijzigt of blokkeert niets.
-Alleen paren van twee gasten gaan naar de monitor, met het token van de locatie (**Instellingen → Verbindingen → Agents**). Leest de
-monitor die Proxmox zelf, maak dan een token met de locatie-id van de verbinding.
 
-Installeren:
+`host/flow_collector.py` draait **op de Proxmox-host zelf**, als root. Hij telt met nftables hoeveel elke gast naar
+elke andere stuurt: alleen afzender en ontvanger, nooit de inhoud. Hij wijzigt of blokkeert niets.
+
+**Nodig:** het token van de locatie (**Instellingen → Verbindingen → Agents**). Leest de monitor die Proxmox zelf,
+maak dan een token met de locatie-id van de verbinding.
+
+**Installeren** (het vraagt het adres en het token):
 
 ```sh
 scp host/flow_collector.py root@<proxmox>:/root/
-ssh -t root@<proxmox> python3 /root/flow_collector.py install     # vraagt het adres en het token
+ssh -t root@<proxmox> python3 /root/flow_collector.py install
 ```
 
-Verwijderen:
+**Verwijderen:**
 
 ```sh
 ssh root@<proxmox> python3 /usr/local/lib/proxmox-monitor/flow_collector.py uninstall
@@ -218,7 +284,8 @@ ssh root@<proxmox> python3 /usr/local/lib/proxmox-monitor/flow_collector.py unin
 
 | Onderwerp | Uitleg |
 |---|---|
-| Eigen CA | Heeft de monitor een certificaat van een eigen CA, installeer dan met `MONITOR_CA_FILE=/root/bedrijfs-ca.pem python3 flow_collector.py install`. |
-| Wat gezien wordt | Verkeer tussen gasten op dezelfde server wordt gezien, ook tussen VLAN-leden op dezelfde brug. |
-| Bruggen | Alleen bruggen met een naam `vmbr...` tellen mee (SDN-vnets niet). |
-| Cluster | Op een cluster zet je hem op elke server. |
+| Wat naar de monitor gaat | Alleen paren van twee gasten. |
+| Wat gezien wordt | Verkeer tussen gasten op dezelfde server, ook tussen VLAN-leden op dezelfde brug. |
+| Bruggen | Alleen bruggen met een naam `vmbr...` (geen SDN-vnets). |
+| Cluster | Zet hem op elke server. |
+| Eigen CA | Installeer met `MONITOR_CA_FILE=/root/bedrijfs-ca.pem python3 flow_collector.py install`. |

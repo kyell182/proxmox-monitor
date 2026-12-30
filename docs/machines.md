@@ -1,12 +1,14 @@
 # Nieuwe machines maken
 
-Containers, VM's en kopieën: ingevuld in een formulier of door een AI voorgesteld. In beide gevallen ontstaat een
-[voorstel](opdrachten.md) dat een beheerder goedkeurt. Eerst moeten [AI-opdrachten](opdrachten.md#instellen)
-aanstaan.
+Containers, VM's en kopieën: ingevuld in een formulier of voorgesteld door een AI. Beide geven een
+[voorstel](opdrachten.md) dat een beheerder goedkeurt.
+
+**Eerst nodig:** [AI-opdrachten](opdrachten.md#instellen) staan aan.
 
 | Wat je wil | Waar | Extra nodig |
 |---|---|---|
-| Een container of kopie | [Formulier](#zelf-iets-aanmaken-met-het-formulier) | niets; een kopie vraagt een [eigen sjabloon](#een-eigen-sjabloon-mag-hoeft-niet) |
+| Een container | [Formulier](#zelf-iets-aanmaken-met-het-formulier) | niets |
+| Een kopie | [Formulier](#zelf-iets-aanmaken-met-het-formulier) | een [eigen sjabloon](#een-eigen-sjabloon-mag-hoeft-niet) |
 | Een Linux-VM in enkele minuten | [Cloud-image](#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) | een beeld in Proxmox |
 | Zelf de installatie doorlopen | [Vanaf een ISO](#zelf-installeren-vanaf-een-iso) | een ISO |
 | Een ISO die zichzelf installeert | [Automatisch installeren](#automatisch-installeren) | `INSTALL_URL` |
@@ -15,8 +17,10 @@ aanstaan.
 
 ## Zelf iets aanmaken met het formulier
 
-Voor nieuwe machines hoef je niets te typen aan de AI. Open **Assistent** → **Nieuw**, of klik in een leeg gesprek
-op **+ Linux-VM**, **+ Vanaf ISO**, **+ Container** of **+ Kopie**.
+1. Open **Assistent** → **Nieuw**. In een leeg gesprek kan het ook met **+ Linux-VM**, **+ Vanaf ISO**,
+   **+ Container** of **+ Kopie**.
+2. Vul het formulier in. Onderaan staat of het past.
+3. Klik op **Voorstel maken** en keur de kaart goed.
 
 ```mermaid
 flowchart LR
@@ -25,36 +29,79 @@ flowchart LR
 
 Het formulier maakt **alleen een voorstel**. Er gebeurt niets tot een beheerder de kaart goedkeurt.
 
-**Netwerk**, **Software**, **Extra** en **Tags** zijn ingeklapt; achter elke titel staat wat je er gekozen hebt.
+### De velden
 
-| Onderdeel | Veld | Uitleg |
-|---|---|---|
-| Altijd in beeld | Beeld, besturingssysteem of sjabloon | wat in Proxmox klaarstaat. Zet je er een bij, dan staat het in de lijst |
-|  | Aantal en naam | één machine heet precies zoals je typt; meer dan één geeft `naam-01`, `naam-02`, ... |
-|  | Geheugen, processors, schijf | binnen de grenzen. Bij een kopie laat je een veld leeg om dat van het sjabloon te houden |
-|  | Minimumgeheugen | alleen bij VM's (ballooning): wordt het geheugen van de server krap (standaard boven 80%), dan mag Proxmox geheugen van de VM terugnemen tot aan dit minimum. Leeg: de VM houdt alles. Het maakt de VM niet sneller, en de controle of het past rekent met het volle geheugen. Windows heeft hiervoor het VirtIO-stuurprogramma nodig |
-| Netwerk | VLAN | een VLAN uit de [toegelaten lijst](opdrachten.md#vlans-laten-wijzigen-mag-hoeft-niet), of geen. Een kopie houdt het netwerk van het sjabloon |
-|  | Adres | **Automatisch (DHCP)** of **Vast adres**, zie [hieronder](#een-vast-adres-geven). Niet bij zelf installeren vanaf een ISO: daar vul je het in het installatieprogramma in |
-| Software | Pakketten | namen met een spatie ertussen, bv. `nginx git htop`. Bij een vermoedelijke tikfout van een bekend pakket vraagt het formulier of je iets anders bedoelde |
-|  | Eigen script | draait als root, na de pakketten en het toetsenbord |
-|  | Script uit bestand | vult **Eigen script** met een bestand (`.sh`), bijvoorbeeld een script dat een collega je bezorgt. Je kunt het nog lezen en aanpassen; regeleinden van Windows worden omgezet |
-| Extra | CT- of VM-nummer | leeg = Proxmox kiest. Vul je er een in (100 of hoger), dan krijgt de eerste machine dat nummer en tellen de volgende door; een bezet nummer wordt geweigerd |
-|  | Toetsenbord | alleen bij een Linux-VM, standaard Belgisch (azerty). Geldt voor de console en de desktop. Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf, behalve bij automatisch installeren |
-|  | Nesting aan | alleen bij een container, standaard aan. Uitzetten is strenger, maar dan werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet. Een AI-model kiest dit niet |
-|  | Meteen starten | standaard aan. Uit kan alleen zonder pakketten of script, en niet bij een installatie die vanzelf verloopt of door een AI |
-| Tags | Tags | klik aan (`always-on`, `important`, `no-backup`, `ai-no-delete`, `ai-protected`, ...), vul **Mag weg na** (`until-`) of **Van wie** (`owner-`) in, of typ eigen tags zoals `project-x`. Ze staan op de kaart en komen bij de tags van het VLAN of het sjabloon |
+Altijd in beeld:
 
-Onderaan staat of het past, bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 7 GB = 21 GB. De monitor houdt
+| Veld | Uitleg |
+|---|---|
+| Beeld, besturingssysteem of sjabloon | Wat in Proxmox klaarstaat. Zet je er een bij, dan staat het in de lijst. |
+| Aantal en naam | Eén machine heet precies zoals je typt; meer dan één geeft `naam-01`, `naam-02`, ... |
+| Geheugen, processors, schijf | Binnen de [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte). Bij een kopie: leeg = zoals het sjabloon. |
+| Minimumgeheugen | Alleen bij VM's, zie [hieronder](#minimumgeheugen). |
+
+**Netwerk**, **Software**, **Extra** en **Tags** zijn ingeklapt. Achter elke titel staat wat je er gekozen hebt.
+
+| Netwerk | Uitleg |
+|---|---|
+| VLAN | Een VLAN uit de [toegelaten lijst](opdrachten.md#vlans-laten-wijzigen-mag-hoeft-niet), of geen. Een kopie houdt het netwerk van het sjabloon. |
+| Adres | **Automatisch (DHCP)** of [**Vast adres**](#een-vast-adres-geven). |
+
+| Software | Uitleg |
+|---|---|
+| Pakketten | Namen met een spatie ertussen, bijvoorbeeld `nginx git htop`. Lijkt een naam op een tikfout, dan vraagt het formulier of je iets anders bedoelde. |
+| Eigen script | Draait als root, na de pakketten en het toetsenbord. |
+| Script uit bestand | Vult **Eigen script** met een `.sh`-bestand, bijvoorbeeld van een collega. Je kunt het nog aanpassen; regeleinden van Windows worden omgezet. |
+
+| Extra | Uitleg |
+|---|---|
+| CT- of VM-nummer | Leeg = Proxmox kiest. Anders 100 of hoger: de eerste machine krijgt het, de volgende tellen door. Een bezet nummer wordt geweigerd. |
+| Toetsenbord | Alleen bij een Linux-VM, standaard Belgisch (azerty), voor console en desktop. |
+| Nesting aan | Alleen bij een container, standaard aan. |
+| Meteen starten | Standaard aan. |
+
+<details>
+<summary>Wanneer Toetsenbord, Nesting en Meteen starten anders werken</summary>
+
+| Veld | Goed om te weten |
+|---|---|
+| Toetsenbord | Het wordt na de pakketten met het script ingesteld, dus je typt de machinenaam om te bevestigen. Bij **Vanaf ISO** kies je het in het installatieprogramma zelf, behalve bij automatisch installeren. |
+| Nesting aan | Uitzetten is strenger, maar dan werken nieuwere systemen zoals Debian 13 niet goed en draait Docker niet. Een AI-model kiest dit niet. |
+| Meteen starten | Uit kan alleen zonder pakketten of script, en niet bij een installatie die vanzelf verloopt of door een AI. |
+
+</details>
+
+| Tags | Uitleg |
+|---|---|
+| Aanklikken | `always-on`, `important`, `no-backup`, `ai-no-delete`, `ai-protected`, ... |
+| Invullen | **Mag weg na** (`until-`) en **Van wie** (`owner-`) |
+| Zelf typen | Eigen tags zoals `project-x` |
+
+De tags staan op de kaart en komen bij de tags van het VLAN of het sjabloon.
+
+### Minimumgeheugen
+
+Met een minimum (ballooning) mag Proxmox geheugen van de VM terugnemen als het geheugen van de server krap wordt
+(standaard boven 80%), tot aan dat minimum. Leeg: de VM houdt alles.
+
+| Goed om te weten | |
+|---|---|
+| Snelheid | De VM wordt er niet sneller van. |
+| Past het? | De controle rekent met het volle geheugen. |
+| Windows | Heeft hiervoor het VirtIO-stuurprogramma nodig. |
+
+### Past het?
+
+Onderaan het formulier staat bijvoorbeeld `Past: 21 van 23 GB schijf`: 3 VM's × 7 GB = 21 GB. De monitor houdt
 10% van de server en de opslag vrij, en controleert dit opnieuw bij het voorstel en vóór elke machine.
 
-Heeft een nieuwe VM een script (ook alleen door de toetsenbordkeuze), dan krijgt ze de tijdzone van de
-Proxmox-server; een cloud-image staat anders op UTC.
+### Pakketten en scripts
 
-Een installatiescript krijgt 30 minuten; een desktop installeren duurt op harde schijven al snel meer dan tien.
+De velden voor toetsenbord, pakketten en scripts staan er alleen met `ACTIONS_SCRIPTS=on` (voor een VM ook
+`ACTIONS_VM_SNIPPET`). Bij **Vanaf ISO** staan pakketten en scripts alleen als je automatisch installeren aanvinkt.
 
-**Toetsenbord, pakketten en scripts** staan alleen in het formulier als `ACTIONS_SCRIPTS=on` staat (voor een VM ook
-`ACTIONS_VM_SNIPPET`). De monitor maakt van de pakketnamen zelf de opdracht. Die staat als script op de kaart, dus je typt de machinenaam
-om te bevestigen. Bij **Vanaf ISO** staan pakketten en scripts alleen als je automatisch installeren aanvinkt.
+De monitor maakt van de pakketnamen zelf de opdracht. Die staat als script op de kaart, dus je typt de
+machinenaam om te bevestigen.
 
 | Systeem | Opdracht |
 |---|---|
@@ -62,6 +109,11 @@ om te bevestigen. Bij **Vanaf ISO** staan pakketten en scripts alleen als je aut
 | Alpine | `apk` |
 | Fedora, Rocky, Alma | `dnf` |
 | Arch | `pacman` |
+
+| Goed om te weten | |
+|---|---|
+| Tijdzone | Een nieuwe VM met een script (ook alleen door de toetsenbordkeuze) krijgt de tijdzone van de Proxmox-server. Een cloud-image staat anders op UTC. |
+| Tijdslimiet | Een installatiescript krijgt 30 minuten. Een desktop installeren duurt op harde schijven al snel meer dan tien. |
 
 ### Volgorde: eerst de machine, dan het script
 
@@ -76,53 +128,64 @@ flowchart LR
     F --> H[Klaar]
 ```
 
-In die volgorde staan op de machine: eerst je pakketten, dan het toetsenbord (alleen Linux-VM), dan je eigen script.
+Op de machine gebeurt het in deze volgorde:
+
+1. je pakketten;
+2. het toetsenbord (alleen Linux-VM);
+3. je eigen script.
 
 | Onderwerp | Regel |
 |---|---|
 | Starten | Een script vraagt **Meteen starten**: op een machine die uit staat kan niets draaien. |
-| Mislukt script | **Mislukt het script, dan blijft de machine bestaan**, deels ingericht. De uitvoer staat op de kaart. Pas het script aan en verwijder de machine voor je opnieuw probeert. Bij meerdere machines begint er geen nieuwe. |
-| Geen script | Een kopie van een sjabloon en een ISO die je met de hand doorloopt, krijgen geen script. |
+| Mislukt script | **De machine blijft bestaan**, deels ingericht. De uitvoer staat op de kaart. Pas het script aan en verwijder de machine voor je opnieuw probeert. |
+| Meer machines | Na een mislukt script begint er geen nieuwe. |
+| Geen script | Een kopie van een sjabloon en een ISO die je met de hand doorloopt, krijgen er geen. |
 
 ### Een vast adres geven
 
-Kies bij **Adres** voor **Vast adres** en vul in:
+1. Kies bij **Adres** voor **Vast adres**.
+2. Vul de velden in:
 
 | Veld | Voorbeeld | Uitleg |
 |---|---|---|
-| IP-adres (bij meerdere: eerste adres) | `192.168.0.50/24` | met de grootte van het netwerk erachter. `/24` = adressen van `.1` tot `.254` |
-| Gateway | `192.168.0.1` | het adres van de router, in hetzelfde netwerk |
-| DNS-server | leeg | leeg = dezelfde als de Proxmox-server |
+| IP-adres (bij meerdere: eerste adres) | `192.168.0.50/24` | Met de grootte van het netwerk erachter. `/24` = adressen van `.1` tot `.254`. |
+| Gateway | `192.168.0.1` | Het adres van de router, in hetzelfde netwerk. |
+| DNS-server | leeg | Leeg = dezelfde als de Proxmox-server. |
 
 Bij meerdere machines telt de monitor door: 3 machines vanaf `.50` krijgen `.50`, `.51` en `.52`.
 
-> **Kies adressen buiten het DHCP-bereik van je router.** Deelt de router `.100` tot `.200` uit, neem dan bijvoorbeeld
-> `.50`. Anders kan de router hetzelfde adres later aan een ander toestel geven. De monitor kan dat bereik niet zien.
+> **Kies adressen buiten het DHCP-bereik van je router.** Deelt de router `.100` tot `.200` uit, neem dan
+> bijvoorbeeld `.50`. Anders kan de router hetzelfde adres later aan een ander toestel geven. De monitor kan dat
+> bereik niet zien.
 
 ```mermaid
 flowchart LR
     A[".1<br/>router"] --- B[".2 tot .99<br/>vrij voor vaste adressen"] --- C[".100 tot .200<br/>DHCP van de router"]
 ```
 
-De monitor weigert een adres dat de Proxmox-server zelf heeft, of dat vast staat ingesteld bij een machine die het
-token van de monitor mag bekijken. Andere toestellen en machines met DHCP ziet hij niet.
-
-Dit werkt voor:
+De monitor weigert een adres dat de Proxmox-server zelf heeft, of dat vast staat ingesteld bij een machine die zijn
+token mag bekijken. Andere toestellen en machines met DHCP ziet hij niet.
 
 | Machine | Zo komt het adres erop |
 |---|---|
-| Container | in de netwerkkaart, door Proxmox |
-| Linux-VM uit een cloud-image | via cloud-init bij de eerste start |
-| Kopie van een sjabloon | een container altijd; een VM alleen als het sjabloon een cloud-init-schijf heeft |
-| Automatisch installeren | het geïnstalleerde systeem krijgt het adres. **Tijdens** het installeren is nog DHCP nodig |
+| Container | In de netwerkkaart, door Proxmox. |
+| Linux-VM uit een cloud-image | Via cloud-init bij de eerste start. |
+| Kopie van een sjabloon | Een container altijd; een VM alleen als het sjabloon een cloud-init-schijf heeft. |
+| Automatisch installeren | Het geïnstalleerde systeem krijgt het adres. **Tijdens** het installeren is nog DHCP nodig. Zonder DNS-server geldt die van de Proxmox-server. |
+| Zelf installeren vanaf een ISO | Niet in het formulier: vul het in het installatieprogramma in. |
 
-Bij automatisch installeren zonder DNS-server neemt de monitor die van de Proxmox-server.
+<details>
+<summary>Vast adres via een workflow, de assistent of een agent</summary>
 
-Een workflow geeft hetzelfde mee als `fixedAddress` in de [voorstel-API](n8n.md). Aan de assistent of via MCP kun je
-het adres en de gateway erbij zeggen; een AI-model kiest zelf nooit een adres. Het adres van een **bestaande**
-machine wijzigen kan niet.
-Werkt de monitor met een agent op een andere locatie, werk die agent dan ook bij; anders staat er *adres via DHCP*
-op de kaart.
+| Weg | Hoe |
+|---|---|
+| Workflow | Geef `fixedAddress` mee aan de [voorstel-API](n8n.md). |
+| Assistent of MCP | Zeg het adres en de gateway erbij. Een AI-model kiest zelf nooit een adres. |
+| Locatie met een agent | Werk ook de agent bij; anders staat er *adres via DHCP* op de kaart. |
+
+Het adres van een **bestaande** machine wijzigen kan niet.
+
+</details>
 
 ## Voorinstellingen
 
@@ -130,35 +193,44 @@ Een voorinstelling is een ingevuld formulier met een naam, bijvoorbeeld *Webserv
 
 | Actie | Hoe |
 |---|---|
-| Bewaren | Vul het formulier in, klik onderaan op **Deze instellingen bewaren**, typ een naam en klik **Bewaar**. Dezelfde naam vervangt de oude. |
-| Gebruiken | Kies het in de lijst, pas aan wat nodig is en klik **Voorstel maken**. |
-| Verwijderen | Kies het en klik **Verwijder voorinstelling**. |
+| Bewaren | Vul het formulier in, klik op **Deze instellingen bewaren**, typ een naam en klik **Bewaar**. Dezelfde naam vervangt de oude. |
+| Gebruiken | Kies ze in de lijst, pas aan wat nodig is en klik **Voorstel maken**. |
+| Verwijderen | Kies ze en klik **Verwijder voorinstelling**. |
 
-Voorinstellingen staan op de server, dus elke beheerder ziet dezelfde. Er staat nooit een wachtwoord in. Zet ook geen
-wachtwoord in een eigen script, want dat wordt mee bewaard.
+Voorinstellingen staan op de server, dus elke beheerder ziet dezelfde. Er staat nooit een wachtwoord in. Zet ook
+geen wachtwoord in een eigen script, want dat wordt mee bewaard.
 
 ## Een eigen sjabloon (mag, hoeft niet)
 
-Maak een VM of container zoals de kopieën moeten beginnen, zet hem in de pool `ai`, geef hem de tag
-`ai-template` en kies **Convert to template**.
+1. Maak een VM of container zoals de kopieën moeten beginnen.
+2. Zet hem in de pool `ai` en geef hem de tag `ai-template`.
+3. Kies in Proxmox **Convert to template**.
 
-Alle kopieën hebben **dezelfde wachtwoorden** als het sjabloon.
-
-Proxmox maakt geen sjabloon van een machine met momentopnames: verwijder die eerst onder **Snapshots**.
+| Goed om te weten | |
+|---|---|
+| Wachtwoorden | Alle kopieën hebben **dezelfde** als het sjabloon. |
+| Momentopnames | Proxmox maakt geen sjabloon van een machine die er heeft: verwijder ze eerst onder **Snapshots**. |
 
 ## Nieuwe VM's uit een cloud-image (mag, hoeft niet)
 
 Een **cloud-image** is een schijf waarop Linux al geïnstalleerd is. Bij de eerste start stelt **cloud-init** de
-naam, de gebruiker, het wachtwoord en het netwerk in. Er valt niets te installeren of aan te klikken. Proxmox 8.4
-of nieuwer is nodig.
+naam, de gebruiker, het wachtwoord en het netwerk in. Er valt niets te installeren. Proxmox 8.4 of nieuwer is
+nodig.
 
-1. **Datacenter → Storage → local → Edit:** bij Content ook **Import** en **Snippets** aanvinken.
-2. In de shell van de node: het beeld ophalen, het bestandje voor de guest agent maken en de rechten toevoegen.
+**1. Opslag openzetten.** Ga naar **Datacenter → Storage → local → Edit** en vink bij Content ook **Import** en
+**Snippets** aan.
+
+**2. Beeld ophalen**, in de shell van de node:
 
 ```sh
 mkdir -p /var/lib/vz/import /var/lib/vz/snippets
 wget -O /var/lib/vz/import/debian-13-generic-amd64.qcow2 \
   https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.qcow2
+```
+
+**3. Het bestandje voor de guest agent maken:**
+
+```sh
 cat > /var/lib/vz/snippets/monitor-agent.yaml <<'EOF'
 #cloud-config
 # Alleen nodig om ook via SSH met een wachtwoord in te loggen.
@@ -174,16 +246,16 @@ runcmd:
   - systemctl start qemu-guest-agent
   - setupcon -k --force
 EOF
+```
+
+**4. Rechten toevoegen.** In Proxmox 8 heet `VM.GuestAgent.Audit` nog `VM.Monitor`.
+
+```sh
 pveum role modify AiMachines --append 1 --privs "VM.Config.Cloudinit VM.Config.CDROM \
   VM.Config.HWType VM.GuestAgent.Audit"
 ```
 
-In Proxmox 8 heet het laatste recht `VM.Monitor`.
-
-Zonder de regels `keyboard` staat de console van een cloud-image op **qwerty**, en komen met een azerty-toetsenbord
-andere letters aan, ook in het wachtwoord. Het bestandje geldt alleen voor VM's die je daarna aanmaakt.
-
-3. In `server/.env`, en daarna de monitor herstarten:
+**5. De monitor instellen** in `server/.env`, en daarna herstarten:
 
 ```ini
 ACTIONS_VM_SNIPPET=local:snippets/monitor-agent.yaml
@@ -191,51 +263,137 @@ ACTIONS_VM_SNIPPET=local:snippets/monitor-agent.yaml
 ACTIONS_IMAGE_STORAGE=
 ```
 
-Zonder `ACTIONS_VM_SNIPPET` worden VM's wel aangemaakt, maar zonder guest agent: er kan dan geen script in draaien.
-Het bestandje installeert de agent van het internet, dus de VM moet bij de eerste start naar buiten kunnen.
+| Goed om te weten | |
+|---|---|
+| Zonder `ACTIONS_VM_SNIPPET` | VM's worden wel aangemaakt, maar zonder guest agent. Er kan dan geen script in draaien. |
+| Internet | Het bestandje installeert de agent van het internet, dus de VM moet bij de eerste start naar buiten kunnen. |
+| Toetsenbord | Zonder de regels `keyboard` staat de console op **qwerty**, en komen met een azerty-toetsenbord andere letters aan, ook in het wachtwoord. |
+| Bestaande VM's | Het bestandje geldt alleen voor VM's die je daarna aanmaakt. |
 
-Vraag daarna bijvoorbeeld: "Maak 2 Debian-VM's met nginx, namen web." Bij het goedkeuren kies je een
-**gebruikersnaam** (niet root, die kan op een cloud-image niet inloggen) en een wachtwoord. Die gebruiker mag
-`sudo` zonder wachtwoord. Een script draait als root via die gebruiker, met een sleutel die alleen voor die VM
-gemaakt wordt en daarna weer verwijderd is. Inloggen kan in Proxmox via **Console**.
+**Gebruiken:** vraag bijvoorbeeld "Maak 2 Debian-VM's met nginx, namen web". Bij het goedkeuren kies je een
+gebruikersnaam en een wachtwoord.
+
+| Account op een cloud-image | |
+|---|---|
+| Gebruikersnaam | Niet `root`: die kan op een cloud-image niet inloggen. |
+| Rechten | De gebruiker mag `sudo` zonder wachtwoord. |
+| Script | Draait als root via die gebruiker, met een sleutel die alleen voor die VM gemaakt en daarna verwijderd wordt. |
+| Inloggen | In Proxmox via **Console**. |
 
 ## Zelf installeren vanaf een ISO
 
-Voor wie het installeren zelf wil doen of laten doen, met alle stappen van het installatieprogramma.
+Voor wie het installatieprogramma zelf wil doorlopen, met alle stappen.
 
-1. Zet in Proxmox een ISO klaar: **local** → **ISO Images** → **Download from URL** of **Upload**. Voor Debian is
-   de "netinst"-ISO van debian.org genoeg.
-2. Kies in het formulier **Vanaf ISO**, de ISO, het aantal en een naam. Vink **Automatisch installeren** uit (bij een
-   ISO die de monitor kent staat het aan) en keur de kaart goed.
-3. Elke VM start met een lege schijf vanaf de ISO. Op de kaart staat per VM een knop **Console van ... openen**.
-4. Loop in de console het installatieprogramma door. Gebruikersnaam en wachtwoord kies je daar, per VM.
+1. Zet in Proxmox een ISO klaar: **local** → **ISO Images** → **Download from URL** of **Upload**. Voor Debian is de
+   "netinst"-ISO van debian.org genoeg.
+2. Kies in het formulier **Vanaf ISO**, de ISO, het aantal en een naam.
+3. Vink **Automatisch installeren** uit (bij een ISO die de monitor kent staat het aan) en keur de kaart goed.
+4. Elke VM start met een lege schijf vanaf de ISO. Klik op de kaart op **Console van ... openen**.
+5. Loop het installatieprogramma door. Gebruikersnaam en wachtwoord kies je daar, per VM.
 
-De console is die van Proxmox zelf: je moet daar aangemeld zijn met een account dat de console van de VM mag openen,
-en het adres van Proxmox moet vanaf je toestel bereikbaar zijn (thuis, of via een VPN).
-
-Dit is gemaakt voor Linux. Windows vraagt andere virtuele hardware (virtio-stuurprogramma's, en voor Windows 11 ook
-EFI en TPM) en werkt zo niet zonder meer.
+| Goed om te weten | |
+|---|---|
+| Console | Die van Proxmox zelf: meld je daar aan met een account dat de console van de VM mag openen. |
+| Bereikbaar | Het adres van Proxmox moet vanaf je toestel bereikbaar zijn (thuis, of via een VPN). |
+| Systemen | Gemaakt voor Linux. Windows vraagt andere virtuele hardware (virtio-stuurprogramma's, voor Windows 11 ook EFI en TPM) en werkt zo niet zonder meer. |
 
 ## Automatisch installeren
 
-Dezelfde installatie van nul, maar zonder te klikken, voor meerdere VM's, na elkaar of een paar tegelijk. Bij een
+Dezelfde installatie van nul, maar zonder te klikken, voor meerdere VM's na elkaar of een paar tegelijk. Bij een
 ISO die de monitor kent, staat dit **standaard aan**.
+
+### Eenmalig klaarzetten
+
+**1. Een ISO** onder **local → ISO Images** (of je eigen ISO-opslag):
+
+| Systeem | Bestandsnaam bevat | Antwoorden | Pakketten tijdens de installatie |
+|---|---|---|---|
+| Ubuntu Server | `ubuntu` en `live-server` | autoinstall | van de ISO, de guest agent van het internet |
+| Debian | `debian` en `netinst` | preseed | van `deb.debian.org`: de VM moet op het internet kunnen |
+| Fedora Server | `fedora`, `server` en `netinst` of `dvd` | kickstart | netinst: van het internet; dvd: van de ISO. De guest agent van het internet |
+| Rocky Linux, AlmaLinux | `rocky` of `almalinux`, de versie, en `minimal` of `dvd` | kickstart | van de ISO, de guest agent van het internet |
+
+Voor een andere ISO, of een nieuwere versie die iets anders vraagt, maak je [een eigen installer](installers.md).
+
+**2. De rechten voor de rol**, in de shell van de node:
+
+```sh
+pveum role modify AiMachines --append 1 --privs "VM.Config.CDROM VM.Config.HWType \
+  VM.GuestAgent.Audit VM.Console"
+```
+
+**3. Het adres**, in `server/.env`:
+
+```ini
+INSTALL_URL=http://<adres-van-de-monitor>:8099
+```
+
+**4. De poort openzetten:** zet `:docker-compose.install.yml` achteraan `COMPOSE_FILE` in `.env`, en voer daarna uit:
+
+```sh
+docker compose up -d
+```
+
+### Gebruiken
+
+1. Kies **Vanaf ISO** en de ISO. **Automatisch installeren** staat aan.
+2. Kies het toetsenbord en klik op **Voorstel maken**.
+3. Kies op de kaart het account: zelf een naam en wachtwoord, of
+   [een account per machine](opdrachten.md#een-account-per-machine-bijvoorbeeld-per-gebruiker) met een lijst om te
+   downloaden.
+4. Blijf in de console van het toetsenbord af terwijl de monitor typt.
+
+Elke VM krijgt:
+
+| Instelling | Waarde |
+|---|---|
+| Taal | Engels |
+| Toetsenbord | het gekozen toetsenbord |
+| Tijdzone | die van de Proxmox-server |
+| Schijf | de hele eerste schijf (`/dev/sda`) |
+| Software | OpenSSH en de guest agent, geen grafisch bureaublad |
+| Account | de gebruiker mag `sudo`; `root` krijgt geen wachtwoord |
+
+| Goed om te weten | Uitleg |
+|---|---|
+| Rocky en AlmaLinux 10 | Vragen een processor van niveau x86-64-v3. De monitor zet de VM op dat type; op een oudere server start ze niet. Neem daar versie 9. |
+| Duur | Ongeveer een kwartier per VM, op harde schijven langer. |
+| Schatting | Na een geslaagde installatie onthoudt de monitor de duur. De kaart schat de volgende keer met de laatste vijf met dezelfde installer en opslag. |
+| Tegelijk | Stel je in bij de [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte). |
+| Herstarten | Herstart de monitor in die tijd liever niet. |
+| VM verwijderd of gestopt | De monitor merkt het na ongeveer een halve minuut. De kaart zegt wat er gebeurde en de volgende machines worden niet meer gemaakt. |
+
+Een Linux-VM uit een cloud-image met een script wordt op dezelfde manier bewaakt.
+
+### Pakketten en een script erbij
+
+Met `ACTIONS_SCRIPTS=on` bouw je zo een oefenomgeving vanaf nul.
+
+1. De installer zet een tijdelijke sleutel van de monitor bij `root`.
+2. Na de herstart logt de monitor daarmee in via SSH.
+3. Hij voert het script als root uit en haalt de sleutel weer weg.
+
+De monitor moet de VM dus via SSH (poort 22) kunnen bereiken. Mislukt het script, dan is het systeem wel
+geïnstalleerd en staat de uitvoer op de kaart.
 
 ### Zo werkt het: opstarten van de ISO, niet via PXE
 
-De monitor gebruikt **geen PXE-boot**. Je hoeft niets aan je DHCP-server te veranderen en er is geen TFTP-server.
-
-1. De VM start **van de ISO** in Proxmox, zoals bij een installatie met de hand.
-2. In het opstartmenu **typt de monitor** een paar regels, via de toetsaanslagen van Proxmox (`sendkey`). Daarin
-   staat het adres van het antwoordbestand.
-3. De installer **haalt dat bestand over http** bij de monitor (poort 8099): naam, gebruiker, netwerk, toetsenbord.
-4. Hij installeert zichzelf en herstart. De guest agent meldt daarna het adres.
+De monitor gebruikt **geen PXE-boot**. Je verandert niets aan je DHCP-server en er is geen TFTP-server nodig.
 
 | | Zoals de monitor het doet | PXE-boot |
 |---|---|---|
 | Waar start de VM van | de ISO in Proxmox | het netwerk |
 | Wat moet er in je netwerk | niets extra, gewoon DHCP | DHCP-instellingen en een TFTP-server |
 | Hoe weet de installer wat hij moet doen | ingetypt in het opstartmenu | in het bestand van de PXE-server |
+
+<details>
+<summary>De stappen achter de schermen, en wat er open staat</summary>
+
+1. De VM start van de ISO in Proxmox, zoals bij een installatie met de hand.
+2. In het opstartmenu typt de monitor een paar regels, via de toetsaanslagen van Proxmox (`sendkey`). Daarin staat
+   het adres van het antwoordbestand.
+3. De installer haalt dat bestand over http bij de monitor (poort 8099): naam, gebruiker, netwerk, toetsenbord.
+4. Hij installeert zichzelf en herstart. De guest agent meldt daarna het adres.
 
 ```mermaid
 sequenceDiagram
@@ -253,108 +411,75 @@ sequenceDiagram
     M-->>B: geïnstalleerd, met adres
 ```
 
-**Eenmalig klaarzetten**
+Poort 8099 geeft alleen de antwoorden van de installatie die nu loopt, onder een geheim adres, over gewoon http.
+Daarin staan de gebruikersnaam en een versleutelde vorm (hash) van het wachtwoord, niet het wachtwoord zelf.
 
-1. Een ISO onder **local → ISO Images** (of je eigen ISO-opslag), een van de soorten hieronder. Voor andere ISO's, of een nieuwere versie die iets
-   anders vraagt, maak je [een eigen installer](installers.md).
+</details>
 
-   | Systeem | Bestandsnaam bevat | Antwoorden | Pakketten tijdens de installatie |
-   |---|---|---|---|
-   | Ubuntu Server | `ubuntu` en `live-server` | autoinstall | van de ISO, plus de guest agent van het internet |
-   | Debian | `debian` en `netinst` | preseed | van `deb.debian.org`: de VM moet op het internet kunnen |
-   | Fedora Server | `fedora`, `server` en `netinst` of `dvd` | kickstart | netinst: van het internet; dvd: van de ISO. De guest agent van het internet |
-   | Rocky Linux, AlmaLinux | `rocky` of `almalinux`, met de versie, en `minimal` of `dvd` | kickstart | van de ISO, plus de guest agent van het internet |
-
-2. De rechten voor de rol, in de shell van de node:
-
-```sh
-pveum role modify AiMachines --append 1 --privs "VM.Config.CDROM VM.Config.HWType \
-  VM.GuestAgent.Audit VM.Console"
-```
-
-3. In `server/.env`: `INSTALL_URL=http://<adres-van-de-monitor>:8099`.
-4. In `.env`: `:docker-compose.install.yml` achteraan `COMPOSE_FILE`, en daarna `docker compose up -d`.
-
-**Gebruiken:** **Vanaf ISO** → kies de ISO (**Automatisch installeren** staat aan) → kies het toetsenbord →
-**Voorstel maken**. Blijf in de console van het toetsenbord af terwijl de monitor typt. Op
-de kaart kies je het account: zelf een naam en wachtwoord, of **een account per machine** met een lijst om te
-downloaden. Die gebruiker mag `sudo`; `root` krijgt geen wachtwoord.
-
-Elke VM krijgt:
-
-| Instelling | Waarde |
-|---|---|
-| Taal | Engels |
-| Toetsenbord | het gekozen toetsenbord |
-| Tijdzone | die van de Proxmox-server |
-| Schijf | de hele eerste schijf (`/dev/sda`) |
-| Software | OpenSSH en de guest agent, geen grafisch bureaublad |
-
-| Goed om te weten | Uitleg |
-|---|---|
-| Rocky en AlmaLinux 10 | Vragen een processor van het niveau x86-64-v3; de monitor zet de VM op dat type, en op een oudere server start ze niet. Neem daar versie 9 |
-| Duur | Ongeveer een kwartier per VM, op harde schijven langer. Dat is een **schatting**: na een geslaagde installatie onthoudt de monitor de duur, en de kaart schat de volgende keer op basis van de laatste vijf met dezelfde installer en opslag |
-| Tegelijk | Hoeveel VM's naast elkaar installeren, stel je in bij de [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) |
-| Herstarten | De monitor wordt in die tijd beter niet herstart |
-
-**Verwijder of stop je een VM tijdens het installeren**, dan merkt de monitor dat na ongeveer een halve minuut. De
-kaart zegt wat er gebeurde en de volgende machines van dat voorstel worden niet meer gemaakt. Ook een Linux-VM uit
-een cloud-image met een script wordt zo bewaakt.
-
-**Pakketten en een script erbij** (met `ACTIONS_SCRIPTS=on`): zo bouw je een oefenomgeving vanaf nul. De installer
-zet dan een tijdelijke sleutel van de monitor bij `root`. Na de herstart logt de monitor daarmee in via SSH,
-voert het script als root uit en haalt de sleutel weer weg. De monitor moet de VM dus via SSH (poort 22) kunnen
-bereiken. Mislukt het script, dan is het systeem wel geïnstalleerd en staat de uitvoer op de kaart.
-
-**Wat er open staat:** poort 8099 geeft alleen de antwoorden van de installatie die nu loopt, onder een geheim
-adres, over gewoon http. Daarin staan de gebruikersnaam en een versleutelde vorm (hash) van het wachtwoord, niet
-het wachtwoord zelf. Gebruik dit dus alleen binnen een eigen netwerk en zet de poort nooit open naar het internet.
+> Gebruik automatisch installeren alleen binnen een eigen netwerk en zet poort 8099 nooit open naar het internet.
 
 ## De AI laten installeren (experimenteel)
 
-Voor een ISO zonder antwoordbestand, zoals Ubuntu Desktop, kan een AI de installatie doen: ze kijkt naar het scherm
-van de nieuwe VM en bedient muis en toetsenbord.
+Voor een ISO zonder antwoordbestand, zoals Ubuntu Desktop. Een AI kijkt naar het scherm van de nieuwe VM en bedient
+muis en toetsenbord.
 
-1. Zet in `server/.env` `ACTIONS_SCREEN_MODEL` op een **model met vision**, een model dat beelden kan lezen. Het
-   draait op de AI-server van de assistent. Voor elke installatie toont de monitor het model een proefbeeld; wijst het
-   de verkeerde plaats aan, dan wordt er niets gemaakt.
+1. Zet in `server/.env` `ACTIONS_SCREEN_MODEL` op een **model met vision** (een model dat beelden kan lezen). Het
+   draait op de AI-server van de assistent.
 2. Kies bij **Nieuw → Vanaf ISO** de ISO en vink **De AI installeert** aan. Dat vinkje staat er alleen bij een ISO
    zonder automatische installatie.
 3. Kies of je een **grafisch bureaublad** en een **SSH-server** wilt, en geef eventueel **extra aanwijzingen**.
-   Een aanwijzing geldt alleen tijdens het installeren.
-4. Keur goed en typ de gebruikersnaam en het wachtwoord. Kijk mee in de console van Proxmox, zonder te typen.
+4. Keur goed en typ de gebruikersnaam en het wachtwoord.
+5. Kijk mee in de console van Proxmox, zonder te typen.
+
+Voor elke installatie toont de monitor het model een proefbeeld. Wijst het de verkeerde plaats aan, dan wordt er
+niets gemaakt.
 
 | Goed om te weten | |
 |---|---|
-| Pakketten en script | dezelfde velden als bij de andere manieren, zie hieronder |
-| Duur | al snel 20 tot 60 minuten; na 90 minuten of 250 stappen stopt de AI |
-| Wachtwoord | de monitor typt het zelf, de AI krijgt de tekst niet. Klikt de AI in een verkeerd veld of op "wachtwoord tonen", dan staat het wel leesbaar op een schermbeeld. Kies daarom een tijdelijk wachtwoord en verander het na de installatie |
-| Privacy | de schermbeelden van die ene VM gaan naar je AI-server |
-| Stoppen | zet de VM uit in Proxmox; de AI houdt dan op |
-| Mislukt | de VM blijft staan: neem het over in de console of verwijder haar |
-| Niet mogelijk | meer dan 1 VM per voorstel, een vast adres, locaties met een agent |
+| Duur | Al snel 20 tot 60 minuten. Na 90 minuten of 250 stappen stopt de AI. |
+| Aanwijzingen | Gelden alleen tijdens het installeren. |
+| Privacy | De schermbeelden van die ene VM gaan naar je AI-server. |
+| Stoppen | Zet de VM uit in Proxmox; de AI houdt dan op. |
+| Mislukt | De VM blijft staan: neem het over in de console of verwijder ze. |
+| Niet mogelijk | Meer dan 1 VM per voorstel, een vast adres, locaties met een agent. |
+
+> **Wachtwoord:** de monitor typt het zelf, de AI krijgt de tekst niet. Klikt de AI in een verkeerd veld of op
+> "wachtwoord tonen", dan staat het wel leesbaar op een schermbeeld. Kies daarom een tijdelijk wachtwoord en
+> verander het na de installatie.
 
 ### Pakketten, een eigen script en SSH
 
-Dit vraagt `ACTIONS_SCRIPTS=on` en `INSTALL_URL` (dezelfde als bij automatisch installeren). Na het herstarten
-meldt de AI zich aan en opent een terminal. Daar typt de monitor **één regel** die het script ophaalt en met `sudo`
-uitvoert; de AI noemt alleen de plaats en kent de regel niet. Voor die regel, en voor het wachtwoord van
-`sudo`, kijkt de monitor met een aparte vraag of er echt een terminal voor staat: anders typt hij niets, zodat
-de regel niet in een browser of zoekveld belandt. Het blijft het oordeel van een AI, geen garantie.
+**Nodig:** `ACTIONS_SCRIPTS=on` en `INSTALL_URL` (dezelfde als bij automatisch installeren). De velden zijn die van
+de andere manieren.
+
+1. Na het herstarten meldt de AI zich aan en opent een terminal.
+2. De monitor kijkt met een aparte vraag of er echt een terminal voor staat.
+3. Daar typt hij **één regel** die het script ophaalt en met `sudo` uitvoert. De AI noemt alleen de plaats en kent
+   de regel niet.
+
+Zonder terminal typt de monitor niets, ook het wachtwoord van `sudo` niet, zodat de regel niet in een browser of
+zoekveld belandt. Het blijft het oordeel van een AI, geen garantie.
 
 | Onderwerp | Uitleg |
 |---|---|
 | Controle | Het script staat op de kaart, de reviewer controleert het en je typt de naam ter bevestiging. |
-| Resultaat | De VM meldt zelf of het **gelukt of mislukt** is. De uitvoer blijft in de VM, in `/var/log/monitor-script.log`. |
-| SSH-server | Een **SSH-server** vink je bij Debian aan in het installatieprogramma. Bij andere systemen zet de monitor ze in het script. |
+| Resultaat | De VM meldt zelf **gelukt of mislukt**. De uitvoer blijft in de VM, in `/var/log/monitor-script.log`. |
+| SSH-server | Bij Debian aangevinkt in het installatieprogramma, bij andere systemen door het script. |
 | Netwerk | De VM moet `INSTALL_URL` en de pakketbronnen kunnen bereiken. |
 
-**Geprobeerd**, telkens één keer: Ubuntu Desktop met SSH-server en script via de monitor (29 december 2026), Debian
-alleen als proefscript. De controle op een terminal kwam er daarna bij en is nog niet op een echte server
-geprobeerd. Windows en andere systemen zijn niet geprobeerd.
+**Geprobeerd**, telkens één keer:
 
-Eigen opdrachten per systeem zet je als `.toml` in `installers/screen/` (in Docker gemount door
-`docker-compose.install.yml`):
+| Wat | Resultaat |
+|---|---|
+| Ubuntu Desktop met SSH-server en script, via de monitor | gelukt op 29 december 2026 |
+| Debian | alleen als proefscript |
+| De controle op een terminal | kwam er daarna bij, nog niet op een echte server geprobeerd |
+| Windows en andere systemen | niet geprobeerd |
+
+<details>
+<summary>Eigen opdrachten per systeem</summary>
+
+Zet een `.toml`-bestand in `installers/screen/` (in Docker gemount door `docker-compose.install.yml`):
 
 ```toml
 label = "Linux Mint"
@@ -365,29 +490,41 @@ Install Linux Mint. Erase the disk. You are done at the login screen.
 """
 ```
 
+</details>
+
 ## Een machine meteen laten inrichten (scripts)
 
-Staan scripts aan, dan kan de AI bij **nieuwe containers en VM's uit een cloud-image** een script voorstellen dat na
-het aanmaken als `root` draait (in het formulier ook na een automatische installatie): software installeren, instellingen zetten, of een opgave met een fout erin klaarzetten.
+Een script draait na het aanmaken als `root`: software installeren, instellingen zetten, of een opgave met een fout
+erin klaarzetten.
+
+**Aanzetten** (standaard uit), in `server/.env`:
+
+```ini
+ACTIONS_SCRIPTS=on
+```
+
+| Wie | Kan een script meegeven aan |
+|---|---|
+| De AI | nieuwe containers en VM's uit een cloud-image |
+| Het formulier | die twee, en een automatische installatie |
 
 | Onderwerp | Uitleg |
 |---|---|
-| Aanzetten | Zet het aan met `ACTIONS_SCRIPTS=on` in `server/.env`. Standaard staat het uit. |
-| Op de kaart | Het **hele script** staat op de kaart. Wat daar staat, is exact wat draait. **Lees het**: de uitleg van de AI kan afwijken van wat het script doet. |
-| Bevestigen | Je typt de naam van de eerste machine om te bevestigen. |
-| Meer machines | Bij meer machines gaat het één voor één, of met zoveel tegelijk als bij de [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) staat. Stopt een script met een fout, dan begint er geen nieuwe machine. |
-| Uitvoer | Wat het script toont, zie alleen jij. De AI krijgt het niet, want er kunnen wachtwoorden in staan. |
-| Bewaren | Het script en de uitvoer (de laatste 4000 tekens) blijven bewaard bij het voorstel. |
+| Op de kaart | Het **hele script**, exact wat er draait. **Lees het**: de uitleg van de AI kan afwijken van wat het script doet. |
+| Bevestigen | Je typt de naam van de eerste machine. |
+| Meer machines | Eén voor één, of zoveel tegelijk als bij de [grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) staat. Stopt een script met een fout, dan begint er geen nieuwe. |
+| Uitvoer | Zie alleen jij. De AI krijgt ze niet, want er kunnen wachtwoorden in staan. |
+| Bewaren | Het script en de laatste 4000 tekens uitvoer blijven bij het voorstel. |
 
-Een script kan alles binnen die machine, ook het netwerk op waar ze in zit. Zet proefmachines
-liefst op een eigen VLAN.
+> Een script kan alles binnen die machine, ook het netwerk op waar ze in zit. Zet proefmachines liefst op een eigen
+> VLAN.
 
 ## Oefeningen met bewuste fouten (voor opleidingen)
 
 Een oefening waarin cursisten fouten moeten zoeken, bevat die fouten met opzet. De controle-AI zou ze afkeuren.
 
-1. Zet eenmalig `ACTIONS_EXERCISES=on` in `server/.env` (samen met `ACTIONS_SCRIPTS=on`) en herstart de monitor.
-   Dit staat standaard uit, en zonder deze regel is er in het formulier niets van te zien.
+1. Zet eenmalig in `server/.env` `ACTIONS_EXERCISES=on` (samen met `ACTIONS_SCRIPTS=on`) en herstart de monitor.
+   Zonder deze regel is er in het formulier niets van te zien.
 2. Vul het formulier in met een eigen script en vink **Oefening met bewuste fouten** aan.
 3. Lees het script op de kaart en keur goed. Op de kaart staat dat het een oefening is.
 
