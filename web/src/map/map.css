@@ -144,3 +144,17 @@
   inset: 0;
   pointer-events: none;
 }
+
+/* A finger needs more than a mouse does. */
+@media (pointer: coarse) {
+  .traffic-map .react-flow__controls-button {
+    width: 36px;
+    height: 36px;
+  }
+
+  .traffic-map input,
+  .traffic-map select,
+  .traffic-map summary {
+    min-height: 36px;
+  }
+}

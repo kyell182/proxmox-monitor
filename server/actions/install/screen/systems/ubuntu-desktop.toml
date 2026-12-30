@@ -8,6 +8,7 @@ it is not open. When the installer is open, leave that icon alone and go on with
 keys up and down when it is not in view) before you press Next; otherwise leave English. On the accessibility page change nothing and press Next (never
 the cross of the window), wired network, when an update of the installer is offered choose the button that skips it. Install Ubuntu
 (not "try"), interactive installation, default selection of apps, no third-party software, erase the disk, no
-encryption, require the password to log in, time zone Brussels. At the end choose "Restart now"; if asked to remove
+encryption, require the password to log in, on the account page replace the proposed computer name by the computer name given
+above, time zone Brussels. At the end choose "Restart now"; if asked to remove
 the medium, press ret. You are done when the login screen of the installed system shows the user.
 """

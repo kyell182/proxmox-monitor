@@ -61,6 +61,24 @@
   white-space: nowrap;
 }
 
+/* A long name breaks over lines instead of pushing the other columns out of view. */
+.guest-table td:first-child {
+  min-width: 120px;
+  white-space: normal;
+}
+
+/* Only the name may break inside a word; a tag stays whole. */
+.guest-table td:first-child strong {
+  overflow-wrap: anywhere;
+}
+
+.actions .guest-search {
+  width: auto;
+  min-height: 34px;
+  flex: 0 1 260px;
+  margin-left: auto;
+}
+
 .guest-row--stopped {
   color: var(--muted);
 }
@@ -138,4 +156,32 @@
 
 .guest-table .tag-chip {
   margin-left: 8px;
+}
+
+/* On a phone: name, status, processor and memory; disk and traffic need a wider screen. */
+@container (max-width: 520px) {
+  .guest-table--machines th:nth-child(5),
+  .guest-table--machines td:nth-child(5),
+  .guest-table--machines th:nth-child(6),
+  .guest-table--machines td:nth-child(6) {
+    display: none;
+  }
+
+  .guest-table th,
+  .guest-table td {
+    padding-inline: 4px;
+  }
+
+  .guest-table .tag-chip {
+    margin-left: 0;
+  }
+
+  .meter,
+  .guest-table td:first-child {
+    min-width: 0;
+  }
+
+  .meter__note {
+    white-space: normal;
+  }
 }

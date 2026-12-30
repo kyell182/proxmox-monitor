@@ -467,7 +467,7 @@ van de nieuwe VM en bedient muis en toetsenbord.
 |---|---|
 | Pakketten en script | dezelfde velden als bij de andere manieren, zie hieronder |
 | Duur | al snel 20 tot 60 minuten; na 90 minuten of 250 stappen stopt de AI |
-| Wachtwoord | de monitor typt het zelf, de AI krijgt de tekst niet. Vinkt de AI toch "wachtwoord tonen" aan, dan staat het wel op een schermbeeld |
+| Wachtwoord | de monitor typt het zelf, de AI krijgt de tekst niet. Klikt de AI in een verkeerd veld of op "wachtwoord tonen", dan staat het wel leesbaar op een schermbeeld. Kies daarom een tijdelijk wachtwoord en verander het na de installatie |
 | Privacy | de schermbeelden van die ene VM gaan naar je AI-server |
 | Stoppen | zet de VM uit in Proxmox; de AI houdt dan op |
 | Mislukt | de VM blijft staan: neem het over in de console of verwijder haar |

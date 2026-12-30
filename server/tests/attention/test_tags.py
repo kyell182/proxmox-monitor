@@ -50,3 +50,10 @@ def test_what_was_stored_by_the_first_version_is_still_read(tmp_path):
     with database.connect() as connection:
         connection.execute("INSERT INTO alert_state VALUES ('r', ?)", (old,))
     assert store.get("r").entries["h|node_offline|pve1"].is_mailed
+
+
+def test_a_long_list_of_names_is_cut_off():
+    from attention.backup_rules import _named
+
+    assert _named(["a", "b", "c", "d", "e"]) == "a, b, c, d, e"
+    assert _named([str(n) for n in range(14)]) == "0, 1, 2, 3 en 10 andere"

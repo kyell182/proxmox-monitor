@@ -40,7 +40,7 @@ export function SiteOverview({ sites, attention, onOpenSite }: SiteOverviewProps
         <Tile value={`${running} van ${guests.length}`} label="VM's en containers aan" />
         <Tile value={String(attention.length)} label="meldingen" />
       </div>
-      <AttentionList items={attention} onOpenSite={onOpenSite} />
+      <AttentionList items={attention} onOpenSite={onOpenSite} shownAtFirst={5} />
       <div className="site-grid">
         {sites.map((site) => (
           <SiteCard key={site.id} site={site} attention={attention.filter((item) => item.siteId === site.id)} onOpen={() => onOpenSite(site.id)} />

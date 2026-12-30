@@ -242,10 +242,11 @@ def test_an_ai_that_calls_it_ready_too_early_is_told_to_type_the_line_first():
     assert "has not finished" in seer.asked[-1]
 
 
-def test_the_ai_is_told_that_a_stand_in_shows_as_the_real_value():
+def test_the_ai_knows_the_user_name_but_never_the_password():
     seer = Seer('{"click": [500, 200], "text": "USERNAME"}', '{"done": true}')
 
     run_pilot(seer, Console())
 
-    assert "the field rightly shows that" in seer.asked[1]
-    assert "jan" not in seer.asked[1]
+    assert "types this for USERNAME: jan" in seer.asked[1]
+    assert "check that it is the right field" in seer.asked[1]
+    assert "Ab1!xyzw" not in seer.asked[1]

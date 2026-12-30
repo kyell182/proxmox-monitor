@@ -26,7 +26,7 @@ STEADY_TRIES = 10
 # What the AI is told when it calls a system ready that still has to run the script.
 NOT_TYPED = ("not done yet: you still have to log in, open a terminal and type SCRIPTLINE with the key ret, "
              "also when the login screen is shown")
-STOOD_IN = " (the monitor typed the real value: the field rightly shows that, or dots)"
+STOOD_IN = " (the monitor typed the real value in the clicked field: check that it is the right field)"
 RUNNING = "not done yet: the line SCRIPTLINE has not finished, answer wait"
 # Share of the screen that may differ: a blinking cursor or a clock.
 STILL = 0.002
@@ -110,7 +110,10 @@ class Pilot:
     async def _next_step(self) -> Step:
         picture = await self._steady()
         done = "\n".join(self._history[-REMEMBERED:]) or "nothing yet"
-        words = f"{self._instructions}\n\nWhat you did before (oldest first):\n{done}"
+        # The user name can be read on the screen anyway, and knowing it the AI sees a field that is wrong.
+        name = self._secrets.get("USERNAME")
+        known = f"\nThe monitor types this for USERNAME: {name}" if name else ""
+        words = f"{self._instructions}{known}\n\nWhat you did before (oldest first):\n{done}"
         return parse_step(await self._vision.ask(words, as_png(picture)))
 
     async def _steady(self) -> Picture:

@@ -51,7 +51,7 @@ export function SiteDetail({ site, attention, onBack }: SiteDetailProps) {
         <p className="muted">{site.nodes.length} {site.nodes.length === 1 ? 'server' : 'servers'} · {summary.running} aan · {summary.stopped} uit</p>
         <ViewSwitch view={view} onChange={setView} />
       </div>
-      <AttentionList items={attention} showSite={false} />
+      <AttentionList items={attention} showSite={false} shownAtFirst={5} />
       {view === 'hardware' && <HardwareView hardware={site.hardware} />}
       {view === 'info' && <InfoView guests={site.guests} />}
       {view === 'map' && (

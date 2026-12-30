@@ -39,7 +39,7 @@ export function ScreenInstall({ order, onChange }: Props) {
           <p className="muted">
             Een AI met vision bedient het scherm van de nieuwe VM, één VM per keer. Reken op 20 tot 60 minuten; het kan
             mislukken. Gebruiker en wachtwoord kies je op de kaart. Zet geen wachtwoorden in de aanwijzingen: die gaan
-            naar de AI-server.
+            naar de AI-server. Kies een tijdelijk wachtwoord en verander het daarna: klikt de AI in een verkeerd veld, dan staat het leesbaar op het scherm.
           </p>
         </>
       )}

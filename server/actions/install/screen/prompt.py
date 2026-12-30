@@ -10,7 +10,10 @@ Always:
 - password: for the text to type write exactly PASSWORD (both times when asked twice). NEVER tick a box that shows
   the password.
 - USERNAME and PASSWORD are stand-ins: the monitor types the real name and password in their place. So after you typed
-  one, the field shows another word (the real name) or dots. That is RIGHT: never type it again because of that.
+  one, a name field shows the real user name and a password field shows dots. That is right: do not type it again.
+  A name field that shows anything else is wrong: type USERNAME in it again.
+- NEVER press a button or box that shows the password (Show, Tonen, an eye). When a password can be read on the
+  screen, press the button that hides it before anything else.
 - when the DVD offers a text installer next to a graphical one, use the text installer
 - {desktop}{ssh}
 
