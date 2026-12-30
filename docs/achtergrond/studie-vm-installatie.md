@@ -122,9 +122,10 @@ Wachtwoorden horen niet in het gesprek: die typt de beheerder op de kaart.
 | Manier B of D | Installeer **één** VM, kijk ze na, maak er een sjabloon van en kopieer dat. Tien keer installeren duurt tien keer zo lang en kan tien keer anders mislopen. Op de VM moet voor het sjabloon `cloud-init` staan en het machine-ID gewist zijn, anders lijken de kopieën voor het netwerk op elkaar. |
 
 De bestaande grenzen en de controle op ruimte gelden. Rekenvoorbeeld: 10 VM's van 2 GB en 20 GB vragen
-**20 GB vrij geheugen** en **200 GB opslag**, en er moet daarna nog 10% vrij blijven. Op een server met 64 GB
-geheugen waarvan 40 GB in gebruik is (24 GB vrij, 6,4 GB reserve) blijft er 17,6 GB over: het voorstel wordt
-geweigerd. Acht VM's (16 GB) kan wel.
+**20 GB vrij geheugen** en **200 GB opslag**, en er moet daarna nog 10% vrij blijven.
+
+Op een server met 64 GB geheugen waarvan 40 GB in gebruik is (24 GB vrij, 6,4 GB reserve) blijft er 17,6 GB over:
+dat voorstel wordt geweigerd. Acht VM's (16 GB) kan wel.
 
 ## Plan voor stap A: cloud-images
 

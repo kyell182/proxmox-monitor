@@ -6,6 +6,13 @@ De monitor heeft een adres, `/mcp`, waarlangs Claude hem kan bevragen. Daarna ku
 Via MCP verandert er **niets uit zichzelf**. De AI leest, en als [AI-opdrachten](opdrachten.md) aan staan kan hij
 nieuwe machines of een wijziging **voorstellen**; uitvoeren kan alleen een beheerder in de webpagina.
 
+```mermaid
+flowchart LR
+    C["Claude"] -- "/mcp met sleutel" --> M["Monitor"]
+    C -- "voorstel" --> K["Kaart in de webpagina"]
+    B["Beheerder"] -- "keurt goed" --> K
+```
+
 | Gereedschap | Antwoordt op |
 |---|---|
 | `locaties` | Welke locaties zijn er, met servers, opslag en het aantal VM's en problemen |

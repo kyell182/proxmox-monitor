@@ -8,6 +8,13 @@ n8n (of een ander programma dat met HTTP en webhooks werkt) kan op drie manieren
 | n8n → monitor | Locaties, problemen, gasten en grafieken lezen | de leessleutel |
 | n8n → monitor | Iets voorstellen: een container, een kopie, aan of uit | de leessleutel |
 
+```mermaid
+flowchart LR
+    M["Monitor"] -- "webhook: probleem of voorstel" --> N["n8n"]
+    N -- "lezen en voorstellen" --> M
+    B["Beheerder"] -- "keurt goed in de monitor" --> M
+```
+
 **Goedkeuren kan niet via n8n.** Een voorstel wordt alleen uitgevoerd als een beheerder in de monitor op de knop drukt. Een workflow kan dus wel een voorstel klaarzetten en een bericht met de link sturen.
 
 ## Klaargemaakte workflows

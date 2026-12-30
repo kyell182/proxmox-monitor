@@ -4,8 +4,14 @@ Een webpagina die Proxmox-servers op meerdere plaatsen in de gaten houdt, van ee
 Ze toont wat er draait, waarschuwt als er iets mis is en mailt de juiste persoon.
 
 De monitor **leest alleen** uit Proxmox en verandert daar niets. De enige uitzondering zijn
-[AI-opdrachten](docs/opdrachten.md): machines die een AI voorstelt, of die je in een formulier invult, om aan te
-maken, aan of uit te zetten, aan te passen of (alleen zelf aangemaakte containers en VM's) te verwijderen. Die functie staat standaard uit en doet alleen iets na goedkeuring door een beheerder.
+[AI-opdrachten](docs/opdrachten.md), die standaard uit staan en alleen iets doen na goedkeuring door een beheerder.
+
+| Wat een voorstel kan | Van een AI, of uit het formulier |
+|---|---|
+| Aanmaken | nieuwe containers, VM's en kopieën |
+| Aan of uit zetten | bestaande machines |
+| Aanpassen | bestaande machines |
+| Verwijderen | alleen containers en VM's die de monitor zelf aanmaakte |
 
 ![Het overzicht met drie locaties en wat aandacht nodig heeft](docs/screenshots/overview.png)
 
@@ -59,10 +65,12 @@ flowchart LR
     L["Authentik"] -. "inloggen" .- S
 ```
 
-Een server op internet kan niet in een privénetwerk kijken. Op zo'n plaats draait een kleine **agent** in
-het netwerk, die de cijfers naar buiten stuurt. In de firewall hoeft niets open, en het Proxmox-token verlaat
-dat netwerk nooit. Wil je dat, dan voert de agent daar ook de voorstellen uit die een beheerder goedkeurt, tot en met machines maken als de locatie dat aanzet. Zie
-[docs/agent.md](docs/agent.md).
+Een server op internet kan niet in een privénetwerk kijken. Op zo'n plaats draait een kleine **agent** in het
+netwerk, die de cijfers naar buiten stuurt. In de firewall hoeft niets open, en het Proxmox-token verlaat dat
+netwerk nooit.
+
+Wil je dat, dan voert de agent daar ook goedgekeurde voorstellen uit, tot en met machines maken als de locatie dat
+aanzet. Zie [docs/agent.md](docs/agent.md).
 
 ## Van dichtbij
 
@@ -70,12 +78,17 @@ dat netwerk nooit. Wil je dat, dan voert de agent daar ook de voorstellen uit di
 
 ![Kaart van een locatie met twee servers, VLAN's en verkeer tussen gasten](docs/screenshots/map.png)
 
-Wijs een blok aan voor de details; wat er niet bij hoort, vervaagt. Een lijn toont het VLAN en het verkeer (⇅, download en upload samen; aangewezen ↓ en ↑ apart):
-hoe drukker, hoe dikker de lijn en hoe sneller de beweging erop (stippen, kometen, datapakketjes, lichtbuis of puls, met eigen kleuren). Je kan zoeken op naam, tag of adres, gasten
-groeperen per VLAN of tag en uitgeschakelde verbergen.
-Blokken kan je verslepen; de browser onthoudt de indeling. Een gast op meerdere VLAN's toont ze allemaal; een kaart met
-`trunks=` in Proxmox heet **Trunk**. De paarse bogen tonen welke gasten met
-elkaar praten; daarvoor is de optionele [teller](docs/agent.md) op de Proxmox-host nodig.
+| Op de kaart | Wat je ziet of doet |
+|---|---|
+| Aanwijzen | De details van een blok; wat er niet bij hoort, vervaagt. |
+| Lijn | Het VLAN en het verkeer (⇅ is download en upload samen; aangewezen ↓ en ↑ apart). |
+| Drukte | Hoe drukker, hoe dikker de lijn en hoe sneller de beweging. |
+| Beweging | Stippen, kometen, datapakketjes, lichtbuis of puls, met eigen kleuren. |
+| Zoeken | Op naam, tag of adres. |
+| Groeperen | Per VLAN of tag; uitgeschakelde gasten kun je verbergen. |
+| Verslepen | De browser onthoudt de indeling. |
+| Meerdere VLAN's | Een gast toont ze allemaal; een kaart met `trunks=` in Proxmox heet **Trunk**. |
+| Paarse bogen | Welke gasten met elkaar praten. Nodig: de [teller](docs/agent.md) op de Proxmox-host. |
 
 ### Grafieken
 
@@ -99,9 +112,10 @@ Een schijf wordt strenger beoordeeld dan haar eigen SMART-oordeel: onleesbare bl
 ### Schermen
 
 Elk scherm toont alleen wat je ervoor koos, zonder inloggen, menu of knoppen. Laat de monitor de onderdelen
-schikken, of plaats elk blok zelf: verslepen en vergroten zoals een venster, voor het formaat van jouw tv. Een tv
-koppel je door `/tv` te openen en de code over te typen; op een pc werkt ook de link. Een nieuwe link maakt de oude
-ongeldig. Uitleg in [docs/functies.md](docs/functies.md#schermen-voor-een-tv).
+schikken, of plaats elk blok zelf voor het formaat van jouw tv.
+
+Een tv koppel je door `/tv` te openen en de code over te typen; op een pc werkt ook de link. Een nieuwe link maakt
+de oude ongeldig. Uitleg in [docs/functies.md](docs/functies.md#schermen-voor-een-tv).
 
 ![Een tv-scherm met de locaties en hun servers](docs/screenshots/tv-screen.png)
 
@@ -161,15 +175,19 @@ Open <http://monitor.localhost>.
 
 Nodig: Python 3.14 en Node 24.
 
+De server, in `server/` (op Linux en macOS: `.venv/bin/python`):
+
 ```sh
-# server, in server/ (op Linux en macOS: .venv/bin/python)
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python -m uvicorn main:create_app_from_environment --factory --port 8000 --timeout-graceful-shutdown 3
+```
 
-# webpagina, in web/
+De webpagina, in `web/`, op http://localhost:5174:
+
+```sh
 npm install
-npm run dev          # http://localhost:5174
+npm run dev
 ```
 
 ## Echt gebruiken
@@ -278,11 +296,15 @@ Ontwerpnotities, niet nodig om de monitor te gebruiken: [docs/achtergrond/](docs
 
 ## Ontwikkelen
 
-```sh
-# in server/
-.venv\Scripts\python -m pytest
+In `server/`:
 
-# in web/
+```sh
+.venv\Scripts\python -m pytest
+```
+
+In `web/`:
+
+```sh
 npm test
 npm run lint
 npm run build

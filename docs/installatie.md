@@ -9,6 +9,12 @@ Van een lege Debian tot een werkende monitor. Kennis van de code is niet nodig.
 | [Voor anderen openstellen](#8-inloggen-en-https) | 8 | bij meer dan één gebruiker |
 | [Bijwerken en back-up](#bijwerken-en-back-up) | | later |
 
+```mermaid
+flowchart LR
+    B["Jouw browser"] --> M["Machine met Docker<br/>de monitor"]
+    M -- "leest met een token" --> P["Proxmox"]
+```
+
 Verder lezen: [functies aanzetten](functies.md) · [alle instellingen](instellingen.md) · [checklist](checklist.md) ·
 [problemen](problemen.md).
 

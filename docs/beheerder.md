@@ -7,6 +7,15 @@ containers, met live cijfers en meldingen. Het draait als één container en log
 De container heeft geen eigen Traefik; Traefik bereikt hem op poort 8000. Hij publiceert geen poorten, behalve
 8099 als [automatisch installeren](machines.md#automatisch-installeren) aanstaat.
 
+```mermaid
+flowchart LR
+    B["Browser"] -- "https" --> T["Traefik"]
+    T -- "poort 8000" --> M["Proxmox Monitor"]
+    B -- "inloggen" --> A["Authentik"]
+    M -- "wie is dit?" --> A
+    M -- "leest" --> P["Proxmox"]
+```
+
 ## 1. Wat je instelt in Authentik
 
 Maak een **OAuth2/OpenID-provider** en een **applicatie**:
@@ -142,12 +151,12 @@ De Proxmox-verbindingen en agent-tokens voeg je daarna in de browser toe (**Inst
 
 ## 5. Wat de monitor zelf nodig heeft van Proxmox
 
-Een API-token met de rol `PVEAuditor` (alleen lezen) op pad `/`. Alleen voor [AI-opdrachten](opdrachten.md) komt er
-een tweede token bij, met rechten op een eigen pool. Dat maakt de eigenaar van die Proxmox aan.
-Je vult het in op de pagina Instellingen, samen met het CA-certificaat van die Proxmox.
-Voor VM's en containers die altijd moeten draaien zet je in Proxmox de tag `always-on`; ontbreekt die dan
-verschijnt er geen melding als ze uit staan, tenzij een meldregel elke VM volgt die uitgaat. Met de tags
-`no-alerts` en `no-backup` haal je een VM uit de meldingen of uit de back-upcontrole.
+| Wat | Uitleg |
+|---|---|
+| Token | Een API-token met de rol `PVEAuditor` (alleen lezen) op pad `/`. Je vult het in op de pagina Instellingen, met het CA-certificaat van die Proxmox. |
+| Tweede token | Alleen voor [AI-opdrachten](opdrachten.md), met rechten op een eigen pool. De eigenaar van die Proxmox maakt het aan. |
+| Tag `always-on` | Voor VM's en containers die altijd moeten draaien. Zonder die tag komt er geen melding als ze uit staan, tenzij een meldregel elke VM volgt die uitgaat. |
+| Tags `no-alerts` en `no-backup` | Halen een VM uit de meldingen of uit de back-upcontrole. |
 
 ## 6. Veiligheid in het kort
 

@@ -169,6 +169,18 @@ Je begint met de automatische indeling en werkt op het voorbeeld. De tv toont pr
 
 ### Een tv koppelen met een code
 
+```mermaid
+sequenceDiagram
+    participant T as Tv
+    participant M as Monitor
+    participant B as Beheerder
+    T->>M: opent /tv
+    M-->>T: code van 6 cijfers
+    B->>M: typt de code bij Tv koppelen
+    M-->>T: sleutel voor dit scherm
+    T->>M: haalt het scherm op, alleen lezen
+```
+
 1. Open op de tv het adres van de monitor met `/tv` erachter. De tv toont een code van 6 cijfers.
 2. Klik op je pc bij **Instellingen → Schermen** op **Tv koppelen** en typ de code.
 3. Zet `/tv` op de tv als startpagina. De tv onthoudt het scherm.

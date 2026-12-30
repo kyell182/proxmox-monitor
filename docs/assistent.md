@@ -3,6 +3,15 @@
 Met de knop **Assistent** bovenaan, tabblad **Vragen**, stel je vragen in gewone taal, zoals "is er iets mis?" of "welke VM's staan
 uit?". Het antwoord komt van een AI-model dat je zelf kiest, bijvoorbeeld op een eigen AI-server.
 
+```mermaid
+flowchart LR
+    V["Jij vraagt"] --> A["AI-model"]
+    A -- "leest" --> M["Monitor"]
+    A --> W["Antwoord"]
+    A -- "iets veranderen" --> K["Voorstel: kaart"]
+    K --> G["Beheerder keurt goed"]
+```
+
 | Onderwerp | Hoe het werkt |
 |---|---|
 | Alleen lezen | Uit zichzelf **leest hij alleen**. Er verandert niets in Proxmox zonder dat een beheerder een voorstel goedkeurt. |
