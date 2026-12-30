@@ -5,7 +5,7 @@ Voor de beheerder van de Docker-host waar Traefik en Authentik draaien.
 Proxmox Monitor is een webpagina die laat zien hoe het met Proxmox-servers gaat: servers, opslag, VM's en
 containers, met live cijfers en meldingen. Het draait als één container en logt in via Authentik (OpenID Connect).
 De container heeft geen eigen Traefik; Traefik bereikt hem op poort 8000. Hij publiceert geen poorten, behalve
-8099 als [automatisch installeren](opdrachten.md#automatisch-installeren) aanstaat.
+8099 als [automatisch installeren](machines.md#automatisch-installeren) aanstaat.
 
 ## 1. Wat je instelt in Authentik
 

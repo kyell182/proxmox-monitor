@@ -1,9 +1,8 @@
-# Rechten in Proxmox met één commando
+# Rechten in Proxmox
 
 Het script [`host/proxmox-rights.sh`](../host/proxmox-rights.sh) maakt in Proxmox alles aan wat de monitor nodig
-heeft: gebruikers, tokens, rollen, de pool en de rechten. Met de hand kan ook:
-[installatie.md](installatie.md#6-in-proxmox-een-token-maken-dat-alleen-kan-lezen) en
-[opdrachten.md](opdrachten.md#1-in-proxmox).
+heeft: gebruikers, tokens, rollen, de pool en de rechten. Dezelfde stappen staan [met de hand](#met-de-hand)
+verderop.
 
 ## Twee gebruikers, met een reden
 
@@ -20,7 +19,7 @@ flowchart LR
 Het token dat de hele tijd in gebruik is, kan niets veranderen. Het token dat wel iets kan, reikt niet verder dan
 de pool `ai` en wat je er zelf bij geeft, en wordt pas gebruikt nadat een beheerder een voorstel goedkeurt.
 
-## Uitvoeren
+## Met het script
 
 Kies eerst wat de monitor mag:
 
@@ -112,6 +111,85 @@ staat het certificaat van Proxmox.
 Zet een geheim nooit in git of in een chat. Is het verloren, verwijder dan het token onder **Datacenter →
 Permissions → API Tokens** en voer het script opnieuw uit: het maakt een nieuw token.
 
+## Met de hand
+
+Hetzelfde als `alles`, zonder het script. Het token om mee te kijken maak je in
+[installatie.md](installatie.md#6-in-proxmox-een-token-maken-dat-alleen-kan-lezen).
+
+In de shell van een node. Vervang `local-lvm` door de opslag voor de nieuwe machines, `local` door de opslag
+met de besturingssystemen en `vmbr0` door de netwerkbrug.
+
+```sh
+pveum pool add ai
+pveum role add AiMachines --privs "VM.Allocate VM.Clone VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Disk VM.Config.Network VM.Config.Options VM.Snapshot VM.Backup Pool.Audit"
+pveum user add ai-actions@pve
+pveum acl modify /pool/ai --users ai-actions@pve --roles AiMachines
+pveum acl modify /storage/local-lvm --users ai-actions@pve --roles PVEDatastoreUser
+pveum acl modify /storage/local --users ai-actions@pve --roles PVEDatastoreUser
+pveum acl modify /sdn/zones/localnetwork --users ai-actions@pve --roles PVESDNUser
+pveum acl modify /nodes --users ai-actions@pve --roles PVEAuditor
+pveum user token add ai-actions@pve monitor --privsep 0
+```
+
+De laatste opdracht toont het geheim van het token **één keer**.
+
+Dit token kan alleen in de pool `ai` machines aanmaken. Het token waarmee de monitor uitleest
+blijft alleen-lezen. De laatste regel met `/nodes` is alleen lezen: daarmee staat bij een voorstel een
+waarschuwing als de server te weinig geheugen vrij heeft.
+
+Voor nieuwe containers is ook een besturingssysteem nodig op die opslag. In de webinterface van Proxmox:
+de opslag `local` → **CT Templates** → **Templates**.
+
+### Bestaande machines laten beheren (mag, hoeft niet)
+
+Wat in de pool `ai` staat, kan de AI al voorstellen te beheren. Voor een andere machine kies je dat per stuk.
+Maak eerst één keer de rol, zonder recht om te verwijderen:
+
+```sh
+pveum role add AiOperate --privs "VM.Audit VM.PowerMgmt VM.Config.CPU VM.Config.Memory VM.Config.Disk VM.Config.Network VM.Config.Options VM.Snapshot VM.Backup"
+```
+
+`VM.Config.Options` is voor tags, `VM.Snapshot` voor momentopnames en terugzetten, `VM.Backup` voor back-ups,
+`VM.Config.Disk` voor een grotere schijf, `VM.Config.Network` voor het VLAN en `VM.PowerMgmt` ook voor scripts. Laat weg wat de AI niet mag
+voorstellen.
+
+Een grotere schijf vraagt ook recht op de opslag waar die schijf staat (voor `local-lvm` gaf je dat hierboven al):
+
+```sh
+pveum acl modify /storage/mpool-vm --users ai-actions@pve --roles PVEDatastoreUser
+```
+
+Daarna per machine, met het nummer ervan:
+
+```sh
+pveum acl modify /vms/103 --users ai-actions@pve --roles AiOperate
+```
+
+Weer intrekken:
+
+```sh
+pveum acl delete /vms/103 --users ai-actions@pve --roles AiOperate
+```
+
+### Back-ups laten starten (mag, hoeft niet)
+
+Kies de opslag voor de back-ups, bijvoorbeeld `nas-backup`, geef het token daar recht op en zet hem in
+`server/.env` als `ACTIONS_BACKUP_STORAGE`:
+
+```sh
+pveum acl modify /storage/nas-backup --users ai-actions@pve --roles PVEDatastoreUser
+```
+
+### Een bestaande installatie bijwerken
+
+Zijn de rollen al eerder gemaakt, dan krijgen ze de nieuwe rechten zo (de tweede regel alleen als `AiOperate`
+bestaat):
+
+```sh
+pveum role modify AiMachines --privs "VM.Snapshot VM.Backup" --append
+pveum role modify AiOperate --privs "VM.Config.Disk VM.Config.Network VM.Config.Options VM.Snapshot VM.Backup" --append
+```
+
 ## Wat elk recht doet
 
 | Recht | Waarvoor |
@@ -140,7 +218,7 @@ eigen instelling.
 
 - **Machines in de pool zetten:** **Datacenter → ai → Members → Add**.
 - **Cloud-images voorbereiden:** bij de opslag **Import** en **Snippets** aanvinken en het beeld ophalen
-  ([stappen](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet)).
+  ([stappen](machines.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet)).
 - **Iets op de monitor instellen:** `server/.env` vul je zelf in.
 
 ## Nakijken en intrekken

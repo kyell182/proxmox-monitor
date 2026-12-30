@@ -146,10 +146,10 @@ kan je op die locatie iets laten klaarzetten.
 ### Machines maken, schijven, tags en scripts
 
 1. Geef het token op de locatie de rechten van de rol `AiMachines` uit
-   [opdrachten.md](opdrachten.md#1-in-proxmox), op de pool, de opslag en de brug. Voor VM's uit een cloud-image en
+   [proxmox-rechten.md](proxmox-rechten.md#met-de-hand), op de pool, de opslag en de brug. Voor VM's uit een cloud-image en
    voor ISO's komen daar de rechten bij die daar bij
-   [cloud-images](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) en
-   [automatisch installeren](opdrachten.md#automatisch-installeren) staan.
+   [cloud-images](machines.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet) en
+   [automatisch installeren](machines.md#automatisch-installeren) staan.
 2. Zet in `agent.env` de onderdelen aan die hier mogen (zie de tabel hierboven) en de opslag en brug
    (`ACTIONS_STORAGE`, `ACTIONS_BRIDGE`). Voor VM's uit een cloud-image ook `ACTIONS_VM_SNIPPET`.
 3. Start de agent opnieuw.

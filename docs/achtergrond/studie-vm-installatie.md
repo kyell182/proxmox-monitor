@@ -2,7 +2,7 @@
 
 **Status (29 december 2026):** gebouwd zijn A (cloud-images), B (ISO met de console) en het automatisch installeren
 van Ubuntu Server, Debian (netinst), Fedora Server, Rocky en AlmaLinux (alle op een echte Proxmox beproefd). D (een AI die het scherm bedient) is niet gebouwd. Gebruik:
-[opdrachten.md](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet). De tekst hieronder is de studie zoals
+[machines.md](../machines.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet). De tekst hieronder is de studie zoals
 ze de keuzes onderbouwde.
 
 **De vraag:** kan de monitor ook VM's aanmaken en volledig installeren, ook in reeks, zoals nu met containers?
@@ -51,13 +51,13 @@ ze van hetzelfde beeld komen.
 ## B. Een ISO met de console
 
 Gebouwd op 28 december 2026, via het formulier (**Vanaf ISO**, zie de
-[handleiding](opdrachten.md#zelf-installeren-vanaf-een-iso)). De AI stelt dit soort VM nog niet voor.
+[handleiding](../machines.md#zelf-installeren-vanaf-een-iso)). De AI stelt dit soort VM nog niet voor.
 
 Ook gebouwd: **Ubuntu Server dat zichzelf installeert** (autoinstall). De monitor typt drie regels in het
 opstartmenu via Proxmox (recht `VM.Console`) en biedt de antwoorden aan op een eigen poort
-([handleiding](opdrachten.md#automatisch-installeren)). Eerst beproefd op een echte Proxmox op 29 december
+([handleiding](../machines.md#automatisch-installeren)). Eerst beproefd op een echte Proxmox op 29 december
 2026. Op dezelfde dag volgden Debian (preseed) en Fedora, Rocky en AlmaLinux (kickstart), ook beproefd. Elke
-installer is nu een map, en je kunt er zelf bij zetten ([installers.md](installers.md)). Een AI die
+installer is nu een map, en je kunt er zelf bij zetten ([installers.md](../installers.md)). Een AI die
 het scherm bedient, is niet gebouwd.
 
 1. De beheerder kiest in het formulier een ISO die **al op de server staat**.
@@ -193,7 +193,7 @@ Daarna ook geslaagd: inloggen met een gekozen wachtwoord en een script uitvoeren
 | `docs/`, `server/.env.example` | uitleg en instellingen |
 
 De controle door de tweede AI geldt vanzelf, want elk voorstel gaat langs dezelfde ingang. Er is geen nieuwe
-dependency nodig. Locaties met een agent vielen buiten stap A; intussen [kan het daar ook](agent.md).
+dependency nodig. Locaties met een agent vielen buiten stap A; intussen [kan het daar ook](../agent.md).
 
 ### Wat vaststaat
 

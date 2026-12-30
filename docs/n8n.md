@@ -83,7 +83,7 @@ Dit werkt alleen als de AI-opdrachten aanstaan (zie [opdrachten.md](opdrachten.m
 Proxmox de nummers. Is een nummer niet vrij, dan komt er geen voorstel.
 
 Zonder `fixedAddress` krijgt een nieuwe machine haar adres via DHCP. Met een vast adres
-([buiten het DHCP-bereik](opdrachten.md#een-vast-adres-geven)) tellen meerdere machines door vanaf het eerste:
+([buiten het DHCP-bereik](machines.md#een-vast-adres-geven)) tellen meerdere machines door vanaf het eerste:
 
 ```json
 {"image": "debian-13", "count": 2, "name": "les",

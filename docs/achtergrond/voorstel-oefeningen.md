@@ -3,10 +3,10 @@
 Een docent beschrijft in gewone taal welke oefening de klas nodig heeft. De AI maakt daarvan een voorstel, en
 pas na toestemming van de docent wordt het uitgevoerd in Proxmox.
 
-**Stand (29 december 2026):** het grootste deel is gebouwd, zie [opdrachten.md](opdrachten.md): containers en VM's
+**Stand (29 december 2026):** het grootste deel is gebouwd, zie [opdrachten.md](../opdrachten.md): containers en VM's
 maken (ook Linux dat zichzelf installeert), sjablonen kopiëren, een script erin, een eigen account per student,
-[oefeningen met bewuste fouten](opdrachten.md#oefeningen-met-bewuste-fouten-voor-opleidingen), eigen machines weer
-verwijderen en [locaties met een agent](agent.md). Nog niet gebouwd: eerst één proefmachine met een tweede
+[oefeningen met bewuste fouten](../machines.md#oefeningen-met-bewuste-fouten-voor-opleidingen), eigen machines weer
+verwijderen en [locaties met een agent](../agent.md). Nog niet gebouwd: eerst één proefmachine met een tweede
 toestemming, en de opdracht voor de studenten laten schrijven.
 
 ## De vaste regel
@@ -64,7 +64,7 @@ Ook na toestemming is de ruimte beperkt:
 - Een **apart token** dat alleen mag werken in een eigen pool. Het token waarmee de monitor uitleest,
   blijft alleen-lezen.
 - Alleen sjablonen met de tag `ai-template` kunnen gekloond worden, standaard hoogstens 20 machines per keer
-  ([grenzen](opdrachten.md#grenzen-en-controle-op-ruimte)).
+  ([grenzen](../opdrachten.md#grenzen-en-controle-op-ruimte)).
 - De oefenmachines staan bij voorkeur op een eigen VLAN, los van de rest van het netwerk.
 
 ## Bouwen in twee stappen

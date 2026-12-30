@@ -242,7 +242,7 @@ Je instellingen blijven bewaard.
 
 ## 9. Tags in Proxmox
 
-Zet ze in Proxmox bij een VM of container, of geef ze mee bij het aanmaken ([opdrachten.md](opdrachten.md#zelf-iets-aanmaken-met-het-formulier)).
+Zet ze in Proxmox bij een VM of container, of geef ze mee bij het aanmaken ([machines.md](machines.md#zelf-iets-aanmaken-met-het-formulier)).
 Bij bestaande machines past de monitor ze alleen aan na een goedgekeurd voorstel.
 
 | Tag | Gevolg |
@@ -269,15 +269,6 @@ Bij tags maken hoofdletters niet uit: `AI-Protected` werkt als `ai-protected`. D
 
 ## 10. Meldingen per e-mail
 
-```mermaid
-flowchart LR
-    P["Probleem<br/>op de pagina"] --> R{"Past het bij<br/>een meldregel?"}
-    R -- nee --> X["niets"]
-    R -- ja --> W["wachttijd"]
-    W --> S["één mail"]
-    S --> O["5 minuten weg:<br/>mail 'opgelost'"]
-```
-
 1. **Instellingen → E-mail en webhook → E-mail**: vul de mailserver in en stuur een **testmail**. Bij Gmail:
    `smtp.gmail.com`, poort 587, met een *app-wachtwoord*.
 2. **Instellingen → Meldingen → Meldregels**: vul bij de klaargezette regel een ontvanger in, of maak een
@@ -286,6 +277,46 @@ flowchart LR
 3. **Instellingen → Meldingen → Grenzen**: vanaf welk percentage geheugen en opslag "vol" zijn (standaard 90).
 
 De knop in een mail opent het adres uit `PUBLIC_URL`.
+
+### Sjablonen voor meldregels
+
+Bij een nieuwe regel kan je beginnen met een sjabloon; alles blijft aanpasbaar.
+
+| Sjabloon | Mailt bij | Wanneer |
+|---|---|---|
+| Ernstige problemen | server of meting weg, altijd-aan-VM uit, schijf of pool stuk | na 5 minuten |
+| Schijven en pools | alles over schijven en pools | meteen |
+| Back-ups | back-upjob uit, VM zonder back-up | na 1 dag |
+| Raakt vol | geheugen of opslag vol | na 1 uur |
+| VM gaat uit | elke VM die stopt (best met een tag erbij) | na 5 minuten |
+| Alles | alle problemen die de pagina toont | na een kwartier |
+
+De mail groepeert per locatie, zet bij elk probleem wat je kan doen en hoe lang het al duurt, en heeft met
+login een knop naar de monitor.
+
+### Wanneer er gemaild wordt
+
+Een probleem wordt één keer gemaild. Herstarten en korte haperingen blijven stil:
+
+```mermaid
+stateDiagram-v2
+    state "Wachten" as Waiting
+    state "Gemaild" as Mailed
+    state "Weg, nog even afwachten" as Clearing
+    [*] --> Waiting: probleem verschijnt
+    Waiting --> [*]: weg voor de wachttijd om is
+    Waiting --> Mailed: na de wachttijd nog aanwezig
+    Mailed --> Clearing: probleem weg
+    Clearing --> Mailed: toch terug
+    Clearing --> [*]: 5 minuten weg, mail "opgelost"
+```
+
+Een locatie die niets meer meldt, telt haar problemen niet als opgelost. Een mail die niet vertrekt, wordt na
+5 minuten opnieuw geprobeerd.
+
+Elke SMTP-server werkt (STARTTLS of TLS). Bij Gmail heb je een *app-wachtwoord* nodig. Outlook.com en veel
+Microsoft 365-mailboxen aanvaarden geen gewoon wachtwoord meer: ze kunnen de meldingen ontvangen, maar niet
+versturen.
 
 ## 11. Webhook en n8n
 
@@ -500,7 +531,7 @@ Wat kan: containers aanmaken, sjablonen kopiëren, aan en uit, geheugen en proce
 VLAN, tags, momentopname maken en terugzetten, back-up, VM's uit een cloud-image of vanaf een ISO (zelf of automatisch geïnstalleerd), eigen containers
 en VM's verwijderen, scripts, meldregels en grenzen.
 
-1. **Proxmox:** maak de pool, de rol en het tweede token: [opdrachten.md](opdrachten.md#1-in-proxmox).
+1. **Proxmox:** maak de pool, de rol en het tweede token: [proxmox-rechten.md](proxmox-rechten.md#met-de-hand).
 2. **Certificaat:** zet `pve-root-ca.pem` van die Proxmox in `server/certs/`.
 3. **`server/.env`:**
 
@@ -522,7 +553,7 @@ Welke VLAN's de AI mag kiezen, vul je in bij `ACTIONS_VLANS` of onder **Instelli
 4. `docker compose up -d`, en vraag in de assistent bijvoorbeeld "maak een container met Debian 13".
 
 Aan bestaande machines mag de AI alleen wat je er in Proxmox rechten voor geeft: machines in de pool `ai`, of
-per machine ([uitleg](opdrachten.md#bestaande-machines-laten-beheren-mag-hoeft-niet)).
+per machine ([uitleg](proxmox-rechten.md#bestaande-machines-laten-beheren-mag-hoeft-niet)).
 
 ## 18. Scripts in containers
 
@@ -613,14 +644,14 @@ docker compose up -d
 | `ACTIONS_TOKEN_ID`, `ACTIONS_TOKEN_SECRET` | Tweede token; zet AI-opdrachten aan | uit |
 | `ACTIONS_PROXMOX_URL`, `ACTIONS_CA_FILE` | Alleen als ze afwijken van de `PROXMOX_`-waarden | |
 | `ACTIONS_POOL`, `ACTIONS_STORAGE`, `ACTIONS_TEMPLATE_STORAGE`, `ACTIONS_BRIDGE` | Waar nieuwe machines komen | `ai`, `local-lvm`, `local`, `vmbr0` |
-| `ACTIONS_VM_SNIPPET`, `ACTIONS_IMAGE_STORAGE` | [Nieuwe VM's uit een cloud-image](opdrachten.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet): het bestand voor de guest agent en de opslag met beelden | geen scripts in VM's, `local` |
+| `ACTIONS_VM_SNIPPET`, `ACTIONS_IMAGE_STORAGE` | [Nieuwe VM's uit een cloud-image](machines.md#nieuwe-vms-uit-een-cloud-image-mag-hoeft-niet): het bestand voor de guest agent en de opslag met beelden | geen scripts in VM's, `local` |
 | `ACTIONS_BACKUP_STORAGE` | Opslag voor voorgestelde back-ups | geen back-ups |
-| `INSTALL_URL` | Adres waarop een nieuwe VM de monitor bereikt, voor [automatisch installeren](opdrachten.md#automatisch-installeren); vraagt ook `docker-compose.install.yml` | uit |
+| `INSTALL_URL` | Adres waarop een nieuwe VM de monitor bereikt, voor [automatisch installeren](machines.md#automatisch-installeren); vraagt ook `docker-compose.install.yml` | uit |
 | `ACTIONS_MAX_MACHINES`, `ACTIONS_MAX_MEMORY_GB`, `ACTIONS_MAX_CORES`, `ACTIONS_MAX_DISK_GB`, `ACTIONS_MAX_PARALLEL` | [Grenzen](opdrachten.md#grenzen-en-controle-op-ruimte) per voorstel en machine, en hoeveel machines tegelijk; gaan voor op de browser | 20, 8, 4, 64, 1 |
 | `ACTIONS_VLANS` | VLAN's die een AI mag kiezen, `0` voor geen VLAN; gaat voor op de browser | leeg |
 | `ACTIONS_SCRIPTS` | `on` laat scripts voorstellen | uit |
-| `ACTIONS_SCREEN_MODEL` | Experimenteel: een **model met vision** dat [vanaf een ISO installeert](opdrachten.md#de-ai-laten-installeren-experimenteel) door het scherm te bedienen. Leeg = uit | leeg |
-| `ACTIONS_EXERCISES` | Voor opleidingen en trainingen: `on` laat in het formulier [oefeningen met bewuste fouten](opdrachten.md#oefeningen-met-bewuste-fouten-voor-opleidingen) toe | uit |
+| `ACTIONS_SCREEN_MODEL` | Experimenteel: een **model met vision** dat [vanaf een ISO installeert](machines.md#de-ai-laten-installeren-experimenteel) door het scherm te bedienen. Leeg = uit | leeg |
+| `ACTIONS_EXERCISES` | Voor opleidingen en trainingen: `on` laat in het formulier [oefeningen met bewuste fouten](machines.md#oefeningen-met-bewuste-fouten-voor-opleidingen) toe | uit |
 | `ACTIONS_SITE_ID` | Alleen als meer locaties dezelfde servernamen hebben | |
 
 `DATA_DIR` en `ENCRYPTION_KEY_FILE` zet Docker zelf.

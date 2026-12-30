@@ -11,28 +11,21 @@ maken, aan of uit te zetten, aan te passen of (alleen zelf aangemaakte container
 
 *Alle screenshots tonen verzonnen locaties en cijfers.*
 
-## Inhoud
+## Aan de slag
 
-| Onderwerp | Waar |
+| Wat je wil | Begin hier |
 |---|---|
-| Wat de monitor doet | [Wat het doet](#wat-het-doet) · [Hoe het in elkaar zit](#hoe-het-in-elkaar-zit) |
-| Hoe het eruitziet | [Kaart, grafieken, hardware en schermen](#van-dichtbij) · [Voorbeeld van een bedrijf](#voorbeeld-een-bedrijf) |
-| Meldingen per mail | [E-mailmeldingen](#e-mailmeldingen) · [Tags in Proxmox](#tags-in-proxmox) |
-| Installeren vanaf een lege machine | [docs/installatie.md](docs/installatie.md) · [checklist](docs/checklist.md) |
-| Er werkt iets niet | [docs/problemen.md](docs/problemen.md) |
-| Even uitproberen | [Uitproberen](#uitproberen) |
-| Echt in gebruik nemen | [Echt gebruiken](#echt-gebruiken) · [docs/beheerder.md](docs/beheerder.md) (Traefik en Authentik) |
-| Een vestiging of klant koppelen | [docs/agent.md](docs/agent.md) |
-| Vragen stellen via Claude | [docs/mcp.md](docs/mcp.md) |
-| Vragen stellen in de webpagina | [docs/assistent.md](docs/assistent.md) |
-| Machines laten aanmaken of beheren door een AI | [docs/opdrachten.md](docs/opdrachten.md) |
-| Veiligheid en beperkingen | [Beveiliging](#beveiliging) · [Niet beschikbaar](#niet-beschikbaar) |
-| Aan de code werken | [Waar staat wat](#waar-staat-wat) · [Ontwikkelen](#ontwikkelen) |
+| Rondkijken met verzonnen gegevens | [Uitproberen](#uitproberen) |
+| De monitor installeren | [Installatiehandleiding](docs/installatie.md), met de [checklist](docs/checklist.md) ernaast |
+| Achter een bestaande Traefik en Authentik zetten | [Voor de beheerder](docs/beheerder.md) |
+| Iets oplossen | [Problemen](docs/problemen.md) |
+
+Alle handleidingen staan onder [Documentatie](#documentatie).
 
 ## Wat het doet
 
 - **Overzicht** van elke locatie: servers, opslag, VM's en containers, met live cijfers en hoeveel processor,
-  geheugen en schijf elk heeft.
+  geheugen en schijf elk heeft. De tabel met machines is te sorteren en te filteren.
 - **Grafieken** van processor, geheugen, opslag en verkeer: het totaal, of per server, machine of opslag.
 - **Aandachtspunten**: een server die weg is, een slechte schijf, een ZFS-pool die niet in orde is, volle
   opslag, een ontbrekende back-up, een certificaat dat verloopt.
@@ -43,7 +36,8 @@ maken, aan of uit te zetten, aan te passen of (alleen zelf aangemaakte container
 - **AI, als je dat wil**: vragen stellen in de webpagina of via Claude, en wijzigingen laten klaarzetten die een
   beheerder goedkeurt.
 - **Machines maken met een formulier**: containers, VM's met pakketten, meerdere tegelijk met een eigen account
-  per persoon, of vanaf een ISO, ook met een Ubuntu, Debian, Fedora, Rocky of Alma (of een [eigen installer](docs/installers.md)) die zichzelf installeert en meteen met een script wordt ingericht.
+  per persoon, of vanaf een ISO, met Ubuntu Server, Debian, Fedora, Rocky,
+  Alma of een [eigen installer](docs/installers.md) die zichzelf installeert en meteen met een script wordt ingericht.
 - **Koppelen met n8n**: een workflow starten bij een probleem of een wachtend voorstel ([docs/n8n.md](docs/n8n.md)).
 - **Schermen** voor een tv of tweede monitor: zelf in te delen, per machine te kiezen en op de tv te koppelen met
   een code.
@@ -141,73 +135,14 @@ Een verzonnen bedrijf met drie servers, 33 VM's en containers en zes VLAN's.
 
 ## E-mailmeldingen
 
-Een regel bepaalt **wat** gemaild wordt, voor **welke locaties**, naar **wie** en **na hoe lang**.
-
-Bij een nieuwe regel kan je beginnen met een sjabloon; alles blijft aanpasbaar.
-
-| Sjabloon | Mailt bij | Wanneer |
-|---|---|---|
-| Ernstige problemen | server of meting weg, altijd-aan-VM uit, schijf of pool stuk | na 5 minuten |
-| Schijven en pools | alles over schijven en pools | meteen |
-| Back-ups | back-upjob uit, VM zonder back-up | na 1 dag |
-| Raakt vol | geheugen of opslag vol | na 1 uur |
-| VM gaat uit | elke VM die stopt (best met een tag erbij) | na 5 minuten |
-| Alles | alle problemen die de pagina toont | na een kwartier |
-
-De mail groepeert per locatie, zet bij elk probleem wat je kan doen en hoe lang het al duurt, en heeft met
-login een knop naar de monitor.
+Een meldregel bepaalt wat gemaild wordt, voor welke locaties en tags, naar wie en na hoe lang. Een probleem wordt
+één keer gemaild, met een tweede mail als het opgelost is. Instellen:
+[installatiehandleiding](docs/installatie.md#10-meldingen-per-e-mail). Met [tags in
+Proxmox](docs/installatie.md#9-tags-in-proxmox) zeg je per machine wat telt.
 
 <img src="docs/screenshots/alert-rules.png" alt="Twee meldregels, waarvan een beperkt tot een tag" width="640">
 
 <img src="docs/screenshots/email.png" alt="Een mail met een ernstig probleem, een waarschuwing en een opgelost probleem" width="420">
-
-Een probleem wordt één keer gemaild. Herstarten en korte haperingen blijven stil:
-
-```mermaid
-stateDiagram-v2
-    state "Wachten" as Waiting
-    state "Gemaild" as Mailed
-    state "Weg, nog even afwachten" as Clearing
-    [*] --> Waiting: probleem verschijnt
-    Waiting --> [*]: weg voor de wachttijd om is
-    Waiting --> Mailed: na de wachttijd nog aanwezig
-    Mailed --> Clearing: probleem weg
-    Clearing --> Mailed: toch terug
-    Clearing --> [*]: 5 minuten weg, mail "opgelost"
-```
-
-Een locatie die niets meer meldt, telt haar problemen niet als opgelost. Een mail die niet vertrekt, wordt na
-5 minuten opnieuw geprobeerd.
-
-Elke SMTP-server werkt (STARTTLS of TLS). Bij Gmail heb je een *app-wachtwoord* nodig. Outlook.com en veel
-Microsoft 365-mailboxen aanvaarden geen gewoon wachtwoord meer: ze kunnen de meldingen ontvangen, maar niet
-versturen.
-
-### Tags in Proxmox
-
-De monitor leest deze tags. Je zet ze in Proxmox, of geeft ze mee als je een machine aanmaakt.
-
-| Tag | Gevolg |
-|---|---|
-| `always-on` | Deze gast moet altijd draaien; staat hij uit, dan is dat ernstig. |
-| `no-alerts` | Deze gast geeft nooit een melding. |
-| `no-backup` | Deze gast hoeft niet in een back-upjob. |
-| `maintenance` | Tijdelijk geen meldingen; het label blijft zichtbaar. |
-| `important` | Elk probleem telt als fout en wordt zonder wachttijd gemaild. |
-| `internet` | Van buitenaf bereikbaar: een ontbrekende back-up is een fout. |
-| `backup-daily` | Waarschuwt na twee dagen zonder gelukte back-up. |
-| `no-optimize` | Een AI stelt geen ander geheugen of andere cores voor. |
-| `until-2027-01-31` | Na die dag meldt de monitor dat de gast weg mag. |
-| `owner-jan` | Toont van wie de gast is. |
-| `no-monitor` | De monitor en de AI slaan de gast helemaal over; server en opslag tellen hem wel mee. |
-| een andere, zoals `project-x` | Een regel kan beperkt worden tot gasten met die tag. |
-
-De tags waarmee je regelt wat een AI mag (`ai-protected`, `ai-no-delete`, `ai-no-vlan`, `ai-template` en `ai-scripts`) staan in
-[docs/installatie.md](docs/installatie.md#9-tags-in-proxmox).
-
-Een regel kan ook **elke** gast mailen die uitgaat. Wat al uit stond, wordt niet gemaild.
-
-Een regel kan naast of in plaats van een mail ook een webhook aanroepen, bijvoorbeeld van n8n ([docs/n8n.md](docs/n8n.md)).
 
 ## Uitproberen
 
@@ -245,12 +180,14 @@ npm run dev          # http://localhost:5174
 
 ## Echt gebruiken
 
-1. **In Proxmox**: maak een API-token met de rol `PVEAuditor` op `/`, voor de gebruiker en voor het token.
-2. **In de monitor**: open *Instellingen* en voeg de verbinding toe met het CA-certificaat van die Proxmox.
-   Het controleren van het certificaat kan niet uitgezet worden.
-3. Voor een netwerk dat de monitor niet kan bereiken: maak daar een agent-token en start de
-   [agent](docs/agent.md).
-4. Achter een bestaande Traefik en Authentik: volg [docs/beheerder.md](docs/beheerder.md).
+De stappen staan in de [installatiehandleiding](docs/installatie.md). In het kort:
+
+1. **In Proxmox:** een API-token dat alleen kan lezen, met [één script](docs/proxmox-rechten.md) of
+   [met de hand](docs/installatie.md#6-in-proxmox-een-token-maken-dat-alleen-kan-lezen).
+2. **In de monitor:** onder *Instellingen* de verbinding toevoegen, met het CA-certificaat van die Proxmox. Het
+   controleren van het certificaat kan niet uitgezet worden.
+3. **Netwerk dat de monitor niet bereikt:** daar een [agent](docs/agent.md) starten.
+4. **Voor anderen openstellen:** [inloggen en https](docs/installatie.md#8-inloggen-en-https).
 
 > Zonder `OIDC_ISSUER` is er geen login en is iedereen die de pagina kan openen beheerder. Dat is alleen
 > bedoeld om op je eigen pc te testen.
@@ -268,26 +205,33 @@ npm run dev          # http://localhost:5174
   voor zijn eigen locatie; een schermtoken kan alleen kijken.
 - Geheimen horen in `.env`-bestanden, die niet in git zitten.
 
-## Waar staat wat
+## Documentatie
 
-### Handleidingen
-
-| Bestand | Voor wie en waarover |
+| Installeren en beheren | |
 |---|---|
-| [docs/installatie.md](docs/installatie.md) | Van een lege Debian tot een werkende monitor, met back-up en problemen oplossen |
-| [docs/checklist.md](docs/checklist.md) | Afvinklijst voor een schone installatie, per functie |
-| [docs/problemen.md](docs/problemen.md) | Problemen oplossen, met schema's |
-| [docs/beheerder.md](docs/beheerder.md) | De beheerder van een bestaande Traefik en Authentik |
-| [docs/agent.md](docs/agent.md) | Een locatie in een ander netwerk koppelen, en de teller voor wie met wie praat |
-| [docs/mcp.md](docs/mcp.md) | Claude vragen laten beantwoorden over de locaties (MCP) |
-| [docs/api.md](docs/api.md) | De adressen voor andere programma's |
-| [docs/n8n.md](docs/n8n.md) | Koppelen met n8n: webhook, gegevens lezen en iets voorstellen |
-| [docs/assistent.md](docs/assistent.md) | De knop Assistent, met een eigen AI-model |
-| [docs/opdrachten.md](docs/opdrachten.md) | Machines laten aanmaken of beheren: de AI stelt voor, een beheerder keurt goed |
-| [docs/installers.md](docs/installers.md) | Een eigen installer toevoegen die vanzelf verloopt |
-| [docs/voorstel-oefeningen.md](docs/voorstel-oefeningen.md) | Voorstel: oefeningen klaarzetten met AI, altijd met toestemming |
-| [docs/studie-vm-installatie.md](docs/studie-vm-installatie.md) | Studie en plan: VM's laten aanmaken en installeren door een AI |
-| [docs/screenshots/](docs/screenshots/) | De afbeeldingen van deze README |
+| [Installeren en instellen](docs/installatie.md) | Van een lege Debian tot een werkende monitor, met back-up en alle instellingen |
+| [Checklist](docs/checklist.md) | Afvinklijst voor een schone installatie, per functie |
+| [Problemen oplossen](docs/problemen.md) | Per soort probleem, met schema's |
+| [Traefik en Authentik](docs/beheerder.md) | Voor de beheerder van een bestaande opstelling |
+| [Andere locaties](docs/agent.md) | De agent, en de teller voor wie met wie praat |
+
+| Machines en AI | |
+|---|---|
+| [AI-opdrachten](docs/opdrachten.md) | Voorstellen, goedkeuren, grenzen en controle |
+| [Nieuwe machines](docs/machines.md) | Formulier, cloud-images, ISO's, automatisch installeren en scripts |
+| [Rechten in Proxmox](docs/proxmox-rechten.md) | Gebruikers, tokens en rollen, met een script of met de hand |
+| [Eigen installers](docs/installers.md) | Een systeem toevoegen dat zichzelf installeert |
+| [Assistent](docs/assistent.md) | Vragen stellen in de webpagina met een eigen AI-model |
+
+| Koppelingen | |
+|---|---|
+| [MCP](docs/mcp.md) | Claude vragen laten beantwoorden over de locaties |
+| [API](docs/api.md) | De adressen voor andere programma's |
+| [n8n](docs/n8n.md) | Webhook, gegevens lezen en iets voorstellen |
+
+Ontwerpnotities, niet nodig om de monitor te gebruiken: [docs/achtergrond/](docs/achtergrond/).
+
+## Bestanden
 
 ### Instellen en starten
 
@@ -335,6 +279,7 @@ npm run dev          # http://localhost:5174
 | [web/src/settings/](web/src/settings/) | Pagina Instellingen |
 | [web/src/screens/](web/src/screens/) | Weergave op een tv |
 | [host/flow_collector.py](host/flow_collector.py) | De teller op een Proxmox-host |
+| [host/proxmox-rights.sh](host/proxmox-rights.sh) | Zet de rechten in Proxmox |
 
 ## Ontwikkelen
 

@@ -55,7 +55,7 @@ flowchart TD
 
 | Wat je ziet | Oplossing |
 |---|---|
-| Geen vinkje **Automatisch installeren** | `INSTALL_URL` staat niet in `server/.env`, de monitor is niet herstart, of de [naam van de ISO](opdrachten.md#automatisch-installeren) wordt niet herkend |
+| Geen vinkje **Automatisch installeren** | `INSTALL_URL` staat niet in `server/.env`, de monitor is niet herstart, of de [naam van de ISO](machines.md#automatisch-installeren) wordt niet herkend |
 | Een ISO of beeld staat niet in de lijst | Staat het op de opslag `local` (of `ACTIONS_IMAGE_STORAGE`)? Open het formulier opnieuw |
 | *Pakketten en scripts staan uit* | `ACTIONS_SCRIPTS=on`, en voor een VM ook `ACTIONS_VM_SNIPPET` |
 | Geen vinkje **De AI installeert** | `ACTIONS_SCREEN_MODEL` staat leeg, er is geen AI-server, of deze ISO installeert al automatisch |
@@ -67,15 +67,16 @@ flowchart TD
 
 | Wat er op de kaart staat | Oorzaak en oplossing |
 |---|---|
-| *Proxmox weigerde: de monitor mist het recht ...* | Geef dat recht aan de rol, de opslag of de brug die de melding noemt. Zie [checklist.md](checklist.md) |
+| *Proxmox weigerde: de monitor mist het recht ...* | Geef dat recht aan de rol, de opslag of de brug die de melding noemt. Zie [proxmox-rechten.md](proxmox-rechten.md) |
 | *Proxmox weigerde de sleutel van de monitor* | Het token in `ACTIONS_TOKEN_*` klopt niet of is ingetrokken |
-| *Het adres ... is al van ...* | Kies een ander eerste adres, [buiten het DHCP-bereik](opdrachten.md#een-vast-adres-geven) |
+| *Het adres ... is al van ...* | Kies een ander eerste adres, [buiten het DHCP-bereik](machines.md#een-vast-adres-geven) |
 | Een machine met vast adres heeft geen netwerk | Kloppen de gateway, de `/24` en het VLAN bij elkaar? |
 | Een netwerk dat soms wegvalt bij een vast adres | Een ander toestel heeft hetzelfde adres: het ligt in het DHCP-bereik |
 | *De container kreeg geen netwerkadres* | Geen DHCP op dat netwerk of VLAN, of de brug staat niet op **VLAN aware** |
 | *De VM gaf geen netwerkadres door* | De guest agent kwam er niet: controleer `ACTIONS_VM_SNIPPET` en of de VM bij de eerste start op internet kan |
 | *De VM is verwijderd of uitgezet terwijl de monitor erop wachtte* | Klopt als jij of iemand anders dat deed. Zo niet: kijk in Proxmox onder **Tasks** waarom de VM stopte (bijvoorbeeld te weinig geheugen) |
 | Een installatiescript stopt na 30 minuten | Minder pakketten tegelijk, of snellere schijven. Maak je er meerdere tegelijk, verlaag dat aantal |
+| De AI installeerde, maar het script draaide niet | Er stond geen terminal voor, dus typte de monitor niets. Kijk in de console wat er open staat; het logboek toont per stap wat de AI zag (`docker compose logs monitor \| grep Stap`) |
 | *... is geïnstalleerd, maar het inrichten lukte niet* | Bereikt de monitor de VM op poort 22 (VLAN, firewall)? Lees anders de uitvoer op de kaart: daar staat de opdracht die stopte |
 | Alles gaat traag sinds **tegelijk aanmaken** verhoogd is | De schijven kunnen het niet aan: zet het terug op 1 of 2 |
 | *De monitor is herstart terwijl dit liep* | Kijk in Proxmox wat er al bestaat. Werk de monitor niet bij terwijl een voorstel loopt |

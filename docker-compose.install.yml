@@ -1,4 +1,4 @@
-# Lets new VMs fetch the answers for their installer (docs/opdrachten.md, automatic installation). Only this
+# Lets new VMs fetch the answers for their installer (docs/machines.md, automatic installation). Only this
 # port is plain http; it serves nothing but those answers, under a secret address and only while installing.
 # Add it to COMPOSE_FILE in .env and set INSTALL_URL in server/.env to http://<address-of-this-machine>:8099
 services:
